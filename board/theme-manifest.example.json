@@ -1,0 +1,5 @@
+{
+  "northwind": "/absolute/path/to/northwind/theme.css",
+  "redline": "/absolute/path/to/redline/theme.css",
+  "kestrel": "/absolute/path/to/kestrel/theme.css"
+}
