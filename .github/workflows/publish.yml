@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+          # The root has no lockfile and installs nothing; without this, the packageManager
+          # field turns on setup-node's npm cache and the job fails on the missing lockfile.
+          package-manager-cache: false
       - name: Tag matches package.json version
         if: github.event_name != 'workflow_dispatch'
         run: |
