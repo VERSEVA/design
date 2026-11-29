@@ -112,6 +112,58 @@
   .pin thead th,.pin .pin-head{top:0}
 }
 
+/* ---- Bounded section (contract: no section's height grows with its data) ----
+   .bounded wraps a list, feed or table; .bounded-rows marks the element whose children are
+   the rows (.lrows, a tbody, an ol). Rows past the cap are dropped here, whatever the host
+   sends: 5 by default, data-cap="1" to "12" per instance, and any other value falls back
+   to 5, so no value leaves a section unbounded. The foot holds the count (.bounded-more,
+   always there, with text only above the cap) and the Show all action (.bounded-all, a
+   neutral .btn), together on the trailing edge. No motion. */
+.bounded{min-width:0}
+.bounded-name{margin:0 0 var(--s-3);font-family:var(--font-display);font-weight:var(--heading-weight);font-size:1rem;color:var(--text-1)}
+.bounded:not([data-cap="6"],[data-cap="7"],[data-cap="8"],[data-cap="9"],[data-cap="10"],[data-cap="11"],[data-cap="12"]) .bounded-rows>:nth-child(n+6),
+.bounded[data-cap="1"] .bounded-rows>:nth-child(n+2),
+.bounded[data-cap="2"] .bounded-rows>:nth-child(n+3),
+.bounded[data-cap="3"] .bounded-rows>:nth-child(n+4),
+.bounded[data-cap="4"] .bounded-rows>:nth-child(n+5),
+.bounded[data-cap="6"] .bounded-rows>:nth-child(n+7),
+.bounded[data-cap="7"] .bounded-rows>:nth-child(n+8),
+.bounded[data-cap="8"] .bounded-rows>:nth-child(n+9),
+.bounded[data-cap="9"] .bounded-rows>:nth-child(n+10),
+.bounded[data-cap="10"] .bounded-rows>:nth-child(n+11),
+.bounded[data-cap="11"] .bounded-rows>:nth-child(n+12),
+.bounded[data-cap="12"] .bounded-rows>:nth-child(n+13){display:none}
+/* dividers sit above each row, so the last row on screen ends the same at the cap and past it */
+.bounded-rows>.lrow,.bounded-rows>tr>td{border-bottom:0}
+.bounded-rows>.lrow+.lrow,.bounded-rows>tr+tr>td{border-top:1px solid var(--hairline)}
+/* a table outside a glass panel closes with a line above the foot; glass draws its own edge */
+.bounded .table{border-bottom:1px solid var(--hairline)}
+.glass .bounded .table,.bounded .glass .table{border-bottom:0}
+.bounded .empty{border-radius:var(--r-md)}
+/* the seam above the foot belongs to its parts: an empty count and no action leave no room behind */
+.bounded-foot{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-3)}
+.bounded-more{margin:var(--s-3) 0 0;font-size:.8125rem;color:var(--text-2)}
+.bounded-more:empty{margin:0}
+.bounded-all{margin-top:var(--s-3)}
+@media (pointer:coarse){.bounded-all{min-height:44px}}
+/* Show all is for a section with rows it is not showing: it renders at the cap and above. Below
+   the cap it is dropped, unless data-all="always" keeps it for a scoped view that adds filters
+   or sorting, and never while the count has text (a short first page with more rows behind it).
+   Kept apart from the cap rules: a browser without :has still caps the rows and holds the
+   height, and shows the action below the cap as well. */
+.bounded:not([data-all="always"],[data-cap="1"],[data-cap="2"],[data-cap="3"],[data-cap="4"],[data-cap="6"],[data-cap="7"],[data-cap="8"],[data-cap="9"],[data-cap="10"],[data-cap="11"],[data-cap="12"]):not(:has(.bounded-rows>:nth-child(5))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="1"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(1))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="2"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(2))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="3"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(3))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="4"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(4))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="6"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(6))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="7"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(7))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="8"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(8))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="9"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(9))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="10"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(10))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="11"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(11))):not(:has(.bounded-more:not(:empty))) .bounded-all,
+.bounded[data-cap="12"]:not([data-all="always"]):not(:has(.bounded-rows>:nth-child(12))):not(:has(.bounded-more:not(:empty))) .bounded-all{display:none}
+
 /* ---- Badge / status chip (always paired with text, never a dot alone) ---- */
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:500;letter-spacing:.01em;padding:3px 10px;border-radius:var(--r-pill)}
 .badge svg{width:10px;height:10px}
@@ -468,14 +520,25 @@ button.notif:hover,a.notif:hover{background:var(--surface-2)}
 .chartcard .sub{font-size:.75rem;color:var(--text-3);margin-bottom:12px}
 .takeaway{margin-top:12px;font-size:.8125rem;color:var(--text-2);border-top:1px solid var(--hairline);padding-top:9px}
 .bars{display:flex;align-items:flex-end;gap:8px;height:130px;border-bottom:1px solid var(--chart-grid,var(--hairline));padding:0 2px}
-.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;cursor:default}
-.bar .fill{width:100%;max-width:34px;background:var(--data-3,var(--accent));border-radius:4px 4px 0 0;transition:opacity var(--dur-1) var(--ease-standard)}
+/* The fill's height is a share of the PLOT, never of the column with its label rows (issue 214): the column
+   is set in the labels' face and size, so 1lh is a label row, and its content box keeps one row and the gap
+   out at the foot for the name (hung there by a negative margin) and, when the chart prints values, one
+   at the head, where the value above the tallest fill overflows to. The fill never shrinks, so 42 and 57
+   draw 42:57 of the plot. */
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:var(--s-1);height:100%;box-sizing:border-box;padding-bottom:calc(1lh + var(--s-1));font-family:var(--font-mono);font-size:10px;cursor:default}
+.bars:has(> .bar > .vlab) > .bar{padding-top:calc(1lh + var(--s-1))}
+.bar .fill{flex-shrink:0;width:100%;max-width:34px;background:var(--data-3,var(--accent));border-radius:4px 4px 0 0;transition:opacity var(--dur-1) var(--ease-standard)}
 .bar .fill[data-l="0"]{background:var(--data-0)}
 .bar .fill[data-l="1"]{background:var(--data-1)}
 .bar .fill[data-l="2"]{background:var(--data-2)}
 .bar:hover .fill{opacity:.82}
-.bar .mlab{font-family:var(--font-mono);font-size:10px;color:var(--chart-label,var(--text-3))}
+.bar .mlab{margin-bottom:calc(-1lh - var(--s-1));font-family:var(--font-mono);font-size:10px;color:var(--chart-label,var(--text-3))}
 .bar .vlab{font-family:var(--font-mono);font-size:10px;color:var(--text-2)}
+/* Withheld data (1.8.0). A suppressed bar is a short hatched stub, the same height whatever was withheld,
+   so it never reads as a value (a tall slot reads as the biggest bar) or as a loading skeleton. The hatch is
+   the text ladder over nothing (law 11: a hairline cannot carry meaning), never the accent. The display
+   ("<5") sits on the stub in the value's own face and size, on the baseline of its neighbours' numbers. */
+.bar .vtrack{flex:none;width:100%;max-width:34px;height:var(--s-3);border-radius:4px 4px 0 0;background:repeating-linear-gradient(135deg,var(--text-3) 0 2px,transparent 2px 5px)}
 .heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
 .heat span{aspect-ratio:1;border-radius:5px;background:var(--data-0);cursor:default}
 .heat span.d1{background:var(--data-1)}
@@ -593,6 +656,7 @@ button.notif:hover,a.notif:hover{background:var(--surface-2)}
 .hbar .htrack{height:8px;min-width:0;flex:1;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
 .hbar .htrack i{display:block;height:100%;border-radius:var(--r-pill);background:var(--data-3)}
 .hbar .htrack i.alt{background:var(--data-alt)}
+.hbar[data-suppressed] .htrack{background-image:repeating-linear-gradient(135deg,var(--text-3) 0 2px,transparent 2px 5px);background-size:var(--s-4) 100%;background-repeat:no-repeat}
 .hbar .hcount{width:40px;flex:none;text-align:right;font-family:var(--font-mono);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-1)}
 
 /* Activity strip + calendar cells: ONE intensity language via the ladder */
@@ -635,6 +699,13 @@ button.notif:hover,a.notif:hover{background:var(--surface-2)}
 .viztip{position:absolute;top:0;right:0;display:grid;gap:2px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-sm);box-shadow:var(--e-2);padding:6px 10px;font-size:11.5px;color:var(--text-2);pointer-events:none;z-index:5}
 .viztip b{font-family:var(--font-mono);font-size:10px;color:var(--text-3);font-weight:600}
 .viztip span{font-variant-numeric:tabular-nums;color:var(--text-1)}
+.viztip span[data-withheld]{color:var(--text-2)}
+/* The gap band under a line: the bar stub's hatch, --s-1 tall, below the zero baseline by 2 plot units or
+   --s-1, whichever is larger, and never on it. HTML over the plot's frame, so the hatch keeps its angle
+   however the svg stretches. An all-null chart also says the withheld word, centred in the plot. */
+.vizframe{display:block;position:relative;height:100%}
+.vizgap{position:absolute;top:max(var(--vizband-top),calc(var(--vizband-base) + var(--s-1)));height:var(--s-1);background:repeating-linear-gradient(135deg,var(--text-3) 0 2px,transparent 2px 5px);pointer-events:none}
+.vizgap-word{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;color:var(--text-2);pointer-events:none}
 
 /* ---- Console recipes (1.2.0, promoted from the Studio CRM) ---- */
 
@@ -710,9 +781,13 @@ a.lrow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 @media (max-width:767px){.bulkbar{width:auto;margin-inline:0;flex-wrap:wrap}.bulkbar .count{margin-right:auto;border-right:0}}
 
 /* ---- Widgets (1.6.0): grid, tile, edit mode, smart stack, gallery ---- */
-/* Grid: 4 columns, 2 under 1100px, 1 under 560px. Sparse row flow (never dense), so DOM order,
-   focus order and visual order agree. Each tile picks its view from data-size; the React grid
-   writes the fitted size, so L and XL show their M view in one column. */
+/* Grid: 4 columns, 2 under 1100px, 1 under 560px of viewport. Container mode is opt-in: inside
+   .wgrid-wrap (the React part's container prop renders it) the grid counts from the wrapper's
+   width instead, 4 columns from 688px (four 160px small tiles and three gaps), 2 from 560px,
+   1 below. Sparse row flow (never dense), so DOM order, focus order and visual order agree. Each
+   tile picks its view from data-size; the React grid writes the fitted size, so L and XL show
+   their M view in one column. */
+.wgrid-wrap{container:wgrid / inline-size;width:100%;min-width:0}
 .wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:180px;grid-auto-flow:row;gap:var(--s-4);width:100%}
 .wtile{position:relative;min-width:0;display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--surface-body),var(--glass-fill-3);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-glow),var(--glass-inset);color:var(--text-1);transition:border-color var(--dur-1) var(--ease-standard),opacity var(--dur-2) var(--ease-standard)}
 .wtile[data-size="s"]{grid-column:span 1;grid-row:span 1}
@@ -847,7 +922,16 @@ a.lrow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 
 @media (max-width:1099.98px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wtile[data-size="xl"]{grid-column:span 2}}
 @media (max-width:559.98px){.wgrid{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}.wtile[data-size]{grid-column:span 1;grid-row:span 1}.wtile-body{padding:var(--s-3)}}
-/* A forced column count (the columns prop) wins over the viewport breakpoints */
+/* Inside .wgrid-wrap the wrapper's width decides, in both directions: 4 columns from 688px even
+   on a viewport under 1100px. The viewport rules above are the fallback for a bare .wgrid */
+@container wgrid (min-width:688px){.wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.wtile[data-size="xl"]{grid-column:span 4}}
+@container wgrid (max-width:687.98px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wtile[data-size="xl"]{grid-column:span 2}}
+@container wgrid (max-width:559.98px){.wgrid{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}.wtile[data-size]{grid-column:span 1;grid-row:span 1}.wtile-body{padding:var(--s-3)}}
+/* A small tile under 180px (4 columns in a wrapper under 768px) cannot hold the 178px four-size
+   pill in a row: the sizes sit 2 by 2, beside Move stacked */
+@container wgrid (min-width:688px) and (max-width:767.98px){.wgrid:not([data-cols]) .wtile[data-size="s"] .wtile-edit:has(.wtile-sizes>button:nth-child(4)){flex-direction:row;align-items:flex-end;justify-content:center}.wgrid:not([data-cols]) .wtile[data-size="s"] .wtile-edit:has(.wtile-sizes>button:nth-child(4)) .wtile-move{flex-direction:column}.wgrid:not([data-cols]) .wtile[data-size="s"] .wtile-sizes:has(>button:nth-child(4)){display:inline-grid;grid-template-columns:repeat(2,auto);border-radius:var(--r-md)}}
+@container wgrid (max-width:767.98px){.wgrid[data-cols="4"] .wtile[data-size="s"] .wtile-edit:has(.wtile-sizes>button:nth-child(4)){flex-direction:row;align-items:flex-end;justify-content:center}.wgrid[data-cols="4"] .wtile[data-size="s"] .wtile-edit:has(.wtile-sizes>button:nth-child(4)) .wtile-move{flex-direction:column}.wgrid[data-cols="4"] .wtile[data-size="s"] .wtile-sizes:has(>button:nth-child(4)){display:inline-grid;grid-template-columns:repeat(2,auto);border-radius:var(--r-md)}}
+/* A forced column count (the columns prop) wins over the container and viewport breakpoints */
 .wgrid[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wgrid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wgrid[data-cols="1"]{grid-template-columns:minmax(0,1fr)}
@@ -1114,3 +1198,86 @@ a.lrow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 }
 @keyframes cmdk-in{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 @keyframes cmdk-blink{50%{opacity:0}}
+
+/* ---- Date range (1.8): .range-ctl, .range-fields ---------------------------
+   Sets the period a page of charts covers. Composes .seg (as a radiogroup), .fchip, .field,
+   .metaline, .menu, .sheet and .modal; the only new classes are the wrapper and the custom-date
+   row. .range-ctl is one wrapping row: presets, custom dates, Compare, the range line.
+   .range-fields holds the two date fields: inline on a desktop, inside a .sheet under 560px.
+   The compact form is a plain .menu with data-range, so it adds no class. */
+.range-ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s-3)}
+.range-ctl>.metaline{align-self:center}
+.range-fields{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+.range-fields[hidden]{display:none}
+.range-fields .field{flex:1 1 10rem;min-width:0}
+.range-ctl>.range-fields{flex:0 1 22rem}
+.range-fields .field input{width:100%}
+@media (max-width:559.98px){
+  .range-ctl>.range-fields{display:none}
+  .range-ctl>.seg{display:flex;width:100%}
+  .range-ctl>.seg button{flex:1;padding-inline:var(--s-2);white-space:nowrap}
+}
+@media (pointer:coarse){.range-ctl>.seg button{min-height:44px}}
+/* the rest of the part's targets, 44px for a finger */
+@media (pointer:coarse){.range-ctl>.fchip,.range-fields .field input,.menu[data-range]>.btn,.menu[data-range] .menu-item,dialog.sheet .ft .btn,dialog.modal .ft .btn{min-height:44px}}
+.range-ctl>.seg button:disabled,.range-ctl>.fchip:disabled{opacity:.45;cursor:not-allowed}
+/* the menu's one-of-a-set presets sit in a group, laid out as the list lays out its items */
+.menu[data-range] .menu-list>[role="group"]{display:grid;gap:2px}
+/* the trigger's label stays on one line and its icons keep their size; the dates beside it may wrap */
+.menu[data-range]>.btn [data-lbl]{white-space:nowrap}
+.menu[data-range]>.btn>svg{flex:none}
+/* every filter chip: a button takes the system face unless told; the chip reads in the face around it */
+.fchip{font-family:inherit}
+
+/* .seg as a radiogroup: same pressed look as the tablist form */
+.seg button[aria-checked="true"]{background:var(--surface);color:var(--text-1);font-weight:600;box-shadow:var(--e-1)}
+
+/* ---- Overlays on a native <dialog> (focus trap, Esc, inert page) ----------- */
+dialog.sheet,dialog.modal{padding:0;color:var(--text-1);max-width:none;max-height:none}
+dialog.sheet{margin:auto auto var(--s-2)}
+/* a host reset (*{margin:0}) takes the browser's centring off an open dialog; put it back */
+dialog.modal{margin:auto}
+dialog.sheet::backdrop,dialog.modal::backdrop{background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.modal .bd{position:relative}
+.modal .bd>.btn.icon{position:absolute;top:var(--s-3);right:var(--s-3);width:44px;height:44px}
+.modal .bd:has(>.btn.icon) h4{padding-right:var(--s-7)}
+dialog.modal{width:min(calc(100% - var(--s-5)),420px)}
+
+/* ---- Step funnel (1.8): .funnel, .funnel-head, .funnel-share, .funnel-drop ----
+   Ported from the approved prototype (1.A step rows). An ordered step list; each li is an .hbar on a
+   fixed-column grid so every track shares one width. .funnel-head is the panel's column labels row
+   (hidden from AT), .funnel-share the share of the first step (panel form, [data-share]), .funnel-drop
+   the drop from the step before; [data-biggest] carries the neutral "Biggest drop" chip. A suppressed
+   step is .hbar[data-suppressed]: the withheld stub above. The tile rules reach only a funnel directly in a
+   tile body (the prototype wrote .wtile .funnel), so a panel that sits inside a tile keeps its tracks. */
+.funnel{container-type:inline-size;list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.funnel>li{display:grid;grid-template-columns:minmax(0,9rem) minmax(2.5rem,1fr) 3.5rem 9.5rem;grid-template-areas:"label track count drop";align-items:center;column-gap:var(--s-3);min-height:24px}
+.funnel[data-share]>li{grid-template-columns:minmax(0,10rem) minmax(3rem,1fr) 3.5rem 4.5rem 9.5rem;grid-template-areas:"label track count share drop"}
+.funnel .hlabel{grid-area:label;width:auto}
+.funnel .htrack{grid-area:track}
+.funnel .hcount{grid-area:count;width:auto}
+.funnel-head{font-size:12px;font-weight:600;color:var(--text-2);white-space:nowrap}
+.funnel-head>:nth-child(n+3){text-align:right}
+.funnel-share{grid-area:share;text-align:right;font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.funnel-drop{grid-area:drop;display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s-2);font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.funnel-drop[data-biggest]{color:var(--text-1);font-weight:600}
+.funnel-drop .badge{font-weight:600}
+/* Narrow container: the track takes its own line so tracks stay one width.
+   The panel form (five columns) narrows at 34rem, the tile form (four) at 26rem. */
+@container (max-width:34rem){
+  .funnel[data-share]>li{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"label share drop count" "track track track track";row-gap:var(--s-1)}
+  .funnel[data-share]>.funnel-head{display:none}
+}
+@container (max-width:26rem){
+  .funnel>li,.funnel[data-share]>li{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"label drop count" "track track track";row-gap:var(--s-1)}
+  .funnel-share,.funnel-head{display:none}
+  /* a phone tile holds one 180px row: numbers and drops only, the track drops out */
+  .wtile-body>.funnel>li{grid-template-areas:"label drop count";row-gap:0}
+  .wtile-body>.funnel .htrack{display:none}
+}
+.wtile-body>.funnel{gap:var(--s-1)}
+.wtile-body>.funnel>li{min-height:20px}
+/* A large tile has two rows of height: its steps spread evenly down it (a short funnel does not split to
+   the top and bottom edges), and where it is wide enough to keep its tracks each row is 32px at least. */
+.wtile[data-size="l"]>.wtile-body>.funnel{flex:1;align-content:space-evenly}
+@container (min-width:26rem){.wtile[data-size="l"]>.wtile-body>.funnel>li{min-height:32px}}

@@ -1,8 +1,10 @@
+'use client';
 import * as React from 'react';
 import { buildSections, firstSelectable, isAsyncIterable, moveSelection, resultCount } from './command-state';
 import type { BarOption } from './command-state';
 import { isSearchShortcut, shortcutLabel, withDefaults } from './console-state';
 import { cx } from './cx';
+import { COMMAND_BAR_LABELS } from './command-state';
 
 export interface Command {
   /** Group heading; groups show in the order they first appear. */
@@ -47,26 +49,9 @@ export interface CommandBarProps {
   className?: string;
 }
 
-export const COMMAND_BAR_LABELS = {
-  dialog: 'Command bar',
-  input: 'Search, run, or ask',
-  placeholder: 'Search, run, or ask',
-  results: 'Commands',
-  count: (n: number) => (n === 1 ? '1 result' : `${n} results`),
-  ask: (q: string) => `Ask “${q}”`,
-  askMode: 'Ask',
-  noResults: 'No results',
-  answer: 'Answer',
-  thinking: 'Thinking',
-  askFailed: 'The answer did not load.',
-  retry: 'Retry',
-  pin: 'Pin to Home',
-  again: 'Ask another',
-  move: 'move',
-  run: 'run',
-  askKey: 'ask',
-  close: 'close',
-  closeButton: 'Close',
+export {
+  /** @deprecated Import from './command-state'. Read from this client file, a server component gets a client reference, not the values. */
+  COMMAND_BAR_LABELS,
 };
 export type CommandBarLabels = typeof COMMAND_BAR_LABELS;
 
@@ -156,7 +141,7 @@ export function CommandBar({
   const result = React.useMemo(() => buildSections(commands, query, { canAsk: Boolean(onAsk), forced }), [commands, query, onAsk, forced]);
   const { options } = result;
   const key = `${forced ? 1 : 0}:${query}`;
-  const sel = selState.key === key && selState.i >= 0 && selState.i < options.length && !options[selState.i].disabled
+  const sel = selState.key === key && selState.i >= 0 && selState.i < options.length && !options[selState.i]?.disabled
     ? selState.i
     : firstSelectable(options);
   const select = (i: number) => setSelState({ key, i });
@@ -284,9 +269,9 @@ export function CommandBar({
       return;
     }
     const list = [...(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-    if (!list.length) { e.preventDefault(); return; }
     const first = list[0];
     const last = list[list.length - 1];
+    if (!first || !last) { e.preventDefault(); return; }
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };

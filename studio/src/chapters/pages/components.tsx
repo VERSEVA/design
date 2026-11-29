@@ -4,17 +4,144 @@
 // bulk, accordion nav): scoped to the chapter root, listeners on the abort signal, and
 // every change it makes to the DOM undone on cleanup. Code panels are the tiles' own.
 import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DateRange, type DateRangeProps, type DateRangeValue } from '../../../../react/date-range';
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
 import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
 import './components.css';
 /* The sections with a specimen, in page order: sample i of components.code.json (built by
    studio/scripts/chapter-code.mjs from the frozen page) is the sample of SAMPLED[i]. The samples
    load on first intent, so they stay out of the main chunk. */
-export const SAMPLED = ['spacing', 'button', 'field', 'switch', 'permission-picking', 'sel-two-line', 'card', 'glass', 'badge', 'toast', 'modal', 'erase', 'table', 'table-pin', 'bulk', 'stat', 'chart', 'seg', 'fchip', 'search', 'rows', 'kv', 'tline', 'skeleton', 'select', 'tabs', 'menu', 'rowmenu', 'tooltip', 'crumbsdoc', 'pagerdoc', 'progressdoc', 'calloutdoc', 'emptydoc', 'accdoc', 'topnav', 'sidenav', 'sheet', 'navshell', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states'];
+export const SAMPLED = ['spacing', 'button', 'field', 'secret', 'switch', 'permission-picking', 'sel-two-line', 'card', 'glass', 'badge', 'toast', 'modal', 'erase', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'seg', 'fchip', 'search', 'rows', 'kv', 'tline', 'skeleton', 'select', 'tabs', 'menu', 'rowmenu', 'range', 'range-menu', 'tooltip', 'crumbsdoc', 'pagerdoc', 'progressdoc', 'calloutdoc', 'emptydoc', 'accdoc', 'topnav', 'sidenav', 'sheet', 'navshell', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states'];
 let samples: Promise<string[]> | undefined;
 const sample = (id: string) => () => (samples ??= import('./components.code.json').then((m) => m.default, (e) => { samples = undefined; throw e; })).then((c) => c[SAMPLED.indexOf(id)]);
 
 export const INSTALL = "<link rel=\"stylesheet\" href=\"node_modules/@verseva/design/tokens.css\">\n<link rel=\"stylesheet\" href=\"node_modules/@verseva/design/components.css\">\n\n<!-- consumer surfaces boot light (law 9): -->\n<html data-theme=\"light\">\n\n<!-- enforce before you ship: -->\nnpx verseva-gate --tokens node_modules/@verseva/design/tokens.css src\n\n<!-- React, source-distribution (the shadcn model): components land in\n     YOUR project as source you own -->\nnpx verseva init\nnpx verseva add button field toast console-nav\nnpx verseva block add quote-tool";
+
+/* The secret field's six states, as the React part (react/secret-field.tsx) renders them. */
+const SECRET_STATES = [
+  { name: 'Unset', id: 'sk-unset' },
+  { name: 'Typing', id: 'sk-typing', filled: true },
+  { name: 'Saving', id: 'sk-saving', filled: true, busy: true },
+  { name: 'Set', id: 'sk-set', stored: true, view: true },
+  { name: 'Replacing', id: 'sk-replacing', stored: true },
+  { name: 'Error', id: 'sk-error', stored: true, filled: true, error: true },
+] as const satisfies ReadonlyArray<{ name: string; id: string; stored?: boolean; view?: boolean; filled?: boolean; busy?: boolean; error?: boolean }>;
+const SECRET_DEMO = 'demo-value-for-specimen-only';
+
+function SecretSpecimen({ name, id, stored = false, view = false, filled = false, busy = false, error = false }: { name: string; id: string; stored?: boolean; view?: boolean; filled?: boolean; busy?: boolean; error?: boolean }) {
+  return (
+    <div className="secret-state">
+      <span className="grouplabel">{name}</span>
+      <div className="specimen" inert>
+        <div className={error ? 'field error' : 'field'}>
+          <div className="chiprow">
+            <label htmlFor={view ? undefined : id} id={`${id}-l`}>Access token</label>
+            {stored && (
+              <span className="badge ok">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                Set
+              </span>
+            )}
+          </div>
+          {!view && <input id={id} type="password" autoComplete="off" autoCapitalize="off" spellCheck="false" data-1p-ignore="" data-lpignore="true" data-bwignore="" data-form-type="other" disabled={busy} aria-invalid={error || undefined} aria-describedby={error ? `${id}-e` : undefined} />}
+          {error && <p className="help" id={`${id}-e`} role="alert">The provider rejected this token. Paste a new one.</p>}
+          {view ? (
+            <div className="chiprow">
+              <button type="button" className="btn btn-secondary sm" aria-describedby={`${id}-l`}>Replace token</button>
+            </div>
+          ) : (
+            <div className="chiprow">
+              {(stored || busy) && <button type="button" className="btn btn-ghost sm" aria-describedby={`${id}-l`}>Cancel</button>}
+              {busy
+                ? <button type="button" className="btn btn-primary sm" aria-busy="true" aria-describedby={`${id}-l`}><span className="spinner" aria-hidden="true" /><span className="sr-only">Saving</span></button>
+                : <button type="button" className="btn btn-primary sm" disabled={!filled} aria-describedby={`${id}-l`}>Save token</button>}
+            </div>
+          )}
+          <span className="sr-only" role="status" aria-live="polite">{busy ? 'Saving' : null}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* The bounded specimen's rows: one list, cut to each state's length (0, 3, the cap, the cap plus 40), and whole in the table. */
+const QUOTE_CLIENTS = ['Northline Foods', 'Harbor Botanics', 'Cedar Mills', 'Alder Freight', 'Juniper Labs'];
+const QUOTES = Array.from({ length: 45 }, (_, i) => ({ id: `Q-${2081 - i}`, client: QUOTE_CLIENTS[i % 5], amount: (48220 - i * 917).toLocaleString('en-US', { minimumFractionDigits: 2 }) }));
+const BOUNDED_CAP = 5;
+
+function BoundedSpecimen({ id, name, rows }: { id: string; name: string; rows: number }) {
+  return (
+    <section className="bounded" aria-labelledby={id}>
+      <h3 className="bounded-name" id={id}>{name}</h3>
+      <div className="lrows bounded-rows">
+        {QUOTES.slice(0, rows).map((q) => (
+          <div className="lrow" key={q.id}>
+            <span className="tx">
+              <b>{q.id}</b>
+              <span className="metaline">{q.client}</span>
+            </span>
+            <span className="val">{q.amount}</span>
+          </div>
+        ))}
+      </div>
+      <div className="bounded-foot">
+        <p className="bounded-more" role="status">{rows > BOUNDED_CAP ? `+${rows - BOUNDED_CAP} more` : null}</p>
+        {rows >= BOUNDED_CAP && <button className="btn btn-secondary sm bounded-all" type="button" aria-label={`Show all ${name}`}>Show all</button>}
+      </div>
+    </section>
+  );
+}
+
+/* Date range specimens: fixed dates (the week of 23 Nov 2026) and whole weeks, Monday to Sunday.
+   Each specimen is controlled here and writes its value and its onChange count to data-value and
+   data-emits, which test/served/date-range.test.mjs reads. */
+const RANGE_PRESETS = [
+  { value: '7', label: 'This week', from: '2026-11-23', to: '2026-11-29' },
+  { value: '28', label: '4 weeks', from: '2026-11-02', to: '2026-11-29' },
+  { value: '91', label: '13 weeks', from: '2026-08-31', to: '2026-11-29' },
+];
+const RANGE_WEEK: DateRangeValue = { range: '7', from: '2026-11-23', to: '2026-11-29', compare: false };
+const DAY_MS = 864e5;
+const snapWeek = (date: string, edge: 'from' | 'to') => {
+  const t = Date.parse(`${date}T00:00:00Z`);
+  const monday = t - ((new Date(t).getUTCDay() + 6) % 7) * DAY_MS;
+  return new Date(edge === 'from' ? monday : monday + 6 * DAY_MS).toISOString().slice(0, 10);
+};
+/* What the menu trigger calls a custom range, as the prototype did: whole weeks. */
+const rangeWeeks = (from: string, to: string) => {
+  const n = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`) + DAY_MS) / (7 * DAY_MS));
+  return `${n} ${n === 1 ? 'week' : 'weeks'}`;
+};
+
+/* One state of the part: its name over a live specimen. `typed` types a date into the To field and
+   leaves it once the page has settled, so the invalid state is the real one: a valid value, and a
+   field holding a date the part will not emit. */
+function RangeSpecimen({ name, typed, start = RANGE_WEEK, presets = RANGE_PRESETS, ...props }: { name: string; typed?: string; start?: DateRangeValue; presets?: DateRangeProps['presets'] } & Omit<DateRangeProps, 'value' | 'onChange' | 'presets'>) {
+  const [value, setValue] = useState(start);
+  const [emits, setEmits] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!typed) return;
+    let next = 0;
+    const first = requestAnimationFrame(() => {
+      const input = box.current?.querySelector<HTMLInputElement>('input[data-k="to"]');
+      if (!input) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, typed);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      next = requestAnimationFrame(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
+    });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(next); };
+  }, [typed]);
+  return (
+    <div className="range-state">
+      <span className="range-state-name">{name}</span>
+      <div className="specimen" ref={box} data-value={JSON.stringify(value)} data-emits={emits}>
+        <DateRange {...props} presets={presets} value={value} onChange={(v) => { setValue(v); setEmits((n) => n + 1); }} snap={snapWeek} min="2025-10-27" max="2026-11-29" />
+      </div>
+    </div>
+  );
+}
 
 /* One header icon per category. */
 const ICON = {
@@ -59,6 +186,8 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
     });
   });
   root.querySelectorAll('.menu').forEach((menu) => {
+    /* the date range part runs its own menu */
+    if (menu.hasAttribute('data-range')) return;
     const trigger = menu.querySelector<HTMLElement>('[aria-haspopup]')!;
     const list = menu.querySelector<HTMLElement>('.menu-list')!;
     on(trigger, 'click', () => {
@@ -91,6 +220,15 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
   root.querySelectorAll<HTMLInputElement>('.modal.erase input[data-phrase]').forEach((input) => {
     const go = input.closest('.modal')!.querySelector<HTMLButtonElement>('.btn-destructive')!;
     on(input, 'input', () => { go.disabled = input.value.trim() !== input.dataset.phrase; });
+  });
+
+  /* The secret specimens show a typed value without one written into the markup, and the
+     busy Save keeps the width of its label. The snapshot above puts both back. */
+  root.querySelectorAll<HTMLInputElement>('#sk-typing, #sk-saving, #sk-error').forEach((input) => { input.value = SECRET_DEMO; });
+  root.querySelectorAll('#secret').forEach((sec) => {
+    const from = sec.querySelector<HTMLElement>('#sk-typing ~ .chiprow .btn-primary');
+    const busy = sec.querySelector<HTMLElement>('#sk-saving ~ .chiprow .btn-primary');
+    if (from && busy && from.offsetWidth) busy.style.width = `${from.offsetWidth}px`;
   });
 
   root.querySelectorAll<HTMLElement>('.bulk-demo').forEach((panel) => {
@@ -206,6 +344,11 @@ export function Page() {
                   <div className="help">Enter a work email first.</div>
                 </div>
               </div>
+            </div>
+          </SpecimenTile>
+          <SpecimenTile id="secret" name="Secret field" icon={ICON.control} size="xl" meta="6 states" code={sample('secret')}>
+            <div className="demo">
+              {SECRET_STATES.map((s) => <SecretSpecimen key={s.id} {...s} />)}
             </div>
           </SpecimenTile>
           <SpecimenTile id="switch" name="Checkbox + switch" icon={ICON.control} size="m" meta="2 variants" code={sample('switch')}>
@@ -616,6 +759,47 @@ export function Page() {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            </div>
+          </SpecimenTile>
+          <SpecimenTile id="bounded" name="Bounded section" icon={ICON.data} size="xl" meta="4 states" code={sample('bounded')}>
+            <div className="demo">
+              <div className="specimen">
+                <section className="bounded" aria-labelledby="bd-drafts">
+                  <h3 className="bounded-name" id="bd-drafts">Drafts</h3>
+                  <div className="empty">
+                    <b>No drafts yet</b>
+                    <button className="btn btn-secondary sm" type="button">New quote</button>
+                  </div>
+                </section>
+                <BoundedSpecimen id="bd-pending" name="Pending" rows={3} />
+                <BoundedSpecimen id="bd-verified" name="Verified" rows={BOUNDED_CAP} />
+                <BoundedSpecimen id="bd-quotes" name="Quotes" rows={BOUNDED_CAP + 40} />
+                <section className="bounded" aria-labelledby="bd-invoices">
+                  <h3 className="bounded-name" id="bd-invoices">Invoices</h3>
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Quote</th>
+                        <th>Client</th>
+                        <th className="num">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bounded-rows">
+                      {QUOTES.map((q) => (
+                        <tr key={q.id}>
+                          <td>{q.id}</td>
+                          <td>{q.client}</td>
+                          <td className="num">{q.amount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="bounded-foot">
+                    <p className="bounded-more" role="status">{`+${QUOTES.length - BOUNDED_CAP} more`}</p>
+                    <button className="btn btn-secondary sm bounded-all" type="button" aria-label="Show all Invoices">Show all</button>
+                  </div>
+                </section>
               </div>
             </div>
           </SpecimenTile>
@@ -1073,6 +1257,24 @@ export function Page() {
                   </div>
                 </div>
               </div>
+            </div>
+          </SpecimenTile>
+          <SpecimenTile id="range" name="Date range" icon={ICON.control} size="xl" meta="5 states" code={sample('range')}>
+            <div className="demo range-demo">
+              <RangeSpecimen name="Default" id="rg-a" custom compare zone="UTC" />
+              <RangeSpecimen name="Two presets" id="rg-b" presets={RANGE_PRESETS.slice(0, 2)} zone="UTC" />
+              <RangeSpecimen name="Custom, compare on" id="rg-c" custom compare zone="UTC" start={{ range: 'custom', from: '2026-10-05', to: '2026-11-01', compare: true }} />
+              <RangeSpecimen name="Invalid range" id="rg-d" custom compare zone="UTC" start={{ range: 'custom', from: '2026-11-02', to: '2026-11-15', compare: false }} typed="2026-10-25" />
+              <RangeSpecimen name="Disabled" id="rg-e" custom compare zone="UTC" disabled start={{ range: '28', from: '2026-11-02', to: '2026-11-29', compare: false }} />
+            </div>
+          </SpecimenTile>
+          <SpecimenTile id="range-menu" name="Range menu" icon={ICON.control} size="xl" meta="5 states" code={sample('range-menu')}>
+            <div className="demo range-demo">
+              <RangeSpecimen name="Default" id="rm-a" variant="menu" custom compare />
+              <RangeSpecimen name="Two presets" id="rm-b" variant="menu" presets={RANGE_PRESETS.slice(0, 2)} />
+              <RangeSpecimen name="Custom range" id="rm-c" variant="menu" custom compare formatCustom={rangeWeeks} start={{ range: 'custom', from: '2026-10-05', to: '2026-11-01', compare: false }} />
+              <RangeSpecimen name="Compare on" id="rm-d" variant="menu" custom compare start={{ ...RANGE_WEEK, compare: true }} />
+              <RangeSpecimen name="Disabled" id="rm-e" variant="menu" custom compare disabled />
             </div>
           </SpecimenTile>
           <SpecimenTile id="tooltip" name="Tooltip" icon={ICON.control} size="s" code={sample('tooltip')}>

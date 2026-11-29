@@ -10,7 +10,15 @@
 [data-chapter="data-viz"] .vcard .src { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-3); letter-spacing: .04em; }
 [data-chapter="data-viz"] .bignum { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 26px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.1; }
 [data-chapter="data-viz"] .bignum small { font-size: 12px; color: var(--text-3); font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
-[data-chapter="data-viz"] .goal { position: relative; }
+[data-chapter="data-viz"] .goal { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--s-2); }
+/* The goal sits on the plot the fills are a share of (issue 214): the bars box less a label row and its gap
+   at the head and the foot, read in the labels' own face and size, and the box's 1px baseline. */
+[data-chapter="data-viz"] .goal .goalplot { position: absolute; inset-inline: 0; top: calc(1lh + var(--s-1)); bottom: calc(1lh + var(--s-1) + 1px); font-family: var(--font-mono); font-size: 10px; }
+/* The tag has its own column beside the plot, on the same plot box, so no bar runs under it; the line crosses
+   the gap to it. */
+[data-chapter="data-viz"] .goal .goaltag { grid-column: 2; grid-row: 1; padding-block: calc(1lh + var(--s-1)) calc(1lh + var(--s-1) + 1px); font-family: var(--font-mono); font-size: 10px; }
+[data-chapter="data-viz"] .goal .goaltag .reftag { position: relative; right: auto; display: block; }
+[data-chapter="data-viz"] .goal .bars { grid-column: 1; grid-row: 1; }
 [data-chapter="data-viz"] .goal .goalline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text-3); opacity: .7; }
 [data-chapter="data-viz"] .stackcol { display: flex; flex-direction: column-reverse; width: 34px; height: 120px; gap: 2px; }
 [data-chapter="data-viz"] .stackrow { display: flex; gap: var(--s-4); align-items: flex-end; }
@@ -39,3 +47,18 @@
 [data-chapter="data-viz"] .wtile:not([data-focus]) .srcdot i.mom { background: var(--text-1); }
 [data-chapter="data-viz"] .wtile:not([data-focus]) .vizlegend i[data-l="0"] { background: var(--data-0); }
 [data-chapter="data-viz"] .wtile:not([data-focus]) .vizlegend i.s3 { background: var(--text-2); }
+/* Gaps: the plot LineChart writes scales with its width; the specimen holds it to its drawn height,
+   and gives the sparkline the block its fixed height needs. */
+[data-chapter="data-viz"] #gaps .vizplot svg { height: 130px; }
+[data-chapter="data-viz"] #gaps .spark { display: block; max-width: 220px; }
+/* Step funnel: the five panel states, two across where 30rem fits, then the widget tiles at M and L in a two-column grid, each tile the
+   specimen's full width; one column on a phone, where L shows its M view (components.css). */
+[data-chapter="data-viz"] #funnel .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="data-viz"] #funnel .fpanels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: var(--s-5); align-items: start; }
+[data-chapter="data-viz"] #funnel .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 559.98px) { [data-chapter="data-viz"] #funnel .wgrid { grid-template-columns: minmax(0, 1fr); } }
+/* The panels sit under the tile's h2, so their heading is an h3, set as the package sets a panel's h4. */
+[data-chapter="data-viz"] #funnel .glass > .hd h3 { margin: 0; font-size: .875rem; font-weight: 600; }
+[data-chapter="data-viz"] #fold .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s-5); align-items: start; }
+[data-chapter="data-viz"] #fold .takeaway { grid-column: 1 / -1; }
+[data-chapter="data-viz"] #fold .vizplot svg { height: 110px; }

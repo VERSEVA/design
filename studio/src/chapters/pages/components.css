@@ -10,7 +10,17 @@
 [data-chapter="components"] .bulk-demo td { white-space: nowrap; }
 [data-chapter="components"] #glass .specimen, [data-chapter="components"] #kv .specimen { flex: 1 1 280px; }
 [data-chapter="components"] #erase .specimen { flex: 0 1 420px; }
+[data-chapter="components"] #secret .demo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s-5); align-items: start; }
+[data-chapter="components"] #secret .secret-state { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+[data-chapter="components"] #secret .secret-state > .grouplabel { margin: 0; }
+[data-chapter="components"] #secret .specimen { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-5); min-width: 0; }
 [data-chapter="components"] #shell .specimen, [data-chapter="components"] #shell-rail .specimen, [data-chapter="components"] #topbar .specimen, [data-chapter="components"] #notifications .specimen, [data-chapter="components"] #whatsnew .specimen { flex: 1 1 100%; min-width: 0; }
 [data-chapter="components"] #panel-states .specimen { flex: 1 1 380px; min-width: 0; }
 [data-chapter="components"] #drawer-states .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="components"] #bounded .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--s-5); align-items: start; }
+[data-chapter="components"] #bounded .specimen > .bounded:last-child { grid-column: 1 / -1; }
+[data-chapter="components"] .range-demo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--s-5); }
+[data-chapter="components"] .range-state { display: grid; gap: var(--s-2); min-width: 0; }
+[data-chapter="components"] .range-state-name { font-size: .75rem; font-weight: 600; color: var(--text-2); }
+[data-chapter="components"] .range-demo .specimen { min-width: 0; }
 @media (max-width: 600px) { [data-chapter="components"] .bulk-demo .client { display: none;} [data-chapter="components"] .bulk-demo .table th, [data-chapter="components"] .bulk-demo .table td { padding-inline: var(--s-3);} }

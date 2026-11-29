@@ -52,6 +52,60 @@ the recorded failure mode (a dozen live-looking dead buttons).
 Label above (placeholder is never the label), 40/48px heights, `--r-sm`, error replaces help with
 `aria-invalid` + `aria-describedby` wired. Inline validation on blur; error copy says how to fix.
 
+### Secret field: `SecretField` (write-only)
+
+A field for keys and tokens. The value is written and never read back: once it is saved, no
+screen shows it again, to anyone. It composes `.field`, `.badge`, `.btn`, `.chiprow` and
+`.spinner`; it adds no CSS.
+
+- **The part never receives the stored value, and never re-reads it.** Props: `label`,
+  `isSet`, `onSave(value, signal)` returning a promise, `labels`, and optionally `name`, `id`,
+  `className`. No prop carries a value in: there is no `value` and no `defaultValue`.
+- **After a save the value is gone.** The typed value lives in the input element alone, never
+  in state, a ref, an attribute, storage, a message or a log. When `onSave` resolves the input
+  is cleared and unmounted. On Cancel it is cleared too.
+- **States:** unset (an empty input and Save, disabled until something is typed), typing,
+  saving (the input is disabled; Save holds `aria-busy`, a `.spinner` in place of its label and
+  its width; Cancel is there and works), set (the `.badge.ok` with its check, reading "Set",
+  beside the label, and a secondary Replace), replacing (an empty input in the same spot, with
+  Cancel then Save; Cancel returns to set), error (`.field.error`, the message under the input,
+  the typed value kept so the user can retry).
+- **A save that never settles does not trap the value on screen.** Cancel works while saving,
+  and Escape does the same: it clears the input, aborts the `AbortSignal` passed to `onSave`,
+  and whatever the save returns later is ignored. Unmounting mid-save aborts it too. A second
+  Save cannot start while one runs.
+- **Cancel hides the save; only the host can stop it.** A host that ignores the signal may still
+  store the value after Cancel, so the field can show unset while the host has stored it, until
+  the host flips `isSet`. Hosts pass the signal to `fetch` or check it before writing.
+- **A Server Action cannot take the signal.** An `AbortSignal` cannot cross into a Server Action, so the consumer wraps `onSave` in a client function that calls the action and handles the signal itself.
+- **Input:** `type="password"`, `autocomplete="off"`, `autocapitalize="off"`,
+  `spellcheck="false"`, no placeholder, no `<form>`. Browsers ignore `autocomplete="off"` on a
+  password input, so it also carries `data-1p-ignore`, `data-lpignore="true"`, `data-bwignore`
+  and `data-form-type="other"`, which ask the password managers directly. Not `new-password`:
+  that invites a generated password. It carries a `name` only when the host passes one.
+- **A host that passes `name` and wraps the field in its own form sends the value when that
+  form submits,** including while the user is still typing. Never wrap it in a GET form: the
+  value would land in the URL, the history and the server log.
+- **Focus never drops to the page.** Replace puts it in the input. Save moves it to the Save
+  button before the input is disabled. A landed save and Cancel put it on Replace. A failed
+  save puts it back in the input. Enter saves; Escape cancels a replace or a running save. When the host changes
+  `isSet` under the user, focus follows the control that replaced the one it was on, and text
+  being typed is kept.
+- **Announced:** the error is `role="alert"` and wired with `aria-invalid` and
+  `aria-describedby`; a polite `role="status"` line says "Saving" while the save runs and
+  "Saved" when it lands.
+- **Two fields on one page stay apart.** Save, Cancel and Replace are `aria-describedby` the
+  field label. `labels.noun` puts the thing in the visible text: "Save token", "Replace token".
+- **`labels.error` is static text.** The part never renders a rejection reason, since a host
+  error can carry the value, and the host must not build this label from the typed value or
+  from a server message that echoes it. The part drops a label that contains the whole typed
+  value and shows the built-in line; a partial echo it cannot catch.
+- **One primary: Save.** Replace is secondary, Cancel is ghost.
+- **Labels:** the built-in words are `SECRET_FIELD_LABELS` in `react/labels.ts`, the pure
+  module server code can read. `npx verseva add secret-field`.
+- **Host duties the part cannot do:** send the value over TLS, store it encrypted, return only
+  whether it is set, and keep it out of logs and analytics.
+
 ## Selection controls: `.sel`, `.switch`
 
 20px control, 44px hit area, `--accent` selected. Checkbox = many-of, radio = one-of (2–5),
@@ -99,6 +153,56 @@ nothing. Pinning is decided per list when the list is built; a list that turns l
   `--sticky-bottom` is a floating bottom bar's height), and the header pins to the box's top.
   Use `.pin.box` for any list that can outgrow its column on a desktop.
 
+## Bounded section: `.bounded` (every list, feed and table in a section)
+
+**A section never grows with its data** (owner ruling 2026-11-12). A list, feed or table that
+sits in a section of a page shows at most its cap of rows, a count of the rest, and a Show all
+action that opens the scoped view (the full list on its own page, drawer or sheet, where `.pin`
+applies). The section is the same height at 5 rows and at 5,000. The scoped view itself is not
+bounded: it is the place the rows live.
+
+- **Default cap: 5.** Override per instance with `data-cap="1"` to `data-cap="12"` on the
+  wrapper. Any other value falls back to 5, so no value leaves a section unbounded.
+- **Why 1 to 12:** `:nth-child` cannot read a variable, so every cap is a written rule and the
+  range has to end somewhere. Twelve rows is already a full screen of a phone; a section that
+  wants more is the scoped view, not a section.
+- **Mechanism:** `.bounded` on the section; `.bounded-rows` on the element whose children are
+  the rows (`.lrows`, a `tbody`, an `ol`). The CSS drops every row past the cap, whatever the
+  host sends, so a host that forgets to slice still holds its height. Send only the first page
+  anyway: dropped rows are still downloaded. Inside `.bounded-rows`, `.lrow` and table rows are
+  divided on their top edge, so the last row on screen ends the same at the cap and past it,
+  also inside `.glass`. A bounded table outside a glass panel closes with a `--hairline` line
+  above the foot; inside one, whichever of the two wraps the other, the glass edge is the line.
+- **Foot:** `.bounded-foot` holds the count and the action together on the trailing edge,
+  `--s-3` apart, so the count reads with its own action.
+  - **Count:** `.bounded-more`, reading "+N more", with `role="status"`. The element is always
+    there when the section has rows, and holds text only when there are more rows than the cap,
+    so the step from 5 rows to 6 is announced. Quiet body text on `--text-2`: never mono, never
+    uppercase, never the accent. With CSS alone nothing computes N: the host writes it.
+  - **Action:** `.bounded-all` on a neutral `.btn.btn-secondary.sm` reading "Show all", a link
+    or a button the host wires; a section with nowhere to send it renders none. Its accessible
+    name includes the section name (`aria-label="Show all Quotes"`). 44px tall on a coarse
+    pointer. The accent is not spent here.
+  - **When it shows:** at the cap and above, so the height at the cap equals the height past
+    it. Below the cap nothing is hidden and the action is dropped (the CSS drops it too).
+    `data-all="always"` on the wrapper keeps it below the cap, for a scoped view that adds
+    filters or sorting. The CSS never drops it while the count has text: a first page shorter
+    than the cap with more rows behind it (3 shown of 10) reads "+7 more" and keeps its action.
+  - **Without `:has`:** the rows are still capped and the height still holds; the only
+    difference is that Show all also shows below the cap.
+- **Name:** `.bounded-name` on the section's heading, in the display face at the body step, so
+  it leads its rows; the section is `aria-labelledby` it.
+- **States:** empty = the states trio's empty block in place of the rows (at `--r-md`, the
+  rows' radius), no foot; fewer than the cap = the rows and an empty count; exactly the cap =
+  the rows, an empty count and the action; more than the cap = the cap, the count and the
+  action. Loading = `.skel` rows, at most the cap.
+- **Motion:** none. Rows do not animate in or out of a bounded section.
+- **React:** `BoundedSection` (`npx verseva add bounded-section`) slices to the cap, counts from
+  `total` when the host holds only the first page ("+N" is `total` minus the rows on screen), takes `href` or `onShowAll` (one is
+  required), `showAllBelowCap` for `data-all="always"`, and `getKey` for stable row keys. A cap
+  outside 1 to 12 falls back to 5 and warns in development. It renders lists; for a table, put
+  the classes on by hand. Charts are bounded by their own contract, not this part.
+
 ## Badge: `.badge` · Toast: `.toast` · Modal: `.modal`
 
 Badge: caption type, tinted fg/bg pairs, always with text. Toast: `--surface-2` + `--e-2`,
@@ -128,6 +232,61 @@ Row ≥44px: leading avatar/icon, primary line body/600, metaline 12px sentence-
 
 Mobile bottom sheet, top corners 26–30, grabber, focus trapped, drag/Escape dismiss, content
 scrolls inside fixed chrome. Desktop: side drawer 360–480px. Navigation never lives in a sheet.
+
+## Date range: `.range-ctl`, `.range-fields` (1.8)
+
+One control sets the period a page of charts covers. It composes existing parts and adds two
+classes: the wrapper and the custom-date row. Presets are the host's (for example This week,
+4 weeks, 13 weeks, each with its own dates); the part ships none.
+
+- **Segmented (default):** `.range-ctl` is one wrapping row holding, in order, the presets on
+  `.seg` as a radiogroup (`role="radiogroup"`, each button `role="radio"` with `aria-checked`,
+  which carries the same pressed look as `aria-selected`), the custom dates (`.range-fields`,
+  two `.field` date inputs, shown for Custom), an optional Compare toggle (`.fchip` with
+  `aria-pressed`, named "Compare with previous period"), and a quiet range line (`.metaline`,
+  `aria-live="polite"`).
+- **Menu (compact, for a page header):** a plain `.menu` with `data-range`. One `.btn.btn-secondary`
+  trigger shows the current preset and its dates; the list holds one `menuitemradio` per preset
+  with its dates in a `.metaline`, then Custom and a `menuitemcheckbox` for Compare only when
+  the host passes them. The presets and Custom sit in one `role="group"`, apart from the Compare
+  on/off item. Custom opens `.range-fields` in a `.modal`, centred.
+- **Phone (under 560px):** the presets share the row at full width, the inline fields are
+  dropped, and Custom opens `.range-fields` in the `.sheet`, from either form, with Cancel and
+  Apply. The sheet and the modal sit on a native `<dialog>` (`dialog.sheet`, `dialog.modal`):
+  focus is trapped, the page is inert, and Escape or a press on the backdrop is Cancel.
+- **Value:** controlled, one plain object, `{ range, from, to, compare }`, dates as
+  `YYYY-MM-DD`. Every change is one `onChange` with the whole value. The part keeps no value
+  and never reads or writes the URL; the host decides where the value lives.
+- **What counts as chosen:** a preset is chosen only when the value carries its name and both
+  its dates. Any other dates read as Custom, whatever name they came under (a link saved last
+  week still says "This week", over last week's dates); with no Custom passed, nothing is
+  chosen and the first preset is the tab stop. The menu trigger then reads the range itself.
+  Two presets with one value: the first is the one chosen.
+- **The range line:** day and month, then the full end date ("23 Nov to 29 Nov 2026"); the start
+  carries its own year when it differs ("29 Dec 2025 to 4 Jan 2026").
+- **Custom dates:** an optional `snap(date, edge)` from the host snaps a date (to a whole week,
+  say) when its field loses focus or on Enter, never while typing. `min` and `max` bound the
+  range; a malformed one is ignored. A date is a real day in a year from 1000 on, so a
+  half-typed year is a missing date. A field shows the host's value except while it holds
+  typed text that is not yet a valid range: a change the host refuses falls back to the value,
+  and a change of the host's range or dates, or the custom fields closing, drops the typed text and its error. The part does no calendar or time zone math; `zone` is a label on the range line.
+- **States:** default; custom open; compare on (chip pressed, "vs previous" on the range line);
+  invalid custom range (`.field.error` on the field that is wrong, `aria-invalid`, the reason in
+  `.help`: a missing date, a start after the end, a date outside `min` and `max`), which emits
+  nothing and keeps the last valid value; disabled (every control `:disabled`, at .45).
+- **Keyboard:** the presets are one tab stop; arrows, Home and End move and choose, wrapping.
+  Under 560px an arrow onto Custom only moves focus, and Enter, Space or a tap opens the sheet.
+  The menu opens on the checked preset (Enter, Space, ArrowDown; ArrowUp opens on the last
+  item); arrows, Home and End move; Escape closes and returns focus to the trigger; choosing
+  closes and returns focus. Closing the sheet or the modal returns focus to what opened it.
+- **Touch:** every target is 44px tall on a coarse pointer.
+- **Accent:** not spent. The checked preset and the pressed chip are neutral (law 3); only
+  Apply in the sheet or modal is primary.
+- **React:** `DateRange` (`npx verseva add date-range`), `variant="segmented" | "menu"`,
+  `presets`, `value`, `onChange`, `custom`, `compare`, `snap`, `min`, `max`, `zone`,
+  `formatRange`, `formatCustom` (what the menu trigger calls a custom range, default "Custom"),
+  `labels`, `disabled`, `id`. The words, the value type and the range check live
+  in the pure `date-range-state` module, so server code can read them.
 
 ## NAVSHELL: `.navshell` (the signature's most particular component)
 
@@ -543,9 +702,135 @@ color-alone).
   series colors.
 - **Marks:** thin; bars gapped ≥2px, rounded at the data end only, ALWAYS from zero; lines 2px;
   grid recessive at `--hairline`; ONE axis.
+- **A bar's length is a share of the plot (1.8):** a `.fill` height is a percentage of the plot,
+  the `.bars` box less one label row and its gap at the foot (the name) and, when the chart prints
+  values, one at the head (the value over the tallest bar). The label rows never squeeze a fill, so
+  42 and 57 draw 42:57. Anything drawn against the scale (a goal line) sits on that plot.
 - **Labels:** text tokens, never series color; selective direct labels; internals ≤10px mono.
 - **Takeaway caption, mandatory:** label the MEANING, not the axis.
 - **Hover:** per-mark tooltips; ≥2 series get a legend.
+- **Withheld data is never zero (1.8.0).** A missing point and a suppressed count are not small
+  numbers, and a chart that draws them as one is a defect.
+  - **Suppressed item (`Bars`, `HBars`: `suppressed: true` with `display`).** A privacy floor. The
+    item keeps its slot and draws the WITHHELD STUB on `[data-suppressed]`, with no fill, and prints
+    `display` (the floor label, for example `<5`), never the value. The value stays out of the scale
+    maximum, the bar length, the `title`, the hover text and every attribute: the same chart renders
+    the same markup whatever the suppressed value is. `format` is never called with it. The kit does
+    not sort; a consumer that sorts must not order suppressed items by their value.
+  - **The stub is one fixed size,** never a bar length: `.vtrack` is `--s-3` tall with the label
+    sitting on it; a suppressed `.htrack` carries a `--s-4` stub at the start of its track. Both are
+    a 135deg hatch of `--text-3` over nothing: the text ladder, since a hairline cannot carry
+    meaning (law 11). Never the accent, a status hue or a sign color; never full height (that reads
+    as the largest value) and never a plain soft block (that reads as a loading skeleton). The
+    `display` is set like the numbers beside it, on their baseline.
+  - **`display` is required with `suppressed: true`** (the item types say so). If it is missing at
+    run time the item prints no label, its `title` carries the withheld word, and development warns.
+  - **`display` without `suppressed: true` is not a privacy floor:** it only replaces the printed
+    value and the `title`; the bar still draws from the real value and counts toward the scale.
+  - **Gap (`LineChart` series, `Sparkline`: `null`).** The line breaks at a null and resumes after
+    it; the area fill breaks with it. No point is drawn there, it is never interpolated across, and
+    it is left out of the scale. A hatched band marks the gap: `.vizgap`, `--s-1` tall, BELOW the zero
+    baseline by 2 plot units or `--s-1`, whichever is larger, and never on it, the stub's own 135deg `--text-3` hatch. It is HTML over the
+    plot (`.vizframe`), not part of the stretched svg, so the hatch keeps its angle; it is
+    `aria-hidden` and carries no value. Its place and width come only from which indices are null:
+    the null indices and half a step either side (the midpoint to the next known point), never
+    under a known value; a gap at an end takes the half step there is. Bands mark an
+    index, not a series: two series share one row, and stretches that touch are one band. A chart with a gap keeps that room under its
+    plot; one without renders as before. Hover on a null index shows no value and no marker for that
+    series, and names it with the withheld word in `--text-2`. The end dot marks the last index, so
+    a series ending in a null has none. A value alone between two gaps is an r=3 dot. A real `0` is
+    a value and draws on the baseline; `NaN` is a gap. A series or a chart that is ALL null is
+    withheld, not empty: one band across the whole plot. A chart that is all null also says the
+    withheld word, centred in the plot in `--text-2`. Only an empty array is the empty state. The dashed
+    `--data-alt` second series is unchanged alongside gaps.
+  - **The withheld word is copy:** `vizLabels={{ withheld }}` on `LineChart`, `Bars` and `HBars`,
+    default `withheld`, lowercase since it follows a name (`react/labels.ts`).
+  - **`Bars` and `HBars` hold no state and no hook:** they render without a client boundary.
+- **Values reach every user, not only a pointer (1.8).** `title` is pointer-only, so `Sparkline`,
+  `LineChart`, `Bars` and `HBars` each render their values as a visually hidden data table
+  (`.sr-only` around a `<table>`): one row per item or x label with a `th scope="row"`, one
+  column per drawn series (`LineChart`'s two; a one-series part has one column headed
+  `vizLabels.value`, default `Value`; `Sparkline` rows are numbered from 1). The optional `label`
+  prop is the table's `<caption>`; without it the caption is `vizLabels.table` (default `Chart
+  data`), and a `LineChart` is named by its series ("A vs B"). `Sparkline` sits in phrasing
+  content, so its table is spans with `role="table"`, `row`, `columnheader`, `rowheader` and
+  `cell`, named by `aria-label`: a `<table>` inside a `<p>` would close the paragraph on parse. A cell holds what the chart prints: the formatted value, a
+  suppressed item's `display` (the withheld word when it has none), the withheld word for a
+  `LineChart` null (the word its hover shows), and an EMPTY cell for a `Sparkline` null or a
+  missing point, never a value. With the table present the plot is `aria-hidden` (the
+  `LineChart` svg drops `role="img"` and its legend and reference tag are hidden, the `.bars` group
+  and each `.hbar` row are hidden) and the
+  `title` attributes stay for pointer users. `table={false}` opts out, for a decorative sparkline
+  in a stat tile that already states the number; the part then renders exactly the markup it
+  did before the table existed. `Ring`, `ActivityStrip` and `Trend` already carry their value as
+  an accessible name or text, and render no table.
+- **A chart is bounded too (1.8): the Other fold and the time window.** The bounded-section rule
+  reaches charts through one optional prop, `cap`, on `Bars`, `HBars` and `LineChart`. Without it
+  every part renders exactly the markup it did before. A whole number from 1 applies, with no upper
+  limit; any other value falls back to 5 (`chartCap` in `react/bounded-state.ts`).
+  - **The Other fold (`Bars`, `HBars`).** With more items than `cap`, the first `cap` items stay, by
+    input position (the kit never sorts), and every item past them folds into ONE Other mark, drawn
+    last, on the alt fill (`--data-alt`: `.htrack i.alt`, and the same var on the `Bars` fill). So a
+    folded chart draws `cap` + 1 marks: `cap` does not count Other, Other is extra (`cap={3}` draws 3 bars and Other, 4 rows). A chart that fits draws as before. Other is an ordinary
+    counted mark: its value is the sum of the folded values, it counts toward the scale, prints
+    as the raw sum on `Bars` (which has no `format`) and through `format` on `HBars`, and has its
+    own row in the hidden table. The folded items' labels and values
+    appear nowhere.
+  - **Other is a privacy floor of its own.** A suppressed item is never read into Other: if any
+    folded item is suppressed, Other is suppressed before anything is summed. Other is also
+    suppressed when its own total is under 5 (`VIZ_FLOOR`), and fails closed: a total that is not
+    a finite number (a `NaN` or infinite folded value) is suppressed too. A suppressed Other is a suppressed item
+    in every way above: the withheld stub, no fill, `display` the floor label `<5`, out of the scale,
+    never passed to `format` on `HBars`, and `<5` in its hidden table cell. The same chart renders the same
+    markup whatever a folded suppressed value is, and whatever a sub-floor total is.
+  - **The time window (`LineChart`).** With more x labels than `cap`, the newest `cap` points stay
+    and the oldest drop, one index range for the labels and every series, so a short series stays
+    aligned. The scale, the hover, the x labels and the hidden table come from the window only. The
+    window shows: a note in `.vizlegend` (beside the series keys, or alone for one series) and the
+    same note after the table caption.
+  - **The words are copy:** `vizLabels={{ other, floor, window }}`, defaults `Other`, `<5` and
+    `Last N` (`react/labels.ts`, with `VIZ_FLOOR`). No fold or window word lives in `viz.tsx`; a
+    test holds it.
+
+## Step funnel: `.funnel` (1.8)
+
+How many reach each step of a flow, the drop between steps, and the biggest drop. React:
+`Funnel` (`npx verseva add funnel`), no state and no hook, so it renders without a client boundary.
+
+- **Steps are bar items:** `{ label, value, display?, suppressed? }`, the `HBars` item shape; a
+  suppressed step needs `display`. `display` on a known step only replaces its printed count, as on
+  a bar; the bar, share and drops still come from `value`. In order, first step first. The kit does
+  not sort.
+- **Rows:** an `ol.funnel`; each step is an `.hbar` row on one fixed-column grid so every track has
+  the same width: label, a bar scaled to the first step, the count (mono, tabular), the share of
+  the first step (`.funnel-share`, panel form only), and the drop from the step before
+  (`.funnel-drop`). The first step has no drop. A rise prints `+N%`; a fall prints `−N%`.
+- **The biggest drop** carries `[data-biggest]` and a word chip, `.badge.neutral` with "Biggest
+  drop" and its icon: neutral, never coloured by sign, never the accent. Only a fall is flagged;
+  no fall, no chip.
+- **A suppressed step is a privacy floor,** as for `HBars`: `.hbar[data-suppressed]` draws the
+  withheld stub with no fill and prints `display`. Its value is never read: not for a bar length,
+  the scale, a share, a drop, the flag, an attribute or a title. Its share is a dash; a drop next to
+  it prints a dash, reads "drop not exact", and is never the biggest. When the first step is
+  suppressed (or zero) the bars scale to the largest known step and every share is a dash. The same
+  steps render the same markup whatever the suppressed value is.
+- **Forms:** the panel form (`share`, `[data-share]`) adds the share column and a `.funnel-head`
+  column-label row, `aria-hidden` (the rows and the table carry their own words). The tile form has
+  neither. In a widget grid: M takes the tile form, L the panel form. Under 34rem of its own width
+  the panel form puts the track on its own line and drops the head; under 26rem every form does
+  and drops the share; under 26rem in a tile (a funnel directly in `.wtile-body`) the track drops out.
+  A large tile spreads its steps evenly down its height, each row 32px at least while it keeps its
+  tracks. **The tile rules apply when `Funnel` is a direct child of `.wtile-body`:** a product that wraps
+  it in another element loses the tile density, the phone track rule and the large-tile spread.
+- **States:** normal, a suppressed step, a single step (a full bar, no drop), empty (`.empty`, or
+  the host's own `empty`, e.g. `.wtile-sub` in a tile), loading (five `.skel` rows of the same
+  grid, `aria-hidden`; the host marks its panel `aria-busy`).
+- **Accessibility:** a visually hidden data table (`.sr-only`) with a caption (`label`), one row
+  per step, Step, Count, share and Drop columns; the visible list is then `aria-hidden`.
+  `table={false}` drops the table and the list is read, named by `label`.
+- **Copy:** `labels` (`react/labels.ts`, `FUNNEL_LABELS`): the column words, the chip, the empty
+  line and the screen reader phrases. The share column defaults to "Of first"; a product names its
+  first step ("Of landing").
 
 ## Widgets: `.wgrid`, `.wtile`, `.wstack`, `.wgal` (1.6.0)
 
@@ -555,11 +840,31 @@ An adaptive home: a grid of tiles, each picking its view from its size. React pa
 
 **Grid and sizes**
 
-| Columns | Viewport | Largest size | Notes |
-|---|---|---|---|
-| 4 | 1100px and up | XL | |
-| 2 | 560 to 1099px | L | XL shows its L view |
-| 1 | under 560px | M | L and XL show their M view |
+| Columns | Viewport | Container mode: wrapper width | Largest size | Notes |
+|---|---|---|---|---|
+| 4 | 1100px and up | 688px and up | XL | |
+| 2 | 560 to 1099px | 560 to 687px | L | XL shows its L view |
+| 1 | under 560px | under 560px | M | L and XL show their M view |
+
+By default the grid steps down on the viewport. **Container mode is opt-in**, for a grid beside a
+sidebar: it steps down on the room the grid has. 688px is four 160px small tiles and three 16px
+gaps, the narrowest a small tile holds its numeral. There is no 3 column step: spans are 1, 2
+and 4.
+
+- CSS: wrap the grid, `<div class="wgrid-wrap"><div class="wgrid">`. The wrapper is
+  `container: wgrid / inline-size; width: 100%; min-width: 0` and holds the grid only: keep
+  fixed parts (the undo toast, the gallery) outside it.
+- React: `<WidgetGrid container>` renders that wrapper and counts columns from its width.
+  `className` still lands on `.wgrid`, now one level below the part's root element.
+- In container mode, placement (`grid-column`, `flex`), height and `position: sticky` go on a
+  parent element you own, not on `.wgrid` or the wrapper. The parent must give the wrapper a
+  width: shrink-to-fit parents (`inline-block`, an `auto` track, `width: max-content`) are not
+  supported, because a size container cannot take its width from its content.
+- A browser without container queries shows the viewport steps.
+- `columns` on the React part, or `data-cols="4|2|1"` on `.wgrid`, pins the count in either mode.
+
+In container mode a small tile narrower than 180px (4 columns in a wrapper under 768px) lays the
+four-size pill out 2 by 2 beside Move, stacked.
 
 S is 1x1, M 2x1, L 2x2, XL 4x2 on 180px rows with `--s-4` gaps (`--s-3` in one column). A size
 that does not fit drops to the largest supported size that does (`fitSize`); the tile carries the
@@ -570,6 +875,7 @@ focus order and visual order agree.
 
 | Part | Classes | Holds |
 |---|---|---|
+| Container (opt-in) | `.wgrid-wrap` > `.wgrid` | Container mode: the grid's query container; nothing else |
 | Grid | `.wgrid` (`[data-editing]`), a polite live region | `role="region"` named Widgets |
 | Tile | `.wtile[data-size]` (`[data-focus]`, `[data-dragging]`, `aria-busy`, `aria-disabled`), `.wtile-body` | `role="group"` with `aria-roledescription="widget"`, named "Revenue, large"; glass at `--r-lg` |
 | Content | `.wtile-hd` (+ `svg`), `.wtile-meta`, `.wtile-num`, `.wtile-sub`, `.wtile-rows` > `.wtile-row` (+ `b`, `.wtile-val`), `.wtile-foot` | Header, numeral, caption, rows, footer |

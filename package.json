@@ -1,6 +1,6 @@
 {
   "name": "@verseva/design",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "VERSEVA Design: the signature tokens, component contract, Tailwind bridge, and the four-gate enforcement suite (hex, contrast, spacing, type).",
   "license": "MIT",
   "repository": {
@@ -17,6 +17,16 @@
     "./components.css": "./components.css",
     "./tailwind.css": "./tailwind.css",
     "./preset": "./tailwind.preset.cjs",
+    "./react/*": "./react/*.tsx",
+    "./react/activity-state": "./react/activity-state.ts",
+    "./react/bounded-state": "./react/bounded-state.ts",
+    "./react/command-state": "./react/command-state.ts",
+    "./react/console-state": "./react/console-state.ts",
+    "./react/cx": "./react/cx.ts",
+    "./react/date-range-state": "./react/date-range-state.ts",
+    "./react/inert": "./react/inert.ts",
+    "./react/labels": "./react/labels.ts",
+    "./react/widget-state": "./react/widget-state.ts",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -26,6 +36,7 @@
     "verseva-contrast-gate": "bin/contrast-gate.mjs",
     "verseva-spacing-gate": "bin/spacing-gate.mjs",
     "verseva-type-gate": "bin/type-gate.mjs",
+    "verseva-recipe-gate": "bin/recipe-gate.mjs",
     "verseva-gate": "bin/verseva-gate.mjs"
   },
   "files": [
@@ -37,6 +48,9 @@
     "docs",
     "!docs/media",
     "templates",
+    "site/components.html",
+    "site/site.css",
+    "site/theme.js",
     "react",
     "blocks",
     "themes",
@@ -50,12 +64,13 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "check": "npm test && npm run gate",
-    "gate": "node bin/verseva-gate.mjs --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow test . studio/src studio/index.html",
+    "gate": "node bin/verseva-gate.mjs --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow test --exclude swift . studio/src studio/index.html",
     "studio:build": "npm --prefix studio ci --no-audit --no-fund && npm --prefix studio run build && npm run -s gate:studio",
     "assemble": "node scripts/assemble.mjs",
+    "tokens:resolve": "node bin/resolve-tokens.mjs",
     "test:served": "node --test --test-concurrency=1 test/served/*.test.mjs",
-    "typecheck": "node studio/node_modules/typescript/bin/tsc --noEmit -p studio/tsconfig.json",
-    "gate:studio": "node bin/verseva-gate.mjs --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow GLTFExporter studio/dist",
+    "typecheck": "node studio/node_modules/typescript/bin/tsc --noEmit -p studio/tsconfig.json && node studio/node_modules/typescript/bin/tsc -p test/react-types/tsconfig.react19.json",
+    "gate:studio": "node bin/verseva-gate.mjs --no-advisory --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow GLTFExporter --exclude swift studio/dist",
     "prepublishOnly": "npm test && npm run gate"
   }
 }

@@ -102,6 +102,7 @@ npx verseva init
 npx verseva add button field toast console-shell console-nav org-switcher account-capsule console-topbar whats-new viz motion
 npx verseva block add pulse
 npx verseva list
+npx verseva brief button   # source + the laws that bind it + its contract section
 ```
 
 Upgrading from 1.1.0 or 1.2.0: re-add `menu` first (`npx verseva add menu --force`). `add` keeps files you already have, and the console shell parts need the 1.3.0 Menu.
@@ -110,12 +111,124 @@ Upgrading from 1.1.0 or 1.2.0: re-add `menu` first (`npx verseva add menu --forc
 full working page with its css hrefs pointed at `node_modules`. The registry is
 `registry.json` in this package; every listed file ships in the tarball.
 
+Experimental: the same parts import straight from the package, `import { Sparkline } from '@verseva/design/react/viz'`. It is raw `.tsx` source, so your bundler transpiles it (in Next.js, add the package to `transpilePackages`), and prop shapes may change in a minor release until the export is declared stable.
+The source is type-checked under your compiler flags: it typechecks clean under `strict` plus `noUncheckedIndexedAccess`, on `@types/react` 18 and 19.
+In a server component, import default labels and limits from the pure modules (`command-state`, `console-state`, `widget-state`, `labels`), not from the client file that re-exports them.
+
 `add` also takes `@namespace/item` (mapped in `verseva.json` under `registries`),
 full URLs, and local `.json` item files, and `npx verseva build` flattens YOUR
 registry into hostable per-item JSON so anyone can distribute on the same rails.
 Contained by construction: written names flatten to basenames, symlink destinations
 are refused, only source extensions install, fetched items must embed content, deps
 stay on their item's origin, and registries are https-only.
+
+## Doctor
+
+```sh
+npx verseva doctor            # text report
+npx verseva doctor --json     # one JSON object on stdout
+npx verseva doctor --strict   # exit 1 when any override exists
+```
+
+Two kinds of drift, in one report: how far the installed `@verseva/design` lags
+the latest release, and every rule in YOUR CSS that targets a package class
+(the contract class set from `components.css`), as file, line and selector.
+The installed version comes from `package-lock.json`, else an exact pin in
+`package.json`; the latest comes from one HTTPS GET to the public npm registry
+(5 second timeout, no redirects, an answer over 1 MB counts as unknown). Offline
+it prints `latest unknown` and still reports overrides. It reads only inside the
+working directory: no symlinks are followed, `node_modules`, dot directories and
+the `verseva.json` `dir` are not scanned, and a CSS file over 1 MB is skipped and
+named. Exit 0 always, 1 under `--strict` with an override, 2 on error; a reader
+that closes the pipe early (`| head`) does not change the code.
+
+Limits: a malformed or symlinked `verseva.json` stops the CLI with exit 1 before
+doctor runs, as it does for every command. Only `package-lock.json` is read, so a
+pnpm or yarn lockfile, a range or operator pin such as `=1.4.0` with no
+`package-lock.json`, and a workspace or `file:` package all report installed
+unknown.
+
+`--json` (schema 1):
+
+```json
+{
+  "schema": 1,
+  "package": "@verseva/design",
+  "declared": "^1.5.0",
+  "installed": "1.5.0",
+  "installedFrom": "package-lock.json",
+  "latest": "1.7.0",
+  "lag": { "major": 0, "minor": 2, "patch": 0 },
+  "state": "behind",
+  "overrides": [
+    { "file": "src/app.css", "line": 5, "selector": ".checkout .btn", "classes": ["btn"] }
+  ],
+  "skipped": []
+}
+```
+
+`declared` is the range in `package.json` (or `null`), `installed` and
+`installedFrom` are `null` when no version can be read, `latest` and `lag` are
+`null` when the registry is unreachable. `state` is `behind`, `current` or
+`ahead` (`null` with `lag`); a prerelease is behind its release. `lag` counts the
+first numeric level that differs, the levels below it 0 (all 0 unless `behind`).
+`skipped` lists CSS files not scanned, as `{ "file", "reason" }` (`over 1 MB`).
+`:not()`, `:has()` and other filtering pseudo-classes do not count as targeting
+a class; `:is()` and `:where()` do. `overrides` holds one row per selector (a
+selector list gives one row per member), sorted by file then line; `file` is a
+POSIX path relative to the working directory.
+
+## Board
+
+```sh
+npx verseva board --manifest themes.json              # a free port
+npx verseva board --manifest themes.json --port 4390
+```
+
+Every contract specimen (the Components page) under any theme a local manifest
+names, on `http://127.0.0.1:<port>/`, so a theme is seen on the whole system
+before it ships. Themes stay private: the manifest and the theme files live in
+your project, never in this package. Pick a theme from the switcher in the
+topbar; `?brand=<id>` opens one directly; an edit to a theme file shows on reload.
+
+```json
+{
+  "themes": [
+    { "id": "acme", "label": "Acme", "css": "brand/theme.css", "bans": ["glass"] }
+  ]
+}
+```
+
+`id` is the theme's `[data-brand]` slug (lowercase letters, digits, dashes);
+`label` is text (1 to 64 characters); `css` resolves against the working
+directory. `templates/theme-manifest.example.json` names the four presets and
+runs from the package root.
+
+Two checks sit above the specimens, for the theme and mode on screen. Contrast:
+every pair in `bin/contrast-pairs.mjs`, its alpha composited over the real
+backdrop (the contrast gate's math, read from the live computed tokens), with
+its ratio, its floor (4.5 body, 3 large text and UI parts) and pass or fail.
+Bans: `bans` (optional) names materials the theme bans, each proven on every
+specimen a row in `bin/board-bans.mjs` names. A ban passes only when every row
+matches at least one specimen and holds on all of them.
+
+| Ban | Check | Specimen | Property | Expected |
+|---|---|---|---|---|
+| `glass` | theme adds no glass | `.card` | `backdrop-filter` | `none` |
+| `glass` | glass blur nulled | `.navshell`, `.bulkbar` | `backdrop-filter` | `blur(0px)` (or `none`) |
+| `bloom` | bloom nulled | `.tab.on`, `.snav a[aria-current="page"]` | `background-image` | `none` |
+
+A ban name not in the table stops the board with one line and exit 2.
+
+Contained by construction: the manifest and every theme must be regular files
+inside the working directory (a path that leaves it, a symlink anywhere on the
+path, a FIFO or a directory is refused), themes end in `.css`, and sizes are
+capped (manifest 64 KB, at most 64 themes, theme 1 MB). The server binds
+127.0.0.1 only, answers only a `127.0.0.1` or `localhost` Host on its port,
+refuses requests a browser marks as started by another site,
+serves the package's own files plus `/theme/<id>.css` by manifest id, and returns
+404 for any other path however it is encoded. Every response carries
+`X-Content-Type-Options: nosniff`. A bad manifest stops with one line and exit 2.
 
 ## Agents
 
@@ -124,7 +237,8 @@ npx verseva mcp init --client claude   # cursor | vscode
 ```
 
 One zero-dependency stdio server. The agent can list the registry, read any
-component's source, read the tokens and the laws, install components, and run
+component's source, get one component as a brief (`get_brief`: source, only the
+laws that bind it, its contract section), read the tokens and the laws, install components, and run
 the full gate suite with `run_gate` to PROVE its output stayed on-signature
 before calling anything done. No other design system gives an agent proof.
 
@@ -165,6 +279,19 @@ npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src
 | `verseva-contrast-gate` | A token pair below 4.5:1 body / 3:1 parts, in any theme or `[data-brand]` block, alpha composited | none: craft law |
 | `verseva-spacing-gate` | Inline margin/padding/gap (the seam law), multi-line JSX style objects included | `sp-ok` + reason |
 | `verseva-type-gate` | Off-token faces, sizes below 9.5px, `font:` shorthand included | `type-ok` + reason |
+
+A fifth gate, `verseva-recipe-gate`, is advisory: `verseva-gate` runs it after the four and
+prints its findings under an `advisory:` heading; it never changes the exit code, even when it
+errors or hangs (it is stopped after 60 seconds). `--no-advisory` skips it. It reports
+buttons, tables, fields, selects and dialogs built without the contract's classes, and a
+project that consumes none of the signature material (`--glass-*`, `--nav-*`,
+`--accent-bloom`, or a material class). Run it alone with `--strict` to exit 1 on findings.
+
+| Control | Effect |
+|---|---|
+| `recipe-ok: <reason>` | Waives one element: inside its tag or on the line above. The reason is required |
+| `recipeAllow` in `verseva.json` | Path substrings the recipe gate skips |
+| `material` in `verseva.json` | `"full"` (default) runs the material census; `"none"` skips it |
 
 Wire it into your build:
 
