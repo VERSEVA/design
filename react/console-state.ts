@@ -210,9 +210,10 @@ export function badgeCount(n: number): string | null {
 
 export function initials(name: string): string {
   const words = String(name ?? '').trim().split(/[\s-]+/).filter(Boolean);
-  if (!words.length) return '?';
-  if (words.length === 1) return Array.from(words[0]).slice(0, 2).join('').toUpperCase();
-  return (Array.from(words[0])[0] + Array.from(words[1])[0]).toUpperCase();
+  const [a, b] = words;
+  if (a === undefined) return '?';
+  if (b === undefined) return Array.from(a).slice(0, 2).join('').toUpperCase();
+  return (Array.from(a).slice(0, 1).join('') + Array.from(b).slice(0, 1).join('')).toUpperCase();
 }
 
 export function railTipPosition(rect: { top: number; right: number; height: number }, gap = 12): { x: number; y: number } {
@@ -230,9 +231,9 @@ const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 export function safeHref(href: string): string {
   if (typeof href !== 'string') return '#';
   const bare = href.replace(/[\u0000- \u007f-\u009f]/g, '');
-  const m = SCHEME.exec(bare);
-  if (!m) return href;
-  return SAFE_SCHEMES.has(m[1].toLowerCase()) ? href : '#';
+  const scheme = SCHEME.exec(bare)?.[1];
+  if (scheme === undefined) return href;
+  return SAFE_SCHEMES.has(scheme.toLowerCase()) ? href : '#';
 }
 
 /** Defaults merged with overrides; a key whose override is undefined keeps its default. */
@@ -246,3 +247,42 @@ export function withDefaults<T extends object>(defaults: T, overrides?: Partial<
   }
   return out;
 }
+
+/* The console parts' built-in words. Pure data, so server code can read and spread them. */
+export const CONSOLE_TOPBAR_LABELS = {
+  breadcrumb: 'Breadcrumb',
+  notifications: 'Notifications',
+  notificationsUnread: (n: number) => `Notifications, ${n} unread`,
+  markAllRead: 'Mark all read',
+  noNotifications: 'No notifications',
+  viewAll: 'View all',
+  loading: 'Loading',
+  unread: 'Unread',
+  retry: 'Try again',
+  guides: 'Guides',
+  guidesUnread: "Guides, What's new unread",
+  whatsNew: "What's new",
+};
+
+export const WHATS_NEW_LABELS = {
+  close: 'Close',
+  body: 'Release notes',
+  empty: 'No release notes',
+  loading: 'Loading',
+  retry: 'Try again',
+  /** Change kind words; kindLabel's English when absent. */
+  kinds: {} as Partial<Record<ChangeKind, string>>,
+};
+
+export const PLATFORM_MARK_LABELS = { action: "What's new" };
+
+export const ORG_SWITCHER_LABELS = {
+  menu: 'Organizations',
+  settings: 'Organization settings',
+  members: 'Members and roles',
+  billing: 'Billing',
+  invite: 'Invite people',
+  create: 'New organization',
+};
+
+export const ACCOUNT_CAPSULE_LABELS = { menu: 'Account', profile: 'Profile', appearance: 'Appearance', signOut: 'Sign out' };

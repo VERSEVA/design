@@ -21,6 +21,10 @@
         "label": "Field"
       },
       {
+        "id": "secret",
+        "label": "Secret field"
+      },
+      {
         "id": "switch",
         "label": "Checkbox + switch"
       },
@@ -63,6 +67,10 @@
       {
         "id": "table-pin",
         "label": "Pinned table header"
+      },
+      {
+        "id": "bounded",
+        "label": "Bounded section"
       },
       {
         "id": "bulk",
@@ -119,6 +127,14 @@
       {
         "id": "rowmenu",
         "label": "Row menu"
+      },
+      {
+        "id": "range",
+        "label": "Date range"
+      },
+      {
+        "id": "range-menu",
+        "label": "Range menu"
       },
       {
         "id": "tooltip",

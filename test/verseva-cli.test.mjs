@@ -27,6 +27,15 @@ test('list prints components and blocks', () => {
   assert.match(r.out, /quote-tool/);
 });
 
+test('list starts every description at the same column', () => {
+  const r = run(['list'], tmp());
+  assert.equal(r.code, 0);
+  const rows = r.out.split('\n').filter((l) => l.startsWith('  '));
+  assert.ok(rows.some((l) => l.startsWith('  account-capsule ')));
+  const cols = new Set(rows.map((l) => l.match(/^ {2}\S+ +/)[0].length));
+  assert.equal(cols.size, 1, `description columns differ: ${[...cols].join(', ')}`);
+});
+
 test('init writes verseva.json and a gate script', () => {
   const cwd = tmp();
   fs.writeFileSync(path.join(cwd, 'package.json'), '{}\n');
@@ -140,6 +149,20 @@ test('a malformed verseva.json fails list with one line naming the file', () => 
   assert.doesNotMatch(r.out, /^\s+at /m);
 });
 
+test('a symlinked verseva.json is refused before it is read; a malformed one prints none of its content', () => {
+  const outside = tmp();
+  fs.writeFileSync(path.join(outside, 'secret.txt'), 'FAKE_TOKEN_9f8e7d \u001b[2J');
+  const cwd = tmp();
+  fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(cwd, 'verseva.json'));
+  const r = run(['list'], cwd);
+  assert.deepEqual(r, { code: 1, out: 'verseva: refused: verseva.json is a symlink; fix or remove it\n' });
+
+  const bad = tmp();
+  fs.writeFileSync(path.join(bad, 'verseva.json'), 'FAKE_TOKEN_9f8e7d \u001b[2J');
+  const m = run(['list'], bad);
+  assert.deepEqual(m, { code: 1, out: 'verseva: verseva.json is not valid JSON; fix or remove it\n' });
+});
+
 test('a malformed .mcp.json fails mcp init and is left byte-identical', () => {
   const cwd = tmp();
   const file = path.join(cwd, '.mcp.json');
@@ -223,5 +246,22 @@ test('every registry component file exists in the package', () => {
   }
   for (const b of registry.blocks.filter((x) => !x.source)) {
     assert.ok(fs.existsSync(path.join(here, '..', b.file)), `${b.file} missing`);
+  }
+});
+
+test("registry deps match each component's ./ imports", () => {
+  const root = path.join(here, '..');
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
+  const names = new Set(registry.components.map((c) => c.name));
+  for (const c of registry.components) {
+    const src = fs.readFileSync(path.join(root, c.file), 'utf8');
+    const imported = new Set(
+      [...src.matchAll(/\bfrom\s+['"]\.\/([^'"]+)['"]/g)].map((m) => m[1].replace(/\.m?[jt]sx?$/, ''))
+    );
+    const deps = new Set(c.deps);
+    const missing = [...imported].filter((d) => !deps.has(d));
+    const extra = [...deps].filter((d) => !imported.has(d));
+    assert.deepEqual({ missing, extra }, { missing: [], extra: [] }, `${c.name}: deps drifted from ./ imports`);
+    for (const d of c.deps) assert.ok(names.has(d), `${c.name}: dep "${d}" is not a registry component`);
   }
 });

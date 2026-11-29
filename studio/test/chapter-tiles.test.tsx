@@ -283,13 +283,20 @@ describe('Docs + PDF tiles', () => {
     expect(t.querySelector('.doc-mock h3')!.textContent).toBe('Say the decision in the title');
     expect(t.querySelector('.doc-mock .callout b')!.textContent).toBe('Recommendation.');
   });
+
+  it('links the document template, with its install command, in its own XL tile', () => {
+    const t = page('docs-pdf').querySelector('#document-template')!;
+    expect(t.getAttribute('data-size')).toBe('xl');
+    expect(t.querySelector('a.btn')!.getAttribute('href')).toBe('/templates/document.html');
+    expect(t.querySelector('pre.cmd')!.textContent).toBe('npx verseva add document');
+  });
 });
 
 describe('Data viz tiles (law 3)', () => {
   it('gives the data accent to one focus tile, Line + area; every other chart is on the text ladder', () => {
     const root = page('data-viz');
     expect([...root.querySelectorAll('section.stile[data-focus]')].map((t) => t.id)).toEqual(['lines']);
-    expect(root.querySelectorAll('section.stile:not([data-focus])').length).toBe(9);
+    expect(root.querySelectorAll('section.stile:not([data-focus])').length).toBe(13);
   });
 
   it('names no colour inline: magnitude goes through data-l, categories through series classes', () => {
@@ -331,6 +338,45 @@ describe('Data viz tiles (law 3)', () => {
   });
 });
 
+/* Issue 205: the two withheld-data specimens, both the kit's own parts. */
+describe('Data viz tiles: withheld data', () => {
+  it('shows a suppressed bar as the stub with its display, in both bar forms, beside a true zero, and no fill', () => {
+    const root = page('data-viz');
+    const bar = root.querySelector('#suppressed .bar[data-suppressed]')!;
+    expect(bar.querySelector('.fill')).toBeNull();
+    expect(bar.querySelector('.vtrack')).not.toBeNull();
+    expect(bar.querySelector('.vlab')!.textContent).toBe('<5');
+    const row = root.querySelector('#suppressed .hbar[data-suppressed]')!;
+    expect(row.querySelector('.htrack')!.children).toHaveLength(0);
+    expect(row.querySelector('.hcount')!.textContent).toBe('<5');
+    expect(root.querySelectorAll('#suppressed .htrack i.alt')).toHaveLength(1);
+    expect([...root.querySelectorAll('#suppressed .vlab')].map((v) => v.textContent)).toContain('0');
+    expect([...root.querySelectorAll('#suppressed .hcount')].map((v) => v.textContent)).toContain('0');
+    expect(root.querySelector('#suppressed')!.innerHTML).not.toMatch(/title="(Tue|Clinic C): \d/);
+  });
+
+  it('shows a gap in a line and its area, a lone value as a dot, a series ending in a gap, and a sparkline gap', () => {
+    const root = page('data-viz');
+    const [visits, booked] = [...root.querySelectorAll('#gaps .vizplot svg > g')];
+    expect([...visits.querySelectorAll('path')].map((p) => p.getAttribute('d')!.split('M').length - 1)).toEqual([2, 2]);
+    expect(booked.querySelector('path')!.getAttribute('stroke-dasharray')).toBe('5 4');
+    /* Booked: one lone value after its gap (a dot), then a trailing gap, so no end dot beyond it */
+    expect([...booked.querySelectorAll('circle')].map((c) => c.getAttribute('cx'))).toEqual(['270']);
+    /* three gaps on the chart, two of them touching across the series: two bands */
+    expect(root.querySelectorAll('#gaps .vizplot > .vizframe > i.vizgap')).toHaveLength(2);
+    expect(root.querySelectorAll('#gaps .spark > .vizframe > i.vizgap')).toHaveLength(1);
+    expect(root.querySelectorAll('#gaps svg [data-gap], #gaps svg pattern')).toHaveLength(0);
+    expect(root.querySelector('#gaps .spark path[fill="none"]')!.getAttribute('d')!.split('M').length - 1).toBe(2);
+  });
+
+  it('captions both with a takeaway', () => {
+    const root = page('data-viz');
+    for (const id of ['suppressed', 'gaps']) expect(root.querySelectorAll(`#${id} .specimen > .takeaway`), id).toHaveLength(1);
+    expect(root.querySelector('#gaps .takeaway')!.textContent).toMatch(/withheld/);
+    expect(root.querySelector('#gaps .takeaway')!.textContent).not.toMatch(/unreported|missing/);
+  });
+});
+
 describe('Motion tiles', () => {
   it('puts each demo control in its tile footer, beside Show code', () => {
     const root = page('motion');
@@ -350,10 +396,48 @@ describe('Motion tiles', () => {
 });
 
 describe('Decks tiles', () => {
-  it('holds the slide and the five-beat structure side by side', () => {
+  it('holds the slide and the five-beat structure side by side, then the deck template on its own row', () => {
     const root = page('decks');
-    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([['slide-anatomy', 'm'], ['structure', 'm']]);
+    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([['slide-anatomy', 'm'], ['structure', 'm'], ['deck-template', 'xl']]);
+    expect(root.querySelector('#deck-template a.btn')!.getAttribute('href')).toBe('/templates/deck.html');
+    expect(root.querySelector('#deck-template pre.cmd')!.textContent).toBe('npx verseva add deck');
     expect(root.querySelector('#slide-anatomy .slide-mock h3')!.textContent).toBe('One claim, stated as a verdict');
     expect(root.querySelectorAll('#structure tbody tr').length).toBe(5);
+  });
+});
+
+/* Issue 217: the step funnel, the kit's own Funnel, in a panel and in M and L widget tiles. */
+describe('Data viz tiles: step funnel', () => {
+  it('draws the panel in all five states', () => {
+    const root = page('data-viz');
+    const panels = [...root.querySelectorAll('#funnel .fpanels .glass')];
+    expect(panels).toHaveLength(5);
+    const [normal, withheld, single, empty, loading] = panels;
+    expect(normal.querySelectorAll('ol.funnel[data-share] > li.hbar')).toHaveLength(5);
+    expect(normal.querySelector('[data-biggest]')!.closest('li')!.querySelector('.hlabel')!.textContent).toBe('Form starts');
+    const stub = withheld.querySelector('li.hbar[data-suppressed]')!;
+    expect(stub.querySelector('.hcount')!.textContent).toBe('<5');
+    expect(stub.querySelector('.htrack')!.children).toHaveLength(0);
+    expect(single.querySelectorAll('li.hbar')).toHaveLength(1);
+    expect(empty.querySelector('.empty b')!.textContent).toBe('No funnel events');
+    expect(loading.getAttribute('aria-busy')).toBe('true');
+    expect(loading.querySelectorAll('li.hbar .skel').length).toBe(25);
+  });
+
+  it('draws M tiles in the tile form and L tiles in the panel form', () => {
+    const root = page('data-viz');
+    const tiles = [...root.querySelectorAll('#funnel .wgrid > .wtile')];
+    expect(tiles.map((t) => t.getAttribute('data-size'))).toEqual(['m', 'm', 'l', 'l', 'm', 'm', 'm']);
+    expect(root.querySelectorAll('#funnel .wtile[data-size="m"] ol.funnel[data-share]')).toHaveLength(0);
+    expect(root.querySelectorAll('#funnel .wtile[data-size="l"] ol.funnel[data-share]')).toHaveLength(2);
+    expect(root.querySelector('#funnel .wtile:nth-child(6) .wtile-sub')!.textContent).toBe('No funnel events');
+  });
+
+  it('keeps the withheld value out of the page, and captions the finding', () => {
+    const root = page('data-viz');
+    expect(root.querySelector('#funnel')!.innerHTML).not.toMatch(/Contact requests<\/th><td>3</);
+    expect(root.querySelectorAll('#funnel .takeaway')).toHaveLength(1);
+    expect(root.querySelector('#funnel .takeaway')!.textContent).toBe('Three in four page views never start the form.');
+    expect(root.querySelector('#funnel .takeaway')!.previousElementSibling!.querySelector('[data-biggest]')).not.toBeNull();
   });
 });

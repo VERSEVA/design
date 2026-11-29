@@ -6,13 +6,18 @@
 // The legacy inline script runs as the chapter script for the drawing (sparklines, the line
 // plot and its range): scoped to the chapter root, listeners on the abort signal, and whatever
 // it adds to the DOM removed on cleanup. Code panels are the tiles' own.
+// Withheld data (1.8.0), after the rail's sections: Suppressed values and Gaps render the kit's own
+// parts (react/viz), so no value of a suppressed item reaches the page and the gap hover is live.
+// Their useId gradient ids are named in order in the samples (specimenCode stableIds).
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
 import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
+import { Bars, HBars, LineChart, Sparkline } from '../../../../react/viz';
+import { Funnel, type FunnelStep } from '../../../../react/funnel';
 import './data-viz.css';
 /* The sections with a specimen, in page order: sample i of data-viz.code.json is the sample of
    SAMPLED[i], generated from these specimens as drawn (studio/test/chapter-code.test.ts holds it
    byte for byte; VSV_WRITE_CODE=1 rewrites it). The samples load on first intent. */
-export const SAMPLED = ['stat', 'spark', 'lines', 'bars', 'stacked', 'hbars', 'heat', 'rings', 'gates', 'meaning'];
+export const SAMPLED = ['stat', 'spark', 'lines', 'bars', 'stacked', 'hbars', 'heat', 'rings', 'gates', 'meaning', 'suppressed', 'gaps', 'fold', 'funnel'];
 let samples: Promise<string[]> | undefined;
 const sample = (id: string) => () => (samples ??= import('./data-viz.code.json').then((m) => m.default, (e) => { samples = undefined; throw e; })).then((c) => c[SAMPLED.indexOf(id)]);
 
@@ -26,6 +31,48 @@ const lpts = (vals: number[], W: number, H: number, pad: number, top: number): P
 ]);
 const lp = (p: Pt[]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
 const ap = (p: Pt[], H: number, pad: number) => `M${p[0][0].toFixed(1)} ${H - pad} ${lp(p).slice(1)} L${p[p.length - 1][0].toFixed(1)} ${H - pad} Z`;
+
+/* Step funnel (1.8): the kit's own Funnel in a panel and in M and L widget tiles, in every state. */
+const STEPS: FunnelStep[] = [
+  { label: 'Page views', value: 2480 },
+  { label: 'Form starts', value: 620 },
+  { label: 'Form completes', value: 434 },
+  { label: 'Result views', value: 410 },
+  { label: 'Contact requests', value: 151 },
+];
+const STEPS_WITHHELD: FunnelStep[] = [
+  { label: 'Page views', value: 214 },
+  { label: 'Form starts', value: 61 },
+  { label: 'Form completes', value: 22 },
+  { label: 'Result views', value: 20 },
+  { label: 'Contact requests', value: 3, display: '<5', suppressed: true },
+];
+type FunnelState = 'normal' | 'withheld' | 'single' | 'empty' | 'loading';
+const FUNNEL_STEPS: Record<FunnelState, FunnelStep[]> = { normal: STEPS, withheld: STEPS_WITHHELD, single: [{ label: 'Page views', value: 312 }], empty: [], loading: [] };
+const FUNNEL_STATES: [FunnelState, string][] = [['normal', 'Normal'], ['withheld', 'One withheld step'], ['single', 'Single step'], ['empty', 'Empty'], ['loading', 'Loading']];
+const FUNNEL_ICON = (
+  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3h11L9.5 8v4.5l-3 1.5V8z" /></svg>
+);
+function FunnelPanel({ state }: { state: FunnelState }) {
+  const busy = state === 'loading';
+  return (
+    <div className="glass" aria-busy={busy || undefined}>
+      <div className="hd"><h3>Funnel steps</h3><div className="chiprow"><span className="metaline">4 weeks</span></div></div>
+      <div className="bd"><Funnel steps={FUNNEL_STEPS[state]} share loading={busy} /></div>
+    </div>
+  );
+}
+function FunnelTile({ size, state }: { size: 'm' | 'l'; state: FunnelState }) {
+  const busy = state === 'loading';
+  return (
+    <div className="wtile" data-size={size} role="group" aria-roledescription="widget" aria-label={`Funnel completion, ${size === 'm' ? 'medium' : 'large'}`} aria-busy={busy || undefined}>
+      <div className="wtile-body">
+        <div className="wtile-hd">{FUNNEL_ICON}<span>Funnel completion</span><span className="wtile-meta">4 weeks</span></div>
+        <Funnel steps={FUNNEL_STEPS[state]} share={size === 'l'} loading={busy} empty={<p className="wtile-sub">No funnel events</p>} />
+      </div>
+    </div>
+  );
+}
 
 export const script: ChapterScript = (root, signal, onCleanup) => {
   const on = <K extends keyof HTMLElementEventMap>(el: Element, type: K, fn: (e: HTMLElementEventMap[K]) => void) =>
@@ -179,9 +226,9 @@ export function Page() {
         <SpecimenTile id="lines" name="Line + area" icon={ICON} size="m" code={sample('lines')} focus={true}>
           <div className="demo">
             <div className="specimen" style={{ flex: "1", minWidth: "280px" }}>
-              <div className="seg mb-4" id="vrange">
-                <button type="button" aria-selected="true">12 weeks</button>
-                <button type="button" aria-selected="false">30 days</button>
+              <div className="seg mb-4" id="vrange" role="tablist" aria-label="Range">
+                <button type="button" role="tab" aria-selected="true">12 weeks</button>
+                <button type="button" role="tab" aria-selected="false">30 days</button>
               </div>
               <div className="vizplot" id="vseries" style={{ height: "150px" }} data-labels-a="W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12" data-a1="62,70,66,74,82,78,88,95,90,98,104,112" data-a2="41,44,40,52,58,55,61,72,66,74,79,84" data-refa="76|YOUR AVG · 12 WK" data-labels-b="D1,D5,D10,D15,D20,D25,D30" data-b1="88,95,90,98,104,112,118" data-b2="61,72,66,74,79,84,90" data-refb="94|YOUR AVG · 30 D" data-names="Priced,Won">
                 <svg preserveAspectRatio="none" role="img" aria-label="Priced vs won"></svg>
@@ -199,8 +246,12 @@ export function Page() {
           <div className="demo">
             <div className="specimen">
               <div className="goal" style={{ width: "280px" }}>
-                <div className="goalline" style={{ top: "28%" }}></div>
-                <span className="reftag" style={{ top: "28%" }}>GOAL 130</span>
+                <div className="goalplot">
+                  <div className="goalline" style={{ top: "28%" }}></div>
+                </div>
+                <div className="goaltag">
+                  <span className="reftag" style={{ top: "28%" }}>GOAL 130</span>
+                </div>
                 <div className="bars" style={{ height: "130px" }}>
                   <div className="bar">
                     <span className="vlab">96</span>
@@ -440,7 +491,7 @@ export function Page() {
                     <b>Q-2081 · Northline</b>
                     <span className="metaline">gate 6 of 9 · verifying</span>
                   </span>
-                  <span className="markstrip" title="6 of 9 cleared, now verifying" aria-label="6 of 9 gates cleared, current stage verifying">
+                  <span className="markstrip" role="img" title="6 of 9 cleared, now verifying" aria-label="6 of 9 gates cleared, current stage verifying">
                     <i className="cleared"></i>
                     <i className="cleared"></i>
                     <i className="cleared"></i>
@@ -457,7 +508,7 @@ export function Page() {
                     <b>Q-2080 · Harbor</b>
                     <span className="metaline">gate 3 of 9 · sourcing blocked</span>
                   </span>
-                  <span className="markstrip" title="2 cleared, attention on sourcing" aria-label="2 of 9 gates cleared, attention on sourcing">
+                  <span className="markstrip" role="img" title="2 cleared, attention on sourcing" aria-label="2 of 9 gates cleared, attention on sourcing">
                     <i className="cleared"></i>
                     <i className="cleared"></i>
                     <i className="attention"></i>
@@ -503,6 +554,116 @@ export function Page() {
                 <span className="srcdot"><i className="mom"></i>{" DESK"}</span>
                 <span className="srcdot"><i></i>{" ERP IMPORT"}</span>
                 <span className="srcdot"><i className="neu"></i>{" WEARABLE"}</span>
+              </div>
+            </div>
+          </div>
+        </SpecimenTile>
+        <SpecimenTile id="suppressed" name="Suppressed values" icon={ICON} size="m" meta="2 withheld" code={sample('suppressed')} focus={false}>
+          <div className="demo">
+            <div className="specimen" style={{ minWidth: "300px", flex: "1" }}>
+              <Bars
+                label="Visits by day"
+                height={110}
+                data={[
+                  { label: 'Mon', value: 42 },
+                  { label: 'Tue', value: 3, display: '<5', suppressed: true },
+                  { label: 'Wed', value: 0 },
+                  { label: 'Thu', value: 57 },
+                ]}
+              />
+              <HBars
+                className="mt-4"
+                label="Visits by clinic"
+                data={[
+                  { label: 'Clinic A', value: 48 },
+                  { label: 'Clinic B', value: 31, alt: true },
+                  { label: 'Clinic C', value: 2, display: '<5', suppressed: true },
+                  { label: 'Clinic D', value: 0 },
+                ]}
+              />
+              <div className="takeaway">Thursday peaks at 57; Tuesday and Clinic C are under 5.</div>
+            </div>
+          </div>
+        </SpecimenTile>
+        <SpecimenTile id="gaps" name="Gaps" icon={ICON} size="m" meta="4 gaps" code={sample('gaps')} focus={false}>
+          <div className="demo">
+            <div className="specimen" style={{ flex: "1", minWidth: "280px" }}>
+              <LineChart
+                label="Visits and booked by week"
+                height={130}
+                labels={['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8']}
+                series={[
+                  { name: 'Visits', values: [62, 70, 66, null, null, 78, 88, 95] },
+                  { name: 'Booked', values: [41, 44, 40, 52, 58, null, 61, null] },
+                ]}
+              />
+              <div className="mt-4">
+                <span className="speclabel">Sparkline</span>
+                <Sparkline label="Visits by week" values={[12, 14, 13, null, null, 17, 19, 22]} />
+              </div>
+              <div className="takeaway">Visits withheld for W4 and W5; Booked withheld for W6 and W8.</div>
+            </div>
+          </div>
+        </SpecimenTile>
+        <SpecimenTile id="fold" name="Other and window" icon={ICON} size="xl" meta="3 capped" code={sample('fold')} focus={false}>
+          <div className="demo">
+            <div className="specimen">
+              <HBars
+                label="Visits by source"
+                cap={4}
+                data={[
+                  { label: 'Search', value: 48 },
+                  { label: 'Direct', value: 31 },
+                  { label: 'Email', value: 22 },
+                  { label: 'Social', value: 14 },
+                  { label: 'Referral', value: 6 },
+                  { label: 'Partner', value: 3 },
+                ]}
+              />
+              <Bars
+                label="Visits by clinic"
+                height={110}
+                cap={4}
+                data={[
+                  { label: 'A', value: 42 },
+                  { label: 'B', value: 57 },
+                  { label: 'C', value: 30 },
+                  { label: 'D', value: 18 },
+                  { label: 'E', value: 2, display: '<5', suppressed: true },
+                  { label: 'F', value: 6 },
+                ]}
+              />
+              <LineChart
+                label="Visits by week"
+                height={110}
+                cap={8}
+                labels={['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12', 'W13']}
+                series={[{ name: 'Visits', values: [40, 44, 41, 50, 62, 70, 66, 71, 78, 74, 88, 91, 95] }]}
+              />
+              <div className="takeaway">Other by source is 9 visits; Other by clinic is under 5.</div>
+            </div>
+          </div>
+        </SpecimenTile>
+        <SpecimenTile id="funnel" name="Step funnel" icon={ICON} size="xl" meta="5 states" code={sample('funnel')} focus={false}>
+          <div className="demo">
+            <div className="specimen">
+              <div className="fpanels">
+                {FUNNEL_STATES.map(([k, l]) => (
+                  <div key={k}>
+                    <span className="speclabel">{l}</span>
+                    <FunnelPanel state={k} />
+                    {k === 'normal' && <div className="takeaway">Three in four page views never start the form.</div>}
+                  </div>
+                ))}
+              </div>
+              <div className="wgrid mt-5">
+                  <FunnelTile size="m" state="normal" />
+                  <FunnelTile size="m" state="withheld" />
+                  <FunnelTile size="l" state="normal" />
+                  <FunnelTile size="l" state="withheld" />
+                  <FunnelTile size="m" state="single" />
+                  <FunnelTile size="m" state="empty" />
+                  <FunnelTile size="m" state="loading" />
               </div>
             </div>
           </div>
