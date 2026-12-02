@@ -193,10 +193,10 @@ test('a thumbnail\'s animation-frame loop does not run while its box is off scre
   let ok = '';
   for (let i = 0; i < 100 && ok !== 'ok'; i++) { await sleep(100); ok = await page.evaluate(LOOP); }
   assert.equal(ok, 'ok');
-  /* On screen with its tile focused, the loop runs. */
-  await sleep(600);
-  const on = JSON.parse(await page.evaluate(FRAMES));
-  assert.ok(on.on && on.focus && on.n > 5, `on screen the loop ran ${on.n} frames`);
+  /* On screen with its tile focused, the loop runs: waited for, not timed (a busy runner draws few frames a second). */
+  let on = {};
+  for (let i = 0; i < 100 && !(on.n >= 3); i++) { await sleep(100); on = JSON.parse(await page.evaluate(FRAMES)); }
+  assert.ok(on.on && on.focus && on.n >= 3, `on screen the loop ran ${on.n} frames`);
   /* Scrolled away with focus still on its tile: the frame stays mounted and gets no frames. */
   await page.evaluate('scrollTo(0, document.documentElement.scrollHeight)');
   await sleep(500);
@@ -233,9 +233,9 @@ test('the 3D example loading below the fold gets no frame of its loop until its 
   }
   /* Scrolled to, the loop runs (where this Chrome has WebGL; without it the example has no loop to hold). */
   await page.evaluate(`document.querySelector('.gthumb').scrollIntoView({ block: 'center' })`);
-  await sleep(700);
-  const seen = JSON.parse(await page.evaluate(HERO));
   const gl = await page.evaluate(`!!document.createElement('canvas').getContext('webgl2')`);
+  let seen = {};
+  for (let i = 0; i < 100 && !(seen.on && (seen.n > 0 || !gl)); i++) { await sleep(100); seen = JSON.parse(await page.evaluate(HERO)); }
   await page.close();
   assert.equal(seen.on, true);
   if (gl) assert.ok(seen.n > 0, 'on screen the loop never ran');
