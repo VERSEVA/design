@@ -6,6 +6,7 @@
 // counts child positions, so a new child slot would show up there.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, fireEvent, act, waitFor } from '@testing-library/react';
+import { version as installedReact } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import axe from 'axe-core';
 import { ConsoleShell } from '../../react/console-shell';
@@ -55,6 +56,11 @@ describe('the dock is absent below two tenants', () => {
     'two entries, one id': dockOf({ tenants: [TENANTS[0]!, { id: 'halden', name: 'Halden Group again' }] }),
     'two entries, one of them with an empty id': dockOf({ tenants: [TENANTS[0]!, { id: '', name: 'No id' }] }),
   };
+
+  it('the frozen markup was rendered with the React installed here', () => {
+    /* The ids in it are useId's, and their format belongs to React. First, so a React upgrade fails here with what to do, not with a diff of ids. */
+    expect(FROZEN.react, `the fixture was frozen with React ${FROZEN.react}, and React ${installedReact} is installed: re-freeze it with "node studio/scripts/freeze-shell-markup.mjs" (it renders react/ at ae3acc7 with the installed React)`).toBe(installedReact);
+  });
 
   it('the frozen markup is the 1.8.0 shell: staging at ae3acc7, the commit before the dock', () => {
     expect(FROZEN.commit).toBe('ae3acc7f1deae956292859b8c4e339e2e530307c');

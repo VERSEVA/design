@@ -291,7 +291,17 @@ test('tip: a long name wraps inside the 220px cap and stops at three lines', () 
   assert.equal(decl('.railtip', 'border'), 'solid transparent');
   assert.equal(decl('.railtip', 'border-width'), '5px 0');
   assert.doesNotMatch(b, /background-clip/, 'the fill reaches under the border');
-  assert.equal(RULES.filter((r) => r.selectors.includes('.railtip')).length, 1, 'one .railtip rule');
+  assert.equal(RULES.filter((r) => r.media === null && r.selectors.includes('.railtip')).length, 1, 'one .railtip rule outside media');
+});
+
+test('tip in forced colours: the inset takes the fill\'s colour and one 1px outline draws an even edge, so no bar shows above and below', () => {
+  const FC = '@media (forced-colors:active)';
+  /* Forced colours repaint a transparent border in the text colour. System colours are kept as written. */
+  assert.equal(bodyOf('.railtip', FC), 'border-color:Canvas;outline:1px solid CanvasText;outline-offset:-1px');
+  assert.deepEqual(RULES.filter((r) => r.selectors.includes('.railtip')).map((r) => r.media), [null, FC], 'the forced-colours rule follows the tip\'s own rule, and there is no other');
+  assert.ok(RAW.indexOf(`${FC}{.railtip{`) < RAW.indexOf(BEFORE), 'it sits with the rail tip, before the dock block');
+  /* Nothing there changes the box: the three-line clip and every size hold in that mode too. */
+  assert.doesNotMatch(bodyOf('.railtip', FC), /(^|;)(padding|border-width|border:|max-height|box-sizing|overflow)/);
 });
 
 // ---- tokens ----

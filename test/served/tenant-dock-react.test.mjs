@@ -3,7 +3,8 @@
 // the studio's esbuild and React, and served beside out/ by the harness, with tokens.css and
 // components.css inline. Two promises are measured here:
 //   - bringing the active tile into view moves the dock's list and nothing else, never the page;
-//   - a tenant's name in the tip stays inside the 220px cap and stops at three lines.
+//   - a tenant's name in the tip stays inside the 220px cap and stops at three lines, and in
+//     forced colours the tip has one even edge, not a bar above and below its text.
 // Runs after `npm run studio:build && npm run assemble` (npm run test:served).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -99,7 +100,9 @@ const TIP = `(() => {
   const px = (v) => parseFloat(v) || 0;
   const border = px(cs.borderTopWidth) + px(cs.borderBottomWidth);
   return { hidden: tip.hidden, text: tip.textContent.length, width: r.width, height: r.height, right: r.right, line: px(cs.lineHeight), inset: border + px(cs.paddingTop) + px(cs.paddingBottom),
-    paints: r.height - border, sideways: tip.scrollWidth - tip.clientWidth, vw: innerWidth };
+    paints: r.height - border, sideways: tip.scrollWidth - tip.clientWidth, vw: innerWidth,
+    forced: matchMedia('(forced-colors: active)').matches, fill: cs.backgroundColor, ink: cs.color, insetColors: [cs.borderTopColor, cs.borderBottomColor],
+    outline: [cs.outlineStyle, cs.outlineWidth, cs.outlineOffset, cs.outlineColor] };
 })()`;
 const LONG = { unbroken: 'Saltmarsh'.repeat(23).slice(0, 200), spaced: 'Meridian Holdings and Partners '.repeat(7).slice(0, 200).trim().padEnd(200, 's') };
 
@@ -128,5 +131,29 @@ for (const reset of [true, false]) {
       assert.ok(t.paints <= t.line * 3 + 0.01, `${name}: text can paint in ${t.paints}px, so part of a fourth line shows; three lines are ${t.line * 3}`);
       assert.ok(t.right <= t.vw, `${name}: the tip ends inside the viewport`);
     }
+  });
+}
+
+for (const scheme of ['light', 'dark']) {
+  test(`forced colours, ${scheme}: the tip has one even 1px edge, no bar above and below, and the size and three-line stop it has without them`, { timeout: 120000 }, async () => {
+    const page = await open({ count: 4, names: { t2: LONG.spaced } }, { scheme });
+    const read = async (i) => { await act(page, `document.querySelectorAll('.cdock-tile')[${i}].focus()`); return JSON.parse(await page.evaluate(`JSON.stringify(${TIP})`)); };
+    const plain = { short: await read(1), long: await read(2) };
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const forced = { short: await read(1), long: await read(2) };
+    await page.close();
+    assert.equal(plain.short.forced, false);
+    assert.deepEqual(plain.short.outline.slice(0, 1), ['none'], 'no outline outside forced colours');
+    for (const name of ['short', 'long']) {
+      const t = forced[name];
+      assert.equal(t.forced, true, 'forced colours are on');
+      assert.equal(t.hidden, false, `${name}: the tip shows`);
+      assert.notEqual(t.fill, t.ink, `${name}: the tip's text and fill differ`);
+      assert.deepEqual(t.insetColors, [t.fill, t.fill], `${name}: the 5px above and below is the fill's colour, not a bar`);
+      assert.deepEqual(t.outline, ['solid', '1px', '-1px', t.ink], `${name}: one 1px edge in the text colour, drawn inside the box on all four sides`);
+      assert.deepEqual([t.width, t.height, t.inset], [plain[name].width, plain[name].height, plain[name].inset], `${name}: the same box as without forced colours`);
+    }
+    assert.ok(forced.long.paints <= forced.long.line * 3 + 0.01, `text can paint in ${forced.long.paints}px, so part of a fourth line shows; three lines are ${forced.long.line * 3}`);
+    assert.ok(forced.long.height > forced.long.line * 2 + forced.long.inset, 'the long name fills three lines');
   });
 }

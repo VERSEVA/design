@@ -505,6 +505,8 @@ button.notif:hover,a.notif:hover{background:var(--surface-2)}
 /* Rail tip: one fixed label beside the hovered or focused rail control; script sets --rt-x / --rt-y.
    At most three lines inside the 220px cap. The 5px above and below is a transparent border, not padding: overflow is cut at the padding box, so a fourth line never shows in the inset */
 .railtip{position:fixed;left:var(--rt-x,0px);top:var(--rt-y,0px);z-index:15;transform:translateY(-50%);box-sizing:border-box;width:max-content;max-width:220px;max-height:calc(1.4em * 3 + 10px);overflow:hidden;overflow-wrap:anywhere;padding:0 10px;border:solid transparent;border-width:5px 0;border-radius:var(--r-sm);background:var(--text-1);color:var(--bg);font-size:12px;line-height:1.4;text-align:center;box-shadow:var(--e-2)}
+/* Forced colours repaint a transparent border in the text colour, which would draw a bar above and below: the inset takes the fill's colour, and one 1px outline draws an even edge */
+@media (forced-colors:active){.railtip{border-color:Canvas;outline:1px solid CanvasText;outline-offset:-1px}}
 .railtip[hidden]{display:none}
 /* Tenant dock (1.9.0): a column of tenant tiles on the canvas, before the sidebar; in the DOM only with two or more tenants, and its presence alone adds the track */
 .cshell:has(>.cdock){grid-template-columns:auto auto minmax(0,1fr)}

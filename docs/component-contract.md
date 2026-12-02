@@ -579,7 +579,7 @@ and on keyboard focus, whether the sidebar is expanded or collapsed. It hides on
 when the dock list scrolls, and when the sidebar expands. In raw HTML the tip is an enhancement:
 `aria-label` carries the name without script. The tip shows at most three lines inside its 220px
 cap, and a name with no spaces breaks to fit; the rest of a longer name is cut, so cap the length
-of names server-side.
+of names server-side. In forced colours the tip draws a 1px edge in the text colour.
 
 **Accessibility**
 
