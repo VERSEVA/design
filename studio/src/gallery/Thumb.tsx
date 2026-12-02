@@ -2,7 +2,7 @@
 // scaled to its box. Inert and aria-hidden, no pointer events: the tile's links are the
 // controls. Lazy: a frame loads only while its box is near the screen and a slot is free, and at
 // most MAX_LIVE frames are live at once (fewer on phones). Never an empty box: the box holds
-// the skeleton of that example's page (skeletons.ts) from the pre-render on, and the frame
+// the skeleton of that example's page (skeletons.ts, gallery.css) from the pre-render on, and the frame
 // takes its place as soon as the example can paint (its markup parsed, its stylesheets in),
 // not when its last image has arrived. Still by default: the example's CSS animations sit at
 // their end state and its animation-frame loop is held; the thumbnail plays only while its
@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { syncFrame } from '../front/frameSync';
 import { getTheme, usePauseMotion } from '../theme';
-import { SKELETON, SKELETON_H, SKELETON_W } from './skeletons';
+import { SKELETON_BLOCKS } from './skeletons';
 
 export const PHONE = '(max-width: 559.98px)';
 export const MAX_LIVE = { wide: 6, phone: 3 } as const;
@@ -122,8 +122,6 @@ function apply(f: HTMLIFrameElement, play: boolean, held: boolean) {
   } catch { /* cross-origin frame: leave it alone */ }
   hold(f, held);
 }
-
-const pc = (n: number, of: number) => `${Math.round((n / of) * 10000) / 100}%`;
 
 export function Thumb({ slug, title, onFail }: { slug: string; title: string; onFail?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -247,10 +245,8 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
 
   return (
     <div ref={box} className="gthumb" aria-hidden="true" inert data-playing={play ? '' : undefined}>
-      <span className="gthumb-ph">
-        {(SKELETON[slug] ?? []).map(([x, y, w, h], i) => (
-          <span key={i} className="skel" style={{ left: pc(x, SKELETON_W), top: pc(y, SKELETON_H), width: pc(w, SKELETON_W), height: pc(h, SKELETON_H) }} />
-        ))}
+      <span className="gthumb-ph" data-skel={slug}>
+        {Array.from({ length: SKELETON_BLOCKS[slug] ?? 0 }, (_, i) => <span key={i} className="skel" />)}
       </span>
       {live && <iframe ref={frame} src={`/examples/${slug}.html`} title={title} tabIndex={-1} />}
     </div>

@@ -14,7 +14,7 @@ import { setMotionPaused } from '../src/theme';
 import { GALLERY } from '../src/gallery/examples';
 import { META, FILTERS } from '../src/gallery/meta';
 import { MAX_LIVE, PHONE } from '../src/gallery/Thumb';
-import { SKELETON, SKELETON_H, SKELETON_W } from '../src/gallery/skeletons';
+import { SKELETON_BLOCKS } from '../src/gallery/skeletons';
 import { Page as Gallery } from '../src/chapters/pages/gallery';
 import { GalleryExamplePage } from '../src/gallery/GalleryExamplePage';
 import { GalleryCodePage } from '../src/gallery/GalleryCodePage';
@@ -289,31 +289,41 @@ describe('a thumbnail that does not load', () => {
 });
 
 describe('a thumbnail while it loads (#245)', () => {
-  const blocks = (ph: Element) => [...ph.querySelectorAll<HTMLElement>(':scope > .skel')].map((b) => [b.style.left, b.style.top, b.style.width, b.style.height]);
-  const pct = (v: string) => (/^\d+(\.\d+)?%$/.test(v) ? parseFloat(v) : NaN);
+  /* One rule per block, in the page's own px: [data-skel="<slug>"] > :nth-child(n) { --x --y --w --h }. */
+  const W = 1280, H = 1536;
+  const rule = (slug: string | null, n: number) => {
+    const sel = slug ? `\\.gthumb-ph\\[data-skel="${slug}"\\] > :nth-child\\(${n}\\)` : `\\.gthumb-ph > :nth-child\\(${n}\\)`;
+    const m = GALLERY_CSS.match(new RegExp(`(?:^|\\n)${sel} \\{ --x: (\\d+); --y: (\\d+); --w: (\\d+); --h: (\\d+); \\}`));
+    return m ? m.slice(1).map(Number) : null;
+  };
+  const shape = (slug: string) => Array.from({ length: SKELETON_BLOCKS[slug] }, (_, i) => rule(i < 2 ? null : slug, i + 1));
 
   it('pre-renders each example\'s own page as a skeleton in its box', () => {
     const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Gallery />), 'text/html');
-    const shapes = thumbs(doc).map((t) => blocks(t.querySelector('.gthumb-ph')!));
-    expect(shapes.length).toBe(GALLERY.length);
-    for (const [i, shape] of shapes.entries()) {
-      expect(shape.length, GALLERY[i].slug).toBeGreaterThanOrEqual(4);
-      for (const [l, t, w, h] of shape.map((b) => b.map(pct))) {
-        expect(l >= 0 && t >= 0 && w > 0 && h > 0, GALLERY[i].slug).toBe(true);
-        expect(l + w, GALLERY[i].slug).toBeLessThanOrEqual(100.01);
-        expect(t + h, GALLERY[i].slug).toBeLessThanOrEqual(100.01);
+    expect(Object.keys(SKELETON_BLOCKS).sort()).toEqual(GALLERY.map((g) => g.slug).sort());
+    for (const [i, t] of thumbs(doc).entries()) {
+      const { slug } = GALLERY[i];
+      const ph = t.querySelector<HTMLElement>('.gthumb-ph')!;
+      expect(ph.dataset.skel, slug).toBe(slug);
+      expect(ph.querySelectorAll(':scope > .skel').length, slug).toBe(SKELETON_BLOCKS[slug]);
+      expect(SKELETON_BLOCKS[slug], slug).toBeGreaterThanOrEqual(4);
+      /* every block the tile renders has its rule, inside the page; no rule is left over for a block it does not render */
+      for (const [n, b] of shape(slug).entries()) {
+        expect(b, `${slug} block ${n + 1}`).not.toBeNull();
+        const [x, y, w, h] = b!;
+        expect(w > 0 && h > 0 && x + w <= W && y + h <= H, `${slug} block ${n + 1}`).toBe(true);
       }
+      expect(rule(slug, SKELETON_BLOCKS[slug] + 1), `${slug}: a rule past its last block`).toBeNull();
     }
-    expect(Object.keys(SKELETON).sort()).toEqual(GALLERY.map((g) => g.slug).sort());
     /* the real-layout rule: one shape per example, not one grey block for all */
-    expect(new Set(shapes.map((x) => JSON.stringify(x))).size).toBe(GALLERY.length);
+    expect(new Set(GALLERY.map((g) => JSON.stringify(shape(g.slug)))).size).toBe(GALLERY.length);
   });
 
   it('lays the skeleton out on the page\'s own 1280px grid, scaled with the box, and stills it with the package skeleton', () => {
-    /* the layer is the page's own grid, SKELETON_W by SKELETON_H, as wide as the box */
-    expect(SKELETON_W / SKELETON_H).toBe(5 / 6);
+    /* the layer is the page's own grid, as wide as the box; a block's px become shares of it */
+    expect(W / H).toBe(5 / 6);
     expect(GALLERY_CSS).toMatch(/\.gthumb-ph\s*\{[^}]*width:\s*100%[^}]*aspect-ratio:\s*5 \/ 6/);
-    expect(GALLERY_CSS).toMatch(/\.gthumb-ph > \.skel\s*\{[^}]*position:\s*absolute/);
+    expect(GALLERY_CSS).toMatch(/\.gthumb-ph > \.skel\s*\{[^}]*position:\s*absolute;\s*left:\s*calc\(var\(--x\) \* 100% \/ 1280\);\s*top:\s*calc\(var\(--y\) \* 100% \/ 1536\);\s*width:\s*calc\(var\(--w\) \* 100% \/ 1280\);\s*height:\s*calc\(var\(--h\) \* 100% \/ 1536\)/);
     /* the shimmer is the package's .skel, which reduced motion already stills; the gallery only ever turns it off */
     const own = [...GALLERY_CSS.matchAll(/animation(?:-name)?:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => /shimmer/.test(v));
     expect(own).toEqual([]);
@@ -324,12 +334,12 @@ describe('a thumbnail while it loads (#245)', () => {
   it('keeps the skeleton under a live frame until the frame has loaded', async () => {
     const { container } = render(<Gallery />);
     const box = thumbs(container)[1];
-    const before = blocks(box.querySelector('.gthumb-ph')!);
+    const before = box.querySelector('.gthumb-ph')!.outerHTML;
     see([box], true);
     const f = box.querySelector('iframe')!;
     expect(f.hasAttribute('data-loaded')).toBe(false);
-    expect(blocks(box.querySelector('.gthumb-ph')!)).toEqual(before);
-    expect(before.length).toBeGreaterThanOrEqual(4);
+    expect(box.querySelector('.gthumb-ph')!.outerHTML).toBe(before);
+    expect(box.querySelectorAll('.gthumb-ph > .skel').length).toBeGreaterThanOrEqual(4);
     await act(async () => { f.dispatchEvent(new Event('load')); });
     expect(f.hasAttribute('data-loaded')).toBe(true);
     /* loaded: the page is on top and the skeleton is out of the picture, by rule and not by a re-layout */
@@ -454,8 +464,16 @@ describe('the inspiration shots (#245)', () => {
     const img = container.querySelector<HTMLImageElement>('img.grender')!;
     const box = img.parentElement!;
     expect(box.classList.contains('grender-box')).toBe(true);
-    expect(box.style.backgroundImage).toMatch(/^url\(["']?data:image\/webp;base64,/);
-    expect(strip(fs.readFileSync(path.join(repo, 'studio/src/chapters/pages/gallery.css'), 'utf8'))).toMatch(/\.grender-box\s*\{[^}]*aspect-ratio:\s*16 \/ 10/);
+    const css = strip(fs.readFileSync(path.join(repo, 'studio/src/chapters/pages/gallery.css'), 'utf8'));
+    expect(css).toMatch(/\.grender-box\s*\{[^}]*aspect-ratio:\s*16 \/ 10/);
+    /* each shot's preview is in the stylesheet, by name: a tiny WebP, there before any request is made */
+    const shots = [...container.querySelectorAll<HTMLElement>('.grender-box')].map((b) => b.dataset.shot!);
+    expect(shots.length).toBe(4);
+    for (const shot of shots) {
+      const m = css.match(new RegExp(`\\.grender-box\\[data-shot="${shot}"\\] \\{ background-image: url\\("data:image/webp;base64,([A-Za-z0-9+/=]+)"\\); \\}`));
+      expect(m, shot).not.toBeNull();
+      expect(m![1].length, shot).toBeLessThan(400);
+    }
     expect(img.hasAttribute('data-pending')).toBe(true);
     await act(async () => { fireEvent.load(img); });
     expect(img.hasAttribute('data-pending')).toBe(false);

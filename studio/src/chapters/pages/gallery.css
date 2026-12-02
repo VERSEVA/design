@@ -11,9 +11,13 @@
 [data-chapter="gallery"] .spells .demo { flex: 1; background: var(--surface-2); border: 1px solid var(--hairline-soft); border-radius: calc(var(--r-lg) - var(--s-4)); padding: var(--s-4); display: flex; align-items: center; justify-content: center; gap: var(--s-3); min-height: var(--s-8); flex-wrap: wrap; }
 [data-chapter="gallery"] .bloomtab { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--text-2); border-radius: var(--r-pill); padding: var(--s-2) var(--s-4); cursor: pointer; font-size: 13px; font-weight: 600; transition: color var(--dur-2) var(--ease-standard); }
 [data-chapter="gallery"] .bloomtab.on { color: var(--accent-on); background: var(--accent-bloom); box-shadow: var(--accent-active-glow); }
-/* An inspiration shot: the box is reserved at 16:10 and holds the shot's preview (a 28px image,
-   scaled up) until the shot is in; the shot covers the box and fades in over the preview. */
+/* An inspiration shot: the box is reserved at 16:10 and holds the shot's preview (the shot at 28px
+   wide, WebP, scaled up) until the shot is in; the shot covers the box and fades in over the preview. */
 [data-chapter="gallery"] .grender-box { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(var(--r-lg) - var(--s-4)); background: var(--surface-2) center / cover no-repeat; }
+[data-chapter="gallery"] .grender-box[data-shot="console-dark"] { background-image: url("data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASocABAAPu1kqk4ppaQiMAgBMB2JYwABHxulAsyIvGNTMsAA/v5Y3rqQT2H3zoFIOaYJ17K2i8dVCJg/mIZUoUiNTcdwO2BNGSGZSsQaix+6rGGDmcfzjzmWIJf8D74Rn7DxIwAA"); }
+[data-chapter="gallery"] .grender-box[data-shot="landing-light"] { background-image: url("data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBACdASocABAAPu1mqk2ppaQiMAgBMB2JZwAD5LIOA5GuE/J+Y+scNmwAAP7rNXy681RMPjGwG+N2PXzI5kaF4i+gn1zmalQa/1xJ/MRul61+gToIq9voZxi2TCo8z6H9ZiL/LR8TGSqP8BLtq+r6SfL1t3cPmEfuQU625CdwGK30Esnvk5AQDFy7XE8NIAA="); }
+[data-chapter="gallery"] .grender-box[data-shot="quote-tool-dark"] { background-image: url("data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAwCdASocABAAPu1iqk2ppaQiMAgBMB2JZwDCgCFrnioCPf9kYAAA/vQqoHepg/5vp9OQKQcSmLErBRf6Qudo+OyIVBcqyQUPW7oBLUAAAA=="); }
+[data-chapter="gallery"] .grender-box[data-shot="mobile-dark"] { background-image: url("data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASocABAAPu1yrU+pp6QiMAgBMB2JZwAAWp/hiyFZxiKCIQAA/vQp8izoZsY/KnCCzcAtOPuGkoSlKKe0BYL6w54uucPXshkX9dDWomIt/sYQNiR/wGJi6vuS5DXJ81xchyDjt8PbOOAAAA=="); }
 [data-chapter="gallery"] .grender { display: block; width: 100%; height: 100%; object-fit: cover; }
 [data-chapter="gallery"] .grender[data-pending] { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {

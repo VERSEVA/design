@@ -2,7 +2,7 @@
 // header, a live thumbnail in the body, Live and Code in the footer), filtered by tag; the
 // details and inspiration shots as tiles too. The shots are WebP at the size they are shown
 // (site/examples/renders/<name>-<width>.webp, cut from the PNG beside them), each in a box
-// that holds a 28px preview until the shot has loaded. Gallery links stay in the shell: Live goes to
+// that holds a 28px preview (gallery.css) until the shot has loaded. Gallery links stay in the shell: Live goes to
 // /gallery/<slug>, Code to /gallery/<slug>/code; thumbnails load /examples/*.html, which
 // serve as files. The legacy inline script still runs the detail demos, scoped to the
 // chapter root, listeners on the abort signal, and every change it makes undone on cleanup.
@@ -164,12 +164,11 @@ function MockSites() {
   );
 }
 
-/* [file, name, alt, preview]: the preview is the shot at 28px wide, WebP, inline. */
 const RENDERS = [
-  ['console-dark', 'Ops console', 'Concept render: dark ops console', 'UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASocABAAPu1kqk4ppaQiMAgBMB2JYwABHxulAsyIvGNTMsAA/v5Y3rqQT2H3zoFIOaYJ17K2i8dVCJg/mIZUoUiNTcdwO2BNGSGZSsQaix+6rGGDmcfzjzmWIJf8D74Rn7DxIwAA'],
-  ['landing-light', 'Landing page', 'Concept render: light landing page', 'UklGRpwAAABXRUJQVlA4IJAAAABQBACdASocABAAPu1mqk2ppaQiMAgBMB2JZwAD5LIOA5GuE/J+Y+scNmwAAP7rNXy681RMPjGwG+N2PXzI5kaF4i+gn1zmalQa/1xJ/MRul61+gToIq9voZxi2TCo8z6H9ZiL/LR8TGSqP8BLtq+r6SfL1t3cPmEfuQU625CdwGK30Esnvk5AQDFy7XE8NIAA='],
-  ['quote-tool-dark', 'Quote tool', 'Concept render: dark quoting tool', 'UklGRlwAAABXRUJQVlA4IFAAAADQAwCdASocABAAPu1iqk2ppaQiMAgBMB2JZwDCgCFrnioCPf9kYAAA/vQqoHepg/5vp9OQKQcSmLErBRf6Qudo+OyIVBcqyQUPW7oBLUAAAA=='],
-  ['mobile-dark', 'Mobile app', 'Concept render: mobile app screens', 'UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASocABAAPu1yrU+pp6QiMAgBMB2JZwAAWp/hiyFZxiKCIQAA/vQp8izoZsY/KnCCzcAtOPuGkoSlKKe0BYL6w54uucPXshkX9dDWomIt/sYQNiR/wGJi6vuS5DXJ81xchyDjt8PbOOAAAA=='],
+  ['console-dark', 'Ops console', 'Concept render: dark ops console'],
+  ['landing-light', 'Landing page', 'Concept render: light landing page'],
+  ['quote-tool-dark', 'Quote tool', 'Concept render: dark quoting tool'],
+  ['mobile-dark', 'Mobile app', 'Concept render: mobile app screens'],
 ] as const;
 
 /* The widths a shot is cut at: 1x is 1176 (its 16:10 box is at most 1070 wide and the 7:4 shot
@@ -178,10 +177,11 @@ const SHOT_WIDTHS = [784, 1176, 1764, 2352] as const;
 const SHOT_SIZES = '(max-width: 899.98px) calc(109.4vw - 70px), (max-width: 1199.98px) calc(109.4vw - 308px), (max-width: 1583.98px) calc(109.4vw - 562px), 1171px';
 const shot = (file: string, w: number) => `/examples/renders/${file}-${w}.webp`;
 
-/* One shot: its box reserved and holding the preview; the shot fades in over it once loaded. Only
-   a mounted page holds a shot back (data-pending, set and taken away here, never rendered), so
-   the pre-render and a no-script visit show it. */
-function Shot({ file, alt, preview }: { file: string; alt: string; preview: string }) {
+/* One shot: its box reserved and holding the preview (the shot at 28px wide, in gallery.css by
+   data-shot); the shot fades in over it once loaded. Only a mounted page holds a shot back
+   (data-pending, set and taken away here, never rendered), so the pre-render and a no-script
+   visit show it. */
+function Shot({ file, alt }: { file: string; alt: string }) {
   const img = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const el = img.current;
@@ -194,7 +194,7 @@ function Shot({ file, alt, preview }: { file: string; alt: string; preview: stri
     return () => { ac.abort(); done(); };
   }, []);
   return (
-    <span className="grender-box" style={{ backgroundImage: `url("data:image/webp;base64,${preview}")` }}>
+    <span className="grender-box" data-shot={file}>
       <img
         ref={img}
         className="grender"
@@ -266,9 +266,9 @@ export function Page() {
       <section className="ch">
         <h2 id="inspiration-shots">Inspiration shots</h2>
         <SpecimenGrid className="rendergrid">
-          {RENDERS.map(([file, name, alt, preview]) => (
+          {RENDERS.map(([file, name, alt]) => (
             <SpecimenTile key={file} level={3} size="m" name={name} meta={concept}>
-              <Shot file={file} alt={alt} preview={preview} />
+              <Shot file={file} alt={alt} />
             </SpecimenTile>
           ))}
         </SpecimenGrid>
