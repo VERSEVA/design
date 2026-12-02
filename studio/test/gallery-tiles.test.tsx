@@ -264,14 +264,16 @@ describe('a thumbnail that does not load', () => {
     return box.closest<HTMLElement>('.gtile') ?? c.querySelectorAll<HTMLElement>('.gtile')[i];
   }
 
-  it('shows the tile error with Retry, not the studio shell nested in the tile', async () => {
+  it('shows the error with Retry in the thumbnail\'s own box, not the studio shell nested in the tile', async () => {
     const { container } = render(<Gallery />);
     const tile = await load(container, 1, '<div id="studio-root"><div class="studio"></div></div>');
-    const err = tile.querySelector('.stile-spec .wtile-err[role="alert"]')!;
+    const err = tile.querySelector('.stile-spec > .gthumb-err > .wtile-err[role="alert"]')!;
     expect(err).not.toBeNull();
     expect(err.textContent).toContain('Preview did not load');
     expect(tile.querySelector('iframe')).toBeNull();
-    expect(tile.querySelector('.stile-foot')).toBeNull();
+    /* The box keeps the thumbnail's size and the footer stays, so a failed frame moves nothing (#245). */
+    expect(GALLERY_CSS).toMatch(/\.gthumb, \.gthumb-err\s*\{[^}]*aspect-ratio:\s*var\(--g-ar\)/);
+    expect([...tile.querySelectorAll('.stile-foot a')].map((a) => a.textContent)).toEqual(['Live', 'Code']);
     await act(async () => { fireEvent.click(err.querySelector('button')!); });
     expect(tile.querySelector('.wtile-err')).toBeNull();
     expect(tile.querySelector('.gthumb')).not.toBeNull();
@@ -282,6 +284,175 @@ describe('a thumbnail that does not load', () => {
     const tile = await load(container, 1, '<main class="wrap"></main>');
     expect(tile.querySelector('.wtile-err')).toBeNull();
     expect(tile.querySelector('.gthumb iframe[data-loaded]')).not.toBeNull();
+  });
+});
+
+describe('a thumbnail while it loads (#245)', () => {
+  const blocks = (ph: Element) => [...ph.querySelectorAll<HTMLElement>(':scope > .skel')].map((b) => [b.style.left, b.style.top, b.style.width, b.style.height]);
+  const pct = (v: string) => (/^\d+(\.\d+)?%$/.test(v) ? parseFloat(v) : NaN);
+
+  it('pre-renders each example\'s own page as a skeleton in its box', () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Gallery />), 'text/html');
+    const shapes = thumbs(doc).map((t) => blocks(t.querySelector('.gthumb-ph')!));
+    expect(shapes.length).toBe(GALLERY.length);
+    for (const [i, shape] of shapes.entries()) {
+      expect(shape.length, GALLERY[i].slug).toBeGreaterThanOrEqual(4);
+      for (const [l, t, w, h] of shape.map((b) => b.map(pct))) {
+        expect(l >= 0 && t >= 0 && w > 0 && h > 0, GALLERY[i].slug).toBe(true);
+        expect(l + w, GALLERY[i].slug).toBeLessThanOrEqual(100.01);
+        expect(t + h, GALLERY[i].slug).toBeLessThanOrEqual(100.01);
+      }
+    }
+    /* the real-layout rule: one shape per example, not one grey block for all */
+    expect(new Set(shapes.map((x) => JSON.stringify(x))).size).toBe(GALLERY.length);
+  });
+
+  it('lays the skeleton out on the page\'s own 1280px grid, scaled with the box, and stills it with the package skeleton', () => {
+    expect(GALLERY_CSS).toMatch(/\.gthumb-ph\s*\{[^}]*width:\s*100%[^}]*aspect-ratio:\s*4 \/ 3/);
+    expect(GALLERY_CSS).toMatch(/\.gthumb-ph > \.skel\s*\{[^}]*position:\s*absolute/);
+    /* the shimmer is the package's .skel, which reduced motion already stills; the gallery only ever turns it off */
+    const own = [...GALLERY_CSS.matchAll(/animation(?:-name)?:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => /shimmer/.test(v));
+    expect(own).toEqual([]);
+    const pkg = strip(fs.readFileSync(path.join(repo, 'components.css'), 'utf8'));
+    expect(pkg).toMatch(/prefers-reduced-motion:\s*reduce[\s\S]*\.skel::after\{animation:none\}/);
+  });
+
+  it('keeps the skeleton under a live frame until the frame has loaded', async () => {
+    const { container } = render(<Gallery />);
+    const box = thumbs(container)[1];
+    const before = blocks(box.querySelector('.gthumb-ph')!);
+    see([box], true);
+    const f = box.querySelector('iframe')!;
+    expect(f.hasAttribute('data-loaded')).toBe(false);
+    expect(blocks(box.querySelector('.gthumb-ph')!)).toEqual(before);
+    expect(before.length).toBeGreaterThanOrEqual(4);
+    await act(async () => { f.dispatchEvent(new Event('load')); });
+    expect(f.hasAttribute('data-loaded')).toBe(true);
+    /* loaded: the page is on top and the skeleton is out of the picture, by rule and not by a re-layout */
+    expect(GALLERY_CSS).toMatch(/\.gthumb:has\(iframe\[data-loaded\]\) \.gthumb-ph\s*\{[^}]*visibility:\s*hidden/);
+  });
+});
+
+describe('a thumbnail off screen (#245)', () => {
+  async function liveThumb(c: HTMLElement, i = 0, opts: { load?: boolean } = {}) {
+    const box = thumbs(c)[i];
+    see([box], true);
+    const f = box.querySelector('iframe')!;
+    const d = f.contentDocument!;
+    if (!d.documentElement) d.append(d.createElement('html'));
+    if (!d.head) d.documentElement.append(d.createElement('head'));
+    if (!d.body) d.documentElement.append(d.createElement('body'));
+    const w = f.contentWindow as Window & { requestAnimationFrame: (cb: FrameRequestCallback) => number };
+    w.requestAnimationFrame = (cb) => setTimeout(() => cb(0), 0) as unknown as number;
+    if (opts.load !== false) await act(async () => { f.dispatchEvent(new Event('load')); });
+    return { tile: box.closest<HTMLElement>('.gtile')!, box, f, w: f.contentWindow! as Window & typeof globalThis };
+  }
+
+  it('holds the loop the moment the box leaves the screen, inside the settle window too', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { container } = render(<Gallery />);
+    const { box, w } = await liveThumb(container);
+    /* just loaded and on screen: the loop runs, so a first 3D frame lands */
+    const first = vi.fn();
+    w.requestAnimationFrame(first);
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(first).toHaveBeenCalledTimes(1);
+    see([box], false);
+    const raf = vi.fn();
+    w.requestAnimationFrame(raf);
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(raf).not.toHaveBeenCalled();
+    /* back on screen: the held frame runs */
+    see([box], true);
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(raf).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('does not start the loop of a frame that finishes loading off screen', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { container } = render(<Gallery />);
+    const { box, f, w } = await liveThumb(container, 0, { load: false });
+    see([box], false);
+    expect(box.querySelector('iframe')).toBe(f);
+    await act(async () => { f.dispatchEvent(new Event('load')); });
+    const raf = vi.fn();
+    w.requestAnimationFrame(raf);
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(raf).not.toHaveBeenCalled();
+    see([box], true);
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(raf).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('stops playing when the box scrolls away while its tile keeps focus', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { container } = render(<Gallery />);
+    const { tile, box, f, w } = await liveThumb(container);
+    await act(async () => { tile.querySelector<HTMLAnchorElement>('a')!.focus(); });
+    expect(box.dataset.playing).toBe('');
+    see([box], false);
+    expect(tile.contains(document.activeElement)).toBe(true);
+    expect(box.dataset.playing).toBeUndefined();
+    expect(f.contentDocument!.documentElement.dataset.motion).toBe('paused');
+    const raf = vi.fn();
+    w.requestAnimationFrame(raf);
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(raf).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+});
+
+describe('the inspiration shots (#245)', () => {
+  const LIMIT = 250_000;
+  const site = (url: string) => path.join(repo, 'site', url);
+
+  it('are WebP at the size they are shown, with a 2x source, their size set, and lazy', () => {
+    const { container } = render(<Gallery />);
+    const imgs = [...container.querySelectorAll<HTMLImageElement>('img.grender')];
+    expect(imgs.length).toBe(4);
+    for (const img of imgs) {
+      const src = img.getAttribute('src')!;
+      expect(src).toMatch(/^\/examples\/renders\/[a-z-]+-1176\.webp$/);
+      const set = img.getAttribute('srcset')!.split(', ').map((c) => c.split(' '));
+      expect(set.map(([, w]) => w)).toEqual(['784w', '1176w', '1764w', '2352w']);
+      expect(set.every(([u]) => /^\/examples\/renders\/[a-z-]+-\d+\.webp$/.test(u))).toBe(true);
+      expect(img.getAttribute('sizes')).toBeTruthy();
+      /* the intrinsic size of the 1x file, so the box is known before a byte of it arrives */
+      expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['1176', '672']);
+      expect([img.getAttribute('loading'), img.getAttribute('decoding')]).toEqual(['lazy', 'async']);
+      expect(img.getAttribute('alt')).toMatch(/^Concept render: /);
+      for (const u of [src, ...set.map(([x]) => x)]) {
+        expect(fs.existsSync(site(u)), u).toBe(true);
+        expect(fs.statSync(site(u)).size, u).toBeLessThanOrEqual(LIMIT);
+      }
+    }
+  });
+
+  it('hold a preview in the reserved box, and fade the shot in when it has loaded', async () => {
+    const { container } = render(<Gallery />);
+    const img = container.querySelector<HTMLImageElement>('img.grender')!;
+    const box = img.parentElement!;
+    expect(box.classList.contains('grender-box')).toBe(true);
+    expect(box.style.backgroundImage).toMatch(/^url\(["']?data:image\/webp;base64,/);
+    expect(strip(fs.readFileSync(path.join(repo, 'studio/src/chapters/pages/gallery.css'), 'utf8'))).toMatch(/\.grender-box\s*\{[^}]*aspect-ratio:\s*16 \/ 10/);
+    expect(img.hasAttribute('data-pending')).toBe(true);
+    await act(async () => { fireEvent.load(img); });
+    expect(img.hasAttribute('data-pending')).toBe(false);
+  });
+
+  it('pre-renders the shot visible: only a mounted page may hold it back', () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Gallery />), 'text/html');
+    expect(doc.querySelectorAll('img.grender').length).toBe(4);
+    expect(doc.querySelectorAll('img.grender[data-pending]').length).toBe(0);
+  });
+
+  it('no image an example page shows is over 250 KB', () => {
+    const dir = path.join(repo, 'site/examples');
+    const shown = fs.readdirSync(dir).filter((f) => f.endsWith('.html')).flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/<img[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]));
+    expect(shown.length).toBeGreaterThanOrEqual(5);
+    for (const src of shown) expect(fs.statSync(path.join(dir, src)).size, src).toBeLessThanOrEqual(LIMIT);
   });
 });
 
