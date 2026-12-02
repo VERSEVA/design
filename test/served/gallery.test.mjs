@@ -1,7 +1,9 @@
 // The gallery bento (1.7.0) in headless Chrome over out/ (chrome.mjs): scrolling the whole
 // page never holds more than MAX_LIVE thumbnail frames at once (3 on a phone, 6 wide) and every
 // thumbnail loads on its turn; thumbnails take no pointer events and are inert; a thumbnail
-// plays only while its tile is hovered, and never under reduced motion.
+// plays only while its tile is hovered, and never under reduced motion. On a slow network (#245)
+// a thumbnail is never an empty box (its skeleton, then its page, in a box that does not change),
+// and a frame's animation-frame loop does not run while its box is off screen.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { start } from './chrome.mjs';
@@ -113,3 +115,129 @@ for (const width of [1440, 800, 375]) {
     }
   });
 }
+
+/* ---- #245: a slow load ---- */
+/* Every thumbnail: on screen or not, what it shows, and its layout box. A thumbnail shows its page
+   (a loaded frame), its skeleton (the placeholder's blocks, laid out and visible), or nothing.
+   null until the page has painted: before its stylesheet is in, the browser shows nothing at all. */
+const STATE = `JSON.stringify(performance.getEntriesByType('paint').length === 0 ? null : [...document.querySelectorAll('.gthumb')].map((t) => {
+  const r = t.getBoundingClientRect();
+  const f = t.querySelector('iframe');
+  const ph = t.querySelector('.gthumb-ph');
+  const blocks = ph ? [...ph.querySelectorAll('.skel')] : [];
+  const skeleton = !!ph && getComputedStyle(ph).visibility !== 'hidden' && blocks.length >= 4 && blocks.every((b) => b.offsetWidth > 0 && b.offsetHeight > 0);
+  return { on: r.bottom > 0 && r.top < innerHeight, live: !!f, page: !!f && f.dataset.loaded !== undefined, skeleton, box: t.offsetWidth + 'x' + t.offsetHeight };
+}))`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('on a slow network no thumbnail is an empty box: its skeleton, then its page, in a box that never changes', { timeout: 180000 }, async () => {
+  const page = await run.page({ width: 1440, height: 900 });
+  await page.send('Network.enable');
+  await page.send('Network.setCacheDisabled', { cacheDisabled: true });
+  /* No webfonts: a font swap rewraps a tile's tags and so resizes its thumbnail, which is the shell's
+     to answer for, not the thumbnail's. What is held here is that a loading frame resizes nothing. */
+  await page.send('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 400000, uploadThroughput: 200000 });
+  await page.send('Page.navigate', { url: `${run.origin}/gallery` });
+  const empty = [];
+  const boxes = [];
+  const never = [];
+  let waiting = 0;
+  let n = 0;
+  const sample = async () => {
+    let s;
+    try { s = JSON.parse(await page.evaluate(STATE)); } catch { return null; }
+    if (!s) return null;
+    n++;
+    s.forEach((t, i) => {
+      (boxes[i] ??= new Set()).add(t.box);
+      if (t.on && !t.page && !t.skeleton) empty.push(`sample ${n}: thumbnail ${i} (${t.live ? 'frame loading' : 'no frame'})`);
+      if (t.live && !t.page) waiting++;
+    });
+    return s;
+  };
+  /* The first view, then each thumbnail in turn, sampled until it shows its page. */
+  /* Sampled from the first paint on. */
+  let s = null;
+  for (let i = 0; i < 400 && s?.length !== 8; i++) { await sleep(50); s = await sample(); }
+  assert.equal(s?.length, 8);
+  for (let i = 0; i < s.length; i++) {
+    try { await page.evaluate(`document.querySelectorAll('.gthumb')[${i}].scrollIntoView({ block: 'center' })`); } catch { /* mid-navigation */ }
+    for (let k = 0; k < 400; k++) { await sleep(50); s = (await sample()) ?? s; if (s[i]?.page) break; }
+    if (!s[i]?.page) never.push(i);
+  }
+  await page.close();
+  assert.ok(waiting > 0, 'the run never saw a frame still loading: the network was not slow enough to test this');
+  assert.deepEqual(empty.slice(0, 8), [], `${empty.length} samples of an empty box`);
+  assert.deepEqual(boxes.map((b) => b.size), boxes.map(() => 1), `a thumbnail's box changed size: ${JSON.stringify(boxes.map((b) => [...b]))}`);
+  assert.deepEqual(never, [], 'thumbnails that never showed their page');
+});
+
+/* A stand-in for an example's own loop (the 3D hero runs one): it asks the frame for every next
+   animation frame and counts the ones it gets. */
+const LOOP = `(() => {
+  const f = document.querySelector('.gthumb iframe[data-loaded]');
+  if (!f) return 'no loaded thumbnail';
+  const w = f.contentWindow;
+  w.__n = 0;
+  (function tick() { w.__n++; w.requestAnimationFrame(tick); })();
+  window.__thumb = f;
+  f.closest('.gtile').querySelector('a').focus({ preventScroll: true });
+  return 'ok';
+})()`;
+const FRAMES = `JSON.stringify({ n: window.__thumb.contentWindow.__n, mounted: window.__thumb.isConnected, focus: window.__thumb.closest('.gtile').contains(document.activeElement), on: (() => { const r = window.__thumb.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })() })`;
+
+test('a thumbnail\'s animation-frame loop does not run while its box is off screen, even while its tile keeps focus', { timeout: 60000 }, async () => {
+  const page = await run.page({ width: 1440, height: 900 });
+  await page.goto('/gallery');
+  let ok = '';
+  for (let i = 0; i < 100 && ok !== 'ok'; i++) { await sleep(100); ok = await page.evaluate(LOOP); }
+  assert.equal(ok, 'ok');
+  /* On screen with its tile focused, the loop runs: waited for, not timed (a busy runner draws few frames a second). */
+  let on = {};
+  for (let i = 0; i < 100 && !(on.n >= 3); i++) { await sleep(100); on = JSON.parse(await page.evaluate(FRAMES)); }
+  assert.ok(on.on && on.focus && on.n >= 3, `on screen the loop ran ${on.n} frames`);
+  /* Scrolled away with focus still on its tile: the frame stays mounted and gets no frames. */
+  await page.evaluate('scrollTo(0, document.documentElement.scrollHeight)');
+  await sleep(500);
+  const a = JSON.parse(await page.evaluate(FRAMES));
+  await sleep(1200);
+  const b = JSON.parse(await page.evaluate(FRAMES));
+  await page.close();
+  assert.deepEqual([a.on, a.mounted, a.focus], [false, true, true]);
+  assert.equal(b.n, a.n, `${b.n - a.n} frames ran off screen`);
+});
+
+/* Counts the animation frames a thumbnail's document actually gets (put on before any of its scripts). */
+const COUNT = `if (window !== window.top && window.__n === undefined) { const raf = window.requestAnimationFrame.bind(window); window.__n = 0; window.requestAnimationFrame = (cb) => raf((t) => { window.__n++; cb(t); }); }`;
+const HERO = `JSON.stringify((() => {
+  const t = document.querySelector('.gthumb');
+  const f = t.querySelector('iframe');
+  const r = t.getBoundingClientRect();
+  return { on: r.bottom > 0 && r.top < innerHeight, page: !!f && f.dataset.loaded !== undefined, n: f ? f.contentWindow.__n : null };
+})())`;
+
+test('the 3D example loading below the fold gets no frame of its loop until its thumbnail is on screen', { timeout: 90000 }, async () => {
+  /* 380px tall: the first thumbnail starts under the fold, inside the margin a frame loads in. */
+  const page = await run.page({ width: 1440, height: 380 });
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: COUNT });
+  /* Twice: the second visit has three.js cached, so the example's loop starts as early as it can. */
+  for (const visit of ['first', 'second']) {
+    await page.goto('/gallery');
+    let s = {};
+    for (let i = 0; i < 150 && !s.page; i++) { await sleep(100); s = JSON.parse(await page.evaluate(HERO)); }
+    assert.ok(s.page, `${visit} visit: the thumbnail never showed its page`);
+    await sleep(1200);
+    s = JSON.parse(await page.evaluate(HERO));
+    assert.deepEqual([s.on, s.n], [false, 0], `${visit} visit: ${s.n} frames ran off screen`);
+  }
+  /* Scrolled to, the loop runs (where this Chrome has WebGL; without it the example has no loop to hold). */
+  await page.evaluate(`document.querySelector('.gthumb').scrollIntoView({ block: 'center' })`);
+  const gl = await page.evaluate(`!!document.createElement('canvas').getContext('webgl2')`);
+  let seen = {};
+  for (let i = 0; i < 100 && !(seen.on && (seen.n > 0 || !gl)); i++) { await sleep(100); seen = JSON.parse(await page.evaluate(HERO)); }
+  await page.close();
+  assert.equal(seen.on, true);
+  if (gl) assert.ok(seen.n > 0, 'on screen the loop never ran');
+  else console.log('no WebGL in this Chrome: the off-screen half of this test held nothing');
+});
