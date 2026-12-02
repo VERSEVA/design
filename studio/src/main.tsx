@@ -1,4 +1,4 @@
-import { boot } from './boot';
+import { start } from './boot';
 import './studio.css';
 
-boot(document.getElementById('studio-root')!);
+void start(document.getElementById('studio-root')!);

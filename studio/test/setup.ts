@@ -1,3 +1,5 @@
+import type { PageModule } from '../src/chapters/pages';
+
 // Node 25 ships a global localStorage that shadows jsdom's; give tests a working one.
 // Node-environment test files (no window) skip the DOM shims.
 if (typeof window !== 'undefined') {
@@ -24,3 +26,11 @@ if (!window.requestAnimationFrame) window.requestAnimationFrame = (cb) => setTim
 window.scrollTo = (() => {}) as typeof window.scrollTo;
 Element.prototype.scrollIntoView = function () {};
 }
+
+/* The chapter pages are route chunks (src/chapters/pages.ts). The suites render routes in one
+   pass, as the pre-render does, so every page is here before a test runs; a test of the
+   loading itself starts from a fresh module graph (vi.resetModules), where none is. */
+const { primePages } = await import('../src/chapters/pages');
+primePages(Object.fromEntries(await Promise.all(
+  Object.entries(import.meta.glob<PageModule>('../src/chapters/pages/*.tsx')).map(async ([file, load]) => [file, await load()] as const),
+)));
