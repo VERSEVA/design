@@ -28,6 +28,8 @@ export function MotionSection() {
     return () => cancelAnimationFrame(id);
   }, [gen]);
 
+  // key={gen} on .fd-run remounts the dots: dropping `on` alone starts a reverse transition, so
+  // a replay two frames later would resume near the end instead of from the start.
   const replay = () => { setRun(false); setGen((g) => g + 1); };
 
   return (
@@ -53,6 +55,7 @@ export function MotionSection() {
                 </svg>
                 <span className="fd-track" aria-hidden="true">
                   <span
+                    key={gen}
                     className={`fd-run${run ? ' on' : ''}${still ? ' still' : ''}`}
                     style={{ transitionTimingFunction: `var(${t.name})` }}
                   ><i /></span>

@@ -1,6 +1,6 @@
 // Chapter scripts: what a ported page's legacy inline script became. Each one is
 // idempotent across StrictMode's mount, cleanup, mount, and does what it did on the legacy page.
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import CODE from '../src/chapters/pages/data-viz.code.json';
 import { Page as Motion } from '../src/chapters/pages/motion';
 import MOTION_CODE from '../src/chapters/pages/motion.code.json';
 import { chapterThemeWipe } from '../src/chapters/themeWipe';
-import { Page as Gallery } from '../src/chapters/pages/gallery';
+import { Page as Gallery, scriptChunk as galleryScript } from '../src/chapters/pages/gallery';
 import { Page as Components } from '../src/chapters/pages/components';
 import COMPONENTS_CODE from '../src/chapters/pages/components.code.json';
 
@@ -220,6 +220,8 @@ describe('gallery chapter script', () => {
      No thumbnail goes live here, so the markup compares against the pre-render. */
   beforeEach(() => { vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} }); });
   afterEach(() => { vi.unstubAllGlobals(); });
+  /* The script is its own chunk (#245): loaded here, it runs on mount as it does once fetched. */
+  beforeAll(async () => { await galleryScript.get(); });
 
   it('flips the bloom, the switch word and the toast', () => {
     const { container } = render(<Gallery />);
@@ -245,6 +247,19 @@ describe('gallery chapter script', () => {
     expect(document.querySelector('#toastwrap')).toBeNull();
     expect((chap.querySelector('#switchdemo') as HTMLInputElement).checked).toBe(true);
     expect(canon(chap)).toBe(canon(pristine()));
+  });
+
+  it('leaves the demos as rendered until its chunk is in, and does not run after the page has gone', async () => {
+    galleryScript.reset();
+    const { container, unmount } = render(<Gallery />);
+    expect(container.querySelectorAll('#skelrow .skel').length).toBe(0);
+    expect(container.querySelector('#countnum')!.textContent).toBe('2,481');
+    unmount();
+    await galleryScript.get();
+    expect(document.querySelector('#toastwrap')).toBeNull();
+    /* mounted with the chunk in: the demos run at once */
+    const again = render(<Gallery />);
+    expect(again.container.querySelectorAll('#skelrow .skel').length).toBe(2);
   });
 });
 
