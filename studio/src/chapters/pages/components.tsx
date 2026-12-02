@@ -13,7 +13,7 @@ import './components.css';
 /* The sections with a specimen, in page order: sample i of components.code.json (built by
    studio/scripts/chapter-code.mjs from the frozen page) is the sample of SAMPLED[i]. The samples
    load on first intent, so they stay out of the main chunk. */
-export const SAMPLED = ['spacing', 'button', 'field', 'secret', 'switch', 'permission-picking', 'sel-two-line', 'card', 'glass', 'badge', 'toast', 'modal', 'erase', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'seg', 'fchip', 'search', 'rows', 'kv', 'tline', 'skeleton', 'select', 'tabs', 'menu', 'rowmenu', 'range', 'range-menu', 'tooltip', 'crumbsdoc', 'pagerdoc', 'progressdoc', 'calloutdoc', 'emptydoc', 'accdoc', 'topnav', 'sidenav', 'sheet', 'navshell', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states'];
+export const SAMPLED = ['spacing', 'button', 'field', 'secret', 'switch', 'permission-picking', 'sel-two-line', 'card', 'glass', 'badge', 'toast', 'modal', 'erase', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'seg', 'fchip', 'search', 'rows', 'kv', 'tline', 'skeleton', 'select', 'tabs', 'menu', 'rowmenu', 'range', 'range-menu', 'tooltip', 'crumbsdoc', 'pagerdoc', 'progressdoc', 'calloutdoc', 'emptydoc', 'accdoc', 'topnav', 'sidenav', 'sheet', 'navshell', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'dock', 'dock-rail', 'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states'];
 /* The studio's own VERSEVA emblem for an org tile, its clip ids made unique per use (the page shows it three times and the header once). */
 const emblem = (prefix: string, after = '') => ({ __html: EMBLEM.replaceAll('vmk-', `${prefix}-`) + after });
 
@@ -94,6 +94,128 @@ function BoundedSpecimen({ id, name, rows }: { id: string; name: string; rows: n
         {rows >= BOUNDED_CAP && <button className="btn btn-secondary sm bounded-all" type="button" aria-label={`Show all ${name}`}>Show all</button>}
       </div>
     </section>
+  );
+}
+
+/* The tenant dock beside the console shell: the same frame twice, the sidebar expanded and as the rail. */
+const DOCK_TENANTS = [
+  { name: 'Halden Group', glyph: true },
+  { name: 'VERSEVA', emblem: true },
+  { name: 'Meridian Holdings', init: 'MH' },
+  { name: 'Saltmarsh Partners', init: 'SP' },
+] as const satisfies ReadonlyArray<{ name: string; glyph?: boolean; emblem?: boolean; init?: string }>;
+const STROKE = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+
+function DockSpecimen({ rail = false }: { rail?: boolean }) {
+  const k = rail ? 'dkr' : 'dk';
+  return (
+    <div className="shellframe">
+      <div className="cshell">
+        <a className="skip" href={`#${k}-main`}>Skip to content</a>
+        <nav className="cdock" aria-label="Groups">
+          <ul className="cdock-list" role="list">
+            {DOCK_TENANTS.map((t, i) => (
+              <li key={t.name}>
+                <button type="button" className="cdock-tile" aria-label={t.name} aria-current={i === 0 ? 'true' : undefined} data-tip={t.name}>
+                  {'init' in t
+                    ? <span className="otile init" aria-hidden="true">{t.init}</span>
+                    : 'emblem' in t
+                      ? <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem(`vmk-${k}`)} />
+                      : <span className="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 19 9.5 6l4.2 9 2.3-5 4.5 9z"></path></svg></span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="cside" id={`${k}-side`} role="region" aria-label="Sidebar" data-collapsed={rail ? '' : undefined}>
+          <button type="button" className="switcher" data-tip="Northwind Labs">
+            <span className="otile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg>
+            </span>
+            <span className="oname">{"Northwind Labs "}<small>Owner</small></span>
+            <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+          </button>
+          <div className="cside-nav">
+            <div className="sgroup">
+              <div className="grouplabel">Operate</div>
+              <nav className="snav" aria-label="Operate">
+                <a href="#overview" aria-current="page">
+                  <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                  <span className="nl">Overview</span>
+                </a>
+                {' '}
+                <a href="#quotes">
+                  <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
+                  <span className="nl">Quotes</span>
+                  <span className="cnt">18</span>
+                </a>
+                {' '}
+                <a href="#holds">
+                  <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
+                  <span className="nl">Holds</span>
+                  <span className="cnt hot">2</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+          <div className="cside-ft">
+            <button type="button" className="collapse-row" aria-controls={`${k}-side`} aria-keyshortcuts="[" aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} data-tip="Expand sidebar">
+              <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
+              <span>Collapse</span>
+              <kbd aria-hidden="true">[</kbd>
+            </button>
+            <div className="capsule">
+              <button type="button" className="acct" data-tip="Kai Webb">
+                <span className="avc" aria-hidden="true">KW</span>
+                <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
+              </button>
+              {' '}
+              <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
+                <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </button>
+            </div>
+            <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
+              <span className="pmark" aria-hidden="true">
+                <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
+              </span>
+              <span className="v">v0.3.0</span>
+            </button>
+          </div>
+        </div>
+        <div className="cmain">
+          <header className="tbar">
+            <nav className="crumbs" aria-label="Breadcrumb">
+              <a href="#overview">Operate</a>
+              <span className="sep" aria-hidden="true">/</span>
+              <span aria-current="page">Overview</span>
+            </nav>
+            <div className="searchbox">
+              <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
+              <kbd aria-hidden="true">⌘K</kbd>
+            </div>
+            <div className="tbar-end">
+              <button type="button" className="ibtn" aria-label="Notifications, 3 unread">
+                <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                <span className="num" aria-hidden="true">3</span>
+              </button>
+              {' '}
+              <button type="button" className="ibtn" aria-label="Guides, What's new unread">
+                <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
+                <span className="dot" aria-hidden="true"></span>
+              </button>
+            </div>
+          </header>
+          <div className="cbody" id={`${k}-main`} tabIndex={-1}>
+            <div className="statrow">
+              <div className="stat glass"><div className="num">18</div><div className="lbl">Open quotes</div></div>
+              <div className="stat glass"><div className="num">2</div><div className="lbl">Holds</div></div>
+            </div>
+          </div>
+        </div>
+        <div className="railtip" aria-hidden="true" hidden></div>
+      </div>
+    </div>
   );
 }
 
@@ -2012,6 +2134,20 @@ export function Page() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </SpecimenTile>
+          <SpecimenTile id="dock" name="Tenant dock" icon={ICON.console} size="xl" code={sample('dock')}>
+            <div className="demo">
+              <div className="specimen">
+                <DockSpecimen />
+              </div>
+            </div>
+          </SpecimenTile>
+          <SpecimenTile id="dock-rail" name="Tenant dock · rail" icon={ICON.console} size="xl" code={sample('dock-rail')}>
+            <div className="demo">
+              <div className="specimen">
+                <DockSpecimen rail />
               </div>
             </div>
           </SpecimenTile>

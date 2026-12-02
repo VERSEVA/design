@@ -220,6 +220,22 @@ export function railTipPosition(rect: { top: number; right: number; height: numb
   return { x: rect.right + gap, y: rect.top + rect.height / 2 };
 }
 
+/** Below this many distinct tenants there is nothing to switch to, so there is no dock. */
+export const DOCK_MIN = 2;
+
+/** First occurrence of each id, in order; [] when fewer than DOCK_MIN distinct ids remain. */
+export function dockTenants<T extends { id: string }>(tenants: ReadonlyArray<T> | null | undefined): T[] {
+  if (!Array.isArray(tenants)) return [];
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const t of tenants as ReadonlyArray<T | null | undefined>) {
+    if (!t || typeof t.id !== 'string' || seen.has(t.id)) continue;
+    seen.add(t.id);
+    out.push(t);
+  }
+  return out.length >= DOCK_MIN ? out : [];
+}
+
 const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 
@@ -284,5 +300,7 @@ export const ORG_SWITCHER_LABELS = {
   invite: 'Invite people',
   create: 'New organization',
 };
+
+export const TENANT_DOCK_LABELS = { nav: 'Groups' };
 
 export const ACCOUNT_CAPSULE_LABELS = { menu: 'Account', profile: 'Profile', appearance: 'Appearance', signOut: 'Sign out' };

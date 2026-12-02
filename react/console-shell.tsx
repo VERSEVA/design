@@ -1,7 +1,9 @@
 'use client';
 import * as React from 'react';
-import { COLLAPSE_KEY, COLLAPSE_SHORTCUT, isCollapseShortcut, railTipPosition, readCollapsed, safeStorage, writeCollapsed } from './console-state';
+import { COLLAPSE_KEY, COLLAPSE_SHORTCUT, dockTenants, isCollapseShortcut, railTipPosition, readCollapsed, safeStorage, writeCollapsed } from './console-state';
 import { cx } from './cx';
+import { TenantDock } from './tenant-dock';
+import type { TenantDockProps } from './tenant-dock';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
@@ -46,6 +48,8 @@ export interface ConsoleShellProps {
   /** Collapse row names. Default: "Collapse sidebar" (or collapseLabel when it is changed) and "Expand sidebar" (also the rail tip). */
   labels?: Partial<ConsoleShellLabels>;
   className?: string;
+  /** Level-one switcher. Rendered only when dockTenants(dock.tenants) has two or more entries; otherwise the DOM is the 1.8.0 DOM. */
+  dock?: TenantDockProps;
 }
 
 const PANEL = (
@@ -63,6 +67,7 @@ function navLabel(a: Element): string {
  * beside the hovered or focused rail control (data-tip, or the nav label and
  * count). Shows on hover AND keyboard focus; Escape, blur, nav scroll and
  * expanding hide it. aria-hidden: the names already live in the controls.
+ * Tenant dock tiles (.cdock) are anchors too, whatever the sidebar's state.
  */
 export function useRailTips(container: React.RefObject<HTMLElement | null>, enabled: boolean): void {
   React.useEffect(() => {
@@ -75,7 +80,7 @@ export function useRailTips(container: React.RefObject<HTMLElement | null>, enab
     const anchorOf = (t: EventTarget | null): HTMLElement | null => {
       if (!(t instanceof Element)) return null;
       const a = t.closest<HTMLElement>('[data-tip], .snav a');
-      return a && root.contains(a) && a.closest('.cside[data-collapsed]') ? a : null;
+      return a && root.contains(a) && a.closest('.cside[data-collapsed], .cdock') ? a : null;
     };
     const show = (a: HTMLElement) => {
       const text = a.getAttribute('data-tip') || navLabel(a);
@@ -97,21 +102,22 @@ export function useRailTips(container: React.RefObject<HTMLElement | null>, enab
     };
     const onFocusIn = (e: FocusEvent) => { const a = anchorOf(e.target); if (a) show(a); else hide(); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
-    const nav = root.querySelector('.cside-nav');
+    /* Scroll does not bubble: one capturing listener covers the nav and a dock list, also one that mounts later. */
+    const onScroll = (e: Event) => { if (e.target instanceof Element && e.target.matches('.cside-nav, .cdock-list')) hide(); };
 
     root.addEventListener('pointerover', onOver);
     root.addEventListener('pointerout', onOut);
     root.addEventListener('focusin', onFocusIn);
     root.addEventListener('focusout', hide);
     document.addEventListener('keydown', onKey);
-    nav?.addEventListener('scroll', hide, { passive: true });
+    root.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
       root.removeEventListener('pointerover', onOver);
       root.removeEventListener('pointerout', onOut);
       root.removeEventListener('focusin', onFocusIn);
       root.removeEventListener('focusout', hide);
       document.removeEventListener('keydown', onKey);
-      nav?.removeEventListener('scroll', hide);
+      root.removeEventListener('scroll', onScroll, { capture: true });
       hide();
     };
   }, [container, enabled]);
@@ -126,7 +132,7 @@ export function useRailTips(container: React.RefObject<HTMLElement | null>, enab
 export function ConsoleShell({
   head, nav, foot, topbar, children, collapsed: controlled, defaultCollapsed = false, onCollapsedChange,
   storageKey = COLLAPSE_KEY, shortcut = COLLAPSE_SHORTCUT, collapseLabel = 'Collapse', sidebarLabel = 'Sidebar',
-  skipLabel = 'Skip to content', mainId = 'main', labels, className,
+  skipLabel = 'Skip to content', mainId = 'main', labels, className, dock,
 }: ConsoleShellProps) {
   const [own, setOwn] = React.useState(defaultCollapsed);
   const isControlled = controlled !== undefined;
@@ -137,6 +143,7 @@ export function ConsoleShell({
   const readKey = React.useRef<string | null | undefined>(undefined);
   const collapseName = labels?.collapseSidebar ?? (collapseLabel === 'Collapse' ? 'Collapse sidebar' : collapseLabel);
   const expandName = labels?.expandSidebar ?? 'Expand sidebar';
+  const docked = dockTenants(dock?.tenants).length > 0;
 
   useIsoLayoutEffect(() => {
     if (isControlled || storageKey === null) { readKey.current = undefined; return; }
@@ -169,7 +176,12 @@ export function ConsoleShell({
     return () => document.removeEventListener('keydown', onKey);
   }, [shortcut, toggle]);
 
-  useRailTips(rootRef, collapsed);
+  useRailTips(rootRef, collapsed || docked);
+  /* With a dock the tips stay enabled across a collapse toggle, so expanding hides the tip itself. */
+  React.useEffect(() => {
+    const tip = rootRef.current?.querySelector<HTMLElement>('.railtip');
+    if (tip && !collapsed) tip.hidden = true;
+  }, [collapsed]);
 
   const state: ShellState = { collapsed, setCollapsed, toggle };
   const slot = (s: ShellSlot | undefined) => (typeof s === 'function' ? s(state) : s);
@@ -177,6 +189,7 @@ export function ConsoleShell({
   return (
     <div className={cx('cshell', className)} ref={rootRef}>
       {skipLabel !== null && <a className="skip" href={`#${mainId}`}>{skipLabel}</a>}
+      {docked && dock && <TenantDock {...dock} />}
       <div className="cside" id={sideId} ref={sideRef} role="region" aria-label={sidebarLabel} data-collapsed={collapsed ? '' : undefined}>
         {slot(head)}
         <div className="cside-nav">{slot(nav)}</div>

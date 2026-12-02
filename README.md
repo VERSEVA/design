@@ -99,13 +99,15 @@ on-signature, which is the part no other system does.
 
 ```sh
 npx verseva init
-npx verseva add button field toast console-shell console-nav org-switcher account-capsule console-topbar whats-new viz motion
+npx verseva add button field toast console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
 npx verseva block add pulse
 npx verseva list
 npx verseva brief button   # source + the laws that bind it + its contract section
 ```
 
 Upgrading from 1.1.0 or 1.2.0: re-add `menu` first (`npx verseva add menu --force`). `add` keeps files you already have, and the console shell parts need the 1.3.0 Menu.
+
+`tenant-dock` is the console shell's level-one switcher: a column of tiles before the sidebar, in the DOM only when the user can switch between two or more top-level tenants. What a tenant is belongs to the host. A tile is any top-level place the user can stand in: a group that owns several companies, a company that belongs to no group, a personal space, an operator console. The part does not care and has no `kind`; a tile reads differently through its `logo` and its `name` (the tip and the accessible name). Showing or hiding the dock is presentation, never access control. The host decides which tenants a user may see and enforces every switch and every request server-side; the list passed in is the output of that check, not a substitute for it.
 
 `add` resolves dependencies and refuses nothing you can't edit; `block add` copies a
 full working page with its css hrefs pointed at `node_modules`. The registry is
