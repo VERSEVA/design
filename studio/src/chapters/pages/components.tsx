@@ -8,11 +8,15 @@ import { useEffect, useRef, useState } from 'react';
 import { DateRange, type DateRangeProps, type DateRangeValue } from '../../../../react/date-range';
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
 import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
+import { EMBLEM } from '../../shell/emblem';
 import './components.css';
 /* The sections with a specimen, in page order: sample i of components.code.json (built by
    studio/scripts/chapter-code.mjs from the frozen page) is the sample of SAMPLED[i]. The samples
    load on first intent, so they stay out of the main chunk. */
 export const SAMPLED = ['spacing', 'button', 'field', 'secret', 'switch', 'permission-picking', 'sel-two-line', 'card', 'glass', 'badge', 'toast', 'modal', 'erase', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'seg', 'fchip', 'search', 'rows', 'kv', 'tline', 'skeleton', 'select', 'tabs', 'menu', 'rowmenu', 'range', 'range-menu', 'tooltip', 'crumbsdoc', 'pagerdoc', 'progressdoc', 'calloutdoc', 'emptydoc', 'accdoc', 'topnav', 'sidenav', 'sheet', 'navshell', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states'];
+/* The studio's own VERSEVA emblem for an org tile, its clip ids made unique per use (the page shows it three times and the header once). */
+const emblem = (prefix: string, after = '') => ({ __html: EMBLEM.replaceAll('vmk-', `${prefix}-`) + after });
+
 let samples: Promise<string[]> | undefined;
 const sample = (id: string) => () => (samples ??= import('./components.code.json').then((m) => m.default, (e) => { samples = undefined; throw e; })).then((c) => c[SAMPLED.indexOf(id)]);
 
@@ -1151,7 +1155,7 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size="m" meta="2 variants" code={sample('select')}>
+          <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size="l" meta="2 variants" code={sample('select')}>
             <div className="demo">
               <div className="specimen">
                 <div className="field">
@@ -1200,7 +1204,7 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile id="rowmenu" name="Row menu" icon={ICON.control} size="xl" meta="2 variants" code={sample('rowmenu')}>
+          <SpecimenTile id="rowmenu" name="Row menu" icon={ICON.control} size="m" meta="2 variants" code={sample('rowmenu')}>
             <div className="demo rowmenu-demo">
               <div className="specimen">
                 <div className="menu inline">
@@ -1503,13 +1507,9 @@ export function Page() {
                   <div className="cshell">
                     <a className="skip" href="#sh-main">Skip to content</a>
                     <div className="cside" id="sh-side" role="region" aria-label="Sidebar">
-                      <button type="button" className="switcher" data-tip="Northwind Labs">
-                        <span className="otile" aria-hidden="true">
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path>
-                          </svg>
-                        </span>
-                        <span className="oname">{"Northwind Labs "}<small>Owner</small></span>
+                      <button type="button" className="switcher" data-tip="VERSEVA">
+                        <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-sh')} />
+                        <span className="oname">{"VERSEVA "}<small>Owner</small></span>
                         <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
                         </svg>
@@ -1823,6 +1823,39 @@ export function Page() {
           <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size="l" code={sample('switcher')}>
             <div className="demo">
               <div className="specimen">
+                <div className="chiprow mb-4">
+                  <div>
+                    <div className="grouplabel">initials</div>
+                    <button type="button" className="switcher" data-tip="VERSEVA">
+                      <span className="otile init" aria-hidden="true">VE</span>
+                      <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                      <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
+                        </svg>
+                    </button>
+                  </div>
+                  <div>
+                    <div className="grouplabel">logo</div>
+                    <button type="button" className="switcher" data-tip="VERSEVA">
+                      <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-lg')} />
+                      <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                      <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
+                        </svg>
+                    </button>
+                  </div>
+                  <div>
+                    <div className="grouplabel">wordmark</div>
+                    <button type="button" className="switcher word" data-tip="VERSEVA">
+                      <span className="otile init" aria-hidden="true">VE</span>
+                      <span className="oword gap-2" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-wm', '<b>VERSEVA</b>')} />
+                      <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                      <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
+                        </svg>
+                    </button>
+                  </div>
+                </div>
                 <div className="shellframe side">
                   <div className="cside" role="region" aria-label="Sidebar">
                     <div className="menu">
