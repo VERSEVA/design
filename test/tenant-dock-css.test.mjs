@@ -139,7 +139,7 @@ test('names: .cdock, .cdock-list and .cdock-tile, the mark reuses .otile, and "r
   const want = [
     '.cshell:has(>.cdock)', '.cshell:has(>.cdock) .cside', '.cdock', '.cdock-list', '.cdock-tile',
     '.cdock-tile .otile', '.cdock-tile .otile svg', '.cdock-tile .otile img', '.cdock-tile .otile.init',
-    '.cdock-tile:hover .otile', '.cdock-tile:hover .otile.init', '.cdock-tile:focus-visible',
+    '.cdock-list::-webkit-scrollbar', '.cdock-tile:hover .otile', '.cdock-tile:focus-visible',
     '.cdock-tile:active .otile', '.cdock-tile[aria-current="true"]::before',
   ];
   assert.deepEqual(want.filter((s) => !DOCK_SELECTORS.includes(s)), []);
@@ -168,7 +168,10 @@ test('column: 72px from tokens, sticky like the sidebar, on the canvas with no s
   assert.equal(decl('.cdock', 'height'), 'calc(100dvh - var(--sticky-top,0px))');
   assert.equal(decl('.cdock', 'align-self'), 'start');
   assert.equal(decl('.cdock', 'z-index'), '13');
-  assert.match(decl('.cdock', 'padding'), /^var\(--s-5\) 0 /, 'padding top s-5 puts the first tile on the card\'s content line');
+  /* The card's content starts at its margin (s-3), its 1px border, then its padding (s-3): 25, not s-5. */
+  assert.equal(decl('.cdock', 'padding'), 'calc(var(--s-3) * 2 + 1px) 0 var(--s-3)', 'padding top puts the first tile on the card\'s content line');
+  assert.match(bodyOf('.cside'), /margin:var\(--s-3\) 0 var\(--s-3\) var\(--s-3\);padding:var\(--s-3\)/, 'the card\'s inset and padding the sum is made of');
+  assert.match(bodyOf('.cside'), /border:1px solid /, 'the card\'s border the 1px is made of');
   assert.equal(decl('.cdock', 'box-sizing'), 'border-box', 'the padding stays inside the height');
   assert.doesNotMatch(b, /(^|;)(background|border|box-shadow)[\w-]*:/, 'no surface, edge or shadow');
   assert.doesNotMatch(b, /(^|;)\s*(transform|filter|backdrop-filter|-webkit-backdrop-filter)\s*:/, '.cdock must not become the containing block of the fixed tip');
@@ -189,6 +192,8 @@ test('stacking: the dock sits with the sidebar at 13, under the tip, and the con
 test('list: one scroll region with room for the pill and the focus rings', () => {
   const b = bodyOf('.cdock-list');
   assert.match(b, /overflow-y:auto;overscroll-behavior:contain/);
+  assert.match(b, /scrollbar-width:none/);
+  assert.equal(bodyOf('.cdock-list::-webkit-scrollbar'), 'display:none', 'no scrollbar either where scrollbar-width is not read');
   assert.equal(decl('.cdock-list', 'gap'), 'var(--s-2)');
   assert.equal(decl('.cdock-list', 'margin'), 'calc(var(--s-1) * -1) 0');
   assert.equal(decl('.cdock-list', 'padding'), 'var(--s-1) var(--s-3)', 'the inline s-3 is inside the scroll box: the pill and the rings are never clipped');
@@ -209,7 +214,7 @@ test('tile: s-7 square at r-sm, a real button with no chrome of its own', () => 
   assert.equal(RULES.filter((r) => r.media === '@media (pointer:coarse)' && r.selectors.some((s) => s.includes('.cdock'))).length, 0, '48px clears 44 on every pointer: no coarse-pointer rule');
 });
 
-test('logo form fills the tile on --surface with a 28px glyph; initials copy the menu recipe, never the accent', () => {
+test('one plate: logo and initials tiles share the --surface fill; a 28px glyph, or initials in --text-1, never the accent', () => {
   const mark = bodyOf('.cdock-tile .otile');
   assert.match(mark, /width:100%;height:100%/);
   assert.match(mark, /border-radius:inherit/);
@@ -221,9 +226,10 @@ test('logo form fills the tile on --surface with a 28px glyph; initials copy the
     assert.equal(decl(s, 'height'), 'calc(var(--s-6) - var(--s-1))', `${s}: 28px`);
   }
   const init = bodyOf('.cdock-tile .otile.init');
-  assert.equal(init, 'background:var(--surface-2);color:var(--text-1);font-size:13px');
+  assert.equal(init, 'background:var(--surface);color:var(--text-1);font-size:13px', 'the initials form sits on the fill the logo form sits on');
   assert.match(bodyOf('.otile'), /font-weight:800/, 'weight 800 comes from .otile');
-  assert.match(bodyOf('.menu-item .otile.init'), /background:var\(--surface-2\);color:var\(--text-1\)/, 'the recipe it copies');
+  assert.match(bodyOf('.otile.init'), /background:var\(--accent-fill,var\(--accent\)\)/, 'the accent fill it has to replace');
+  assert.doesNotMatch(block(), /--surface-2/, 'no second fill anywhere in the dock');
   assert.doesNotMatch(block(), /--accent/, 'the dock never spends the accent');
 });
 
@@ -242,7 +248,9 @@ test('active: a neutral pill on the column\'s leading edge, centred on the tile,
 test('states: inactive at full strength, a 6% wash on hover, the shell ring on focus, the icon-button press', () => {
   assert.doesNotMatch(block(), /opacity/, 'no dimming anywhere in the dock');
   assert.equal(decl('.cdock-tile:hover .otile', 'background'), 'color-mix(in srgb,var(--text-1) 6%,var(--surface))');
-  assert.equal(decl('.cdock-tile:hover .otile.init', 'background'), 'color-mix(in srgb,var(--text-1) 6%,var(--surface-2))');
+  /* One wash for both forms: same weight as the initials rule, so it has to come after it. */
+  assert.ok(!DOCK_SELECTORS.includes('.cdock-tile:hover .otile.init'), 'the initials form has no hover rule of its own');
+  assert.ok(block().indexOf('.cdock-tile:hover .otile{') > block().indexOf('.cdock-tile .otile.init{'), 'the hover wash follows the initials fill');
   assert.equal(bodyOf('.cdock-tile:focus-visible'), 'outline:2px solid var(--focus);outline-offset:2px');
   assert.equal(bodyOf('.cdock-tile:active .otile'), 'transform:scale(.94)');
   assert.match(bodyOf('.ibtn:active'), /transform:scale\(\.94\)/, 'the idiom it copies');
@@ -267,6 +275,25 @@ test('under 900px: the dock hides and the track resets, in its own block after t
   assert.ok(RAW.includes('@media (min-width:768px) and (max-width:899.98px){.cshell~.navshell{display:flex}}'));
 });
 
+// ---- the tip ----
+test('tip: a long name wraps inside the 220px cap and stops at three lines', () => {
+  const b = bodyOf('.railtip');
+  /* What 1.8.0 shipped stays as it was. */
+  for (const d of ['position:fixed', 'z-index:15', 'transform:translateY(-50%)', 'width:max-content', 'max-width:220px', 'background:var(--text-1)', 'color:var(--bg)', 'font-size:12px', 'line-height:1.4', 'text-align:center']) assert.ok(`;${b};`.includes(`;${d};`), `.railtip keeps ${d}`);
+  assert.equal(decl('.railtip', 'overflow-wrap'), 'anywhere', 'a name with no spaces breaks instead of running past the cap');
+  /* Three lines of 1.4, plus the 5px above and below: the box model is named so the sum means one thing. */
+  assert.equal(decl('.railtip', 'box-sizing'), 'border-box');
+  assert.equal(decl('.railtip', 'max-height'), 'calc(1.4em * 3 + 10px)');
+  assert.equal(decl('.railtip', 'overflow'), 'hidden');
+  /* The same 5px 10px inset as 1.8.0, with the 5px drawn as a transparent border: overflow is cut
+     at the padding box, so padding there would show the top of a fourth line. */
+  assert.equal(decl('.railtip', 'padding'), '0 10px');
+  assert.equal(decl('.railtip', 'border'), 'solid transparent');
+  assert.equal(decl('.railtip', 'border-width'), '5px 0');
+  assert.doesNotMatch(b, /background-clip/, 'the fill reaches under the border');
+  assert.equal(RULES.filter((r) => r.selectors.includes('.railtip')).length, 1, 'one .railtip rule');
+});
+
 // ---- tokens ----
 test('tokens only: no hex, no rgb, no !important, no new custom property, every var() a token', () => {
   const css = block();
@@ -280,12 +307,7 @@ test('tokens only: no hex, no rgb, no !important, no new custom property, every 
 });
 
 // ---- contrast ----
-test('contrast: initials on their fill, at rest and under the hover wash, hold 4.5:1 on every theme', () => {
-  assert.deepEqual(worst((s) => ratio(s.text1, s.surface2), 4.5), []);
-  assert.deepEqual(worst((s) => ratio(s.text1, over(s.text1, 0.06, s.surface2)), 4.5), []);
-});
-
-test('contrast: the logo glyph on --surface, at rest and under the hover wash, holds 4.5:1 on every theme', () => {
+test('contrast: initials and the logo glyph on --surface, at rest and under the hover wash, hold 4.5:1 on every theme', () => {
   assert.deepEqual(worst((s) => ratio(s.text1, s.surface), 4.5), []);
   assert.deepEqual(worst((s) => ratio(s.text1, over(s.text1, 0.06, s.surface)), 4.5), []);
 });
@@ -299,20 +321,72 @@ test('non-text contrast: the focus ring on --bg clears 3:1 on every theme', () =
 });
 
 // ---- the words the contract and the README owe ----
-test('docs: the contract section and the README carry the access-control note and the two addendum statements', () => {
-  const flat = (t) => t.replace(/\s+/g, ' ');
+const flat = (t) => t.replace(/\s+/g, ' ');
+const contractSection = () => {
   const doc = read('docs/component-contract.md');
   const heads = doc.split('\n').filter((l) => l === '## Tenant dock: `.cdock` (1.9)');
   assert.equal(heads.length, 1, 'one Tenant dock section');
   const from = doc.indexOf('## Tenant dock: `.cdock` (1.9)');
-  const sec = flat(doc.slice(from, doc.indexOf('\n## ', from + 1)));
-  const ACCESS = 'Showing or hiding the dock is presentation, never access control. The host decides which tenants a user may see and enforces every switch and every request server-side; the list passed in is the output of that check, not a substitute for it.';
-  const TENANT = 'A tile is any top-level place the user can stand in: a group that owns several companies, a company that belongs to no group, a personal space, an operator console. The part does not care and has no `kind`; a tile reads differently through its `logo` and its `name` (the tip and the accessible name).';
-  const PHONE = 'The dock is hidden with the sidebar. A host that offers switching in its top bar or phone nav at those widths is within the contract. A package phone path for both levels is a wanted follow-up.';
+  return doc.slice(from, doc.indexOf('\n## ', from + 1));
+};
+const ACCESS = 'Showing or hiding the dock is presentation, never access control. The host decides which tenants a user may see and enforces every switch and every request server-side; the list passed in is the output of that check, not a substitute for it.';
+const NEVER_HIDE = 'Never pass a tenant the user may not enter and hide it with CSS or `className`: the list is sent to the browser.';
+const RECHECK = 'Treat the id passed to `onSwitch` as untrusted and re-check membership on the server at the moment of the switch.';
+const TENANT = 'A tile is any top-level place the user can stand in: a group that owns several companies, a company that belongs to no group, a personal space, an operator console. The part does not care and has no `kind`; a tile reads differently through its `logo` and its `name` (the tip and the accessible name).';
+const PHONE = 'The dock is hidden with the sidebar. A host that offers switching in its top bar or phone nav at those widths is within the contract. A package phone path for both levels is a wanted follow-up.';
+const IDS = 'List a tenant only after the user has accepted membership. Use opaque, server-issued ids that cannot collide across kinds: the dock keeps the first of two entries that share an id. Clean names server-side: lookalike characters and bidirectional control characters can make one tile pass for another.';
+const LOGO = 'A logo a tenant uploaded is untrusted input: render it as an `<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side, and never pass tenant markup through `dangerouslySetInnerHTML`.';
+const ESCAPE = 'A tenant\'s name lands in `aria-label`, `data-tip` and the initials text: escape it for each context, or use a template engine that escapes by default.';
+const UPGRADE = 'npx verseva add console-state console-shell tenant-dock --force';
+
+test('docs: the contract section and the README carry the access-control note and the two addendum statements', () => {
+  const sec = flat(contractSection());
   for (const [name, text] of [['access control', ACCESS], ['what a tenant is', 'What a tenant is belongs to the host.'], ['what a tenant is, in full', TENANT], ['under 900px', 'Under 900px the host may supply its own switching.'], ['under 900px, in full', PHONE]]) assert.ok(sec.includes(text), `the contract section states: ${name}`);
   assert.ok(sec.includes('Hosts should resolve memberships before first paint'), 'the layout-shift limit is stated');
   const readme = flat(read('README.md'));
   assert.ok(readme.includes(ACCESS), 'the README carries the access-control note');
   assert.ok(readme.includes('What a tenant is belongs to the host.') && readme.includes(TENANT), 'the README carries the tenant statement');
   assert.match(read('README.md'), /npx verseva add [^\n]*\borg-switcher tenant-dock\b/, 'tenant-dock is on the add line');
+});
+
+test('docs: access control sits directly under the rule, with the two sentences on hiding and on the id', () => {
+  const paras = contractSection().split(/\n{2,}/).map(flat);
+  const rule = paras.findIndex((p) => p.startsWith('**The rule.**'));
+  assert.ok(rule > -1, 'the rule paragraph');
+  assert.equal(paras[rule + 1], `**Access control.** ${ACCESS} ${NEVER_HIDE} ${RECHECK}`, 'the paragraph after the rule is the access-control note, whole');
+  assert.equal(flat(contractSection()).split('**Access control.**').length - 1, 1, 'stated once in the section');
+  const readme = flat(read('README.md'));
+  const at = readme.indexOf('in the DOM only when the user can switch between two or more top-level tenants.');
+  assert.ok(at > -1, 'the README states the rule');
+  assert.ok(readme.slice(at).startsWith(`in the DOM only when the user can switch between two or more top-level tenants. ${ACCESS} ${NEVER_HIDE} ${RECHECK}`), 'the README puts access control straight after the rule');
+});
+
+test('docs: the contract and the README carry the upgrade line, the logo rule, ids and names, and escaping', () => {
+  const sec = flat(contractSection());
+  const readme = flat(read('README.md'));
+  for (const [where, text] of [['contract', sec], ['README', readme]]) {
+    for (const [name, want] of [['ids and names', IDS], ['logos', LOGO], ['escaping', ESCAPE], ['the upgrade command', UPGRADE]]) assert.ok(text.includes(want), `the ${where} states: ${name}`);
+    assert.match(text, /before 1\.9\.0[^.]*re-add `console-state` and `console-shell`/, `the ${where} says which parts a project created before 1.9.0 re-adds`);
+  }
+  /* The upgrade line sits with the 1.3.0 Menu note, in the same words. */
+  const lines = read('README.md').split('\n');
+  const menu = lines.findIndex((l) => l.startsWith('Upgrading from 1.1.0 or 1.2.0: re-add `menu` first'));
+  assert.ok(menu > -1 && /^Upgrading a project created before 1\.9\.0: /.test(lines[menu + 2] ?? ''), 'the 1.9.0 upgrade line follows the Menu note');
+  assert.ok(/`add` keeps files you already have/.test(lines[menu + 2]), 'and says why, as the Menu note does');
+  /* Escaping is said straight after the markup block; the inline SVG there is named as the host's own mark. */
+  const raw = contractSection();
+  const after = flat(raw.slice(raw.indexOf('```\n', raw.indexOf('```html')) + 4)).trim();
+  assert.ok(after.startsWith(ESCAPE), 'the escaping sentence follows the markup block');
+  assert.ok(after.slice(0, 600).includes('The inline SVG above is a mark the host itself ships'), 'the markup example says whose SVG it shows');
+  /* The registry names in the upgrade command are real. */
+  const names = new Set(JSON.parse(read('registry.json')).components.map((i) => i.name));
+  for (const n of ['console-state', 'console-shell', 'tenant-dock']) assert.ok(names.has(n), `registry has ${n}`);
+});
+
+test('docs: the contract states the tip\'s three-line cap, the list-only scroll and the shared fill', () => {
+  const sec = flat(contractSection());
+  assert.ok(sec.includes('at most three lines'), 'the tip cap');
+  assert.ok(!sec.includes("block: 'nearest'") && sec.includes('Only the list moves'), 'the scroll promise, without the old call');
+  assert.ok(!sec.includes('--surface-2'), 'no second fill in the section');
+  assert.ok(!/padding top `--s-5`/.test(sec), 'the old padding sentence is gone');
 });

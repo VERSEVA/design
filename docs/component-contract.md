@@ -344,7 +344,7 @@ Under 900px the sidebar hides and `.navshell` stays the phone nav.
 | Top bar | `.tbar`, `.crumbs`, `.searchbox`, `.tbar-end`, `.ibtn` + `.num` / `.dot` | Breadcrumb, search with the K chord, notifications bell with a count, guides button with an unread dot; menu: What's new (`.mhint` with `.ver` + `.newdot`), Guides, Keyboard shortcuts, Documentation, Contact support |
 | Notifications | `.menu-list.panel`, `.panel-hd`, `ul.notifs` > `.notif`, `.panel-empty`, `.panel-ft` | A non-modal dialog under the bell: title + Mark all read, rows (`.unread` + `.udot`), View all |
 | What's new | `.scrim` + `.drawer`, `.drawer-hd` (`h4`, `.vchip`, close `.ibtn`), `.drawer-bd` > `section.rel` (`.rel.seen`), `.relhead` (`h5`, `time`), `ul.chgs` > `.chg` | Right sheet, 400px: releases newest first, each change tagged New (`.badge.bloom`), Improved (`.badge.neutral`) or Fixed (`.badge.ok`) |
-| Rail | `.cside[data-collapsed]`, `.railtip` | 72px icon rail: org tile, row icons, collapse icon, avatar, gear, mark; labels in one fixed `.railtip` |
+| Rail | `.cside[data-collapsed]`, `.railtip` | 72px icon rail: org tile, row icons, collapse icon, avatar, gear, mark; labels in one fixed `.railtip`, 220px wide and three lines at most |
 
 **Material and contrast**
 
@@ -468,14 +468,31 @@ glass sidebar. One tile per tenant: a logo, or two initials.
 
 **The rule.** The dock exists if and only if the signed-in user can switch between two or more
 top-level tenants. With none or one there is no dock and no reserved column: the shell is the
-1.8.0 shell. `dockTenants()` (`react/console-state.ts`, pure) is that rule: the first occurrence
-of each id, in order, and an empty list below `DOCK_MIN` (2). `TenantDock` renders `null` on an
-empty list, and `ConsoleShell` renders it only when the list is not empty.
+1.8.0 shell, down to the ids React generates in its server markup. `dockTenants()`
+(`react/console-state.ts`, pure) is that rule: the first occurrence of each id, in order, an
+entry with an empty id dropped, and an empty list below `DOCK_MIN` (2). `TenantDock` renders
+`null` on an empty list, and `ConsoleShell` renders it only when the list is not empty.
+
+**Access control.** Showing or hiding the dock is presentation, never access control. The host
+decides which tenants a user may see and enforces every switch and every request server-side; the
+list passed in is the output of that check, not a substitute for it. Never pass a tenant the user
+may not enter and hide it with CSS or `className`: the list is sent to the browser. Treat the id
+passed to `onSwitch` as untrusted and re-check membership on the server at the moment of the
+switch.
 
 **What a tenant is belongs to the host.** A tile is any top-level place the user can stand in: a
 group that owns several companies, a company that belongs to no group, a personal space, an
 operator console. The part does not care and has no `kind`; a tile reads differently through its
 `logo` and its `name` (the tip and the accessible name).
+
+**Ids and names.** List a tenant only after the user has accepted membership. Use opaque,
+server-issued ids that cannot collide across kinds: the dock keeps the first of two entries that
+share an id. Clean names server-side: lookalike characters and bidirectional control characters
+can make one tile pass for another.
+
+**Logos.** `logo` renders as given. A logo a tenant uploaded is untrusted input: render it as an
+`<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side,
+and never pass tenant markup through `dangerouslySetInnerHTML`.
 
 **Markup**
 
@@ -494,6 +511,10 @@ operator console. The part does not care and has no `kind`; a tile reads differe
 </div>
 ```
 
+A tenant's name lands in `aria-label`, `data-tip` and the initials text: escape it for each
+context, or use a template engine that escapes by default. React does this for you. The inline
+SVG above is a mark the host itself ships; a tenant's own logo goes in as an `<img>` (see Logos).
+
 `nav.cdock` is a direct child of `.cshell`, between `.skip` and `.cside`, with no wrapper. Its
 presence is the only switch: `.cshell:has(>.cdock)` adds the grid track and drops the sidebar's
 leading margin. There is no data attribute and no flag to keep in step.
@@ -509,6 +530,10 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
 
 - `ConsoleShell` takes one optional prop, `dock?: TenantDockProps`, and places the dock itself.
   `npx verseva add tenant-dock` (it also comes with `console-shell`).
+- Upgrading a project created before 1.9.0: re-add `console-state` and `console-shell` with it
+  (`npx verseva add console-state console-shell tenant-dock --force`). `add` keeps files you
+  already have, and the dock needs the 1.9.0 versions of both. `--force` rewrites those files and
+  `cx`, so re-apply your local edits afterwards.
 - `TenantDockProps`: `tenants` (`{ id, name, logo? }[]`), `currentId` (`string | null`),
   `onSwitch(id)`, `labels?` (`{ nav }`, default "Groups", in `TENANT_DOCK_LABELS`), `className?`.
 - Controlled and stateless. A click on another tile calls `onSwitch(id)` once and nothing else;
@@ -517,8 +542,9 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
   the new tenant's companies.
 - A `currentId` that matches no tenant marks no tile. There is no fallback to the first.
 - An unknown list renders as absent. There is no loading, disabled or busy state.
-- When the active tile is outside the scroll box, on mount or when `currentId` changes, it
-  scrolls into view (`block: 'nearest'`).
+- When the active tile is outside the scroll box, on mount or when `currentId` changes, the list
+  scrolls it into view. Only the list moves: the page and every other scroll container stay
+  where they are.
 - `onSwitch` is a function, so a server component wraps the shell in a client component to pass
   `dock`, as it already does for `onCollapsedChange`. `dockTenants` is pure, so server code can
   call it to decide early.
@@ -527,12 +553,12 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
 
 | Part | Value |
 |---|---|
-| Column `.cdock` | 72 wide (`--s-3` + `--s-7` + `--s-3`), no surface of its own (it sits on `--bg`); sticky under `--sticky-top` and viewport tall, like `.cside`; padding top `--s-5`, so the first tile starts where the sidebar card's padding ends |
+| Column `.cdock` | 72 wide (`--s-3` + `--s-7` + `--s-3`), no surface of its own (it sits on `--bg`); sticky under `--sticky-top` and viewport tall, like `.cside`; padding top `--s-3` + 1px + `--s-3` (the card's inset, border and padding), so the first tile starts on the card's content line, level with the org switcher |
 | Gaps | `--s-3` from the viewport edge to a tile and from a tile to the sidebar card; `--s-2` between tiles |
-| List `.cdock-list` | The one scroll region (`overflow-y:auto`, `overscroll-behavior:contain`, no scrollbar drawn). No cap, no "more", no fades: a cut-off tile is the cue. Its padding keeps the pill and the focus rings inside the scroll box |
+| List `.cdock-list` | The one scroll region (`overflow-y:auto`, `overscroll-behavior:contain`, no scrollbar drawn: `scrollbar-width:none` and `::-webkit-scrollbar`). No cap, no "more", no fades: a cut-off tile is the cue. Its padding keeps the pill and the focus rings inside the scroll box |
 | Tile `.cdock-tile` | `--s-7` square (48, so it needs no coarse-pointer rule), `--r-sm` |
 | Logo form `.otile` | Fills the tile, `--surface`, glyph 28, clipped to the tile's radius |
-| Initials form `.otile.init` | Fills the tile, `--surface-2`, `--text-1`, 13px at weight 800 (the `.menu-item .otile.init` recipe, never the accent fill) |
+| Initials form `.otile.init` | Fills the tile on the same `--surface` as the logo form, so every tile is one plate; `--text-1`, 13px at weight 800, never the accent fill |
 | Active pill | `::before` on `.cdock-tile[aria-current="true"]`: `--s-1` by `--s-5`, `--r-pill`, `--text-1`, on the column's leading edge, centred on the tile |
 
 **States**
@@ -551,7 +577,9 @@ on `.cdock`: each would trap the fixed `.railtip`.
 **Tip.** The dock reuses the shell's one `.railtip`: a tile's `data-tip` shows beside it on hover
 and on keyboard focus, whether the sidebar is expanded or collapsed. It hides on Escape, on blur,
 when the dock list scrolls, and when the sidebar expands. In raw HTML the tip is an enhancement:
-`aria-label` carries the name without script.
+`aria-label` carries the name without script. The tip shows at most three lines inside its 220px
+cap, and a name with no spaces breaks to fit; the rest of a longer name is cut, so cap the length
+of names server-side.
 
 **Accessibility**
 
@@ -561,13 +589,10 @@ when the dock list scrolls, and when the sidebar expands. In raw HTML the tip is
 | Tile | `button` named by `aria-label` (the tenant's name); the active tile `aria-current="true"` | Each tile is a Tab stop; Enter or Space activates. Tiles are keyed by id, so focus survives the host's re-render |
 | Mark, pill | `.otile` `aria-hidden="true"`; the pill is decoration | none |
 
-Contrast (base and the four presets, both modes): initials and logo glyph on their fill, at rest
-and washed, and the pill on `--bg`, all `--text-1`, hold 4.5:1 or better (lowest 13.98: initials under the hover wash, dark). The host
-owns the contrast of a raster logo; the `--surface` fill is the field it sits on.
-
-**Access control.** Showing or hiding the dock is presentation, never access control. The host
-decides which tenants a user may see and enforces every switch and every request server-side; the
-list passed in is the output of that check, not a substitute for it.
+Contrast (base and the four presets, both modes): initials and logo glyph on `--surface`, at rest
+and washed, and the pill on `--bg`, all `--text-1`, hold 4.5:1 or better (lowest 14.84: a tile
+under the hover wash, dark). The host owns the contrast of a raster logo; the `--surface` fill is
+the field it sits on.
 
 **Known limits**
 

@@ -223,13 +223,13 @@ export function railTipPosition(rect: { top: number; right: number; height: numb
 /** Below this many distinct tenants there is nothing to switch to, so there is no dock. */
 export const DOCK_MIN = 2;
 
-/** First occurrence of each id, in order; [] when fewer than DOCK_MIN distinct ids remain. */
+/** First occurrence of each id, in order; an entry with an empty id is dropped; [] when fewer than DOCK_MIN distinct ids remain. */
 export function dockTenants<T extends { id: string }>(tenants: ReadonlyArray<T> | null | undefined): T[] {
   if (!Array.isArray(tenants)) return [];
   const seen = new Set<string>();
   const out: T[] = [];
   for (const t of tenants as ReadonlyArray<T | null | undefined>) {
-    if (!t || typeof t.id !== 'string' || seen.has(t.id)) continue;
+    if (!t || typeof t.id !== 'string' || t.id === '' || seen.has(t.id)) continue;
     seen.add(t.id);
     out.push(t);
   }

@@ -36,14 +36,18 @@ export function TenantDock({ tenants, currentId, onSwitch, labels, className }: 
   const shown = list.length > 0;
   const listRef = React.useRef<HTMLUListElement>(null);
 
-  /* An active tile outside the scroll box comes into view, on mount and when the active tenant changes. */
+  /* An active tile outside the scroll box comes into view, on mount and when the active tenant
+     changes. Only the list moves: scrollIntoView would also scroll the page and every other
+     scroll container around the dock. The list's scroll padding keeps the focus ring whole. */
   React.useEffect(() => {
     const box = listRef.current;
     const tile = box?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!box || !tile) return;
     const b = box.getBoundingClientRect();
     const r = tile.getBoundingClientRect();
-    if (r.top < b.top || r.bottom > b.bottom) tile.scrollIntoView({ block: 'nearest' });
+    const cs = getComputedStyle(box);
+    if (r.top < b.top) box.scrollTop -= b.top - r.top + (parseFloat(cs.scrollPaddingTop) || 0);
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + (parseFloat(cs.scrollPaddingBottom) || 0);
   }, [currentId, shown]);
 
   if (!shown) return null;

@@ -1,7 +1,7 @@
 // Tenant dock (issue 251), measured in headless Chrome on the built /components page: the two
 // specimens after Account capsule, the dock beside the expanded sidebar (#dock) and beside the
 // rail (#dock-rail). At 1440 the column is 72px, tiles are 48px square and 12px from the card,
-// and the main column sits beside the sidebar. At 899 and 375 the dock is not displayed and the
+// the first tile starts on the card's content line, and the main column sits beside the sidebar. At 899 and 375 the dock is not displayed and the
 // shell lays out as the shell without a dock (#shell, #shell-rail) does. Colours are read from
 // computed styles in both schemes.
 // Runs after `npm run studio:build && npm run assemble` (npm run test:served).
@@ -125,9 +125,9 @@ for (const [id, bare, state, sideWidth] of PAIRS) {
     }
     for (let i = 1; i < dock.tiles.length; i++) assert.ok(near(dock.tiles[i].top - dock.tiles[i - 1].bottom, 8), `gap under ${dock.tiles[i - 1].name}: ${dock.tiles[i].top - dock.tiles[i - 1].bottom}px`);
     assert.equal(side.marginLeft, 0, 'the card drops its leading margin beside the dock');
-    assert.ok(near(dock.tiles[0].top, 24), `first tile top at ${dock.tiles[0].top}px, wants --s-5 (24)`);
-    console.log(`#${id}: first tile top ${dock.tiles[0].top}, card content line ${dock.cardContentTop}, switcher top ${dock.headTop}`);
-    assert.ok(near(dock.tiles[0].top, dock.cardContentTop, 1), `first tile top ${dock.tiles[0].top} against the card's content line ${dock.cardContentTop}`);
+    /* The card's inset (12), its border (1) and its padding (12). Exact: 1px off is a visible step beside the switcher's fill. */
+    assert.ok(near(dock.cardContentTop, 25, 0.01) && near(dock.headTop, dock.cardContentTop, 0.01), `the card's content line is at ${dock.cardContentTop}, the switcher at ${dock.headTop}`);
+    assert.ok(near(dock.tiles[0].top, dock.cardContentTop, 0.01), `first tile top ${dock.tiles[0].top} against the card's content line ${dock.cardContentTop}`);
   });
 
   test(`at 1440, sidebar ${state}: marks fill the tile, the logo glyph is 28px, initials are 13px at 800`, { timeout: 120000 }, async () => {
@@ -194,7 +194,7 @@ test('/components at 375: the page does not scroll sideways and both dock tiles 
 });
 
 for (const scheme of ['light', 'dark']) {
-  test(`${scheme}: initials on their fill, the logo glyph on its fill and the pill on the canvas hold 4.5:1`, { timeout: 120000 }, async () => {
+  test(`${scheme}: every tile is one plate; initials and the logo glyph on it, and the pill on the canvas, hold 4.5:1`, { timeout: 120000 }, async () => {
     const r = await probe(1440, scheme);
     for (const id of ['dock', 'dock-rail']) {
       const { dock } = r.shells[id];
@@ -202,7 +202,8 @@ for (const scheme of ['light', 'dark']) {
       console.log(`${scheme} #${id}: ${found.map(([n, v]) => `${n} ${v.toFixed(2)}`).join(', ')}`);
       assert.deepEqual(found.filter(([, v]) => v < 4.5).map(([n, v]) => `${n}: ${v.toFixed(2)}`), []);
       for (const m of dock.marks) assert.equal(m.fill[3], 255, 'tile fills are opaque');
-      assert.notDeepEqual(dock.marks[0].fill, dock.marks[2].fill, 'the logo and initials forms sit on different fills');
+      for (const m of dock.marks) assert.deepEqual(m.fill, dock.marks[0].fill, `${m.text || 'a logo tile'} sits on its own fill: the logo and initials forms share one`);
+      assert.notDeepEqual(dock.marks[0].fill.slice(0, 3), r.canvas.slice(0, 3), 'the plate is not the canvas');
     }
   });
 }

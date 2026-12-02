@@ -48,7 +48,7 @@ export interface ConsoleShellProps {
   /** Collapse row names. Default: "Collapse sidebar" (or collapseLabel when it is changed) and "Expand sidebar" (also the rail tip). */
   labels?: Partial<ConsoleShellLabels>;
   className?: string;
-  /** Level-one switcher. Rendered only when dockTenants(dock.tenants) has two or more entries; otherwise the DOM is the 1.8.0 DOM. */
+  /** Level-one switcher. Rendered only when dockTenants(dock.tenants) has two or more entries; otherwise the markup is the 1.8.0 markup, ids included. */
   dock?: TenantDockProps;
 }
 
@@ -188,8 +188,13 @@ export function ConsoleShell({
 
   return (
     <div className={cx('cshell', className)} ref={rootRef}>
-      {skipLabel !== null && <a className="skip" href={`#${mainId}`}>{skipLabel}</a>}
-      {docked && dock && <TenantDock {...dock} />}
+      {/* One child slot for the skip link and the dock: useId counts child positions, so a slot of
+          the dock's own would change every id under .cside and the shell would not be the 1.8.0
+          shell without a dock. A fragment adds no markup. */}
+      <>
+        {skipLabel !== null && <a className="skip" href={`#${mainId}`}>{skipLabel}</a>}
+        {docked && dock && <TenantDock {...dock} />}
+      </>
       <div className="cside" id={sideId} ref={sideRef} role="region" aria-label={sidebarLabel} data-collapsed={collapsed ? '' : undefined}>
         {slot(head)}
         <div className="cside-nav">{slot(nav)}</div>

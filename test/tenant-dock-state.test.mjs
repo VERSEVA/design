@@ -46,6 +46,13 @@ describe('dockTenants', () => {
     assert.deepEqual(out, [...list]);
   });
 
+  test('an entry with an empty id is not a tenant: it is dropped and does not count', () => {
+    assert.deepEqual(dockTenants([t('', 'Blank'), t('a')]), []);
+    assert.deepEqual(dockTenants([t('a'), t('', 'Blank'), t('b'), t('', 'Blank again')]).map((x) => x.id), ['a', 'b']);
+    /* Ids are opaque: one that is only whitespace, or differs only by case, is still an id. */
+    assert.deepEqual(dockTenants([t(' '), t('a'), t('A')]).map((x) => x.id), [' ', 'a', 'A']);
+  });
+
   test('never throws on a value that is not a list of tenants', () => {
     assert.deepEqual(dockTenants('ab'), []);
     assert.deepEqual(dockTenants({ length: 2 }), []);

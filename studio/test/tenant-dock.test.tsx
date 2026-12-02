@@ -1,7 +1,9 @@
 // Tenant dock (issue 251): the level-one switcher column of the console shell. The binding rule:
 // the dock exists if and only if the user can switch between two or more top-level tenants.
-// With fewer the shell renders the markup it rendered before the dock existed, proven here on
-// the server renderer (the shell's ids come from useId, stable there for one tree shape).
+// With fewer the shell renders the markup 1.8.0 rendered, proven here on the server renderer
+// against markup frozen from the last commit before the dock (fixtures/console-shell-1.8.0.json,
+// written by studio/scripts/freeze-shell-markup.mjs). The shell's ids come from useId, which
+// counts child positions, so a new child slot would show up there.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, fireEvent, act, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -15,6 +17,7 @@ import { TenantDock } from '../../react/tenant-dock';
 import type { Tenant, TenantDockProps } from '../../react/tenant-dock';
 import { Page as Components } from '../src/chapters/pages/components';
 import { EMBLEM } from '../src/shell/emblem';
+import FROZEN from './fixtures/console-shell-1.8.0.json';
 
 const GLYPH = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 19 9.5 6l4.2 9 2.3-5 4.5 9z" /></svg>;
 const TENANTS: Tenant[] = [
@@ -45,18 +48,49 @@ beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
 describe('the dock is absent below two tenants', () => {
-  it('server markup with dock omitted, no tenants, one tenant, or two entries sharing one id equals the markup with no dock prop', () => {
-    const bare = renderToStaticMarkup(<Shell />);
-    const absent: Record<string, TenantDockProps | undefined> = {
-      omitted: undefined,
-      'no tenants': dockOf({ tenants: [] }),
-      'one tenant': dockOf({ tenants: [TENANTS[0]!] }),
-      'two entries, one id': dockOf({ tenants: [TENANTS[0]!, { id: 'halden', name: 'Halden Group again' }] }),
-    };
-    for (const [name, dock] of Object.entries(absent)) expect(renderToStaticMarkup(<Shell dock={dock} />), name).toBe(bare);
-    expect(bare).not.toContain('cdock');
+  const absent: Record<string, TenantDockProps | undefined> = {
+    omitted: undefined,
+    'no tenants': dockOf({ tenants: [] }),
+    'one tenant': dockOf({ tenants: [TENANTS[0]!] }),
+    'two entries, one id': dockOf({ tenants: [TENANTS[0]!, { id: 'halden', name: 'Halden Group again' }] }),
+    'two entries, one of them with an empty id': dockOf({ tenants: [TENANTS[0]!, { id: '', name: 'No id' }] }),
+  };
+
+  it('the frozen markup is the 1.8.0 shell: staging at ae3acc7, the commit before the dock', () => {
+    expect(FROZEN.commit).toBe('ae3acc7f1deae956292859b8c4e339e2e530307c');
+    for (const html of [FROZEN.shell, FROZEN.noSkipLink, FROZEN.collapsed]) {
+      expect(html.startsWith('<div class="cshell">')).toBe(true);
+      expect(html).not.toContain('cdock');
+    }
+  });
+
+  it('server markup with dock omitted, no tenants, one tenant, or two entries sharing one id is the 1.8.0 markup, byte for byte', () => {
+    for (const [name, dock] of Object.entries(absent)) {
+      expect(renderToStaticMarkup(<Shell dock={dock} />), name).toBe(FROZEN.shell);
+      expect(renderToStaticMarkup(<Shell dock={dock} skipLabel={null} />), `${name}, no skip link`).toBe(FROZEN.noSkipLink);
+      expect(renderToStaticMarkup(<Shell dock={dock} defaultCollapsed />), `${name}, collapsed`).toBe(FROZEN.collapsed);
+    }
     /* The comparison can fail: two tenants change the markup. */
-    expect(renderToStaticMarkup(<Shell dock={dockOf()} />)).not.toBe(bare);
+    expect(renderToStaticMarkup(<Shell dock={dockOf()} />)).not.toBe(FROZEN.shell);
+  });
+
+  it('a dock that arrives or leaves keeps the skip link and the sidebar mounted', () => {
+    const { container, rerender } = render(<Shell />);
+    const skip = container.querySelector('.skip')!;
+    const side = container.querySelector('.cside')!;
+    rerender(<Shell dock={dockOf()} />);
+    expect(container.querySelector('nav.cdock')).not.toBeNull();
+    expect(container.querySelector('.skip')).toBe(skip);
+    expect(container.querySelector('.cside')).toBe(side);
+    rerender(<Shell dock={dockOf({ tenants: [TENANTS[0]!] })} />);
+    expect(container.querySelector('nav.cdock')).toBeNull();
+    expect(container.querySelector('.skip')).toBe(skip);
+    expect(container.querySelector('.cside')).toBe(side);
+  });
+
+  it('without a skip link the dock is still the first child, before the sidebar', () => {
+    const { container } = render(<Shell dock={dockOf()} skipLabel={null} />);
+    expect([...container.querySelector('.cshell')!.children].map((c) => c.className)).toEqual(['cdock', 'cside', 'cmain', 'railtip']);
   });
 
   it('TenantDock on its own renders nothing below two distinct tenants', () => {
@@ -222,43 +256,65 @@ describe('the name tip', () => {
 });
 
 describe('the active tile scrolls into view', () => {
-  /* The list shows 0 to 100; each tile sits where `tops` puts it. */
-  const layout = (tops: Record<string, number>) => {
+  /* The list shows 0 to 100; each tile sits where `tops` puts it. jsdom lays nothing out, so the
+     list's scrollTop is a plain number here: the test reads what the part wrote to it. */
+  const layout = (tops: Record<string, number>, { start = 0, pad = '' } = {}) => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const top = this.classList.contains('cdock-tile') ? tops[this.getAttribute('aria-label')!] ?? 0 : 0;
       const height = this.classList.contains('cdock-tile') ? 48 : 100;
       return { top, bottom: top + height, left: 0, right: 0, width: 0, height, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
     });
-    return vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, pseudo?: string | null) => {
+      const cs = real(el, pseudo);
+      return el.classList.contains('cdock-list') ? Object.assign(Object.create(cs), { scrollPaddingTop: pad, scrollPaddingBottom: pad }) : cs;
+    });
+    const at = new WeakMap<Element, number>();
+    const writes: number[] = [];
+    vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockImplementation(function (this: HTMLElement) { return at.get(this) ?? (this.classList.contains('cdock-list') ? start : 0); });
+    vi.spyOn(HTMLElement.prototype, 'scrollTop', 'set').mockImplementation(function (this: HTMLElement, v: number) { at.set(this, v); if (this.classList.contains('cdock-list')) writes.push(v); });
+    return { writes, into: vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {}) };
   };
 
-  it('on mount, only when it is outside the scroll box, with block "nearest"', () => {
-    const into = layout({ 'Halden Group': 0, 'Meridian Holdings': 56, 'Saltmarsh Partners': 112 });
-    const { container, unmount } = render(<Shell dock={dockOf({ currentId: 'halden' })} />);
-    expect(into).not.toHaveBeenCalled();
+  it('on mount, only when it is outside the scroll box, by moving the list alone', () => {
+    const { writes, into } = layout({ 'Halden Group': 0, 'Meridian Holdings': 56, 'Saltmarsh Partners': 112 });
+    const { unmount } = render(<Shell dock={dockOf({ currentId: 'halden' })} />);
+    expect(writes).toEqual([]);
     unmount();
     render(<Shell dock={dockOf({ currentId: 'saltmarsh' })} />);
-    expect(into).toHaveBeenCalledTimes(1);
-    expect(into.mock.contexts[0]).toBe(document.querySelector('.cdock-tile[aria-current="true"]'));
-    expect(into.mock.calls[0]).toEqual([{ block: 'nearest' }]);
-    expect(container.isConnected).toBe(true);
+    /* The tile ends at 160, the box at 100. */
+    expect(writes).toEqual([60]);
+    expect(into).not.toHaveBeenCalled();
   });
 
   it('when currentId changes to a tile outside the box, and not on other re-renders', () => {
-    const into = layout({ 'Halden Group': 0, 'Meridian Holdings': 50, 'Saltmarsh Partners': 112 });
+    const { writes, into } = layout({ 'Halden Group': 0, 'Meridian Holdings': 50, 'Saltmarsh Partners': 112 });
     const { rerender } = render(<Shell dock={dockOf({ currentId: 'halden' })} />);
     rerender(<Shell dock={dockOf({ currentId: 'halden', labels: { nav: 'Organizations' } })} />);
-    expect(into).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
     rerender(<Shell dock={dockOf({ currentId: 'saltmarsh' })} />);
-    expect(into).toHaveBeenCalledTimes(1);
+    expect(writes).toEqual([60]);
     rerender(<Shell dock={dockOf({ currentId: 'meridian' })} />);
-    expect(into).toHaveBeenCalledTimes(1);
+    expect(writes).toEqual([60]);
+    expect(into).not.toHaveBeenCalled();
   });
 
-  it('a tile cut by the top edge counts as outside', () => {
-    const into = layout({ 'Halden Group': -30, 'Meridian Holdings': 26, 'Saltmarsh Partners': 82 });
+  it('a tile cut by the top edge counts as outside: the list scrolls back by what is hidden', () => {
+    const { writes, into } = layout({ 'Halden Group': -30, 'Meridian Holdings': 26, 'Saltmarsh Partners': 82 }, { start: 200 });
     render(<Shell dock={dockOf({ currentId: 'halden' })} />);
-    expect(into).toHaveBeenCalledTimes(1);
+    expect(writes).toEqual([170]);
+    expect(into).not.toHaveBeenCalled();
+  });
+
+  it('keeps the list\'s scroll padding clear of the tile, so its focus ring is not cut', () => {
+    const below = layout({ 'Halden Group': 0, 'Meridian Holdings': 56, 'Saltmarsh Partners': 112 }, { pad: '4px' });
+    const { unmount } = render(<Shell dock={dockOf({ currentId: 'saltmarsh' })} />);
+    expect(below.writes).toEqual([64]);
+    unmount();
+    vi.restoreAllMocks();
+    const above = layout({ 'Halden Group': -30, 'Meridian Holdings': 26, 'Saltmarsh Partners': 82 }, { start: 200, pad: '4px' });
+    render(<Shell dock={dockOf({ currentId: 'halden' })} />);
+    expect(above.writes).toEqual([166]);
   });
 });
 
