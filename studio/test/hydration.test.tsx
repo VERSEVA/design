@@ -73,10 +73,12 @@ async function hydrate(renderPath: string, url: string, v: (typeof VISITORS)[num
   const recoverable: unknown[] = [];
   vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a.map(String).join(' ')); });
 
-  const { boot } = await fresh<Client>('../src/boot');
+  /* as main.tsx starts it: a chapter route's page chunk first, then hydration */
+  const { start } = await fresh<Client>('../src/boot');
   await act(async () => {
-    unmount = boot(el, { onRecoverableError: (e) => recoverable.push(e) });
+    unmount = await start(el, { onRecoverableError: (e) => recoverable.push(e) });
   });
+  expect(unmount).not.toBeNull();
   await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
   expect(recoverable.map(String)).toEqual([]);
