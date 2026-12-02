@@ -134,6 +134,9 @@ test('on a slow network no thumbnail is an empty box: its skeleton, then its pag
   const page = await run.page({ width: 1440, height: 900 });
   await page.send('Network.enable');
   await page.send('Network.setCacheDisabled', { cacheDisabled: true });
+  /* No webfonts: a font swap rewraps a tile's tags and so resizes its thumbnail, which is the shell's
+     to answer for, not the thumbnail's. What is held here is that a loading frame resizes nothing. */
+  await page.send('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
   await page.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 400000, uploadThroughput: 200000 });
   await page.send('Page.navigate', { url: `${run.origin}/gallery` });
   const empty = [];

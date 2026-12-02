@@ -390,6 +390,21 @@ describe('a thumbnail off screen (#245)', () => {
     vi.useRealTimers();
   });
 
+  it('gates the loop before the frame has loaded, so a first script off screen gets no frame', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { container } = render(<Gallery />);
+    const { box, w } = await liveThumb(container, 0, { load: false });
+    see([box], false);
+    const raf = vi.fn();
+    w.requestAnimationFrame(raf);
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(raf).not.toHaveBeenCalled();
+    see([box], true);
+    act(() => { vi.advanceTimersByTime(10); });
+    expect(raf).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
   it('stops playing when the box scrolls away while its tile keeps focus', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { container } = render(<Gallery />);

@@ -66,14 +66,18 @@ function useSlot(box: React.RefObject<HTMLElement | null>): { live: boolean; see
 }
 
 /* ---- holding an example's animation-frame loop ---- */
-interface Gate { held: boolean; queue: FrameRequestCallback[]; raf: (cb: FrameRequestCallback) => number }
+interface Gate { held: boolean; queue: FrameRequestCallback[]; raf: (cb: FrameRequestCallback) => number; wrap: (cb: FrameRequestCallback) => number }
+/* The gate on a frame's requestAnimationFrame. Put on once per window; put back on, around
+   whatever is there, if the page has since set its own. */
 function gateOf(w: Window): Gate | null {
   const k = w as Window & { __vsvGate?: Gate };
-  if (k.__vsvGate) return k.__vsvGate;
   if (typeof w.requestAnimationFrame !== 'function') return null;
-  const raf = w.requestAnimationFrame.bind(w);
-  const g: Gate = { held: false, queue: [], raf };
-  w.requestAnimationFrame = (cb) => { if (g.held) { g.queue.push(cb); return 0; } return raf(cb); };
+  const had = k.__vsvGate;
+  if (had && w.requestAnimationFrame === had.wrap) return had;
+  const g: Gate = had ?? { held: false, queue: [], raf: () => 0, wrap: () => 0 };
+  g.raf = w.requestAnimationFrame.bind(w);
+  g.wrap = (cb) => { if (g.held) { g.queue.push(cb); return 0; } return g.raf(cb); };
+  w.requestAnimationFrame = g.wrap;
   return (k.__vsvGate = g);
 }
 
@@ -166,9 +170,9 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
     let shown = false;
     /* The loop runs while playing, and for its first SETTLE_MS on screen; off screen it never does. */
     const held = () => !st.play && (st.settled || !st.seen);
-    /* Before the example is shown only its loop is touched, and only once its own document is
-       there: theme sheets added to the blank one a frame starts on are fetched for nothing. */
-    const sync = () => { if (shown) apply(f, st.play, held()); else if (exampleDoc(f)) hold(f, held()); };
+    /* Before the example is shown only its loop is touched: theme sheets added to the blank
+       document a frame starts on are fetched for nothing. */
+    const sync = () => { if (shown) apply(f, st.play, held()); else hold(f, held()); };
     const settle = () => {
       clearTimeout(timer);
       if (!st.loaded || st.settled || !st.seen) return;
@@ -215,6 +219,10 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
       f.style.transform = `scale(${w / LAYOUT_W})`;
     };
     ctl.current = { sync, settle };
+    /* The gate goes on now, on the blank window the frame starts with: a frame's first document
+       from its own origin keeps that window, so the example's first script already meets it.
+       (Where a browser hands the example a new window instead, watch gates that one.) */
+    sync();
     f.addEventListener('load', onLoad);
     window.addEventListener('vsv-theme', sync);
     window.addEventListener('vsv-motion', sync);
