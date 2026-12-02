@@ -1155,7 +1155,7 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size="m" meta="2 variants" code={sample('select')}>
+          <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size="l" meta="2 variants" code={sample('select')}>
             <div className="demo">
               <div className="specimen">
                 <div className="field">
@@ -1204,7 +1204,7 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile id="rowmenu" name="Row menu" icon={ICON.control} size="xl" meta="2 variants" code={sample('rowmenu')}>
+          <SpecimenTile id="rowmenu" name="Row menu" icon={ICON.control} size="m" meta="2 variants" code={sample('rowmenu')}>
             <div className="demo rowmenu-demo">
               <div className="specimen">
                 <div className="menu inline">
@@ -1820,7 +1820,7 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size="xl" code={sample('switcher')}>
+          <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size="l" code={sample('switcher')}>
             <div className="demo">
               <div className="specimen">
                 <div className="chiprow mb-4">

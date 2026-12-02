@@ -2,6 +2,8 @@
 // VERSEVA emblem in its tile, and the Org switcher tile shows the three forms of the tile side
 // by side, initials, logo and wordmark. The emblem is the one the studio header ships
 // (shell/emblem.ts), reused with ids made unique per instance, never redrawn.
+// Fix round 1: the tile sizes that keep the bento whole. test/served/components-rows.test.mjs
+// measures the built rows in Chrome; this holds the sizes the page writes.
 import { describe, it, expect } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import { Page as Components } from '../src/chapters/pages/components';
@@ -76,5 +78,23 @@ describe('Org switcher tile forms', () => {
     const code = tile.querySelector('.stile-code code')!.textContent!;
     expect(code).toContain('<div class="grouplabel">logo</div>');
     expect(code).toMatch(/<span class="otile" aria-hidden="true"><svg class="vmark"/);
+  });
+});
+
+describe('tile sizes that close the rows', () => {
+  const size = (c: HTMLElement, id: string) => c.querySelector(`#${id}`)!.getAttribute('data-size');
+
+  it('keeps Org switcher at L, beside Account capsule at L', () => {
+    const c = page();
+    expect([size(c, 'switcher'), size(c, 'capsule')]).toEqual(['l', 'l']);
+    expect(c.querySelector('#switcher')!.nextElementSibling!.id).toBe('capsule');
+  });
+
+  it('sets Row menu to M after Menu at M, with Select at L beside Skeleton and Tabs', () => {
+    const c = page();
+    const ids = ['skeleton', 'select', 'tabs', 'menu', 'rowmenu'];
+    expect(ids.map((id) => size(c, id))).toEqual(['m', 'l', 'm', 'm', 'm']);
+    const order = [...c.querySelectorAll('section.stile')].map((t) => t.id);
+    expect(order.slice(order.indexOf('skeleton'), order.indexOf('rowmenu') + 1)).toEqual(ids);
   });
 });
