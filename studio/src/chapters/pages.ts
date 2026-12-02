@@ -60,6 +60,19 @@ export function pagePending(path: string): Promise<void> | null {
 
 const quiet = (slug: string) => { loadPage(slug).catch(() => { /* recorded in failed */ }); };
 
+/** What Retry falls back to. Exported so tests can stand in the reload. */
+export const recover = { reload: () => window.location.reload() };
+
+/* A chunk that fails a second time, on Retry, is most likely gone for good: a new deploy
+   replaced it, and this tab still names the old file. Loading the route afresh gets the
+   current build. Offline that would trade the studio for the browser's error page, so the
+   error and Retry stay. */
+function retryPage(slug: string) {
+  failed.delete(slug);
+  notify();
+  loadPage(slug).catch(() => { if (navigator.onLine !== false) recover.reload(); });
+}
+
 /** The page for a slug: undefined until its chunk has loaded (the router and boot load it
     before the route shows; a route shown without it starts the load on mount); failed when
     the chunk did not load, with retry to fetch it again. */
@@ -67,5 +80,5 @@ export function usePage(slug: string): { page: PageModule | undefined; failed: b
   const page = useSyncExternalStore(subscribe, () => cache.get(slug), () => cache.get(slug));
   const isFailed = useSyncExternalStore(subscribe, () => failed.has(slug), () => false);
   useEffect(() => { if (!failed.has(slug)) quiet(slug); }, [slug]);
-  return { page, failed: isFailed, retry: () => { failed.delete(slug); notify(); quiet(slug); } };
+  return { page, failed: isFailed, retry: () => retryPage(slug) };
 }

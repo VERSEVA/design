@@ -120,6 +120,22 @@ describe('a navigation to a chapter whose page chunk is not here yet', () => {
   });
 });
 
+describe('back or forward to a chapter still loading, then a click on that chapter', () => {
+  it('ends on the chapter: the click does not strand the page that was held', async () => {
+    const { pages, router, App } = await studio();
+    const motion = hold(pages.BY_SLUG, 'motion');
+    window.history.replaceState(null, '', '/foundations');
+    const { container } = render(<App />);
+
+    act(() => { window.history.pushState(null, '', '/motion'); window.dispatchEvent(new PopStateEvent('popstate')); });
+    await tick();
+    act(() => router.navigate('/motion'));
+    await act(async () => { await motion.release(); });
+    await wait(() => chapter(container, 'motion'));
+    expect(window.location.pathname).toBe('/motion');
+  });
+});
+
 describe('a chapter page chunk that fails to load', () => {
   it('on navigation: the studio stays, the route shows its error and Retry, and Retry loads the page', async () => {
     const { pages, router, App } = await studio();
@@ -143,6 +159,28 @@ describe('a chapter page chunk that fails to load', () => {
     await act(async () => { fireEvent.click(retry); });
     await wait(() => chapter(container, 'motion'));
     expect(container.querySelector('main .chunkerr')).toBeNull();
+  });
+
+  it('Retry that fails again reloads the route (a chunk a new deploy replaced never comes back), but not while offline', async () => {
+    const { pages, router, App } = await studio();
+    const load = vi.fn(lost);
+    pages.BY_SLUG.motion = load;
+    const reload = vi.fn();
+    pages.recover.reload = reload;
+    window.history.replaceState(null, '', '/foundations');
+    const { container } = render(<App />);
+    act(() => router.navigate('/motion'));
+    await wait(() => container.querySelector('main .chunkerr'));
+
+    const online = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    await act(async () => { fireEvent.click(container.querySelector<HTMLButtonElement>('main .chunkerr button')!); });
+    await wait(() => load.mock.calls.length === 2 && container.querySelector('main .chunkerr'));
+    expect(reload).not.toHaveBeenCalled();
+
+    online.mockReturnValue(true);
+    await act(async () => { fireEvent.click(container.querySelector<HTMLButtonElement>('main .chunkerr button')!); });
+    await wait(() => reload.mock.calls.length === 1);
+    expect(load).toHaveBeenCalledTimes(3);
   });
 
   it('on a cold load: the pre-rendered page stays exactly as rendered', async () => {

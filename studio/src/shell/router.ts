@@ -37,9 +37,14 @@ export function onNavigate(l: () => void): () => void {
 
 export function navigate(href: string) {
   const url = new URL(href, window.location.href);
-  /* the latest intent wins: choosing the page already on screen drops a navigation still waiting */
+  if (url.pathname + url.hash === window.location.pathname + window.location.hash) {
+    /* The latest intent wins: choosing the page already on screen drops a navigation still
+       waiting. Not while back or forward holds a page: the URL is already the page it waits
+       for, and dropping that wait would leave the held page under it. */
+    if (held === null) latest++;
+    return;
+  }
   const id = ++latest;
-  if (url.pathname + url.hash === window.location.pathname + window.location.hash) return;
   const go = () => {
     if (id !== latest) return;
     window.history.pushState(null, '', url.pathname + url.hash);
