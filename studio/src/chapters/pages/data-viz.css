@@ -2,8 +2,9 @@
    out the specimens inside them. Law 3: only the focus tile keeps the accent ladder; every rule
    here that paints a --data rung has its text-ladder twin for a tile without data-focus. */
 [data-chapter="data-viz"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-start; }
-/* Specimens that fill their tile: the stat row's own grid and the list rows. */
-[data-chapter="data-viz"] #stat .specimen, [data-chapter="data-viz"] #gates .specimen, [data-chapter="data-viz"] #meaning .specimen { flex: 1 1 100%; min-width: 0; }
+/* The line chart's parts each carry their own margin (the range control's is on an inline box, which
+   does not collapse), so the specimen turns the shared seam off (chapters.css). */
+[data-chapter="data-viz"] #lines .specimen { --specimen-seam: 0; }
 [data-chapter="data-viz"] .vcard { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--e-1); min-width: 220px; }
 [data-chapter="data-viz"] .vcard .vh { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
 [data-chapter="data-viz"] .vcard .vh b { font-size: 13px; font-weight: 600; }
@@ -59,6 +60,6 @@
 @media (max-width: 559.98px) { [data-chapter="data-viz"] #funnel .wgrid { grid-template-columns: minmax(0, 1fr); } }
 /* The panels sit under the tile's h2, so their heading is an h3, set as the package sets a panel's h4. */
 [data-chapter="data-viz"] #funnel .glass > .hd h3 { margin: 0; font-size: .875rem; font-weight: 600; }
-[data-chapter="data-viz"] #fold .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s-5); align-items: start; }
+[data-chapter="data-viz"] #fold .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s-5); align-items: start; --specimen-seam: 0; }
 [data-chapter="data-viz"] #fold .takeaway { grid-column: 1 / -1; }
 [data-chapter="data-viz"] #fold .vizplot svg { height: 110px; }
