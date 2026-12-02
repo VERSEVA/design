@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.9.0 · 2026-12-03
+
+The tenancy release. The console shell gains a level above the org switcher: the tenant dock, a column of tiles that exists only when the signed-in user can switch between two or more top-level tenants. With none or one, the shell's markup is the 1.8.0 markup, down to the ids React generates on the server. No class, token, prop or export is renamed or removed. Read Changed before upgrading: the rail tip is capped, and a project that copies parts in with `verseva add` needs one command to adopt the dock. The studio site loads each chapter page on its own route, the org tile shows a company's own icon, and three site defects are fixed.
+
+### Added
+
+- **Tenant dock: `.cdock`, `TenantDock` (PR 253).** A level-one switcher for products with two levels of tenancy, for example a group that owns several companies: the dock switches the group, the org switcher in the sidebar head switches the company. A 72px column of 48px tiles on the page canvas, at the leading edge of `.cshell`, outside the glass sidebar: a logo or two initials per tenant, a neutral pill on the active tile, the name in the rail tip on hover and on keyboard focus. Collapsing the sidebar leaves the dock in place. Under 900px the dock is hidden with the sidebar; a host may supply its own switching at those widths. New contract section, the `TenantDock` React part (`npx verseva add tenant-dock`), and the raw markup: `nav.cdock`, `ul.cdock-list`, `button.cdock-tile`, with the mark on the existing `.otile`. The column's grid track comes from `:has()`: a browser without it lays the shell out wrong when a dock is present. Known limits, as in the contract: a dock that appears after first paint shifts the layout by one column, and every tile is a Tab stop.
+- **`ConsoleShell` gains an optional `dock` prop (PR 253).** It takes the dock's props as data (`tenants`, `currentId`, `onSwitch`, `labels`, `className`), not a slot, so a dock with fewer than two tenants cannot be rendered. The part is controlled and stateless: it calls `onSwitch(id)` for a tile that is not current and nothing else. The host owns which company is current after a switch, routing and persistence. `OrgSwitcher` is unchanged.
+- **`DOCK_MIN`, `dockTenants()` and `TENANT_DOCK_LABELS` in `react/console-state` (PR 253).** `dockTenants()` is the rule in one pure function: the first occurrence of each id, in order, an entry with an empty id dropped, and an empty list below `DOCK_MIN` (2). Server code can call it. The default landmark name is "Groups"; pass `labels.nav` to rename it.
+- **What a tenant is belongs to the host (PR 253).** A tile is any top-level place the user can stand in: a group, a company that belongs to no group, a personal space, an operator console. The part has no `kind`; a tile reads differently through its `logo` and its `name`.
+- **The recipe gate knows `cdock-tile` (PR 253).** A `button.cdock-tile` counts as a contract part, so raw dock markup copied from the contract is not reported as a hand-built button.
+
+### Changed
+
+- **The rail tip is capped at 220px and three lines on every host (PR 253).** `.railtip` now sets `box-sizing:border-box`, wraps long words, and clips after three lines, so a long name stays within 220px and three lines instead of growing without limit. An ordinary one-line tip is the same size and position as in 1.8.0. On a host with no box-sizing reset the cap now includes the tip's 10px side insets: a label whose text is 200 to 220px wide wraps to two lines where it fit on one, and a long tip is 220px wide where it was 240px. With a reset nothing changes. In forced-colours mode the tip gains a 1px edge; it had none.
+- **Rail tips also show for dock tiles, with the sidebar expanded (PR 253).** `useRailTips` keeps its signature and anchors inside `.cdock` as well as the collapsed sidebar. Its scroll handling is one capturing listener on the shell root, so a tip also hides when the dock list scrolls. A shell with no dock behaves as in 1.8.0.
+- **`verseva add console-shell` also copies `tenant-dock` (PR 253).** `console-shell` now depends on it in the registry. **Upgrading a project created before 1.9.0:** `add` keeps files you already have, and the dock needs the 1.9.0 `console-state` and `console-shell`, so run `npx verseva add console-state console-shell tenant-dock --force`. `--force` rewrites those files and `cx`; re-apply your local edits afterwards. A project that imports the parts from the package needs nothing.
+- **`console-shell` imports `tenant-dock` (PR 253).** A bundle that includes the shell carries the dock part even when no dock is shown.
+- **`site/components.html` and `site/site.css` (shipped for `verseva board`) change (PRs 248, 253).** The Console shell specimen's org is VERSEVA, with its emblem in the tile; the Org switcher specimen shows the initials, logo and wordmark forms; two Tenant dock specimens show the dock beside the sidebar and beside the rail. `site/site.css` gains one frame rule for the dock. A board snapshot of this page will change.
+
+### For hosts
+
+- **The dock is presentation, never access control (PR 253).** The contract and README say so directly under the rule. Never pass a tenant the user may not enter and hide it with CSS or `className`: the list is sent to the browser. Treat the id passed to `onSwitch` as untrusted and re-check membership on the server at the moment of the switch.
+- **What the host owes the dock (PR 253).** List a tenant only after the user has accepted membership; use opaque, server-issued ids that cannot collide across kinds; clean names server-side. A logo a tenant uploaded is untrusted input: render it as an `<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side, and never pass tenant markup through `dangerouslySetInnerHTML`. In raw HTML, escape the name for `aria-label`, `data-tip` and the initials text.
+
+### Studio site
+
+- **Chapter pages load as route chunks (PR 254).** The studio's entry chunk carried all 8 chapter pages on every route and sat about 130 bytes under its 150 kB gzip budget. Each chapter page is now its own chunk, loaded for the route that shows it; the entry chunk drops from 149.87 kB to 117.04 kB gzip in CI at this release, and the budget stays 150 kB. The stylesheet is unchanged, and every pre-rendered page holds the same markup. A page chunk that fails to load shows "Page did not load" and Retry. Inside a document the router now restores scroll on back and forward itself, once the page is on screen; a reload is still the browser's.
+- **The org tile shows a company's own icon (PR 248).** The console shell specimen carries the VERSEVA emblem as its example.
+
+### Fixed
+
+- **Specimens share one spacing rule, and tiles hug their content (PR 249).** Buttons, badges and toasts in a specimen sit 12px apart where they touched, the Skeleton specimen shows its lines, and no tile on `/components` leaves more than 40px between its content and Show code.
+- **Gallery frames show a skeleton, then the page (PR 250).** Gallery images are WebP, and the four inspiration shots load at the size they are shown. A frame that fails keeps its box, with the error and Retry in it.
+- **Motion curves Replay works on every click (PR 247).**
+
+### Tests
+
+- **The no-dock shell is held to the 1.8.0 markup (PR 253).** `studio/test/fixtures/console-shell-1.8.0.json` is frozen from the 1.8.0 source by `studio/scripts/freeze-shell-markup.mjs`; each case of fewer than two tenants (omitted, empty, one, duplicate ids, an empty id) must equal it byte for byte, with and without the skip link and collapsed. The fixture records the React version it was rendered with and the test names the script to re-run when that changes.
+- **The React shell is tested in a real browser (PR 253).** `test/served/tenant-dock-react.test.mjs` mounts `ConsoleShell` with a dock in Chrome: the active tile scrolls into view without moving the page, a 200-character name stays within the tip's cap, and the forced-colours edge is even on all four sides.
+
 ## 1.8.0 · 2026-11-27
 
 The proof release. A surface can now be checked for the signature, not only for legal values: the recipe gate reports hand-built contract parts and missing material, `verseva doctor` shows version lag and local overrides, and `verseva board` shows any theme on every specimen with its ratios and bans. New parts: the bounded section, the step funnel, the date range control and the write-only secret field. New templates: a deck and a document. Charts gain withheld values, gaps, a hidden data table, and an opt-in cap. No class or token is renamed or removed. Read Changed before upgrading: chart markup, bar heights, filter chip height and the `--exclude` rule all move.
