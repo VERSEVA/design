@@ -2,13 +2,14 @@
    the specimens inside them (from site/motion.html's <style>, minus the demo box and code panel the
    tiles replace). Every demo animates transform and opacity only. */
 [data-chapter="motion"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-start; }
-/* The staggered cards sit in a row, as they enter. */
-[data-chapter="motion"] #stagdemo { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+/* The staggered cards sit in a row, as they enter. A specimen with its own row or grid spaces its
+   parts by its gap, so it turns the shared seam off (chapters.css). */
+[data-chapter="motion"] #stagdemo { display: flex; flex-wrap: wrap; gap: var(--s-3); --specimen-seam: 0; }
 [data-chapter="motion"] .replaybar { width: 100%; display: flex; justify-content: flex-end; }
 [data-chapter="motion"] .mcard { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--e-1); min-width: 180px; }
 [data-chapter="motion"] .mcard b { font-size: 13.5px; font-weight: 600; display: block; }
 [data-chapter="motion"] .mcard span.mnote { font-size: 12px; color: var(--text-3); display: block; padding-top: var(--s-1); }
-[data-chapter="motion"] .curverow { display: flex; flex-direction: column; gap: var(--s-3); width: 100%; }
+[data-chapter="motion"] .curverow { display: flex; flex-direction: column; gap: var(--s-3); width: 100%; --specimen-seam: 0; }
 [data-chapter="motion"] .curve { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: var(--s-4); }
 [data-chapter="motion"] .curve .cl { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
 [data-chapter="motion"] .curve .track { position: relative; height: 22px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--hairline); }
@@ -33,7 +34,7 @@
 [data-chapter="motion"] .anti { display: grid; gap: var(--s-2); width: 100%; }
 [data-chapter="motion"] .anti .row { display: flex; align-items: baseline; gap: var(--s-3); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); font-size: 13.5px; color: var(--text-2); }
 [data-chapter="motion"] .anti .no { font-family: var(--font-mono); font-size: 11px; color: var(--danger); flex: none; }
-[data-chapter="motion"] .sprow { display: flex; flex-wrap: wrap; }
-[data-chapter="motion"] .ambcol { display: grid; width: 100%; }
+[data-chapter="motion"] .sprow { display: flex; flex-wrap: wrap; --specimen-seam: 0; }
+[data-chapter="motion"] .ambcol { display: grid; width: 100%; --specimen-seam: 0; }
 [data-chapter="motion"] .unit { font-size: 14px; color: var(--text-3); }
 [data-chapter="motion"] .beamcard { max-width: 320px; }

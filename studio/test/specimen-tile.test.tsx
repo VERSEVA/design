@@ -90,11 +90,12 @@ describe('SpecimenTile sizes', () => {
   });
 });
 
-/* Issue 243: tiles.css gives every specimen one layout rule. The rules are read from the file and matched
-   against the Components page, so a specimen the rule misses fails here; test/served/specimen-rhythm.test.mjs
-   measures the same thing in Chrome. */
+/* Issue 243: chapters.css gives every specimen one layout rule (tiles.css holds only stile- names,
+   test/class-names.test.mjs). The rules are read from the file and matched against the Components page, so a
+   specimen the rule misses fails here; test/served/specimen-rhythm.test.mjs measures the same thing in Chrome. */
 describe('specimen rhythm', () => {
-  const RULES = [...TILES_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), decls: m[2].trim() }));
+  const CHAPTERS_CSS = strip(fs.readFileSync(path.join(repo, 'studio/src/chapters/chapters.css'), 'utf8'));
+  const RULES = [...CHAPTERS_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), decls: m[2].trim() }));
   const ruleWith = (decl: string) => RULES.find((r) => r.selector.includes('.specimen') && r.decls.includes(decl))?.selector ?? '(no such rule)';
   /* A spacing token in px, read from tokens.css; NaN for anything that is not one. */
   const px = (token: string) => Number(/^--s-\d+$/.test(token) ? fs.readFileSync(path.join(repo, 'tokens.css'), 'utf8').match(new RegExp(`${token}:\\s*(\\d+)px`))?.[1] : NaN);
@@ -114,11 +115,11 @@ describe('specimen rhythm', () => {
 
   it('stacks every other part on the stacked-card seam, 12px or more, as a default a class can replace: Toast', () => {
     const { container } = render(<Components />);
-    const seam = ruleWith('margin-top: var(--stile-seam, var(--s-');
-    const token = RULES.find((r) => r.selector === seam)?.decls.match(/var\(--stile-seam, var\((--s-\d+)\)\)/)?.[1] ?? '';
+    const seam = ruleWith('margin-top: var(--specimen-seam, var(--s-');
+    const token = RULES.find((r) => r.selector === seam)?.decls.match(/var\(--specimen-seam, var\((--s-\d+)\)\)/)?.[1] ?? '';
     expect(px(token)).toBeGreaterThanOrEqual(12);
     /* Zero specificity but for one type: over the chapter reset (:where(.chap) *), under .mt-4 and every component class. */
-    expect(seam.replace(/:where\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '')).toBe('> * + :not(html)');
+    expect(seam.replace(/:where\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '').trim()).toBe('> * + :not(html)');
     const second = (id: string) => specimen(container, id).children[1];
     for (const id of ['toast', 'field', 'calloutdoc', 'rows']) expect(second(id).matches(seam), id).toBe(true);
     for (const id of ['button', 'badge']) expect(second(id).matches(seam), id).toBe(false);

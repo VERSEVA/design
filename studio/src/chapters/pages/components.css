@@ -4,8 +4,15 @@
 [data-chapter="components"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: flex-start; }
 [data-chapter="components"] .phoneframe { position: relative; width: 320px; max-width: 100%; height: 300px; background: var(--bg); border: 1px solid var(--hairline-strong); border-radius: 26px; overflow: hidden; }
 [data-chapter="components"] .phoneframe .navshell { display: flex; position: absolute; }
-[data-chapter="components"] .rowmenu-demo { min-height: 320px; }
-[data-chapter="components"] .rowmenu-demo .specimen { min-width: 220px; }
+/* Row menu: each specimen is as wide as the 180px menu it drops and its seam, and the first, which
+   shows its menu open, holds the room the menu drops into, so the menu covers nothing at any width.
+   The tile takes the M span where the grid has four columns (its XL is a third full); under 1100px
+   XL already spans what M does. */
+[data-chapter="components"] .rowmenu-demo .specimen { min-width: calc(var(--s-9) * 2); }
+[data-chapter="components"] .rowmenu-demo .specimen:first-child { min-height: calc(var(--s-9) * 3); }
+@media (min-width: 1100px) { [data-chapter="components"] #rowmenu { grid-column: span 2; } }
+/* Permission picking is one list: the group head and the rows carry their own rules and touch. */
+[data-chapter="components"] #permission-picking .specimen { --specimen-seam: 0; }
 [data-chapter="components"] .bulk-demo .bulkbar { position: static; margin-block: var(--s-4); }
 [data-chapter="components"] .bulk-demo td { white-space: nowrap; }
 [data-chapter="components"] #glass .specimen, [data-chapter="components"] #kv .specimen { flex: 1 1 280px; }
@@ -17,7 +24,7 @@
 [data-chapter="components"] #shell .specimen, [data-chapter="components"] #shell-rail .specimen, [data-chapter="components"] #topbar .specimen, [data-chapter="components"] #notifications .specimen, [data-chapter="components"] #whatsnew .specimen { flex: 1 1 100%; min-width: 0; }
 [data-chapter="components"] #panel-states .specimen { flex: 1 1 380px; min-width: 0; }
 [data-chapter="components"] #drawer-states .specimen { flex: 1 1 100%; min-width: 0; }
-[data-chapter="components"] #bounded .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--s-5); align-items: start; }
+[data-chapter="components"] #bounded .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--s-5); align-items: start; --specimen-seam: 0; }
 [data-chapter="components"] #bounded .specimen > .bounded:last-child { grid-column: 1 / -1; }
 [data-chapter="components"] .range-demo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--s-5); }
 [data-chapter="components"] .range-state { display: grid; gap: var(--s-2); min-width: 0; }

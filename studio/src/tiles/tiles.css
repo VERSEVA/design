@@ -5,6 +5,9 @@
    XL takes one content row (nothing sits beside it); L keeps its two, beside two Ms. */
 .wgrid.sgrid { grid-auto-rows: auto; }
 .sgrid > .stile[data-size="xl"] { grid-row: span 1; }
+/* A tile hugs its own content: a short tile beside a tall one does not stretch, so the footer
+   sits under the specimen, never at the bottom of a void. */
+.sgrid > .stile { align-self: start; }
 
 /* The body clips sideways only, so a menu, tooltip or popover can still drop below the tile. */
 .stile > .wtile-body { gap: var(--s-3); overflow: visible; overflow-x: clip; }
