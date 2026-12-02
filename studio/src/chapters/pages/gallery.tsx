@@ -63,8 +63,11 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
   const skelrow = $('skelrow');
   keep(skelrow);
   const realRow = skelrow.innerHTML;
+  /* The skeleton row takes the loaded row's height, so the swap (it runs once on arrival) moves nothing below it. */
   const showSkeleton = () => {
+    const h = (skelrow.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
     skelrow.innerHTML = '<div class="lrow"><span class="avc"></span><span class="tx skelstack"><span class="skel w62"></span><span class="skel w38"></span></span></div>';
+    (skelrow.firstElementChild as HTMLElement).style.minHeight = `${h}px`;
     later(() => { skelrow.innerHTML = realRow; }, 1100);
   };
   on(skelrow, 'click', showSkeleton);
