@@ -1,9 +1,12 @@
+import '../chapters/page-styles';
 import React from 'react';
 import { FrontDoorPage, SECTIONS as FRONT } from '../front/FrontDoorPage';
 import { FoundationsPage, SECTIONS as FOUNDATIONS } from '../foundations/FoundationsPage';
 import { AssetLibraryPage, SECTIONS as ASSETS } from '../library/AssetLibraryPage';
 import { ChapterPage } from '../chapters/ChapterPage';
+import { PAGE_SLUGS, usePage } from '../chapters/pages';
 import { WidgetsPage, SECTIONS as WIDGETS } from '../widgets/WidgetsPage';
+import { ChunkError } from './chunk';
 import { NotFoundPage } from './NotFoundPage';
 import { NOT_FOUND_HEAD } from './head';
 import { GalleryExamplePage } from '../gallery/GalleryExamplePage';
@@ -29,14 +32,19 @@ const STUDIO_VIEWS: Record<string, View> = {
 };
 
 /* Ported chapters: one module per chapter at chapters/pages/<slug>.tsx, exporting Page
-   and FROZEN (the sha256 of the site/*.html it was ported from; see NativeChapter.tsx). */
-const PORTED = import.meta.glob<{ Page: () => React.ReactElement; FROZEN?: string }>('../chapters/pages/*.tsx', { eager: true });
-const slugOf = (file: string) => file.replace(/^.*\/|\.tsx$/g, '');
+   and FROZEN (the sha256 of the site/*.html it was ported from; see NativeChapter.tsx).
+   Each page is its own chunk (chapters/pages.ts): the route renders it once it is here.
+   The router and boot load it before the route shows, so this is the page on every normal
+   path; a chunk that failed shows what did not load, and Retry. */
+function chapterRoute(slug: string): () => React.ReactElement {
+  return function ChapterRoute() {
+    const { page, failed, retry } = usePage(slug);
+    if (page) return React.createElement(page.Page);
+    return failed ? React.createElement(ChunkError, { label: 'Page did not load', onRetry: retry }) : React.createElement(React.Fragment);
+  };
+}
 export const NATIVE_CHAPTERS: Readonly<Record<string, () => React.ReactElement>> = Object.fromEntries(
-  Object.entries(PORTED).map(([file, mod]) => [slugOf(file), mod.Page]),
-);
-export const NATIVE_FROZEN: Readonly<Record<string, string | undefined>> = Object.fromEntries(
-  Object.entries(PORTED).map(([file, mod]) => [slugOf(file), mod.FROZEN]),
+  PAGE_SLUGS.map((slug) => [slug, chapterRoute(slug)]),
 );
 
 /* The legacy chapters, folded in: same shell, same URL scheme, anchors from their h2s.
