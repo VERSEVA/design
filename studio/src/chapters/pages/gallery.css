@@ -11,7 +11,14 @@
 [data-chapter="gallery"] .spells .demo { flex: 1; background: var(--surface-2); border: 1px solid var(--hairline-soft); border-radius: calc(var(--r-lg) - var(--s-4)); padding: var(--s-4); display: flex; align-items: center; justify-content: center; gap: var(--s-3); min-height: var(--s-8); flex-wrap: wrap; }
 [data-chapter="gallery"] .bloomtab { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--text-2); border-radius: var(--r-pill); padding: var(--s-2) var(--s-4); cursor: pointer; font-size: 13px; font-weight: 600; transition: color var(--dur-2) var(--ease-standard); }
 [data-chapter="gallery"] .bloomtab.on { color: var(--accent-on); background: var(--accent-bloom); box-shadow: var(--accent-active-glow); }
-[data-chapter="gallery"] .grender { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: calc(var(--r-lg) - var(--s-4)); background: var(--surface-2); }
+/* An inspiration shot: the box is reserved at 16:10 and holds the shot's preview (a 28px image,
+   scaled up) until the shot is in; the shot covers the box and fades in over the preview. */
+[data-chapter="gallery"] .grender-box { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(var(--r-lg) - var(--s-4)); background: var(--surface-2) center / cover no-repeat; }
+[data-chapter="gallery"] .grender { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-chapter="gallery"] .grender[data-pending] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-chapter="gallery"] .grender:not([data-pending]) { transition: opacity var(--dur-3) var(--ease-entrance); }
+}
 @media (max-width: 559.98px) {
-  [data-chapter="gallery"] .spells .demo, [data-chapter="gallery"] .grender { border-radius: calc(var(--r-lg) - var(--s-3)); }
+  [data-chapter="gallery"] .spells .demo, [data-chapter="gallery"] .grender-box { border-radius: calc(var(--r-lg) - var(--s-3)); }
 }

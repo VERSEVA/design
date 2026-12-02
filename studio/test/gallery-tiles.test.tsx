@@ -14,6 +14,7 @@ import { setMotionPaused } from '../src/theme';
 import { GALLERY } from '../src/gallery/examples';
 import { META, FILTERS } from '../src/gallery/meta';
 import { MAX_LIVE, PHONE } from '../src/gallery/Thumb';
+import { SKELETON, SKELETON_H, SKELETON_W } from '../src/gallery/skeletons';
 import { Page as Gallery } from '../src/chapters/pages/gallery';
 import { GalleryExamplePage } from '../src/gallery/GalleryExamplePage';
 import { GalleryCodePage } from '../src/gallery/GalleryCodePage';
@@ -303,12 +304,15 @@ describe('a thumbnail while it loads (#245)', () => {
         expect(t + h, GALLERY[i].slug).toBeLessThanOrEqual(100.01);
       }
     }
+    expect(Object.keys(SKELETON).sort()).toEqual(GALLERY.map((g) => g.slug).sort());
     /* the real-layout rule: one shape per example, not one grey block for all */
     expect(new Set(shapes.map((x) => JSON.stringify(x))).size).toBe(GALLERY.length);
   });
 
   it('lays the skeleton out on the page\'s own 1280px grid, scaled with the box, and stills it with the package skeleton', () => {
-    expect(GALLERY_CSS).toMatch(/\.gthumb-ph\s*\{[^}]*width:\s*100%[^}]*aspect-ratio:\s*4 \/ 3/);
+    /* the layer is the page's own grid, SKELETON_W by SKELETON_H, as wide as the box */
+    expect(SKELETON_W / SKELETON_H).toBe(5 / 6);
+    expect(GALLERY_CSS).toMatch(/\.gthumb-ph\s*\{[^}]*width:\s*100%[^}]*aspect-ratio:\s*5 \/ 6/);
     expect(GALLERY_CSS).toMatch(/\.gthumb-ph > \.skel\s*\{[^}]*position:\s*absolute/);
     /* the shimmer is the package's .skel, which reduced motion already stills; the gallery only ever turns it off */
     const own = [...GALLERY_CSS.matchAll(/animation(?:-name)?:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => /shimmer/.test(v));

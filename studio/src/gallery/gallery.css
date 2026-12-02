@@ -8,22 +8,35 @@
 .stile-foot a.btn { text-decoration: none; }
 
 /* The thumbnail: a reserved box at the tile's aspect, flush to the tile edges, inert. It grows
-   into a row a taller neighbour sets, so the tile has no void above its footer. */
-.gthumb { --g-ar: 16 / 10; flex: 1 0 auto; position: relative; display: block; aspect-ratio: var(--g-ar); margin-inline: calc(var(--s-4) * -1); overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--hairline-soft); pointer-events: none; user-select: none; }
-.gtile[data-size="xl"] .gthumb { --g-ar: 21 / 9; }
-.gtile[data-size="s"] .gthumb { --g-ar: 4 / 3; }
+   into a row a taller neighbour sets, so the tile has no void above its footer. A thumbnail that
+   did not load keeps the same box for its error and Retry, so nothing moves when one fails. */
+.gthumb, .gthumb-err { --g-ar: 16 / 10; flex: 1 0 auto; position: relative; aspect-ratio: var(--g-ar); margin-inline: calc(var(--s-4) * -1); overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--hairline-soft); }
+.gthumb { display: block; pointer-events: none; user-select: none; }
+.gthumb-err { display: flex; padding-inline: var(--s-4); }
+.gtile[data-size="xl"] :is(.gthumb, .gthumb-err) { --g-ar: 21 / 9; }
+.gtile[data-size="s"] :is(.gthumb, .gthumb-err) { --g-ar: 4 / 3; }
 .gthumb iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; }
 .gthumb iframe[data-loaded] { opacity: 1; }
-.gthumb-ph { position: absolute; inset: 0; background: color-mix(in srgb, var(--text-1) 6%, transparent); }
+/* The skeleton: the example's page as blocks, on the page's own grid (1280 by 1536, past the
+   tallest box), so it scales with the box exactly as the frame does and the box crops its foot.
+   The blocks are the package's .skel: its shimmer, stilled by reduced motion and Pause motion.
+   They shimmer only while a frame is on its way; once the page is in, the skeleton is hidden
+   under it (after the fade), and nothing in the box is laid out again. */
+.gthumb-ph { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 5 / 6; }
+.gthumb-ph > .skel { position: absolute; background: color-mix(in srgb, var(--text-1) 8%, transparent); }
+.gthumb:not(:has(iframe:not([data-loaded]))) .gthumb-ph > .skel::after { animation: none; }
+.gthumb:has(iframe[data-loaded]) .gthumb-ph { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .gthumb iframe { transition: opacity var(--dur-3) var(--ease-entrance); }
+  .gthumb:has(iframe[data-loaded]) .gthumb-ph { transition: visibility 0s linear var(--dur-3); }
 }
 @media (max-width: 1099.98px) {
-  .gtile[data-size="xl"] .gthumb { --g-ar: 16 / 9; }
+  .gtile[data-size="xl"] :is(.gthumb, .gthumb-err) { --g-ar: 16 / 9; }
 }
 @media (max-width: 559.98px) {
-  .gthumb { margin-inline: calc(var(--s-3) * -1); }
-  .gtile[data-size] .gthumb { --g-ar: 16 / 10; }
+  .gthumb, .gthumb-err { margin-inline: calc(var(--s-3) * -1); }
+  .gthumb-err { padding-inline: var(--s-3); }
+  .gtile[data-size] :is(.gthumb, .gthumb-err) { --g-ar: 16 / 10; }
 }
 
 /* A gallery example in the shell: the frame flush in its tile, as tall as its document. */

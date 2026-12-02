@@ -118,8 +118,9 @@ for (const width of [1440, 800, 375]) {
 
 /* ---- #245: a slow load ---- */
 /* Every thumbnail: on screen or not, what it shows, and its layout box. A thumbnail shows its page
-   (a loaded frame), its skeleton (the placeholder's blocks, laid out and visible), or nothing. */
-const STATE = `JSON.stringify([...document.querySelectorAll('.gthumb')].map((t) => {
+   (a loaded frame), its skeleton (the placeholder's blocks, laid out and visible), or nothing.
+   null until the page has painted: before its stylesheet is in, the browser shows nothing at all. */
+const STATE = `JSON.stringify(performance.getEntriesByType('paint').length === 0 ? null : [...document.querySelectorAll('.gthumb')].map((t) => {
   const r = t.getBoundingClientRect();
   const f = t.querySelector('iframe');
   const ph = t.querySelector('.gthumb-ph');
@@ -143,6 +144,7 @@ test('on a slow network no thumbnail is an empty box: its skeleton, then its pag
   const sample = async () => {
     let s;
     try { s = JSON.parse(await page.evaluate(STATE)); } catch { return null; }
+    if (!s) return null;
     n++;
     s.forEach((t, i) => {
       (boxes[i] ??= new Set()).add(t.box);
@@ -152,8 +154,9 @@ test('on a slow network no thumbnail is an empty box: its skeleton, then its pag
     return s;
   };
   /* The first view, then each thumbnail in turn, sampled until it shows its page. */
+  /* Sampled from the first paint on. */
   let s = null;
-  for (let i = 0; i < 100 && !(s?.length); i++) { await sleep(50); s = await sample(); }
+  for (let i = 0; i < 400 && s?.length !== 8; i++) { await sleep(50); s = await sample(); }
   assert.equal(s?.length, 8);
   for (let i = 0; i < s.length; i++) {
     try { await page.evaluate(`document.querySelectorAll('.gthumb')[${i}].scrollIntoView({ block: 'center' })`); } catch { /* mid-navigation */ }
