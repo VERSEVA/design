@@ -13,11 +13,32 @@ import type { PageModule } from '../src/chapters/pages';
    primes every page for the other suites). */
 async function studio() {
   vi.resetModules();
-  const pages = await import('../src/chapters/pages');
-  const router = await import('../src/shell/router');
-  const { App } = await import('../src/App');
-  const boot = await import('../src/boot');
-  return { pages, router, App, boot };
+  /* The graph's own window and document listeners (the router's popstate, scroll and
+     lifecycle ones) go when the test ends, or every earlier graph would answer too. */
+  const targets: EventTarget[] = [window, document];
+  const real = targets.map((t) => t.addEventListener);
+  targets.forEach((t, i) => {
+    t.addEventListener = ((type: string, fn: EventListenerOrEventListenerObject, opts?: boolean | AddEventListenerOptions) => {
+      graphListeners.push({ type, fn, off: () => t.removeEventListener(type, fn, opts) });
+      real[i]!.call(t, type, fn, opts);
+    }) as typeof t.addEventListener;
+  });
+  try {
+    const pages = await import('../src/chapters/pages');
+    const router = await import('../src/shell/router');
+    const { App } = await import('../src/App');
+    const boot = await import('../src/boot');
+    return { pages, router, App, boot };
+  } finally {
+    targets.forEach((t, i) => { t.addEventListener = real[i]!; });
+  }
+}
+const graphListeners: Array<{ type: string; fn: EventListenerOrEventListenerObject; off: () => void }> = [];
+/* An event for this test's graph alone: test/setup.ts has its own graph (every page primed,
+   its router listening on the same window), which must not answer for the one under test. */
+function emit(type: string) {
+  const e = new Event(type);
+  for (const l of graphListeners.filter((x) => x.type === type)) (typeof l.fn === 'function' ? l.fn : l.fn.handleEvent.bind(l.fn))(e);
 }
 
 /* Stands in for the network: the chunk lands when release() is called, or never arrives. */
@@ -34,7 +55,7 @@ const wait = (fn: () => unknown) => vi.waitFor(() => { if (!fn()) throw new Erro
 const chapter = (el: Element, slug: string) => el.querySelector(`main [data-chapter="${slug}"]`);
 const h1 = (el: Element) => el.querySelector('main h1')?.textContent;
 
-afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); });
+afterEach(() => { graphListeners.splice(0).forEach((l) => l.off()); document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); });
 
 describe('a navigation to a chapter whose page chunk is not here yet', () => {
   it('keeps the page and the URL until the chunk lands, then switches both', async () => {
@@ -133,6 +154,106 @@ describe('back or forward to a chapter still loading, then a click on that chapt
     await act(async () => { await motion.release(); });
     await wait(() => chapter(container, 'motion'));
     expect(window.location.pathname).toBe('/motion');
+  });
+});
+
+describe('two back or forward steps in a row, to two chapters still loading', () => {
+  it('the first chunk to land does not release the hold: the page stays until the last route is here', async () => {
+    const { pages, App } = await studio();
+    const motion = hold(pages.BY_SLUG, 'motion');
+    const decks = hold(pages.BY_SLUG, 'decks');
+    window.history.replaceState(null, '', '/foundations');
+    const { container } = render(<App />);
+    const before = h1(container);
+    const pop = (to: string) => act(() => { window.history.pushState(null, '', to); window.dispatchEvent(new PopStateEvent('popstate')); });
+
+    pop('/motion');
+    await tick();
+    pop('/decks');
+    await tick();
+    await act(async () => { await motion.release(); });
+    await tick();
+    expect(h1(container)).toBe(before);
+    expect(chapter(container, 'motion')).toBeNull();
+    expect(container.querySelector('main')!.childElementCount).toBeGreaterThan(0);
+
+    await act(async () => { await decks.release(); });
+    await wait(() => chapter(container, 'decks'));
+    expect(window.location.pathname).toBe('/decks');
+  });
+});
+
+/* jsdom has no history.scrollRestoration and never scrolls; the real thing runs in Chrome
+   (test/served/page-chunks.test.mjs). Here: what the router records, and when it scrolls. */
+describe('scroll on back and forward', () => {
+  const withRestore = (mode: string) => Object.defineProperty(window.history, 'scrollRestoration', { value: mode, writable: true, configurable: true });
+  afterEach(() => { delete (window.history as unknown as Record<string, unknown>).scrollRestoration; Object.defineProperty(window, 'scrollY', { value: 0, configurable: true }); });
+
+  it('a link navigation records the offset it leaves in that entry, and sets manual restoration, before it pushes', async () => {
+    const { router, App } = await studio();
+    withRestore('auto');
+    window.history.replaceState(null, '', '/foundations');
+    render(<App />);
+    Object.defineProperty(window, 'scrollY', { value: 640, configurable: true });
+    const calls: string[] = [];
+    const replace = vi.spyOn(window.history, 'replaceState').mockImplementation((state) => { calls.push(`replace ${JSON.stringify(state)} ${window.history.scrollRestoration}`); });
+    const push = vi.spyOn(window.history, 'pushState').mockImplementation(() => { calls.push(`push ${window.history.scrollRestoration}`); });
+    act(() => router.navigate('/widgets'));
+    expect(calls).toEqual(['replace {"y":640} auto', 'push manual']);
+    replace.mockRestore(); push.mockRestore();
+  });
+
+  it('back to a chapter still loading: no scroll while the page is held, then the entry\'s own offset once the chapter is on screen', async () => {
+    const { pages, App } = await studio();
+    const motion = hold(pages.BY_SLUG, 'motion');
+    withRestore('manual');
+    window.history.replaceState(null, '', '/foundations');
+    const { container } = render(<App />);
+    const scrolled = vi.spyOn(window, 'scrollTo');
+    const replaced = vi.spyOn(window.history, 'replaceState');
+
+    /* the entry the browser lands on carries the offset it was left at */
+    act(() => { window.history.pushState({ y: 4000 }, '', '/motion'); emit('popstate'); });
+    /* a scroll on the held page must not be written into the chapter's entry */
+    Object.defineProperty(window, 'scrollY', { value: 88, configurable: true });
+    act(() => { emit('scroll'); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
+    expect(scrolled).not.toHaveBeenCalled();
+    expect(replaced).not.toHaveBeenCalled();
+    expect(window.history.state).toEqual({ y: 4000 });
+
+    let onScreen = false;
+    scrolled.mockImplementation(() => { onScreen = !!chapter(container, 'motion'); });
+    await act(async () => { await motion.release(); });
+    await wait(() => chapter(container, 'motion'));
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(scrolled).toHaveBeenCalledWith(0, 4000);
+    expect(onScreen, 'the scroll ran after the chapter was on screen').toBe(true);
+  });
+
+  it('an entry from before this build (auto) is left to the browser, and is manual from then on', async () => {
+    const { App } = await studio();
+    withRestore('auto');
+    window.history.replaceState(null, '', '/foundations');
+    render(<App />);
+    const scrolled = vi.spyOn(window, 'scrollTo');
+    act(() => { window.history.pushState({ y: 700 }, '', '/widgets'); emit('popstate'); });
+    await tick();
+    expect(scrolled).not.toHaveBeenCalled();
+    expect(window.history.scrollRestoration).toBe('manual');
+  });
+
+  it('hidden: the entry records its offset and goes back to the browser (auto); shown again: manual', async () => {
+    const { App } = await studio();
+    withRestore('manual');
+    window.history.replaceState(null, '', '/foundations');
+    render(<App />);
+    Object.defineProperty(window, 'scrollY', { value: 1200, configurable: true });
+    emit('pagehide');
+    expect(window.history.state).toEqual({ y: 1200 });
+    expect(window.history.scrollRestoration).toBe('auto');
+    emit('pageshow');
+    await wait(() => window.history.scrollRestoration === 'manual');
   });
 });
 

@@ -153,3 +153,114 @@ test('a cold load whose page chunk fails leaves the pre-rendered chapter as it i
   assert.deepEqual(r.loud, [], 'nothing thrown, nothing left unhandled');
   await page.close();
 });
+
+/* Scroll on back and forward (router.ts owns it inside a document). The click helper routes a
+   studio link; reloaded() reloads and waits for the new document to hydrate. */
+const CLICK = (href) => `document.querySelector('.studio a[href="${href}"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, view: window }))`;
+const MAX_SCROLL = `(document.documentElement.scrollHeight - window.innerHeight)`;
+async function reloaded(page) {
+  await page.evaluate('void setTimeout(() => location.reload(), 0)');
+  await new Promise((r) => setTimeout(r, 800));
+  await page.evaluate(HYDRATED);
+}
+/* Every frame from history.back() or .forward() until `arrived` holds, then a little longer. */
+const TRAVERSE = (dir, arrived) => `(async () => {
+  window.__same = true;
+  const held = document.querySelector('.studio-main h1').textContent;
+  const y0 = Math.round(window.scrollY);
+  const frames = [];
+  let on = true;
+  (function sample() { if (!on) return; frames.push({ y: Math.round(window.scrollY), there: !!(${arrived}), h1: document.querySelector('.studio-main h1')?.textContent ?? null }); requestAnimationFrame(sample); })();
+  history.${dir}();
+  await ${until(arrived, `the page after ${dir}`)};
+  await new Promise((r) => setTimeout(r, 400));
+  on = false;
+  const before = frames.filter((f) => !f.there);
+  const after = frames.filter((f) => f.there);
+  return JSON.stringify({
+    same: window.__same === true, path: location.pathname, y0, heldFrames: before.length,
+    heldMoved: [...new Set(before.filter((f) => f.y !== y0).map((f) => f.y))],
+    heldEmpty: before.filter((f) => f.h1 !== held).length,
+    firstY: after[0]?.y, lastY: after[after.length - 1]?.y, errs: __errs,
+  });
+})()`;
+
+/* Back after a reload: the reloaded document has no chapter chunk, so the router holds the
+   page on screen while the chunk loads. The browser's own scroll restore must not land on
+   that held page (the old page jumping, and the offset clamped to its height), and the
+   chapter must open at the offset it was left at. The held page is shorter than that offset. */
+test('Back to a chapter after a reload: the held page does not move, and the chapter opens where it was left (1440px, dark)', { timeout: 120000 }, async () => {
+  const page = await watched({ width: 1440, height: 900, scheme: 'dark' });
+  await page.goto('/docs-pdf');
+  await page.evaluate(HYDRATED);
+  const set = JSON.parse(await page.evaluate(`(async () => {
+    const heldMax = ${MAX_SCROLL};
+    ${CLICK('/components')};
+    await ${until(`location.pathname === '/components' && document.querySelector('.studio-main [data-chapter="components"]')`, 'the chapter after the click')};
+    const target = Math.min(${MAX_SCROLL} - 300, Math.max(4000, heldMax + 2000));
+    window.scrollTo(0, target);
+    await new Promise((r) => setTimeout(r, 600));
+    ${CLICK('/docs-pdf')};
+    await ${until(`location.pathname === '/docs-pdf' && document.querySelector('.studio-main [data-chapter="docs-pdf"]')`, 'the short page after the click')};
+    await new Promise((r) => setTimeout(r, 300));
+    return JSON.stringify({ heldMax, target });
+  })()`));
+  assert.ok(set.target > set.heldMax + 500, `the saved offset (${set.target}) is past the held page's end (${set.heldMax}), so a clamped restore would show`);
+  await reloaded(page);
+  const fresh = JSON.parse(await page.evaluate(`JSON.stringify({ type: performance.getEntriesByType('navigation')[0].type, chunk: ${chunkLoaded('components')}, path: location.pathname })`));
+  assert.equal(fresh.type, 'reload');
+  assert.equal(fresh.path, '/docs-pdf');
+  assert.equal(fresh.chunk, false, 'the reloaded document has not fetched the components chunk');
+  /* a slow chunk, so the hold lasts long enough to see */
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 500, downloadThroughput: -1, uploadThroughput: -1 });
+  const r = JSON.parse(await page.evaluate(TRAVERSE('back', `document.querySelector('.studio-main [data-chapter="components"]')`)));
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  assert.ok(r.same, 'Back did not reload the document');
+  assert.equal(r.path, '/components');
+  assert.ok(r.heldFrames > 5, `the hold was sampled (${r.heldFrames} frames)`);
+  assert.equal(r.heldEmpty, 0, 'the page area was never without the held page');
+  assert.deepEqual(r.heldMoved, [], `the held page stayed at ${r.y0}`);
+  assert.equal(r.firstY, set.target, 'the chapter is at its saved offset on its first frame');
+  assert.equal(r.lastY, set.target, 'and stays there');
+  assert.deepEqual(r.errs, []);
+  await page.close();
+});
+
+test('Back and Forward between loaded pages land each at its own offset on its first frame (1440px, light)', { timeout: 120000 }, async () => {
+  const page = await watched({ width: 1440, height: 900, scheme: 'light' });
+  await page.goto('/foundations');
+  await page.evaluate(HYDRATED);
+  await page.evaluate(`(async () => {
+    window.scrollTo(0, 900);
+    await new Promise((r) => setTimeout(r, 400));
+    ${CLICK('/components')};
+    await ${until(`location.pathname === '/components' && document.querySelector('.studio-main [data-chapter="components"]')`, 'the chapter after the click')};
+    window.scrollTo(0, 2500);
+    await new Promise((r) => setTimeout(r, 400));
+  })()`);
+  const back = JSON.parse(await page.evaluate(TRAVERSE('back', `location.pathname === '/foundations' && !document.querySelector('.studio-main [data-chapter]')`)));
+  assert.ok(back.same);
+  assert.equal(back.firstY, 900, 'Back: /foundations at the offset it was left at, on its first frame');
+  assert.equal(back.lastY, 900);
+  const forward = JSON.parse(await page.evaluate(TRAVERSE('forward', `document.querySelector('.studio-main [data-chapter="components"]')`)));
+  assert.equal(forward.path, '/components');
+  assert.equal(forward.firstY, 2500, 'Forward: the chapter at the offset it was left at, on its first frame');
+  assert.equal(forward.lastY, 2500);
+  assert.deepEqual([...back.errs, ...forward.errs], []);
+  await page.close();
+});
+
+test('a reload of a scrolled page opens at the same offset, restored by the browser (375px, dark)', { timeout: 120000 }, async () => {
+  const page = await watched({ width: 375, scheme: 'dark' });
+  for (const route of ['/components', '/foundations']) {
+    await page.goto(route);
+    await page.evaluate(HYDRATED);
+    await page.evaluate(`(async () => { window.scrollTo(0, 3000); await new Promise((r) => setTimeout(r, 400)); })()`);
+    await reloaded(page);
+    const r = JSON.parse(await page.evaluate(`(async () => { await new Promise((r) => setTimeout(r, 300)); return JSON.stringify({ type: performance.getEntriesByType('navigation')[0].type, y: Math.round(scrollY), errs: __errs }); })()`));
+    assert.equal(r.type, 'reload');
+    assert.equal(r.y, 3000, `${route}: the reload opens at the saved offset`);
+    assert.deepEqual(r.errs, []);
+  }
+  await page.close();
+});

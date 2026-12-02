@@ -17,17 +17,64 @@ export const locationPath = () => clean(window.location.pathname);
 let latest = 0;
 let held: string | null = null;
 let shown: string | null = null;
+let settling: ReturnType<typeof setTimeout> | undefined;
 const snapshot = () => (shown = held ?? locationPath());
+
+/* Scroll on back and forward. The browser restores an entry's scroll itself, in the same
+   task as popstate: onto the held page when a chapter is still loading, which moves the page
+   on screen and clamps to its height. So inside this document the router owns that restore.
+   An entry is set to manual restoration before it can be come back to, keeps its offset in
+   its own history.state, and is scrolled once its page is on screen. A load stays the
+   browser's: the entry on screen goes back to auto while the document is hidden (a reload,
+   another site, the back/forward cache, a discarded tab) and to manual once it shows again. */
+interface EntryState { y?: number }
+const entryState = () => window.history.state as EntryState | null;
+const restoresItself = () => window.history.scrollRestoration === 'manual';
+const setRestore = (mode: ScrollRestoration) => { if ('scrollRestoration' in window.history) window.history.scrollRestoration = mode; };
+
+/* Not while a page is held: the entry in the address bar is not the page on screen. */
+function saveScroll() {
+  if (held !== null) return;
+  const y = Math.round(window.scrollY);
+  const state = entryState();
+  if (state?.y === y) return;
+  try { window.history.replaceState({ ...state, y }, ''); } catch { /* history writes are rate limited: the next one has it */ }
+}
+
+/* After the commit a navigation's notify() started: the entry's own offset, else its hash, else the top. */
+function restoreScroll() {
+  queueMicrotask(() => {
+    const y = entryState()?.y;
+    if (typeof y === 'number') window.scrollTo(0, y);
+    else if (window.location.hash) scrollToHash();
+    else window.scrollTo(0, 0);
+  });
+}
 
 function onPopState() {
   const id = ++latest;
+  clearTimeout(settling);
+  /* An entry from before this build is still the browser's to restore, this once. */
+  const own = restoresItself();
+  setRestore('manual');
+  const show = () => { held = null; notify(); if (own) restoreScroll(); };
   const wait = pagePending(locationPath());
-  if (!wait) { held = null; notify(); return; }
+  if (!wait) { show(); return; }
   held ??= shown;
-  const done = () => { if (id !== latest) return; held = null; notify(); };
+  const done = () => { if (id === latest) show(); };
   wait.then(done, done);
 }
-if (typeof window !== 'undefined') window.addEventListener('popstate', onPopState);
+
+const sleep = () => { saveScroll(); setRestore('auto'); };
+/* A frame later, so the browser's own restore on a load has landed first. */
+const wake = () => requestAnimationFrame(() => setRestore('manual'));
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', onPopState);
+  window.addEventListener('scroll', () => { clearTimeout(settling); settling = setTimeout(saveScroll, 120); }, { passive: true });
+  window.addEventListener('pagehide', sleep);
+  window.addEventListener('pageshow', wake);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sleep(); else wake(); });
+}
 
 /** Runs l after every studio navigation (a pushState within the page included). */
 export function onNavigate(l: () => void): () => void {
@@ -47,6 +94,10 @@ export function navigate(href: string) {
   const id = ++latest;
   const go = () => {
     if (id !== latest) return;
+    /* the way back: this entry's offset, and manual restoration for it and the entry it pushes */
+    clearTimeout(settling);
+    saveScroll();
+    setRestore('manual');
     window.history.pushState(null, '', url.pathname + url.hash);
     held = null;
     notify();
