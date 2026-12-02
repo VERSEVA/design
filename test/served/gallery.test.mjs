@@ -204,3 +204,37 @@ test('a thumbnail\'s animation-frame loop does not run while its box is off scre
   assert.deepEqual([a.on, a.mounted, a.focus], [false, true, true]);
   assert.equal(b.n, a.n, `${b.n - a.n} frames ran off screen`);
 });
+
+/* Counts the animation frames a thumbnail's document actually gets (put on before any of its scripts). */
+const COUNT = `if (window !== window.top && window.__n === undefined) { const raf = window.requestAnimationFrame.bind(window); window.__n = 0; window.requestAnimationFrame = (cb) => raf((t) => { window.__n++; cb(t); }); }`;
+const HERO = `JSON.stringify((() => {
+  const t = document.querySelector('.gthumb');
+  const f = t.querySelector('iframe');
+  const r = t.getBoundingClientRect();
+  return { on: r.bottom > 0 && r.top < innerHeight, page: !!f && f.dataset.loaded !== undefined, n: f ? f.contentWindow.__n : null };
+})())`;
+
+test('the 3D example loading below the fold gets no frame of its loop until its thumbnail is on screen', { timeout: 90000 }, async () => {
+  /* 380px tall: the first thumbnail starts under the fold, inside the margin a frame loads in. */
+  const page = await run.page({ width: 1440, height: 380 });
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: COUNT });
+  /* Twice: the second visit has three.js cached, so the example's loop starts as early as it can. */
+  for (const visit of ['first', 'second']) {
+    await page.goto('/gallery');
+    let s = {};
+    for (let i = 0; i < 150 && !s.page; i++) { await sleep(100); s = JSON.parse(await page.evaluate(HERO)); }
+    assert.ok(s.page, `${visit} visit: the thumbnail never showed its page`);
+    await sleep(1200);
+    s = JSON.parse(await page.evaluate(HERO));
+    assert.deepEqual([s.on, s.n], [false, 0], `${visit} visit: ${s.n} frames ran off screen`);
+  }
+  /* Scrolled to, the loop runs (where this Chrome has WebGL; without it the example has no loop to hold). */
+  await page.evaluate(`document.querySelector('.gthumb').scrollIntoView({ block: 'center' })`);
+  await sleep(700);
+  const seen = JSON.parse(await page.evaluate(HERO));
+  const gl = await page.evaluate(`!!document.createElement('canvas').getContext('webgl2')`);
+  await page.close();
+  assert.equal(seen.on, true);
+  if (gl) assert.ok(seen.n > 0, 'on screen the loop never ran');
+  else console.log('no WebGL in this Chrome: the off-screen half of this test held nothing');
+});
