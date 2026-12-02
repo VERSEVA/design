@@ -30,7 +30,7 @@ describe('Console shell org tile', () => {
 });
 
 describe('Org switcher tile forms', () => {
-  const forms = (c: HTMLElement) => [...c.querySelectorAll('#switcher .statrow > div')].map((f) => ({
+  const forms = (c: HTMLElement) => [...c.querySelectorAll('#switcher .chiprow > div')].map((f) => ({
     label: f.querySelector('.grouplabel')!.textContent,
     sw: f.querySelector<HTMLElement>('.switcher')!,
   }));

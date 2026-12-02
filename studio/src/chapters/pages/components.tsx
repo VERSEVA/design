@@ -1820,10 +1820,10 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size="l" code={sample('switcher')}>
+          <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size="xl" code={sample('switcher')}>
             <div className="demo">
               <div className="specimen">
-                <div className="statrow">
+                <div className="chiprow mb-4">
                   <div>
                     <div className="grouplabel">initials</div>
                     <button type="button" className="switcher" data-tip="VERSEVA">
