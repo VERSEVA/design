@@ -299,6 +299,24 @@
       "description": "Org switcher: logo or initials, your role, checked org, org actions"
     },
     {
+      "name": "tenant-dock",
+      "file": "react/tenant-dock.tsx",
+      "kind": "component",
+      "deps": [
+        "console-state",
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        7,
+        9,
+        12
+      ],
+      "contract": "tenant-dock-cdock-19",
+      "description": "Tenant dock: a level-one switcher column of logo or initials tiles before the sidebar, present only with two or more tenants"
+    },
+    {
       "name": "account-capsule",
       "file": "react/account-capsule.tsx",
       "kind": "component",
@@ -362,7 +380,8 @@
       "kind": "component",
       "deps": [
         "console-state",
-        "cx"
+        "cx",
+        "tenant-dock"
       ],
       "laws": [
         1,

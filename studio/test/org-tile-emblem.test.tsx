@@ -61,7 +61,8 @@ describe('Org switcher tile forms', () => {
     const c = page();
     for (const x of forms(c).slice(1)) expect(pathsOf(x.sw), x.label).toEqual(EMBLEM_PATHS);
     const ids = [...c.querySelectorAll('clipPath[id]')].map((e) => e.id);
-    expect(ids.length).toBe(12);
+    /* Five emblems on the page, four clip paths each: three in the org switcher and shell tiles, two in the tenant dock tiles. */
+    expect(ids.length).toBe(20);
     expect(new Set(ids).size).toBe(ids.length);
     for (const e of c.querySelectorAll('svg.vmark [clip-path]')) {
       const ref = /url\(#([^)]+)\)/.exec(e.getAttribute('clip-path')!)![1]!;
