@@ -1,6 +1,7 @@
 // Every visitor downloads the studio's entry chunk, so it must not carry the gallery
-// examples' source (each /gallery/<slug>/code route loads its own as a separate chunk),
-// and it stays under a gzip budget. Reads out/ (npm run studio:build && npm run assemble).
+// examples' source (each /gallery/<slug>/code route loads its own as a separate chunk)
+// or the chapter pages (each chapter route loads its own), and it stays under a gzip
+// budget. Reads out/ (npm run studio:build && npm run assemble).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -51,4 +52,25 @@ test(`the main entry chunk is under ${MAIN_GZIP_BUDGET / 1000} kB gzip`, () => {
   const gz = zlib.gzipSync(fs.readFileSync(path.join(out, entry))).length;
   console.log(`main chunk ${entry}: ${(gz / 1000).toFixed(2)} kB gzip`);
   assert.ok(gz <= MAIN_GZIP_BUDGET, `${entry} is ${(gz / 1000).toFixed(2)} kB gzip, over the ${MAIN_GZIP_BUDGET / 1000} kB budget`);
+});
+
+/* Each chapter page (studio/src/chapters/pages/<slug>.tsx) is its own chunk: the entry chunk
+   names it for loading on demand, the shell never preloads it, and its CSS stays in the one
+   stylesheet the HTML links (a pre-rendered chapter paints styled before any chunk runs). */
+test('each chapter page is a route chunk, outside the entry chunk and the shell preloads', () => {
+  const { entry, all } = mainChunks();
+  const pages = fs.readdirSync(path.join(root, 'studio/src/chapters/pages')).filter((f) => f.endsWith('.tsx')).map((f) => f.replace(/\.tsx$/, '')).sort();
+  assert.ok(pages.length > 0, 'no studio/src/chapters/pages/*.tsx');
+  const files = fs.readdirSync(path.join(out, '_s'));
+  const js = fs.readFileSync(path.join(out, entry), 'utf8');
+  for (const slug of pages) {
+    const chunks = files.filter((f) => new RegExp(`^${slug}-[\\w-]{8}\\.js$`).test(f));
+    assert.equal(chunks.length, 1, `${slug}: one page chunk in out/_s, found ${chunks.length}`);
+    assert.ok(js.includes(chunks[0]), `${slug}: the entry chunk loads ${chunks[0]} on demand`);
+    assert.ok(!all.some((p) => p.endsWith(`/${chunks[0]}`)), `${slug}: ${chunks[0]} is preloaded by the shell`);
+  }
+  const css = files.filter((f) => f.endsWith('.css'));
+  assert.equal(css.length, 1, `one stylesheet in out/_s, found ${css.join(', ')}`);
+  const html = fs.readFileSync(path.join(out, 'components/index.html'), 'utf8');
+  assert.ok(html.includes(`href="/_s/${css[0]}"`), 'the pre-rendered /components links the stylesheet');
 });

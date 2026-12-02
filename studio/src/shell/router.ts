@@ -1,9 +1,33 @@
 // History API router: three studio routes, hash anchors within each page.
 import { useSyncExternalStore } from 'react';
+import { pagePending } from '../chapters/pages';
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
-if (typeof window !== 'undefined') window.addEventListener('popstate', notify);
+
+/* A direct hit on a pre-rendered file (/foundations/index.html) is that route. */
+const clean = (p: string) => p.replace(/\/index\.html$/, '') || '/';
+/** The route the address bar names. */
+export const locationPath = () => clean(window.location.pathname);
+
+/* A chapter page is its own chunk (chapters/pages.ts), so a navigation to one waits for it.
+   The page on screen stays as it is, then the URL, the scroll and the page switch together;
+   a chunk that fails switches too, and the route shows its error and Retry. Back and forward
+   move the URL themselves, so the path on screen is held until the page is here. */
+let latest = 0;
+let held: string | null = null;
+let shown: string | null = null;
+const snapshot = () => (shown = held ?? locationPath());
+
+function onPopState() {
+  const id = ++latest;
+  const wait = pagePending(locationPath());
+  if (!wait) { held = null; notify(); return; }
+  held ??= shown;
+  const done = () => { if (id !== latest) return; held = null; notify(); };
+  wait.then(done, done);
+}
+if (typeof window !== 'undefined') window.addEventListener('popstate', onPopState);
 
 /** Runs l after every studio navigation (a pushState within the page included). */
 export function onNavigate(l: () => void): () => void {
@@ -13,11 +37,20 @@ export function onNavigate(l: () => void): () => void {
 
 export function navigate(href: string) {
   const url = new URL(href, window.location.href);
+  /* the latest intent wins: choosing the page already on screen drops a navigation still waiting */
+  const id = ++latest;
   if (url.pathname + url.hash === window.location.pathname + window.location.hash) return;
-  window.history.pushState(null, '', url.pathname + url.hash);
-  notify();
-  if (url.hash) requestAnimationFrame(() => jumpTo(document.getElementById(url.hash.slice(1)), 'auto'));
-  else window.scrollTo(0, 0);
+  const go = () => {
+    if (id !== latest) return;
+    window.history.pushState(null, '', url.pathname + url.hash);
+    held = null;
+    notify();
+    if (url.hash) requestAnimationFrame(() => jumpTo(document.getElementById(url.hash.slice(1)), 'auto'));
+    else window.scrollTo(0, 0);
+  };
+  const wait = pagePending(clean(url.pathname));
+  if (wait) wait.then(go, go);
+  else go();
 }
 
 /* A cold deep link (/foundations#motion) lands once the page has rendered. A malformed
@@ -53,17 +86,13 @@ export function jumpTo(el: HTMLElement | null, behavior: ScrollBehavior = 'smoot
   focusTarget(el);
 }
 
-/* A direct hit on a pre-rendered file (/foundations/index.html) is that route. */
-const clean = (p: string) => p.replace(/\/index\.html$/, '') || '/';
-const snapshot = () => clean(window.location.pathname);
-
 /* The path a page was pre-rendered for: set by the pre-render on the server, read from
    #studio-root[data-path] in the browser, so hydration renders the same route as the HTML. */
 let renderPath = '/';
 export function setServerPath(path: string) { renderPath = path; }
 export function serverSnapshot(): string {
   if (typeof document === 'undefined') return renderPath;
-  return document.getElementById('studio-root')?.dataset.path ?? clean(window.location.pathname);
+  return document.getElementById('studio-root')?.dataset.path ?? locationPath();
 }
 
 export function usePath(): string {
