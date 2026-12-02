@@ -37,7 +37,7 @@ export const PART_FLOOR = {
 export const ROOT_FLOOR = {
   button: [
     'btn', 'btn-primary', 'btn-secondary', 'btn-ghost', 'btn-destructive', 'ibtn', 'menu-item', 'fchip',
-    'switcher', 'collapse-row', 'platform', 'panel-ft', 'sgroup-head', 'cmdk-trigger', 'lact', 'tab',
+    'switcher', 'collapse-row', 'platform', 'panel-ft', 'sgroup-head', 'cdock-tile', 'cmdk-trigger', 'lact', 'tab',
     'wgrid-add', 'wstack-dot', 'wstack-pause', 'wstack-step', 'wtile-x', 'wtile-handle',
   ],
   table: ['table'],

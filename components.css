@@ -502,9 +502,29 @@ button.notif:hover,a.notif:hover{background:var(--surface-2)}
 .cside[data-collapsed] .platform{justify-content:center;padding-inline:0}
 .cside[data-collapsed] .menu-list.full{right:auto;width:260px}
 .cside[data-collapsed] .menu-list.up{width:220px}
-/* Rail tip: one fixed label beside the hovered or focused rail control; script sets --rt-x / --rt-y */
-.railtip{position:fixed;left:var(--rt-x,0px);top:var(--rt-y,0px);z-index:15;transform:translateY(-50%);width:max-content;max-width:220px;padding:5px 10px;border-radius:var(--r-sm);background:var(--text-1);color:var(--bg);font-size:12px;line-height:1.4;text-align:center;box-shadow:var(--e-2)}
+/* Rail tip: one fixed label beside the hovered or focused rail control; script sets --rt-x / --rt-y.
+   At most three lines inside the 220px cap. The 5px above and below is a transparent border, not padding: overflow is cut at the padding box, so a fourth line never shows in the inset */
+.railtip{position:fixed;left:var(--rt-x,0px);top:var(--rt-y,0px);z-index:15;transform:translateY(-50%);box-sizing:border-box;width:max-content;max-width:220px;max-height:calc(1.4em * 3 + 10px);overflow:hidden;overflow-wrap:anywhere;padding:0 10px;border:solid transparent;border-width:5px 0;border-radius:var(--r-sm);background:var(--text-1);color:var(--bg);font-size:12px;line-height:1.4;text-align:center;box-shadow:var(--e-2)}
+/* Forced colours repaint a transparent border in the text colour, which would draw a bar above and below: the inset takes the fill's colour, and one 1px outline draws an even edge */
+@media (forced-colors:active){.railtip{border-color:Canvas;outline:1px solid CanvasText;outline-offset:-1px}}
 .railtip[hidden]{display:none}
+/* Tenant dock (1.9.0): a column of tenant tiles on the canvas, before the sidebar; in the DOM only with two or more tenants, and its presence alone adds the track */
+.cshell:has(>.cdock){grid-template-columns:auto auto minmax(0,1fr)}
+.cshell:has(>.cdock) .cside{margin-left:0}
+/* The first tile starts on the card's content line: the card's inset, its 1px border, its padding */
+.cdock{position:sticky;top:var(--sticky-top,0px);align-self:start;z-index:13;box-sizing:border-box;width:calc(var(--s-7) + var(--s-3) * 2);height:calc(100dvh - var(--sticky-top,0px));padding:calc(var(--s-3) * 2 + 1px) 0 var(--s-3);display:flex;flex-direction:column}
+.cdock-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;list-style:none;margin:calc(var(--s-1) * -1) 0;padding:var(--s-1) var(--s-3);scroll-padding:var(--s-1);display:grid;align-content:start;gap:var(--s-2)}
+.cdock-list::-webkit-scrollbar{display:none}
+.cdock-tile{position:relative;display:grid;width:var(--s-7);height:var(--s-7);padding:0;border:0;border-radius:var(--r-sm);background:none;font:inherit;cursor:pointer}
+.cdock-tile .otile{width:100%;height:100%;border-radius:inherit;transition:background var(--dur-1) var(--ease-standard),transform var(--dur-1) var(--ease-standard)}
+.cdock-tile .otile svg,.cdock-tile .otile img{width:calc(var(--s-6) - var(--s-1));height:calc(var(--s-6) - var(--s-1))}
+.cdock-tile .otile.init{background:var(--surface);color:var(--text-1);font-size:13px}
+.cdock-tile:hover .otile{background:color-mix(in srgb,var(--text-1) 6%,var(--surface))}
+.cdock-tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cdock-tile:active .otile{transform:scale(.94)}
+.cdock-tile[aria-current="true"]::before{content:"";position:absolute;left:calc(var(--s-3) * -1);top:calc(50% - var(--s-5) / 2);width:var(--s-1);height:var(--s-5);border-radius:var(--r-pill);background:var(--text-1)}
+/* Under 900px the dock hides with the sidebar; :has() outranks the shell's own 900px rule, so the track resets here */
+@media (max-width:899.98px){.cshell:has(>.cdock){grid-template-columns:minmax(0,1fr)}.cdock{display:none}}
 
 /* ---- Stat tile / KPI ---- */
 .statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s-4)}
@@ -1058,6 +1078,8 @@ a.lrow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
   .attn{animation:dc-attnoff 1.6s var(--ease-standard) 5s forwards}
   .switcher,.acct,.collapse-row,.ibtn,.platform,button.notif,a.notif{transition:none}
   .switcher:active,button.acct:active,.collapse-row:active,.ibtn:active,.platform:active{transform:none}
+  .cdock-tile .otile{transition:none}
+  .cdock-tile:active .otile{transform:none}
   .scrim,.drawer{animation:none}
 }
 

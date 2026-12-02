@@ -201,6 +201,14 @@
         "label": "Account capsule"
       },
       {
+        "id": "dock",
+        "label": "Tenant dock"
+      },
+      {
+        "id": "dock-rail",
+        "label": "Tenant dock"
+      },
+      {
         "id": "topbar",
         "label": "Top bar"
       },
