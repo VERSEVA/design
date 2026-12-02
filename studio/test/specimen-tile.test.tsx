@@ -88,6 +88,10 @@ describe('SpecimenTile sizes', () => {
   it('hugs: a tile is as tall as its own content, not the tallest tile in its row (issue 243)', () => {
     expect(TILES_CSS).toMatch(/\.sgrid > \.stile \{ align-self: start; \}/);
   });
+
+  it('stops the hug at the gallery, whose tiles fill the row a taller neighbour sets (fix round 1)', () => {
+    expect(TILES_CSS).toMatch(/\[data-chapter="gallery"\] \.sgrid > \.stile \{ align-self: auto; \}/);
+  });
 });
 
 /* Issue 243: chapters.css gives every specimen one layout rule (tiles.css holds only stile- names,

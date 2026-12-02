@@ -3,7 +3,8 @@
 // 0px wide), and every tile stretched to the tallest in its row with "Show code" under a void.
 // This measures the built page in headless Chrome, at desktop and phone width: the gaps between a
 // specimen's parts, the Skeleton's widths, the room between a tile's last content and its footer,
-// and the open Row menu.
+// and the open Row menu. Fix round 1 adds the Row menu a reader opens by hand, and /gallery, where
+// the tiles keep filling their rows.
 // Runs after `npm run studio:build && npm run assemble` (npm run test:served).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -130,5 +131,80 @@ for (const width of WIDTHS) {
     assert.ok(rowmenu.insideTile, 'the open menu is cut by its tile');
     assert.ok(rowmenu.aboveFoot >= 0, `the open menu runs ${(-rowmenu.aboveFoot).toFixed(1)}px into the footer`);
     assert.ok(!rowmenu.overNext, 'the open menu covers the specimen beside it');
+  });
+}
+
+/* Fix round 1. The reader opens the second Row menu by hand, with a real pointer press: the press
+   shuts the first menu, the click opens the second. Where the two specimens stack, the opened menu
+   has to land inside its own tile, not over the footer or the tile below. */
+const POINT = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  await sleep(1200);
+  document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
+  const trigger = document.querySelectorAll('#rowmenu .specimen')[1].querySelector('[aria-haspopup]');
+  trigger.scrollIntoView({ block: 'center' });
+  await sleep(300);
+  const r = trigger.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  return JSON.stringify({ x, y, onTrigger: trigger.contains(document.elementFromPoint(x, y)) });
+})()`;
+const OPENED = `(async () => {
+  await new Promise((r) => setTimeout(r, 300));
+  const tile = document.querySelector('#rowmenu');
+  const list = tile.querySelectorAll('.specimen')[1].querySelector('.menu-list');
+  if (list.hidden) return JSON.stringify({ open: false });
+  const m = list.getBoundingClientRect(), t = tile.getBoundingClientRect(), foot = tile.querySelector('.stile-foot').getBoundingClientRect();
+  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  return JSON.stringify({
+    open: true,
+    insideTile: m.left >= t.left - 0.5 && m.right <= t.right + 0.5,
+    aboveFoot: foot.top - m.bottom,
+    covers: [...document.querySelectorAll('section.stile')].filter((s) => s !== tile && over(m, s.getBoundingClientRect())).map((s) => '#' + s.id),
+  });
+})()`;
+
+for (const width of WIDTHS) {
+  test(`/components at ${width}px: a Row menu opened by hand stays in its tile and covers no other tile`, { timeout: 120000 }, async () => {
+    const page = await run.page({ width, height: 900, scheme: 'light', reducedMotion: true });
+    await page.goto('/components');
+    const at = JSON.parse(await page.evaluate(POINT));
+    assert.ok(at.onTrigger, 'the second Row menu trigger is under something, so a pointer cannot reach it');
+    for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+    const r = JSON.parse(await page.evaluate(OPENED));
+    await page.close();
+    assert.ok(r.open, 'the press did not open the second Row menu');
+    assert.ok(r.insideTile, 'the opened menu is cut by its tile');
+    assert.deepEqual(r.covers, [], 'the opened menu covers another tile');
+    assert.ok(r.aboveFoot >= 0, `the opened menu runs ${(-r.aboveFoot).toFixed(1)}px past the top of its footer`);
+  });
+}
+
+/* Fix round 1. The hug stops at the gallery: its tiles are built to fill the row a taller neighbour
+   sets (the thumbnail grows into it), so tiles that start a row together end it together. */
+const ROWS = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  await sleep(1200);
+  document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
+  await sleep(300);
+  const tiles = [...document.querySelectorAll('.sgrid > .stile')].map((t) => {
+    const r = t.getBoundingClientRect();
+    return { name: t.querySelector('.stile-name')?.textContent ?? t.id, row: [...document.querySelectorAll('.sgrid')].indexOf(t.parentElement) + ':' + Math.round(r.top + scrollY) + ':' + getComputedStyle(t).gridRowEnd, height: r.height };
+  });
+  return JSON.stringify({ studio: !!document.querySelector('#studio-root .studio'), tiles });
+})()`;
+
+for (const width of WIDTHS) {
+  test(`/gallery at ${width}px: tiles that share a row are one height`, { timeout: 120000 }, async () => {
+    const page = await run.page({ width, height: 900, scheme: 'light', reducedMotion: true });
+    await page.goto('/gallery');
+    const r = JSON.parse(await page.evaluate(ROWS));
+    await page.close();
+    assert.ok(r.studio, 'not the studio shell');
+    const rows = Object.values(Object.groupBy(r.tiles, (t) => t.row));
+    /* The probe sees the grids: the examples, the detail tiles, the shots, and at desktop width tiles side by side. */
+    assert.ok(r.tiles.length >= 12, `the probe saw ${r.tiles.length} tiles`);
+    if (width >= 1100) assert.ok(rows.filter((row) => row.length > 1).length >= 4, 'no tiles sit side by side');
+    const ragged = rows.flatMap((row) => { const tall = Math.max(...row.map((t) => t.height)); return row.filter((t) => tall - t.height > 0.5).map((t) => `${t.name}: ${t.height.toFixed(1)}px in a ${tall.toFixed(1)}px row`); });
+    assert.deepEqual(ragged, []);
   });
 }
