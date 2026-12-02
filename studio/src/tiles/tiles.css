@@ -8,6 +8,9 @@
 /* A tile hugs its own content: a short tile beside a tall one does not stretch, so the footer
    sits under the specimen, never at the bottom of a void. */
 .sgrid > .stile { align-self: start; }
+/* The gallery is the exception: its tiles are built to fill the row a taller neighbour sets (the
+   thumbnail grows into it), so its grids keep the grid's own alignment. */
+[data-chapter="gallery"] .sgrid > .stile { align-self: auto; }
 
 /* The body clips sideways only, so a menu, tooltip or popover can still drop below the tile. */
 .stile > .wtile-body { gap: var(--s-3); overflow: visible; overflow-x: clip; }

@@ -8,6 +8,10 @@
    shows its menu open, holds the room the menu drops into, so the menu covers nothing at any width.
    The tile takes the M span where the grid has four columns (its XL is a third full); under 1100px
    XL already spans what M does. */
+/* Where the tile is too narrow for both, the two stack with the open one below (wrap-reverse; its
+   flex-end is the top of a line), so a menu the reader opens on the other drops into the room the
+   open one holds, inside the tile, never over the footer or the next tile. */
+[data-chapter="components"] .rowmenu-demo { flex-wrap: wrap-reverse; align-items: flex-end; }
 [data-chapter="components"] .rowmenu-demo .specimen { min-width: calc(var(--s-9) * 2); }
 [data-chapter="components"] .rowmenu-demo .specimen:first-child { min-height: calc(var(--s-9) * 3); }
 @media (min-width: 1100px) { [data-chapter="components"] #rowmenu { grid-column: span 2; } }
