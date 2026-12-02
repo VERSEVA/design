@@ -460,6 +460,18 @@ describe('the inspiration shots (#245)', () => {
   });
 });
 
+describe('the Skeleton to loaded demo (#245)', () => {
+  it('holds its row at the loaded row\'s height, so the swap moves nothing below it', () => {
+    /* jsdom lays nothing out: give the loaded row a height, as the browser would. */
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return this.id === 'skelrow' ? 67 : 0; });
+    const { container } = render(<Gallery />);
+    const row = container.querySelector<HTMLElement>('#skelrow > .lrow')!;
+    expect(row.querySelectorAll('.skel').length).toBe(2);
+    expect(row.style.minHeight).toBe('67px');
+    height.mockRestore();
+  });
+});
+
 describe('the tag filter', () => {
   it('shows only the tiles with the chip\'s tag, as neutral selection with a count on every chip', () => {
     const { container } = render(<Gallery />);
