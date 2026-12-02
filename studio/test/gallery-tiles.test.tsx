@@ -15,7 +15,7 @@ import { GALLERY } from '../src/gallery/examples';
 import { META, FILTERS } from '../src/gallery/meta';
 import { MAX_LIVE, PHONE } from '../src/gallery/Thumb';
 import { SKELETON_BLOCKS } from '../src/gallery/skeletons';
-import { Page as Gallery } from '../src/chapters/pages/gallery';
+import { Page as Gallery, scriptChunk } from '../src/chapters/pages/gallery';
 import { GalleryExamplePage } from '../src/gallery/GalleryExamplePage';
 import { GalleryCodePage } from '../src/gallery/GalleryCodePage';
 import { loadSource } from '../src/gallery/sources';
@@ -494,7 +494,8 @@ describe('the inspiration shots (#245)', () => {
 });
 
 describe('the Skeleton to loaded demo (#245)', () => {
-  it('holds its row at the loaded row\'s height, so the swap moves nothing below it', () => {
+  it('holds its row at the loaded row\'s height, so the swap moves nothing below it', async () => {
+    await scriptChunk.get();
     /* jsdom lays nothing out: give the loaded row a height, as the browser would. */
     const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return this.parentElement?.id === 'skelrow' ? 67 : 0; });
     const { container } = render(<Gallery />);

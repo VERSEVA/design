@@ -137,7 +137,7 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
   const state = useRef({ play, seen, loaded: false, settled: false });
   state.current.play = play;
   state.current.seen = seen;
-  const ctl = useRef<{ sync: () => void; settle: () => void } | null>(null);
+  const ctl = useRef<(() => void) | null>(null);
 
   /* Hover and focus are the tile's, not the thumbnail's (it takes no pointer events). */
   useEffect(() => {
@@ -164,7 +164,6 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
     const ac = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let poll = 0;
-    let gated: Document | null = null;
     let shown = false;
     /* The loop runs while playing, and for its first SETTLE_MS on screen; off screen it never does. */
     const held = () => !st.play && (st.settled || !st.seen);
@@ -191,13 +190,13 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
       sheet.addEventListener('load', show, { once: true, signal: ac.signal });
       sheet.addEventListener('error', show, { once: true, signal: ac.signal });
     };
-    /* Until the frame is shown, each animation frame: gate the example's loop the moment its
-       document exists (before its scripts run), and show it the moment it can paint. */
+    /* Until the frame is shown, each animation frame: keep the gate on the example's document
+       (a browser may hand it a new window), and show it the moment it can paint. */
     const watch = () => {
       poll = 0;
       if (shown) return;
       const d = exampleDoc(f);
-      if (d && d !== gated) { gated = d; sync(); }
+      if (d) sync();
       if (d && paintable(d)) { reveal(); return; }
       poll = requestAnimationFrame(watch);
     };
@@ -216,10 +215,9 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
       f.style.height = `${Math.round((LAYOUT_W * h) / w)}px`;
       f.style.transform = `scale(${w / LAYOUT_W})`;
     };
-    ctl.current = { sync, settle };
+    ctl.current = () => { sync(); settle(); };
     /* The gate goes on now, on the blank window the frame starts with: a frame's first document
-       from its own origin keeps that window, so the example's first script already meets it.
-       (Where a browser hands the example a new window instead, watch gates that one.) */
+       from its own origin keeps that window, so the example's first script already meets it. */
     sync();
     f.addEventListener('load', onLoad);
     window.addEventListener('vsv-theme', sync);
@@ -241,7 +239,7 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
   }, [live]);
 
   /* Playing, or on and off the screen: the loop follows at once, and the settle window is on-screen time. */
-  useEffect(() => { ctl.current?.sync(); ctl.current?.settle(); }, [play, seen]);
+  useEffect(() => { ctl.current?.(); }, [play, seen]);
 
   return (
     <div ref={box} className="gthumb" aria-hidden="true" inert data-playing={play ? '' : undefined}>
