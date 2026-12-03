@@ -1,108 +1,37 @@
 // Gallery (1.7.0 redesign): the mock sites as a bento of studio tiles (name and tags in the
 // header, a live thumbnail in the body, Live and Code in the footer), filtered by tag; the
-// details and inspiration shots as tiles too. Gallery links stay in the shell: Live goes to
+// details and inspiration shots as tiles too. The shots are WebP at the size they are shown
+// (site/examples/renders/<name>-<width>.webp, cut from the PNG beside them), each in a box
+// that holds a 28px preview (gallery.css) until the shot has loaded. Gallery links stay in the shell: Live goes to
 // /gallery/<slug>, Code to /gallery/<slug>/code; thumbnails load /examples/*.html, which
-// serve as files. The legacy inline script still runs the detail demos, scoped to the
-// chapter root, listeners on the abort signal, and every change it makes undone on cleanup.
+// serve as files. The legacy inline script still runs the detail demos (gallery.script.ts).
 import { useState } from 'react';
 import type { TileSize } from '../../tiles/SpecimenTile';
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
-import { SpecimenGrid, SpecimenTile } from '../../tiles/SpecimenTile';
+import { chunk } from '../../shell/chunk';
+import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
 import { GALLERY } from '../../gallery/examples';
 import { META, FILTERS, bentoSizes } from '../../gallery/meta';
 import { Thumb } from '../../gallery/Thumb';
 import '../../gallery/gallery.css';
 import './gallery.css';
 
+/* The detail demos' script is its own chunk, loaded once the page has mounted: until it lands
+   (or if it never does) the demos stay as rendered, each in its loaded state. */
+export const scriptChunk = chunk(() => import('./gallery.script'));
 export const script: ChapterScript = (root, signal, onCleanup) => {
-  const on = <K extends keyof HTMLElementEventMap>(el: EventTarget, type: K, fn: (e: HTMLElementEventMap[K]) => void) =>
-    el.addEventListener(type, fn as EventListener, { signal });
-  const $ = <T extends Element = HTMLElement>(id: string) => root.querySelector<T>(`[id="${id}"]`)!;
-  /* Every attribute the demos render, and the children the script replaces, come back on
-     cleanup. Only the details: the bento above is React's own. */
-  const attrs = [...root.querySelectorAll('#details ~ .sgrid *')].map((el) => [el, [...el.attributes].map((a) => [a.name, a.value] as const)] as const);
-  onCleanup(() => {
-    for (const [el, list] of attrs) {
-      for (const a of [...el.attributes]) if (!list.some(([n]) => n === a.name)) el.removeAttribute(a.name);
-      for (const [n, v] of list) if (el.getAttribute(n) !== v) el.setAttribute(n, v);
-    }
-  });
-  const keep = (el: Element) => { const kids = [...el.childNodes]; onCleanup(() => el.replaceChildren(...kids)); };
-  const timers = new Set<ReturnType<typeof setTimeout>>();
-  const later = (fn: () => void, ms: number) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-  let raf = 0;
-  onCleanup(() => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); });
-
-  [['bloom-a', 'bloom-b'], ['bloom-b', 'bloom-a']].forEach(([self, other]) => {
-    on($(self), 'click', () => {
-      $(self).classList.add('on');
-      $(other).classList.remove('on');
-    });
-  });
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const countTo = (el: HTMLElement, n: number) => {
-    cancelAnimationFrame(raf);
-    if (reduced) { el.textContent = n.toLocaleString('en-US'); return; }
-    let cur = 0;
-    const step = Math.max(1, Math.round(n / 30));
-    const tick = () => {
-      cur = Math.min(n, cur + step);
-      el.textContent = cur.toLocaleString('en-US');
-      if (cur < n) raf = requestAnimationFrame(tick);
-    };
-    tick();
-  };
-  const countnum = $('countnum');
-  keep(countnum);
-  on($('countstat'), 'click', () => countTo(countnum, 2481));
-  countTo(countnum, 2481);
-
-  const skelrow = $('skelrow');
-  keep(skelrow);
-  const realRow = skelrow.innerHTML;
-  const showSkeleton = () => {
-    skelrow.innerHTML = '<div class="lrow"><span class="avc"></span><span class="tx skelstack"><span class="skel w62"></span><span class="skel w38"></span></span></div>';
-    later(() => { skelrow.innerHTML = realRow; }, 1100);
-  };
-  on(skelrow, 'click', showSkeleton);
-  showSkeleton();
-
-  /* The legacy page appended its toast host to <body>; so does the port, and takes it away on cleanup. */
-  onCleanup(() => document.getElementById('toastwrap')?.remove());
-  on($('toastdemo'), 'click', () => {
-    let wrap = document.getElementById('toastwrap');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = 'toastwrap';
-      document.body.append(wrap);
-    }
-    wrap.replaceChildren();
-    const t = document.createElement('div');
-    t.className = 'toast ok';
-    t.style.position = 'fixed';
-    t.style.right = 'var(--s-5)';
-    t.style.bottom = 'var(--s-5)';
-    t.style.zIndex = '9';
-    t.innerHTML = '<span class="dot"></span>Saved';
-    wrap.append(t);
-    later(() => t.remove(), 2200);
-  });
-
-  const switchdemo = $<HTMLInputElement>('switchdemo');
-  const switchword = $('switchword');
-  keep(switchword);
-  const checked = switchdemo.checked;
-  onCleanup(() => { switchdemo.checked = checked; });
-  on(switchdemo, 'change', () => {
-    switchword.textContent = switchdemo.checked ? 'Provenance on' : 'Provenance off';
-  });
+  const run = (m: { script: ChapterScript }) => { if (!signal.aborted) m.script(root, signal, onCleanup); };
+  if (scriptChunk.value) run(scriptChunk.value);
+  else scriptChunk.get().then(run, () => { /* the demos stay as rendered */ });
 };
 
 const ALL = GALLERY.length;
 const count = (f: string) => GALLERY.filter((g) => META[g.slug].filters.includes(f)).length;
 
-/* One example: a live thumbnail, or the tile's error with Retry when the example does not load. */
+const ALERT = tileIcon(<><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></>);
+
+/* One example: a live thumbnail, or, when the example does not load, the error with Retry in the
+   thumbnail's own box: the tile keeps its size and its Live and Code links. */
 function ExampleTile({ slug, label, size }: { slug: string; label: string; size: TileSize }) {
   const [failed, setFailed] = useState(false);
   const nameId = `g-${slug}-name`;
@@ -113,14 +42,21 @@ function ExampleTile({ slug, label, size }: { slug: string; label: string; size:
       className="gtile"
       name={<span id={nameId}>{label}</span>}
       meta={<span className="gtags">{META[slug].tags.map((t) => <span key={t} className="badge neutral">{t}</span>)}</span>}
-      status={failed ? { error: 'Preview did not load' } : undefined}
-      onRetry={() => setFailed(false)}
       actions={<>
         <a className="btn btn-secondary sm" href={`/gallery/${slug}`} aria-describedby={nameId}>Live</a>
         <a className="btn btn-ghost sm" href={`/gallery/${slug}/code`} aria-describedby={nameId}>Code</a>
       </>}
     >
-      <Thumb slug={slug} title={label} onFail={() => setFailed(true)} />
+      {failed
+        ? (
+          <div className="gthumb-err">
+            <div className="wtile-err" role="alert">
+              <span className="wtile-errline">{ALERT}Preview did not load</span>
+              <button type="button" className="btn btn-secondary sm" onClick={() => setFailed(false)}>Retry</button>
+            </div>
+          </div>
+        )
+        : <Thumb slug={slug} title={label} onFail={() => setFailed(true)} />}
     </SpecimenTile>
   );
 }
@@ -155,6 +91,42 @@ const RENDERS = [
   ['quote-tool-dark', 'Quote tool', 'Concept render: dark quoting tool'],
   ['mobile-dark', 'Mobile app', 'Concept render: mobile app screens'],
 ] as const;
+
+/* The widths a shot is cut at: 1x is 1176 (its 16:10 box is at most 1070 wide and the 7:4 shot
+   covers it, so it is drawn up to 1171 wide), 2x is 2352. SHOT_SIZES is that drawn width by viewport. */
+const SHOT_WIDTHS = [784, 1176, 1764, 2352] as const;
+const SHOT_SIZES = '(max-width: 899.98px) calc(109.4vw - 70px), (max-width: 1199.98px) calc(109.4vw - 308px), (max-width: 1583.98px) calc(109.4vw - 562px), 1171px';
+const shot = (file: string, w: number) => `/examples/renders/${file}-${w}.webp`;
+
+/* One shot: its box reserved and holding the preview (the shot at 28px wide, in gallery.css by
+   data-shot); the shot fades in over it once loaded. Only a mounted page holds a shot back
+   (data-pending, set and taken away here, never rendered), so the pre-render and a no-script
+   visit show it. */
+function Shot({ file, alt }: { file: string; alt: string }) {
+  const hold = (el: HTMLImageElement | null) => {
+    if (!el || el.complete) return;
+    const done = () => { delete el.dataset.pending; };
+    el.dataset.pending = '';
+    el.onload = el.onerror = done;
+    return done;
+  };
+  return (
+    <span className="grender-box" data-shot={file}>
+      <img
+        ref={hold}
+        className="grender"
+        src={shot(file, 1176)}
+        srcSet={SHOT_WIDTHS.map((w) => `${shot(file, w)} ${w}w`).join(', ')}
+        sizes={SHOT_SIZES}
+        width={1176}
+        height={672}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </span>
+  );
+}
 
 const concept = <span className="badge neutral">concept</span>;
 
@@ -213,7 +185,7 @@ export function Page() {
         <SpecimenGrid className="rendergrid">
           {RENDERS.map(([file, name, alt]) => (
             <SpecimenTile key={file} level={3} size="m" name={name} meta={concept}>
-              <img className="grender" src={`/examples/renders/${file}.png`} alt={alt} loading="lazy" />
+              <Shot file={file} alt={alt} />
             </SpecimenTile>
           ))}
         </SpecimenGrid>

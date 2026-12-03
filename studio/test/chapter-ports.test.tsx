@@ -11,7 +11,8 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { App } from '../src/App';
 import { navigate } from '../src/shell/router';
-import { NATIVE_CHAPTERS, NATIVE_FROZEN } from '../src/shell/routes';
+import { NATIVE_CHAPTERS } from '../src/shell/routes';
+import { NATIVE_FROZEN } from './pages';
 import chapters from '../src/data/chapters.json';
 import { REDESIGNED } from './redesigned';
 

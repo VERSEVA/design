@@ -5,3 +5,18 @@
 .chapter-marker { position: absolute; left: 0; height: 1px; width: 1px; scroll-margin-top: var(--studio-scroll-pad); }
 @media (max-width: 1100px) { .chapter-stage { margin: 0 calc(var(--s-5) * -1); } }
 @media (max-width: 760px) { .chapter-stage { margin: 0 calc(var(--s-4) * -1); } }
+
+/* One layout rule for every specimen (the .specimen box a chapter puts in a tile). A part keeps its own
+   display and its own margins; the rule adds only the seam that was missing. The selectors sit in
+   :where(), so a page's own layout for a specimen and every utility class still win.
+   Inline controls (buttons, badges, links) wrap in a row on one gap, sideways and between lines,
+   centred on their line. */
+:where(.chap .stile-spec .specimen:not(:has(> :not(button, a, span)))) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+/* Any other parts stack in normal flow on the stacked-card seam. The seam weighs one type: over the
+   chapter reset, under every class, so a part with its own top margin keeps it, and between block
+   parts the margins collapse instead of adding up. A specimen that lays out its own parts (a page
+   grid, a flex row), or whose parts all carry their own margins, sets --specimen-seam: 0. */
+:where(.chap .stile-spec .specimen:has(> :not(button, a, span))) > * + :not(html) { margin-top: var(--specimen-seam, var(--s-3)); }
+/* Fluid parts (list rows, skeleton lines, the stat grid) have no width of their own: their specimen
+   takes the row, so nothing collapses to 0. */
+:where(.chap .stile-spec .specimen:has(> .lrows, > .statrow)) { flex: 1 1 100%; min-width: 0; }
