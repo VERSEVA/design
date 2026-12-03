@@ -8,22 +8,129 @@
 .stile-foot a.btn { text-decoration: none; }
 
 /* The thumbnail: a reserved box at the tile's aspect, flush to the tile edges, inert. It grows
-   into a row a taller neighbour sets, so the tile has no void above its footer. */
-.gthumb { --g-ar: 16 / 10; flex: 1 0 auto; position: relative; display: block; aspect-ratio: var(--g-ar); margin-inline: calc(var(--s-4) * -1); overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--hairline-soft); pointer-events: none; user-select: none; }
-.gtile[data-size="xl"] .gthumb { --g-ar: 21 / 9; }
-.gtile[data-size="s"] .gthumb { --g-ar: 4 / 3; }
+   into a row a taller neighbour sets, so the tile has no void above its footer. A thumbnail that
+   did not load keeps the same box for its error and Retry, so nothing moves when one fails. */
+.gthumb, .gthumb-err { --g-ar: 16 / 10; flex: 1 0 auto; position: relative; aspect-ratio: var(--g-ar); margin-inline: calc(var(--s-4) * -1); overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--hairline-soft); }
+.gthumb { display: block; pointer-events: none; user-select: none; }
+.gthumb-err { display: flex; padding-inline: var(--s-4); }
+.gtile[data-size="xl"] :is(.gthumb, .gthumb-err) { --g-ar: 21 / 9; }
+.gtile[data-size="s"] :is(.gthumb, .gthumb-err) { --g-ar: 4 / 3; }
 .gthumb iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; }
 .gthumb iframe[data-loaded] { opacity: 1; }
-.gthumb-ph { position: absolute; inset: 0; background: color-mix(in srgb, var(--text-1) 6%, transparent); }
+/* The skeleton: the example's page as blocks, on the page's own grid (1280 by 1536, past the
+   tallest box an S tile stretched to its row gets), so it scales with the box exactly as the
+   frame does and the box crops its foot. A block's --x --y --w --h are that page's px, measured
+   from the served file at 1280 wide. The blocks are the package's .skel: its shimmer, stilled by
+   reduced motion and Pause motion. They shimmer only while a frame is on its way; once the page
+   is in, the skeleton is hidden under it (after the fade), and nothing in the box is laid out again. */
+.gthumb-ph { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 5 / 6; }
+.gthumb-ph > .skel { position: absolute; left: calc(var(--x) * 100% / 1280); top: calc(var(--y) * 100% / 1536); width: calc(var(--w) * 100% / 1280); height: calc(var(--h) * 100% / 1536); background: color-mix(in srgb, var(--text-1) 8%, transparent); }
+/* The bar every example opens with: the trail on the left, Code on the right. */
+.gthumb-ph > :nth-child(1) { --x: 24; --y: 20; --w: 300; --h: 18; }
+.gthumb-ph > :nth-child(2) { --x: 1178; --y: 14; --w: 78; --h: 30; }
+/* A full-bleed scene: the kicker, a two-line headline, the paragraph, two buttons. */
+.gthumb-ph[data-skel="three-hero"] > :nth-child(3) { --x: 96; --y: 300; --w: 220; --h: 16; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(4) { --x: 96; --y: 336; --w: 640; --h: 64; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(5) { --x: 96; --y: 416; --w: 520; --h: 64; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(6) { --x: 96; --y: 508; --w: 456; --h: 18; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(7) { --x: 96; --y: 538; --w: 400; --h: 18; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(8) { --x: 96; --y: 568; --w: 300; --h: 18; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(9) { --x: 96; --y: 618; --w: 169; --h: 48; }
+.gthumb-ph[data-skel="three-hero"] > :nth-child(10) { --x: 277; --y: 618; --w: 147; --h: 48; }
+/* A dashboard: title, range and badge, four stats, the chart beside two panels, three panels below. */
+.gthumb-ph[data-skel="pulse"] > :nth-child(3) { --x: 88; --y: 92; --w: 300; --h: 24; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(4) { --x: 888; --y: 81; --w: 183; --h: 43; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(5) { --x: 1087; --y: 91; --w: 105; --h: 24; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(6) { --x: 88; --y: 148; --w: 264; --h: 120; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(7) { --x: 368; --y: 148; --w: 264; --h: 120; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(8) { --x: 648; --y: 148; --w: 264; --h: 120; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(9) { --x: 928; --y: 148; --w: 264; --h: 120; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(10) { --x: 88; --y: 292; --w: 635; --h: 343; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(11) { --x: 739; --y: 292; --w: 453; --h: 166; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(12) { --x: 739; --y: 474; --w: 453; --h: 116; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(13) { --x: 88; --y: 659; --w: 357; --h: 179; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(14) { --x: 461; --y: 659; --w: 357; --h: 272; }
+.gthumb-ph[data-skel="pulse"] > :nth-child(15) { --x: 835; --y: 659; --w: 357; --h: 272; }
+/* A centred launch page: two headline lines, the sub, the action and its link, three stats, three cards. */
+.gthumb-ph[data-skel="launch"] > :nth-child(3) { --x: 200; --y: 200; --w: 880; --h: 56; }
+.gthumb-ph[data-skel="launch"] > :nth-child(4) { --x: 280; --y: 271; --w: 720; --h: 56; }
+.gthumb-ph[data-skel="launch"] > :nth-child(5) { --x: 430; --y: 345; --w: 421; --h: 18; }
+.gthumb-ph[data-skel="launch"] > :nth-child(6) { --x: 470; --y: 375; --w: 340; --h: 18; }
+.gthumb-ph[data-skel="launch"] > :nth-child(7) { --x: 448; --y: 450; --w: 182; --h: 48; }
+.gthumb-ph[data-skel="launch"] > :nth-child(8) { --x: 646; --y: 466; --w: 186; --h: 17; }
+.gthumb-ph[data-skel="launch"] > :nth-child(9) { --x: 272; --y: 610; --w: 235; --h: 83; }
+.gthumb-ph[data-skel="launch"] > :nth-child(10) { --x: 523; --y: 610; --w: 235; --h: 83; }
+.gthumb-ph[data-skel="launch"] > :nth-child(11) { --x: 773; --y: 610; --w: 235; --h: 83; }
+.gthumb-ph[data-skel="launch"] > :nth-child(12) { --x: 136; --y: 805; --w: 325; --h: 150; }
+.gthumb-ph[data-skel="launch"] > :nth-child(13) { --x: 477; --y: 805; --w: 325; --h: 150; }
+.gthumb-ph[data-skel="launch"] > :nth-child(14) { --x: 819; --y: 805; --w: 325; --h: 150; }
+/* A console: the rail, search, the page title and its action, four stats, chart and list, the table. */
+.gthumb-ph[data-skel="console"] > :nth-child(3) { --x: 12; --y: 69; --w: 252; --h: 879; }
+.gthumb-ph[data-skel="console"] > :nth-child(4) { --x: 600; --y: 67; --w: 360; --h: 39; }
+.gthumb-ph[data-skel="console"] > :nth-child(5) { --x: 296; --y: 146; --w: 320; --h: 24; }
+.gthumb-ph[data-skel="console"] > :nth-child(6) { --x: 1153; --y: 141; --w: 95; --h: 32; }
+.gthumb-ph[data-skel="console"] > :nth-child(7) { --x: 296; --y: 197; --w: 226; --h: 121; }
+.gthumb-ph[data-skel="console"] > :nth-child(8) { --x: 538; --y: 197; --w: 226; --h: 121; }
+.gthumb-ph[data-skel="console"] > :nth-child(9) { --x: 780; --y: 197; --w: 226; --h: 121; }
+.gthumb-ph[data-skel="console"] > :nth-child(10) { --x: 1022; --y: 197; --w: 226; --h: 121; }
+.gthumb-ph[data-skel="console"] > :nth-child(11) { --x: 296; --y: 342; --w: 511; --h: 258; }
+.gthumb-ph[data-skel="console"] > :nth-child(12) { --x: 823; --y: 342; --w: 425; --h: 258; }
+.gthumb-ph[data-skel="console"] > :nth-child(13) { --x: 296; --y: 624; --w: 952; --h: 308; }
+/* A tool: the title and its mode switch, the form card, the result card. The page ends there. */
+.gthumb-ph[data-skel="quote-tool"] > :nth-child(3) { --x: 152; --y: 100; --w: 300; --h: 24; }
+.gthumb-ph[data-skel="quote-tool"] > :nth-child(4) { --x: 871; --y: 89; --w: 257; --h: 43; }
+.gthumb-ph[data-skel="quote-tool"] > :nth-child(5) { --x: 152; --y: 156; --w: 499; --h: 494; }
+.gthumb-ph[data-skel="quote-tool"] > :nth-child(6) { --x: 675; --y: 156; --w: 453; --h: 517; }
+/* A product page: the mark and cart; the shot; badge, name, price, option, quantity and buy, three details; the reviews and the footer line. */
+.gthumb-ph[data-skel="store"] > :nth-child(3) { --x: 120; --y: 78; --w: 112; --h: 22; }
+.gthumb-ph[data-skel="store"] > :nth-child(4) { --x: 1081; --y: 73; --w: 79; --h: 32; }
+.gthumb-ph[data-skel="store"] > :nth-child(5) { --x: 120; --y: 153; --w: 508; --h: 653; }
+.gthumb-ph[data-skel="store"] > :nth-child(6) { --x: 676; --y: 153; --w: 141; --h: 25; }
+.gthumb-ph[data-skel="store"] > :nth-child(7) { --x: 676; --y: 198; --w: 460; --h: 36; }
+.gthumb-ph[data-skel="store"] > :nth-child(8) { --x: 676; --y: 242; --w: 360; --h: 36; }
+.gthumb-ph[data-skel="store"] > :nth-child(9) { --x: 676; --y: 300; --w: 140; --h: 30; }
+.gthumb-ph[data-skel="store"] > :nth-child(10) { --x: 676; --y: 351; --w: 94; --h: 32; }
+.gthumb-ph[data-skel="store"] > :nth-child(11) { --x: 676; --y: 402; --w: 126; --h: 42; }
+.gthumb-ph[data-skel="store"] > :nth-child(12) { --x: 814; --y: 399; --w: 346; --h: 48; }
+.gthumb-ph[data-skel="store"] > :nth-child(13) { --x: 676; --y: 463; --w: 484; --h: 48; }
+.gthumb-ph[data-skel="store"] > :nth-child(14) { --x: 676; --y: 527; --w: 484; --h: 48; }
+.gthumb-ph[data-skel="store"] > :nth-child(15) { --x: 676; --y: 592; --w: 484; --h: 48; }
+.gthumb-ph[data-skel="store"] > :nth-child(16) { --x: 120; --y: 874; --w: 300; --h: 28; }
+.gthumb-ph[data-skel="store"] > :nth-child(17) { --x: 120; --y: 921; --w: 1040; --h: 214; }
+.gthumb-ph[data-skel="store"] > :nth-child(18) { --x: 120; --y: 1199; --w: 379; --h: 21; }
+/* A portfolio: the hero image, the section line, three project covers. */
+.gthumb-ph[data-skel="studio"] > :nth-child(3) { --x: 88; --y: 56; --w: 1104; --h: 420; }
+.gthumb-ph[data-skel="studio"] > :nth-child(4) { --x: 88; --y: 534; --w: 620; --h: 32; }
+.gthumb-ph[data-skel="studio"] > :nth-child(5) { --x: 88; --y: 623; --w: 357; --h: 317; }
+.gthumb-ph[data-skel="studio"] > :nth-child(6) { --x: 461; --y: 623; --w: 357; --h: 317; }
+.gthumb-ph[data-skel="studio"] > :nth-child(7) { --x: 835; --y: 623; --w: 357; --h: 317; }
+/* A landing page: the nav action, headline, three lines of copy, two buttons, three cards, three stats. */
+.gthumb-ph[data-skel="landing"] > :nth-child(3) { --x: 1104; --y: 73; --w: 88; --h: 32; }
+.gthumb-ph[data-skel="landing"] > :nth-child(4) { --x: 88; --y: 222; --w: 640; --h: 52; }
+.gthumb-ph[data-skel="landing"] > :nth-child(5) { --x: 88; --y: 290; --w: 539; --h: 18; }
+.gthumb-ph[data-skel="landing"] > :nth-child(6) { --x: 88; --y: 320; --w: 500; --h: 18; }
+.gthumb-ph[data-skel="landing"] > :nth-child(7) { --x: 88; --y: 350; --w: 380; --h: 18; }
+.gthumb-ph[data-skel="landing"] > :nth-child(8) { --x: 88; --y: 404; --w: 121; --h: 48; }
+.gthumb-ph[data-skel="landing"] > :nth-child(9) { --x: 221; --y: 404; --w: 172; --h: 48; }
+.gthumb-ph[data-skel="landing"] > :nth-child(10) { --x: 88; --y: 532; --w: 357; --h: 159; }
+.gthumb-ph[data-skel="landing"] > :nth-child(11) { --x: 461; --y: 532; --w: 357; --h: 159; }
+.gthumb-ph[data-skel="landing"] > :nth-child(12) { --x: 835; --y: 532; --w: 357; --h: 159; }
+.gthumb-ph[data-skel="landing"] > :nth-child(13) { --x: 88; --y: 739; --w: 347; --h: 91; }
+.gthumb-ph[data-skel="landing"] > :nth-child(14) { --x: 467; --y: 739; --w: 347; --h: 91; }
+.gthumb-ph[data-skel="landing"] > :nth-child(15) { --x: 845; --y: 739; --w: 347; --h: 91; }
+.gthumb:not(:has(iframe:not([data-loaded]))) .gthumb-ph > .skel::after { animation: none; }
+.gthumb:has(iframe[data-loaded]) .gthumb-ph { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .gthumb iframe { transition: opacity var(--dur-3) var(--ease-entrance); }
+  .gthumb:has(iframe[data-loaded]) .gthumb-ph { transition: visibility 0s linear var(--dur-3); }
 }
 @media (max-width: 1099.98px) {
-  .gtile[data-size="xl"] .gthumb { --g-ar: 16 / 9; }
+  .gtile[data-size="xl"] :is(.gthumb, .gthumb-err) { --g-ar: 16 / 9; }
 }
 @media (max-width: 559.98px) {
-  .gthumb { margin-inline: calc(var(--s-3) * -1); }
-  .gtile[data-size] .gthumb { --g-ar: 16 / 10; }
+  .gthumb, .gthumb-err { margin-inline: calc(var(--s-3) * -1); }
+  .gthumb-err { padding-inline: var(--s-3); }
+  .gtile[data-size] :is(.gthumb, .gthumb-err) { --g-ar: 16 / 10; }
 }
 
 /* A gallery example in the shell: the frame flush in its tile, as tall as its document. */

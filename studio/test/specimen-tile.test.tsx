@@ -84,6 +84,59 @@ describe('SpecimenTile sizes', () => {
     expect(TILES_CSS).toMatch(/\.wgrid\.sgrid \{ grid-auto-rows: auto; \}/);
     expect(TILES_CSS).toMatch(/\.sgrid > \.stile\[data-size="xl"\] \{ grid-row: span 1; \}/);
   });
+
+  it('hugs: a tile is as tall as its own content, not the tallest tile in its row (issue 243)', () => {
+    expect(TILES_CSS).toMatch(/\.sgrid > \.stile \{ align-self: start; \}/);
+  });
+
+  it('stops the hug at the gallery, whose tiles fill the row a taller neighbour sets (fix round 1)', () => {
+    expect(TILES_CSS).toMatch(/\[data-chapter="gallery"\] \.sgrid > \.stile \{ align-self: auto; \}/);
+  });
+});
+
+/* Issue 243: chapters.css gives every specimen one layout rule (tiles.css holds only stile- names,
+   test/class-names.test.mjs). The rules are read from the file and matched against the Components page, so a
+   specimen the rule misses fails here; test/served/specimen-rhythm.test.mjs measures the same thing in Chrome. */
+describe('specimen rhythm', () => {
+  const CHAPTERS_CSS = strip(fs.readFileSync(path.join(repo, 'studio/src/chapters/chapters.css'), 'utf8'));
+  const RULES = [...CHAPTERS_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), decls: m[2].trim() }));
+  const ruleWith = (decl: string) => RULES.find((r) => r.selector.includes('.specimen') && r.decls.includes(decl))?.selector ?? '(no such rule)';
+  /* A spacing token in px, read from tokens.css; NaN for anything that is not one. */
+  const px = (token: string) => Number(/^--s-\d+$/.test(token) ? fs.readFileSync(path.join(repo, 'tokens.css'), 'utf8').match(new RegExp(`${token}:\\s*(\\d+)px`))?.[1] : NaN);
+  const specimen = (c: HTMLElement, id: string) => c.querySelector<HTMLElement>(`#${id} .specimen`)!;
+
+  it('wraps inline controls in a row on one token gap, centred on their line: Button and Badge', () => {
+    const { container } = render(<Components />);
+    const row = ruleWith('flex-wrap: wrap');
+    const decls = RULES.find((r) => r.selector === row)?.decls ?? '';
+    expect(decls).toContain('align-items: center');
+    const gap = decls.match(/(?:^|; )gap: var\((--s-\d+)\)/)?.[1] ?? '';
+    expect(gap, 'the row gap is a spacing token').toMatch(/^--s-\d+$/);
+    expect(px(gap)).toBeGreaterThanOrEqual(8);
+    for (const id of ['button', 'badge']) expect(specimen(container, id).matches(row), id).toBe(true);
+    for (const id of ['toast', 'field', 'skeleton']) expect(specimen(container, id).matches(row), id).toBe(false);
+  });
+
+  it('stacks every other part on the stacked-card seam, 12px or more, as a default a class can replace: Toast', () => {
+    const { container } = render(<Components />);
+    const seam = ruleWith('margin-top: var(--specimen-seam, var(--s-');
+    const token = RULES.find((r) => r.selector === seam)?.decls.match(/var\(--specimen-seam, var\((--s-\d+)\)\)/)?.[1] ?? '';
+    expect(px(token)).toBeGreaterThanOrEqual(12);
+    /* Zero specificity but for one type: over the chapter reset (:where(.chap) *), under .mt-4 and every component class. */
+    expect(seam.replace(/:where\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '').trim()).toBe('> * + :not(html)');
+    const second = (id: string) => specimen(container, id).children[1];
+    for (const id of ['toast', 'field', 'calloutdoc', 'rows']) expect(second(id).matches(seam), id).toBe(true);
+    for (const id of ['button', 'badge']) expect(second(id).matches(seam), id).toBe(false);
+    expect(specimen(container, 'toast').firstElementChild!.matches(seam)).toBe(false);
+  });
+
+  it('gives a specimen of fluid parts the row, so the Skeleton lines and the list rows have a width', () => {
+    const { container } = render(<Components />);
+    const fluid = ruleWith('flex: 1 1 100%');
+    for (const id of ['skeleton', 'rows', 'stat']) expect(specimen(container, id).matches(fluid), id).toBe(true);
+    for (const id of ['button', 'toast', 'field']) expect(specimen(container, id).matches(fluid), id).toBe(false);
+    expect(container.querySelectorAll('#skeleton .specimen > .lrows .skelstack > .skel')).toHaveLength(2);
+  });
 });
 
 describe('SpecimenTile code panel', () => {
@@ -218,17 +271,17 @@ describe('Components as tiles', () => {
   it('renders every section as a tile in one bento grid, in rail order, each named by its h2 (the rail drops a " · variant" suffix)', () => {
     const { container } = render(<Components />);
     const tiles = [...container.querySelectorAll<HTMLElement>('.chap .wgrid.sgrid > section.stile')];
-    expect(tiles.length).toBe(54);
+    expect(tiles.length).toBe(56);
     expect(tiles.map((t) => t.id)).toEqual(comp.sections.map((s) => s.id));
     expect(tiles.map((t) => t.querySelector(':scope > .wtile-body > .wtile-hd > h2.stile-name')!.textContent!.split(' · ')[0])).toEqual(comp.sections.map((s) => s.label));
-    expect(container.querySelectorAll('.chap h2').length).toBe(54);
+    expect(container.querySelectorAll('.chap h2').length).toBe(56);
   });
 
   it('sizes each tile to its content: button rows M, tables and consoles XL', () => {
     const { container } = render(<Components />);
     const size = (id: string) => container.querySelector(`#${id}`)!.getAttribute('data-size');
     expect(size('button')).toBe('m');
-    for (const id of ['table', 'table-pin', 'bounded', 'bulk', 'range', 'range-menu', 'shell', 'shell-rail', 'topbar', 'notifications', 'whatsnew']) expect(size(id), id).toBe('xl');
+    for (const id of ['table', 'table-pin', 'bounded', 'bulk', 'range', 'range-menu', 'shell', 'shell-rail', 'dock', 'dock-rail', 'topbar', 'notifications', 'whatsnew']) expect(size(id), id).toBe('xl');
     for (const t of container.querySelectorAll('section.stile')) expect(['s', 'm', 'l', 'xl'], t.id).toContain(t.getAttribute('data-size'));
   });
 

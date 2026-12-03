@@ -99,13 +99,23 @@ on-signature, which is the part no other system does.
 
 ```sh
 npx verseva init
-npx verseva add button field toast console-shell console-nav org-switcher account-capsule console-topbar whats-new viz motion
+npx verseva add button field toast console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
 npx verseva block add pulse
 npx verseva list
 npx verseva brief button   # source + the laws that bind it + its contract section
 ```
 
 Upgrading from 1.1.0 or 1.2.0: re-add `menu` first (`npx verseva add menu --force`). `add` keeps files you already have, and the console shell parts need the 1.3.0 Menu.
+
+Upgrading a project created before 1.9.0: re-add `console-state` and `console-shell` when you add `tenant-dock` (`npx verseva add console-state console-shell tenant-dock --force`). `add` keeps files you already have, and the dock needs the 1.9.0 versions of both. `--force` rewrites those files and `cx`, so re-apply your local edits afterwards.
+
+`tenant-dock` is the console shell's level-one switcher: a column of tiles before the sidebar, in the DOM only when the user can switch between two or more top-level tenants. Showing or hiding the dock is presentation, never access control. The host decides which tenants a user may see and enforces every switch and every request server-side; the list passed in is the output of that check, not a substitute for it. Never pass a tenant the user may not enter and hide it with CSS or `className`: the list is sent to the browser. Treat the id passed to `onSwitch` as untrusted and re-check membership on the server at the moment of the switch.
+
+What a tenant is belongs to the host. A tile is any top-level place the user can stand in: a group that owns several companies, a company that belongs to no group, a personal space, an operator console. The part does not care and has no `kind`; a tile reads differently through its `logo` and its `name` (the tip and the accessible name). What the host owes the dock:
+
+- **Ids and names.** List a tenant only after the user has accepted membership. Use opaque, server-issued ids that cannot collide across kinds: the dock keeps the first of two entries that share an id. Clean names server-side: lookalike characters and bidirectional control characters can make one tile pass for another.
+- **Logos.** A logo a tenant uploaded is untrusted input: render it as an `<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side, and never pass tenant markup through `dangerouslySetInnerHTML`.
+- **Raw HTML.** A tenant's name lands in `aria-label`, `data-tip` and the initials text: escape it for each context, or use a template engine that escapes by default. React does this for you.
 
 `add` resolves dependencies and refuses nothing you can't edit; `block add` copies a
 full working page with its css hrefs pointed at `node_modules`. The registry is

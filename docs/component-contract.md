@@ -336,7 +336,7 @@ Under 900px the sidebar hides and `.navshell` stays the phone nav.
 
 | Region | Classes | Holds |
 |---|---|---|
-| Shell | `.cshell` (grid), `.skip`, `.cmain`, `main.cbody#main` | Skip link first in the DOM, the sidebar, the main column, one `.railtip` |
+| Shell | `.cshell` (grid), `.skip`, `.cmain`, `main.cbody#main` | Skip link first in the DOM, the tenant dock when there is one (`nav.cdock`, see Tenant dock), the sidebar, the main column, one `.railtip` |
 | Sidebar | `.cside` | Glass at `--r-lg`, inset `--s-3`, sticky under `--sticky-top`, 252px; head, `.cside-nav`, `.cside-ft`. Only `.cside-nav` scrolls, so head and foot stay put on short screens |
 | Head | `.switcher` (`.word` for a wordmark), `.otile` (`.init` for initials), `.oword`, `.oname` + `small` | Org logo or initials, org name, your role, chevron; menu `.menu-list.full`: orgs as `menuitemradio` with role hints and a tick, then Organization settings, Members and roles, Billing, Invite people, New organization |
 | Nav | `.cside-nav` > `.sgroup` > `.snav` | Grouped rows, see Console navigation |
@@ -344,7 +344,7 @@ Under 900px the sidebar hides and `.navshell` stays the phone nav.
 | Top bar | `.tbar`, `.crumbs`, `.searchbox`, `.tbar-end`, `.ibtn` + `.num` / `.dot` | Breadcrumb, search with the K chord, notifications bell with a count, guides button with an unread dot; menu: What's new (`.mhint` with `.ver` + `.newdot`), Guides, Keyboard shortcuts, Documentation, Contact support |
 | Notifications | `.menu-list.panel`, `.panel-hd`, `ul.notifs` > `.notif`, `.panel-empty`, `.panel-ft` | A non-modal dialog under the bell: title + Mark all read, rows (`.unread` + `.udot`), View all |
 | What's new | `.scrim` + `.drawer`, `.drawer-hd` (`h4`, `.vchip`, close `.ibtn`), `.drawer-bd` > `section.rel` (`.rel.seen`), `.relhead` (`h5`, `time`), `ul.chgs` > `.chg` | Right sheet, 400px: releases newest first, each change tagged New (`.badge.bloom`), Improved (`.badge.neutral`) or Fixed (`.badge.ok`) |
-| Rail | `.cside[data-collapsed]`, `.railtip` | 72px icon rail: org tile, row icons, collapse icon, avatar, gear, mark; labels in one fixed `.railtip` |
+| Rail | `.cside[data-collapsed]`, `.railtip` | 72px icon rail: org tile, row icons, collapse icon, avatar, gear, mark; labels in one fixed `.railtip`, 220px wide and three lines at most |
 
 **Material and contrast**
 
@@ -378,7 +378,7 @@ Under 900px the sidebar hides and `.navshell` stays the phone nav.
 
 **Sizes and stacking:** sidebar 252, rail 72, top bar 60, icon button 32 (44 on a coarse pointer,
 where nav rows, the collapse row, the account button and the platform stamp also reach 44),
-notifications panel 340, drawer 400, search 360. `.tbar` 12, `.cside` 13 (sticky makes a
+notifications panel 340, drawer 400, search 360. `.tbar` 12, `.cside` and `.cdock` 13 (sticky makes a
 stacking context, so the sidebar sits above the bar), menus and `.railtip` 15, `.scrim` 16,
 `.drawer` 17, the focused skip link 18.
 
@@ -402,7 +402,7 @@ Reduced motion drops every transition, every press transform, the scrim fade and
 
 | Part | Roles and names | Keyboard and focus | Rail |
 |---|---|---|---|
-| Shell | `.cside` `role="region"` + `aria-label="Sidebar"`; `main#main` `tabindex="-1"`; skip link first | Order: skip link, switcher, nav rows, collapse row, account, settings, platform, breadcrumb, search, bell, guides, page | Every name kept |
+| Shell | `.cside` `role="region"` + `aria-label="Sidebar"`; `main#main` `tabindex="-1"`; skip link first | Order: skip link, tenant dock tiles (when a dock is present), switcher, nav rows, collapse row, account, settings, platform, breadcrumb, search, bell, guides, page | Every name kept |
 | Collapse row | `aria-label` "Collapse sidebar" / "Expand sidebar"; `aria-controls` the sidebar; `aria-keyshortcuts="["`; kbd `aria-hidden` | Enter, Space or `[` toggles; focus stays on the row | Tip "Expand sidebar"; icon flips instantly |
 | Nav rows | `nav aria-label={group}` per group; active `aria-current="page"`; name = label + count | Tab through links; accordion heads (expanded only) keep `aria-expanded` / `aria-controls` | Label and plain counts visually hidden; urgent count a dot, its number still in the name; tip shows label and count on hover and on focus |
 | Org switcher | Trigger `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`; list `role="menu"` `aria-label="Organizations"`; orgs `menuitemradio` + `aria-checked`; actions `menuitem` | Enter, Space or ArrowDown opens on the checked org; arrows, Home, End move; Enter picks and closes; Escape closes and returns focus to the trigger; Tab and an outside pointer close | Tile only, name visually hidden; tip = org name; menu 260px |
@@ -412,7 +412,7 @@ Reduced motion drops every transition, every press transform, the scrim fade and
 | Notifications | Bell `aria-label` "Notifications, N unread", `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`; panel `role="dialog"` `aria-labelledby` its `h4`; rows in a `ul`; unread rows carry a visually hidden "Unread" | Opening focuses Mark all read when enabled, else the first row, else the panel; Escape closes and returns focus to the bell; tabbing out or an outside pointer closes | Count and dot `aria-hidden`; state never by color alone (wash + dot + word) |
 | Guides | `aria-label` "Guides" or "Guides, What's new unread"; `role="menu"` `aria-label="Guides"`; What's new carries a visually hidden "Unread" | As a menu; picking What's new closes the menu, refocuses the guides button, then opens the drawer | Dot `aria-hidden` |
 | What's new drawer | `role="dialog"` `aria-modal="true"` `aria-labelledby` its `h4`; close `aria-label="Close"`; each release a `section` named by its version; dates in `<time datetime>` | Opening focuses Close; the body `.drawer-bd` is a named region with `tabindex="0"` ("Release notes"), so Tab reaches it and arrows scroll it; Tab and Shift+Tab stay inside; Meta+K, Ctrl+K and `[` do nothing while it is open; Escape, Close or a scrim click closes; focus returns to what opened it | Scrim fades in `--dur-1`, sheet slides 16px in `--dur-2`; both off under reduced motion |
-| Rail tip | `aria-hidden="true"` (the names live in the controls) | Shows on hover and on keyboard focus; Escape hides it; it stays while the pointer is on it; hides on blur, scroll and expand | No animation |
+| Rail tip | `aria-hidden="true"` (the names live in the controls) | Shows on hover and on keyboard focus; Escape hides it; it stays while the pointer is on it; hides on blur, scroll and expand. Tenant dock tiles show it too, with the sidebar expanded or collapsed | No animation |
 
 Titles inside these parts are `h4` and release versions `h5`, never `h2`. Every decorative `svg`
 carries `aria-hidden="true"`.
@@ -458,6 +458,150 @@ carries `aria-hidden="true"`.
   and `.who` inside `.acct` only; the part roots (`.cshell`, `.cside`, `.switcher`, `.capsule`,
   `.platform`, `.tbar`, `.drawer`, `.scrim` and the rest) are global class names.
 - **Direction:** the shell is left-to-right in 1.3.0; right-to-left layout is a stage 2 item.
+
+## Tenant dock: `.cdock` (1.9)
+
+A level-one switcher for products with two levels of tenancy, for example a group that owns
+several companies: the dock switches the group, the org switcher in the sidebar head switches the
+company. A 72px column of tiles on the page canvas, at the leading edge of `.cshell`, outside the
+glass sidebar. One tile per tenant: a logo, or two initials.
+
+**The rule.** The dock exists if and only if the signed-in user can switch between two or more
+top-level tenants. With none or one there is no dock and no reserved column: the shell is the
+1.8.0 shell, down to the ids React generates in its server markup. `dockTenants()`
+(`react/console-state.ts`, pure) is that rule: the first occurrence of each id, in order, an
+entry with an empty id dropped, and an empty list below `DOCK_MIN` (2). `TenantDock` renders
+`null` on an empty list, and `ConsoleShell` renders it only when the list is not empty.
+
+**Access control.** Showing or hiding the dock is presentation, never access control. The host
+decides which tenants a user may see and enforces every switch and every request server-side; the
+list passed in is the output of that check, not a substitute for it. Never pass a tenant the user
+may not enter and hide it with CSS or `className`: the list is sent to the browser. Treat the id
+passed to `onSwitch` as untrusted and re-check membership on the server at the moment of the
+switch.
+
+**What a tenant is belongs to the host.** A tile is any top-level place the user can stand in: a
+group that owns several companies, a company that belongs to no group, a personal space, an
+operator console. The part does not care and has no `kind`; a tile reads differently through its
+`logo` and its `name` (the tip and the accessible name).
+
+**Ids and names.** List a tenant only after the user has accepted membership. Use opaque,
+server-issued ids that cannot collide across kinds: the dock keeps the first of two entries that
+share an id. Clean names server-side: lookalike characters and bidirectional control characters
+can make one tile pass for another.
+
+**Logos.** `logo` renders as given. A logo a tenant uploaded is untrusted input: render it as an
+`<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side,
+and never pass tenant markup through `dangerouslySetInnerHTML`.
+
+**Markup**
+
+```html
+<div class="cshell">
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="cdock" aria-label="Groups">
+    <ul class="cdock-list" role="list">
+      <li><button type="button" class="cdock-tile" aria-label="Halden Group" aria-current="true" data-tip="Halden Group"><span class="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">...</svg></span></button></li>
+      <li><button type="button" class="cdock-tile" aria-label="Meridian Holdings" data-tip="Meridian Holdings"><span class="otile init" aria-hidden="true">MH</span></button></li>
+    </ul>
+  </nav>
+  <div class="cside">...</div>
+  <div class="cmain">...</div>
+  <div class="railtip" aria-hidden="true" hidden></div>
+</div>
+```
+
+A tenant's name lands in `aria-label`, `data-tip` and the initials text: escape it for each
+context, or use a template engine that escapes by default. React does this for you. The inline
+SVG above is a mark the host itself ships; a tenant's own logo goes in as an `<img>` (see Logos).
+
+`nav.cdock` is a direct child of `.cshell`, between `.skip` and `.cside`, with no wrapper. Its
+presence is the only switch: `.cshell:has(>.cdock)` adds the grid track and drops the sidebar's
+leading margin. There is no data attribute and no flag to keep in step.
+
+| | Sidebar expanded | Sidebar collapsed |
+|---|---|---|
+| Dock absent (0 or 1 tenant) | 1.8.0, unchanged | 1.8.0, unchanged |
+| Dock present (2 or more) | dock 72 + sidebar 252 | dock 72 + rail 72 |
+
+Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `data-collapsed`.
+
+**React**
+
+- `ConsoleShell` takes one optional prop, `dock?: TenantDockProps`, and places the dock itself.
+  `npx verseva add tenant-dock` (it also comes with `console-shell`).
+- Upgrading a project created before 1.9.0: re-add `console-state` and `console-shell` with it
+  (`npx verseva add console-state console-shell tenant-dock --force`). `add` keeps files you
+  already have, and the dock needs the 1.9.0 versions of both. `--force` rewrites those files and
+  `cx`, so re-apply your local edits afterwards.
+- `TenantDockProps`: `tenants` (`{ id, name, logo? }[]`), `currentId` (`string | null`),
+  `onSwitch(id)`, `labels?` (`{ nav }`, default "Groups", in `TENANT_DOCK_LABELS`), `className?`.
+- Controlled and stateless. A click on another tile calls `onSwitch(id)` once and nothing else;
+  a click on the current tile does nothing. The host switches, routes, persists and picks which
+  company is current afterwards. `OrgSwitcher` is unchanged: after a switch the host passes it
+  the new tenant's companies.
+- A `currentId` that matches no tenant marks no tile. There is no fallback to the first.
+- An unknown list renders as absent. There is no loading, disabled or busy state.
+- When the active tile is outside the scroll box, on mount or when `currentId` changes, the list
+  scrolls it into view. Only the list moves: the page and every other scroll container stay
+  where they are.
+- `onSwitch` is a function, so a server component wraps the shell in a client component to pass
+  `dock`, as it already does for `onCollapsedChange`. `dockTenants` is pure, so server code can
+  call it to decide early.
+
+**Sizes**
+
+| Part | Value |
+|---|---|
+| Column `.cdock` | 72 wide (`--s-3` + `--s-7` + `--s-3`), no surface of its own (it sits on `--bg`); sticky under `--sticky-top` and viewport tall, like `.cside`; padding top `--s-3` + 1px + `--s-3` (the card's inset, border and padding), so the first tile starts on the card's content line, level with the org switcher |
+| Gaps | `--s-3` from the viewport edge to a tile and from a tile to the sidebar card; `--s-2` between tiles |
+| List `.cdock-list` | The one scroll region (`overflow-y:auto`, `overscroll-behavior:contain`, no scrollbar drawn: `scrollbar-width:none` and `::-webkit-scrollbar`). No cap, no "more", no fades: a cut-off tile is the cue. Its padding keeps the pill and the focus rings inside the scroll box |
+| Tile `.cdock-tile` | `--s-7` square (48, so it needs no coarse-pointer rule), `--r-sm` |
+| Logo form `.otile` | Fills the tile, `--surface`, glyph 28, clipped to the tile's radius |
+| Initials form `.otile.init` | Fills the tile on the same `--surface` as the logo form, so every tile is one plate; `--text-1`, 13px at weight 800, never the accent fill |
+| Active pill | `::before` on `.cdock-tile[aria-current="true"]`: `--s-1` by `--s-5`, `--r-pill`, `--text-1`, on the column's leading edge, centred on the tile |
+
+**States**
+
+| State | Treatment |
+|---|---|
+| Inactive | Full strength. No opacity dimming |
+| Active | The pill, with `aria-current="true"`. Never the pill alone |
+| Hover | 6% `--text-1` wash over the tile's fill; the tip shows |
+| Focus-visible | 2px `--focus` at 2px; the tip shows |
+| Press | The mark scales to .94 (the icon button idiom); the pill holds still |
+
+Reduced motion drops the transition and the press. No `transform`, `filter` or `backdrop-filter`
+on `.cdock`: each would trap the fixed `.railtip`.
+
+**Tip.** The dock reuses the shell's one `.railtip`: a tile's `data-tip` shows beside it on hover
+and on keyboard focus, whether the sidebar is expanded or collapsed. It hides on Escape, on blur,
+when the dock list scrolls, and when the sidebar expands. In raw HTML the tip is an enhancement:
+`aria-label` carries the name without script. The tip shows at most three lines inside its 220px
+cap, and a name with no spaces breaks to fit; the rest of a longer name is cut, so cap the length
+of names server-side. In forced colours the tip draws a 1px edge in the text colour.
+
+**Accessibility**
+
+| Part | Roles and names | Keyboard and focus |
+|---|---|---|
+| Dock | `nav` landmark named by `labels.nav` (default "Groups"); `ul role="list"` | After the skip link, before the org switcher |
+| Tile | `button` named by `aria-label` (the tenant's name); the active tile `aria-current="true"` | Each tile is a Tab stop; Enter or Space activates. Tiles are keyed by id, so focus survives the host's re-render |
+| Mark, pill | `.otile` `aria-hidden="true"`; the pill is decoration | none |
+
+Contrast (base and the four presets, both modes): initials and logo glyph on `--surface`, at rest
+and washed, and the pill on `--bg`, all `--text-1`, hold 4.5:1 or better (lowest 14.84: a tile
+under the hover wash, dark). The host owns the contrast of a raster logo; the `--surface` fill is
+the field it sits on.
+
+**Known limits**
+
+- **Under 900px the host may supply its own switching.** The dock is hidden with the sidebar. A
+  host that offers switching in its top bar or phone nav at those widths is within the contract.
+  A package phone path for both levels is a wanted follow-up.
+- Hosts should resolve memberships before first paint: a dock that appears later shifts the
+  layout by one column.
+- Every tile is a Tab stop; there is no arrow-key roving.
 
 ## Live activity: `.lact`, `.lact-panel` (1.6.0)
 
