@@ -9,6 +9,8 @@ export interface Tenant {
   name: string;
   /** Square mark inside .otile; initials when absent. */
   logo?: React.ReactNode;
+  /** Where the tile sits: 'top' tiles first, a short divider, then 'main' tiles (the default), then 'bottom' tiles pinned to the foot of the dock. */
+  section?: 'top' | 'main' | 'bottom';
 }
 
 export type TenantDockLabels = typeof TENANT_DOCK_LABELS;
@@ -30,6 +32,9 @@ export interface TenantDockProps {
  * tenant, a logo or two initials, the active one marked. Renders null unless
  * dockTenants(tenants) has two or more entries. Controlled and stateless: it
  * calls onSwitch and nothing else. Presentation only, never access control.
+ * Sections: 'top' tiles, then a divider when 'main' tiles follow, then 'main', all in the one
+ * scroll list; 'bottom' tiles sit in a second list pinned to the foot. Each keeps its given order.
+ * Without sections the markup is the 1.9.0 markup.
  */
 export function TenantDock({ tenants, currentId, onSwitch, labels, className }: TenantDockProps): React.ReactElement | null {
   const list = dockTenants(tenants);
@@ -53,29 +58,37 @@ export function TenantDock({ tenants, currentId, onSwitch, labels, className }: 
   if (!shown) return null;
   const L = withDefaults(TENANT_DOCK_LABELS, labels);
 
+  const tile = (t: Tenant) => {
+    const current = t.id === currentId;
+    return (
+      <li key={t.id}>
+        <button
+          type="button"
+          className="cdock-tile"
+          aria-label={t.name}
+          aria-current={current ? 'true' : undefined}
+          data-tip={t.name}
+          onClick={current ? undefined : () => onSwitch(t.id)}
+        >
+          {t.logo
+            ? <span className="otile" aria-hidden="true">{t.logo}</span>
+            : <span className="otile init" aria-hidden="true">{initials(t.name)}</span>}
+        </button>
+      </li>
+    );
+  };
+  const top = list.filter((t) => t.section === 'top');
+  const main = list.filter((t) => t.section !== 'top' && t.section !== 'bottom');
+  const end = list.filter((t) => t.section === 'bottom');
+
   return (
     <nav className={cx('cdock', className)} aria-label={L.nav}>
       <ul className="cdock-list" role="list" ref={listRef}>
-        {list.map((t) => {
-          const current = t.id === currentId;
-          return (
-            <li key={t.id}>
-              <button
-                type="button"
-                className="cdock-tile"
-                aria-label={t.name}
-                aria-current={current ? 'true' : undefined}
-                data-tip={t.name}
-                onClick={current ? undefined : () => onSwitch(t.id)}
-              >
-                {t.logo
-                  ? <span className="otile" aria-hidden="true">{t.logo}</span>
-                  : <span className="otile init" aria-hidden="true">{initials(t.name)}</span>}
-              </button>
-            </li>
-          );
-        })}
+        {top.map(tile)}
+        {top.length > 0 && main.length > 0 && <li className="cdock-sep" aria-hidden="true" />}
+        {main.map(tile)}
       </ul>
+      {end.length > 0 && <ul className="cdock-end" role="list">{end.map(tile)}</ul>}
     </nav>
   );
 }

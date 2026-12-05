@@ -523,6 +523,10 @@ button.notif:hover,a.notif:hover{background:var(--surface-2)}
 .cdock-tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cdock-tile:active .otile{transform:scale(.94)}
 .cdock-tile[aria-current="true"]::before{content:"";position:absolute;left:calc(var(--s-3) * -1);top:calc(50% - var(--s-5) / 2);width:var(--s-1);height:var(--s-5);border-radius:var(--r-pill);background:var(--text-1)}
+/* Sections: a short divider between the top and main tiles; the bottom tiles sit in their own list after the scroll list, so they stay at the foot.
+   Its last tile ends on the card's bottom content line: the dock's s-3, then the card's 1px border and padding */
+.cdock-sep{width:var(--s-5);height:1px;margin:var(--s-1) auto;background:var(--hairline)}
+.cdock-end{flex:none;list-style:none;margin:0;padding:var(--s-2) var(--s-3) calc(var(--s-3) + 1px);display:grid;gap:var(--s-2)}
 /* Under 900px the dock hides with the sidebar; :has() outranks the shell's own 900px rule, so the track resets here */
 @media (max-width:899.98px){.cshell:has(>.cdock){grid-template-columns:minmax(0,1fr)}.cdock{display:none}}
 

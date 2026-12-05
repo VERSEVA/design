@@ -117,6 +117,8 @@ What a tenant is belongs to the host. A tile is any top-level place the user can
 - **Logos.** A logo a tenant uploaded is untrusted input: render it as an `<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side, and never pass tenant markup through `dangerouslySetInnerHTML`.
 - **Raw HTML.** A tenant's name lands in `aria-label`, `data-tip` and the initials text: escape it for each context, or use a template engine that escapes by default. React does this for you.
 
+A tenant may carry `section: 'top' | 'main' | 'bottom'` (default `'main'`). Top tiles come first, then a short divider, then main tiles; bottom tiles are pinned to the foot of the dock. Each section keeps the order you pass. A list with no sections renders exactly as in 1.9.0. The section is placement, not a kind: the part still does not know what a tile is.
+
 `add` resolves dependencies and refuses nothing you can't edit; `block add` copies a
 full working page with its css hrefs pointed at `node_modules`. The registry is
 `registry.json` in this package; every listed file ships in the tarball.
