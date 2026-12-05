@@ -19,6 +19,7 @@ import type { Tenant, TenantDockProps } from '../../react/tenant-dock';
 import { Page as Components } from '../src/chapters/pages/components';
 import { EMBLEM } from '../src/shell/emblem';
 import FROZEN from './fixtures/console-shell-1.8.0.json';
+import FROZEN_DOCK from './fixtures/tenant-dock-1.9.0.json';
 
 const GLYPH = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 19 9.5 6l4.2 9 2.3-5 4.5 9z" /></svg>;
 const TENANTS: Tenant[] = [
@@ -353,6 +354,134 @@ describe('accessibility', () => {
     const { container } = render(<Shell dock={dockOf()} />);
     const stops = [...container.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].map((el) => el.className.split(' ')[0]);
     expect(stops.slice(0, 5)).toEqual(['skip', 'cdock-tile', 'cdock-tile', 'cdock-tile', 'switcher']);
+  });
+});
+
+describe('sections (issue 259): top tiles, a divider, main tiles, bottom tiles pinned to the foot', () => {
+  const SPACES: Tenant[] = [
+    { id: 'zeph', name: 'Zephyr Estates' },
+    { id: 'brain', name: 'My brain', section: 'top' },
+    { id: 'aster', name: 'Aster Co', section: 'main' },
+    { id: 'console', name: 'Studio console', section: 'bottom' },
+    { id: 'birch', name: 'Birch North' },
+  ];
+  const names = (root: ParentNode | null) => tiles(root!).map((b) => b.getAttribute('aria-label'));
+  const noop = () => {};
+
+  it('the frozen dock markup is staging at d78bfff (1.9.0), rendered with the React installed here', () => {
+    expect(FROZEN_DOCK.commit).toBe('d78bfffa5dca26517eb489d4076a0a67f34d17e9');
+    expect(FROZEN_DOCK.react, `re-freeze with "node studio/scripts/freeze-dock-markup.mjs"`).toBe(installedReact);
+  });
+
+  it('a list with no sections renders the 1.9.0 markup, byte for byte', () => {
+    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId="halden" onSwitch={noop} />)).toBe(FROZEN_DOCK.dock);
+    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId={null} onSwitch={noop} />)).toBe(FROZEN_DOCK.noCurrent);
+    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId="meridian" onSwitch={noop} labels={{ nav: 'Places' }} className="x" />)).toBe(FROZEN_DOCK.labelled);
+    /* Every tile in 'main' is the same as no sections at all. */
+    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS.map((t) => ({ ...t, section: 'main' as const }))} currentId="halden" onSwitch={noop} />)).toBe(FROZEN_DOCK.dock);
+    /* The comparison can fail: a top tile changes the markup. */
+    expect(renderToStaticMarkup(<TenantDock tenants={[{ ...TENANTS[0]!, section: 'top' }, ...TENANTS.slice(1)]} currentId="halden" onSwitch={noop} />)).not.toBe(FROZEN_DOCK.dock);
+  });
+
+  it('draws top, one divider, then main in the scroll list, each in its given order, and bottom in a second list after it', () => {
+    const { container } = render(<TenantDock tenants={SPACES} currentId="aster" onSwitch={noop} />);
+    const nav = container.querySelector('nav.cdock')!;
+    expect([...nav.children].map((e) => `${e.localName}.${e.className}`)).toEqual(['ul.cdock-list', 'ul.cdock-end']);
+    const list = nav.querySelector(':scope > ul.cdock-list')!;
+    expect([...list.children].map((li) => li.className || li.querySelector('button')!.getAttribute('aria-label'))).toEqual(['My brain', 'cdock-sep', 'Zephyr Estates', 'Aster Co', 'Birch North']);
+    const end = nav.querySelector(':scope > ul.cdock-end')!;
+    expect(end.getAttribute('role')).toBe('list');
+    expect(names(end)).toEqual(['Studio console']);
+  });
+
+  it('the divider is an empty li hidden from assistive tech, and only between top and main', () => {
+    const { container } = render(<TenantDock tenants={SPACES} currentId="aster" onSwitch={noop} />);
+    const seps = container.querySelectorAll('.cdock-sep');
+    expect(seps.length).toBe(1);
+    expect(seps[0]!.localName).toBe('li');
+    expect(seps[0]!.getAttribute('aria-hidden')).toBe('true');
+    expect(seps[0]!.childNodes.length).toBe(0);
+    expect(seps[0]!.hasAttribute('role')).toBe(false);
+    const cases: [string, Tenant[]][] = [
+      ['top only', SPACES.filter((t) => t.section === 'top' || t.section === 'bottom').concat({ id: 'brain2', name: 'Second brain', section: 'top' })],
+      ['main and bottom', SPACES.filter((t) => t.section !== 'top')],
+      ['main only', TENANTS],
+    ];
+    for (const [name, list] of cases) {
+      const r = render(<TenantDock tenants={list} currentId={null} onSwitch={noop} />);
+      expect(r.container.querySelector('.cdock-sep'), name).toBeNull();
+      r.unmount();
+    }
+  });
+
+  it('pins the bottom tiles: with no bottom tile there is no second list; with only bottom tiles the scroll list is still there, empty', () => {
+    const r1 = render(<TenantDock tenants={SPACES.filter((t) => t.section !== 'bottom')} currentId={null} onSwitch={noop} />);
+    expect(r1.container.querySelector('.cdock-end')).toBeNull();
+    r1.unmount();
+    const r2 = render(<TenantDock tenants={[{ id: 'a', name: 'Alpha', section: 'bottom' }, { id: 'b', name: 'Beta', section: 'bottom' }]} currentId="a" onSwitch={noop} />);
+    expect(r2.container.querySelector('.cdock-list')!.children.length).toBe(0);
+    expect(names(r2.container.querySelector('.cdock-end'))).toEqual(['Alpha', 'Beta']);
+  });
+
+  it('one tile renders nothing, whatever its section, and two tiles in different sections render the dock', () => {
+    for (const section of ['top', 'main', 'bottom', undefined] as const) {
+      const { container, unmount } = render(<TenantDock tenants={[{ id: 'one', name: 'One', section }]} currentId="one" onSwitch={noop} />);
+      expect(container.innerHTML, String(section)).toBe('');
+      unmount();
+    }
+    expect(renderToStaticMarkup(<Shell dock={dockOf({ tenants: [{ id: 'one', name: 'One', section: 'bottom' }] })} />)).toBe(FROZEN.shell);
+    const { container } = render(<TenantDock tenants={[{ id: 'a', name: 'Alpha', section: 'top' }, { id: 'b', name: 'Beta', section: 'bottom' }]} currentId="a" onSwitch={noop} />);
+    expect(names(container)).toEqual(['Alpha', 'Beta']);
+    expect(container.querySelector('.cdock-sep')).toBeNull();
+  });
+
+  it('marks the current tile in any section, and a click on a pinned tile calls onSwitch with its id', () => {
+    const onSwitch = vi.fn();
+    const { container, rerender } = render(<TenantDock tenants={SPACES} currentId="console" onSwitch={onSwitch} />);
+    expect(container.querySelector('.cdock-end [aria-current="true"]')!.getAttribute('aria-label')).toBe('Studio console');
+    expect(container.querySelectorAll('[aria-current="true"]').length).toBe(1);
+    rerender(<TenantDock tenants={SPACES} currentId="brain" onSwitch={onSwitch} />);
+    fireEvent.click(container.querySelector<HTMLButtonElement>('.cdock-end .cdock-tile')!);
+    expect(onSwitch.mock.calls).toEqual([['console']]);
+  });
+
+  it('keyboard: every tile is a Tab stop, top to bottom in the order drawn, the pinned tile last, before the switcher', () => {
+    const { container } = render(<Shell dock={dockOf({ tenants: SPACES })} />);
+    const stops = [...container.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+    expect(stops.slice(0, 7).map((el) => el.getAttribute('aria-label') ?? el.className.split(' ')[0])).toEqual(['skip', 'My brain', 'Zephyr Estates', 'Aster Co', 'Birch North', 'Studio console', 'switcher']);
+    expect(stops.slice(1, 6).every((b) => !b.hasAttribute('tabindex'))).toBe(true);
+  });
+
+  it('keeps focus on a pinned tile when the host re-renders with it current', () => {
+    const { container, rerender } = render(<TenantDock tenants={SPACES} currentId="brain" onSwitch={noop} />);
+    const pinned = container.querySelector<HTMLButtonElement>('.cdock-end .cdock-tile')!;
+    pinned.focus();
+    rerender(<TenantDock tenants={SPACES} currentId="console" onSwitch={noop} />);
+    expect(document.activeElement).toBe(pinned);
+  });
+
+  it('axe: a dock with all three sections, beside the expanded sidebar and beside the rail, has zero WCAG A/AA violations', async () => {
+    const { container } = render(<Shell dock={dockOf({ tenants: SPACES, currentId: 'console' })} />);
+    const res = async (node: Element) => (await axe.run(node, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      rules: { 'color-contrast': { enabled: false } },
+    })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`);
+    expect(await res(container)).toEqual([]);
+    expect(await res(container.querySelector('nav.cdock')!)).toEqual([]);
+    fireEvent.keyDown(document.body, { key: '[' });
+    expect(await res(container)).toEqual([]);
+    /* Only bottom tiles: the scroll list ships empty. */
+    const only = render(<TenantDock tenants={[{ id: 'a', name: 'Alpha', section: 'bottom' }, { id: 'b', name: 'Beta', section: 'bottom' }]} currentId="a" onSwitch={noop} />);
+    expect(await res(only.container.querySelector('nav.cdock')!)).toEqual([]);
+  });
+
+  it('a pinned tile shows its name in the rail tip on keyboard focus', () => {
+    const { container } = render(<Shell dock={dockOf({ tenants: SPACES })} />);
+    const pinned = container.querySelector<HTMLButtonElement>('.cdock-end .cdock-tile')!;
+    act(() => { pinned.focus(); });
+    const tip = container.querySelector<HTMLElement>('.railtip')!;
+    expect(tip.hidden).toBe(false);
+    expect(tip.textContent).toBe('Studio console');
   });
 });
 
