@@ -12,7 +12,7 @@ The sections release. The tenant dock can group its tiles: a short divider betwe
 
 ### Changed
 
-- **`site/r` is regenerated (PR 260).** `tenant-dock`, and `deck` and `document`, which inline `components.css`. A project that copies parts in with `verseva add` adopts sections with `npx verseva add console-state console-shell tenant-dock --force`; re-apply local edits afterwards. A project that imports the parts from the package needs nothing.
+- **`site/r` is regenerated (PR 260).** `tenant-dock`, and `deck` and `document`, which inline `components.css`. A project that copies parts in with `verseva add` needs the 1.10.0 package (its `components.css` carries `.cdock-sep` and `.cdock-end`) and then `npx verseva add tenant-dock --force`, the only copied part that changed; a project still before 1.9.0 runs `npx verseva add console-state console-shell tenant-dock --force` as 1.9.0 describes. Re-apply local edits afterwards. A project that imports the parts from the package needs only the bump.
 
 ### For hosts
 
@@ -22,7 +22,8 @@ The sections release. The tenant dock can group its tiles: a short divider betwe
 ### Tests
 
 - **No sections means no change (PR 260).** Dock markup is held byte for byte to markup frozen from 1.9.0 (`studio/scripts/freeze-dock-markup.mjs`, `studio/test/fixtures/tenant-dock-1.9.0.json`) across three prop sets, plus an all-`'main'` list.
-- **Sections in a real browser (PR 260).** The divider sits between top and main only; the pinned list is absent with no bottom tile; one tile in any section renders nothing; Tab order runs top to bottom; focus survives a re-render; axe passes with three sections, beside the rail and with bottom tiles only; the pinned tile's foot holds with 6 tiles and with 30.
+- **Sections in the studio suite (PR 260).** The divider sits between top and main only; the pinned list is absent with no bottom tile; one tile in any section renders nothing; Tab order runs top to bottom; focus survives a re-render; axe passes with three sections, beside the rail and with bottom tiles only.
+- **Sections in Chrome (PR 260).** `test/served/tenant-dock-react.test.mjs` holds the divider centred and the pinned tile's foot on the sidebar card's bottom content line, with 6 tiles and with 30.
 
 ## 1.9.0 · 2026-12-03
 
