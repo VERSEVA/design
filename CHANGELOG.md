@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.10.0 · 2026-12-06
+
+The sections release. The tenant dock can group its tiles: a short divider between a top group and the main group, and a group pinned to the foot of the column. Each tenant takes an optional `section`; a dock that passes none renders the 1.9.0 markup byte for byte. No class, token, prop or export is renamed or removed.
+
+### Added
+
+- **Tenant dock sections: `section` on each tenant (PR 260).** `section?: 'top' | 'main' | 'bottom'`, default `'main'`. Top tiles come first in the scroll list, then a divider when both top and main tiles exist, then main tiles. Bottom tiles render in their own list, pinned to the foot of the column: the scroll list scrolls, the pinned group stays put. The sections are fixed, not free-form group keys, so the markup stays predictable. The part still has no `kind`; what a section means belongs to the host.
+- **`li.cdock-sep` and `ul.cdock-end` (PR 260).** The divider is 24px by 1px in `--hairline`, centred, `aria-hidden`, with no role. The pinned list is `flex:none`, and its last tile ends on the sidebar card's bottom content line, as the first tile starts on its top one. Tokens only: no new hex and no new custom property.
+- **Contract and README (PR 260).** The Tenant dock section documents sections, the markup, the sizes and the accessibility rows.
+
+### Changed
+
+- **`site/r` is regenerated (PR 260).** `tenant-dock`, and `deck` and `document`, which inline `components.css`. A project that copies parts in with `verseva add` needs the 1.10.0 package (its `components.css` carries `.cdock-sep` and `.cdock-end`) and then `npx verseva add tenant-dock --force`, the only copied part that changed; a project still before 1.9.0 runs `npx verseva add console-state console-shell tenant-dock --force` as 1.9.0 describes. Re-apply local edits afterwards. A project that imports the parts from the package needs only the bump.
+
+### For hosts
+
+- **Sections are presentation, never access control (PR 260).** The 1.9.0 rule stands: list only tenants the user may enter, and re-check membership on the server at the moment of the switch. Putting a tile in the bottom section does not hide or protect it.
+- **Keyboard (PR 260).** Every tile stays a Tab stop, as in 1.9.0. The pinned list follows the scroll list in the DOM, so Tab order runs top to bottom as drawn. A current tile in the pinned group does not scroll the list.
+
+### Tests
+
+- **No sections means no change (PR 260).** Dock markup is held byte for byte to markup frozen from 1.9.0 (`studio/scripts/freeze-dock-markup.mjs`, `studio/test/fixtures/tenant-dock-1.9.0.json`) across three prop sets, plus an all-`'main'` list.
+- **Sections in the studio suite (PR 260).** The divider sits between top and main only; the pinned list is absent with no bottom tile; one tile in any section renders nothing; Tab order runs top to bottom; focus survives a re-render; axe passes with three sections, beside the rail and with bottom tiles only.
+- **Sections in Chrome (PR 260).** `test/served/tenant-dock-react.test.mjs` holds the divider centred and the pinned tile's foot on the sidebar card's bottom content line, with 6 tiles and with 30.
+
 ## 1.9.0 · 2026-12-03
 
 The tenancy release. The console shell gains a level above the org switcher: the tenant dock, a column of tiles that exists only when the signed-in user can switch between two or more top-level tenants. With none or one, the shell's markup is the 1.8.0 markup, down to the ids React generates on the server. No class, token, prop or export is renamed or removed. Read Changed before upgrading: the rail tip is capped, and a project that copies parts in with `verseva add` needs one command to adopt the dock. The studio site loads each chapter page on its own route, the org tile shows a company's own icon, and three site defects are fixed.
