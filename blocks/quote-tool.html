@@ -88,7 +88,9 @@
     wrap.replaceChildren();
     const t = document.createElement('div');
     t.className = 'toast ' + (cls || 'ok');
-    t.innerHTML = '<span class="dot"></span>' + text;
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    t.append(dot, document.createTextNode(text));
     wrap.append(t);
     setTimeout(() => t.remove(), 2400);
   }
