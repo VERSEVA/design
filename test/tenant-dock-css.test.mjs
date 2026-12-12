@@ -140,11 +140,11 @@ test('names: .cdock, .cdock-list and .cdock-tile, the mark reuses .otile, and "r
     '.cshell:has(>.cdock)', '.cshell:has(>.cdock) .cside', '.cdock', '.cdock-list', '.cdock-tile',
     '.cdock-tile .otile', '.cdock-tile .otile svg', '.cdock-tile .otile img', '.cdock-tile .otile.init',
     '.cdock-list::-webkit-scrollbar', '.cdock-tile:hover .otile', '.cdock-tile:focus-visible',
-    '.cdock-tile:active .otile', '.cdock-tile[aria-current="true"]::before',
+    '.cdock-tile:active .otile', '.cdock-tile[aria-current="true"]::before', '.cdock-sep', '.cdock-end',
   ];
   assert.deepEqual(want.filter((s) => !DOCK_SELECTORS.includes(s)), []);
   const classes = new Set(DOCK_SELECTORS.flatMap((s) => s.match(/\.[a-z][\w-]*/g) ?? []));
-  assert.deepEqual([...classes].sort(), ['.cdock', '.cdock-list', '.cdock-tile', '.cshell', '.cside', '.init', '.otile']);
+  assert.deepEqual([...classes].sort(), ['.cdock', '.cdock-end', '.cdock-list', '.cdock-sep', '.cdock-tile', '.cshell', '.cside', '.init', '.otile']);
 });
 
 test('recipe gate: button.cdock-tile is a contract part, so the raw markup is not a hand-built button', () => {
@@ -261,6 +261,29 @@ test('reduced motion: the tile\'s transition and press are off, inside the exist
   assert.match(bodyOf('.cdock-tile .otile', RM), /transition:none/);
   assert.match(bodyOf('.cdock-tile:active .otile', RM), /transform:none/);
   assert.doesNotMatch(block(), /prefers-reduced-motion/, 'no reduced-motion block of its own');
+});
+
+// ---- sections (issue 259) ----
+test('divider: a 24px hairline centred in the column, s-1 more air above and below than the tile gap, bounding no control', () => {
+  assert.equal(bodyOf('.cdock-sep'), 'width:var(--s-5);height:1px;margin:var(--s-1) auto;background:var(--hairline)');
+  /* Decoration only: no border, no outline, no shadow, nothing a control could take as its edge. */
+  assert.doesNotMatch(bodyOf('.cdock-sep'), /border|outline|shadow/);
+  assert.ok(DOCK_SELECTORS.filter((s) => s.includes('.cdock-sep')).every((s) => s === '.cdock-sep'), 'one rule, no state');
+});
+
+test('pinned list: after the scroll list, never scrolling, with the tile insets of the list and its last tile on the card\'s bottom content line', () => {
+  const b = bodyOf('.cdock-end');
+  assert.equal(decl('.cdock-end', 'flex'), 'none', 'the scroll list takes the free height, so this list sits at the foot');
+  assert.equal(decl('.cdock-list', 'flex'), '1', 'the scroll list is the one that grows');
+  assert.doesNotMatch(b, /overflow/, 'it does not scroll');
+  assert.match(b, /list-style:none;margin:0/);
+  assert.equal(decl('.cdock-end', 'display'), 'grid');
+  assert.equal(decl('.cdock-end', 'gap'), decl('.cdock-list', 'gap'), 'the same gap as the scroll list');
+  /* Inline s-3 like the scroll list, so the pill and the ring sit where they sit there. Bottom: the
+     dock's own s-3, then s-3 + 1px makes the card's margin, border and padding (the top's sum). */
+  assert.equal(decl('.cdock-end', 'padding'), 'var(--s-2) var(--s-3) calc(var(--s-3) + 1px)');
+  assert.equal(decl('.cdock', 'padding'), 'calc(var(--s-3) * 2 + 1px) 0 var(--s-3)', 'the column\'s padding is unchanged');
+  assert.equal(RULES.filter((r) => r.media === M900 && r.selectors.some((s) => /\.cdock-(sep|end)/.test(s))).length, 0, 'under 900px both go with the hidden column');
 });
 
 // ---- under 900px ----

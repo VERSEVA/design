@@ -121,7 +121,9 @@
     wrap.replaceChildren();
     const toast = document.createElement('div');
     toast.className = 'toast ok';
-    toast.innerHTML = '<span class="dot"></span>Added ' + qty + ' × ' + flavor + ' · ' + money(UNIT * qty);
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    toast.append(dot, document.createTextNode('Added ' + qty + ' × ' + flavor + ' · ' + money(UNIT * qty)));
     wrap.append(toast);
     setTimeout(() => toast.remove(), 2400);
   });
