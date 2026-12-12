@@ -490,6 +490,13 @@ server-issued ids that cannot collide across kinds: the dock keeps the first of 
 share an id. Clean names server-side: lookalike characters and bidirectional control characters
 can make one tile pass for another.
 
+**Sections.** A tenant may carry `section`: `'top'`, `'main'` (the default) or `'bottom'`. It is
+placement, not a kind. Top tiles come first, then a divider when main tiles follow, then the main
+tiles, all in the one scroll list; bottom tiles sit in a second list, `ul.cdock-end`, pinned to the
+foot of the column. Each section keeps the order the host passed. The rule above counts every
+section together: one tile, in any section, is no dock. A list with no sections renders the 1.9.0
+markup, byte for byte.
+
 **Logos.** `logo` renders as given. A logo a tenant uploaded is untrusted input: render it as an
 `<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side,
 and never pass tenant markup through `dangerouslySetInnerHTML`.
@@ -515,6 +522,21 @@ A tenant's name lands in `aria-label`, `data-tip` and the initials text: escape 
 context, or use a template engine that escapes by default. React does this for you. The inline
 SVG above is a mark the host itself ships; a tenant's own logo goes in as an `<img>` (see Logos).
 
+With sections, the divider is an empty `li` and the pinned tiles follow the scroll list:
+
+```html
+<nav class="cdock" aria-label="Groups">
+  <ul class="cdock-list" role="list">
+    <li><button type="button" class="cdock-tile" aria-label="My brain" data-tip="My brain"><span class="otile init" aria-hidden="true">MB</span></button></li>
+    <li class="cdock-sep" aria-hidden="true"></li>
+    <li><button type="button" class="cdock-tile" aria-label="Halden Group" aria-current="true" data-tip="Halden Group"><span class="otile init" aria-hidden="true">HG</span></button></li>
+  </ul>
+  <ul class="cdock-end" role="list">
+    <li><button type="button" class="cdock-tile" aria-label="Operator console" data-tip="Operator console"><span class="otile init" aria-hidden="true">OC</span></button></li>
+  </ul>
+</nav>
+```
+
 `nav.cdock` is a direct child of `.cshell`, between `.skip` and `.cside`, with no wrapper. Its
 presence is the only switch: `.cshell:has(>.cdock)` adds the grid track and drops the sidebar's
 leading margin. There is no data attribute and no flag to keep in step.
@@ -534,7 +556,8 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
   (`npx verseva add console-state console-shell tenant-dock --force`). `add` keeps files you
   already have, and the dock needs the 1.9.0 versions of both. `--force` rewrites those files and
   `cx`, so re-apply your local edits afterwards.
-- `TenantDockProps`: `tenants` (`{ id, name, logo? }[]`), `currentId` (`string | null`),
+- `TenantDockProps`: `tenants` (`{ id, name, logo?, section? }[]`, `section` one of `'top'`,
+  `'main'`, `'bottom'`), `currentId` (`string | null`),
   `onSwitch(id)`, `labels?` (`{ nav }`, default "Groups", in `TENANT_DOCK_LABELS`), `className?`.
 - Controlled and stateless. A click on another tile calls `onSwitch(id)` once and nothing else;
   a click on the current tile does nothing. The host switches, routes, persists and picks which
@@ -556,6 +579,8 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
 | Column `.cdock` | 72 wide (`--s-3` + `--s-7` + `--s-3`), no surface of its own (it sits on `--bg`); sticky under `--sticky-top` and viewport tall, like `.cside`; padding top `--s-3` + 1px + `--s-3` (the card's inset, border and padding), so the first tile starts on the card's content line, level with the org switcher |
 | Gaps | `--s-3` from the viewport edge to a tile and from a tile to the sidebar card; `--s-2` between tiles |
 | List `.cdock-list` | The one scroll region (`overflow-y:auto`, `overscroll-behavior:contain`, no scrollbar drawn: `scrollbar-width:none` and `::-webkit-scrollbar`). No cap, no "more", no fades: a cut-off tile is the cue. Its padding keeps the pill and the focus rings inside the scroll box |
+| Divider `.cdock-sep` | `--s-5` by 1px, `--hairline`, centred; `--s-1` above and below on top of the `--s-2` gap (12 from tile to line). Decoration: it separates two groups and bounds no control |
+| Pinned list `.cdock-end` | After the scroll list, never scrolls; the scroll list takes the free height, so it sits at the foot. Same `--s-2` gap and `--s-3` inline padding; bottom padding `--s-3` + 1px, so with the column's `--s-3` its last tile ends on the card's bottom content line |
 | Tile `.cdock-tile` | `--s-7` square (48, so it needs no coarse-pointer rule), `--r-sm` |
 | Logo form `.otile` | Fills the tile, `--surface`, glyph 28, clipped to the tile's radius |
 | Initials form `.otile.init` | Fills the tile on the same `--surface` as the logo form, so every tile is one plate; `--text-1`, 13px at weight 800, never the accent fill |
@@ -588,6 +613,8 @@ of names server-side. In forced colours the tip draws a 1px edge in the text col
 | Dock | `nav` landmark named by `labels.nav` (default "Groups"); `ul role="list"` | After the skip link, before the org switcher |
 | Tile | `button` named by `aria-label` (the tenant's name); the active tile `aria-current="true"` | Each tile is a Tab stop; Enter or Space activates. Tiles are keyed by id, so focus survives the host's re-render |
 | Mark, pill | `.otile` `aria-hidden="true"`; the pill is decoration | none |
+| Divider | `li.cdock-sep` `aria-hidden="true"`, no role: `role="separator"` is not an allowed child of a list (axe `aria-required-children`). The groups are visual; each tile's name carries its meaning | none |
+| Pinned list | A second `ul role="list"` in the same `nav` | Its tiles are the last Tab stops in the dock, after the scroll list: Tab order runs top to bottom as drawn |
 
 Contrast (base and the four presets, both modes): initials and logo glyph on `--surface`, at rest
 and washed, and the pill on `--bg`, all `--text-1`, hold 4.5:1 or better (lowest 14.84: a tile

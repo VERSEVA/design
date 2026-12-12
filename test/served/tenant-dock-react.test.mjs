@@ -66,6 +66,50 @@ test('30 tenants: the list scrolls, the page does not, and the active tile far d
   assert.deepEqual([w.pageX, w.pageY], [0, 0], 'the page did not move');
 });
 
+/* Sections (issue 259): where the divider and the pinned tile land, against the sidebar card. */
+const PLACES = `(() => {
+  const r = (el) => el.getBoundingClientRect();
+  const dock = r(document.querySelector('.cdock'));
+  const card = document.querySelector('.cside');
+  const cs = getComputedStyle(card);
+  const c = r(card);
+  const px = (v) => parseFloat(v) || 0;
+  const tiles = [...document.querySelectorAll('.cdock-list .cdock-tile')].map(r);
+  const sep = document.querySelector('.cdock-sep');
+  const s = sep ? r(sep) : null;
+  const pin = document.querySelector('.cdock-end .cdock-tile');
+  const p = pin ? r(pin) : null;
+  return { vh: innerHeight, cardContentBottom: c.bottom - px(cs.borderBottomWidth) - px(cs.paddingBottom), cardContentTop: c.top + px(cs.borderTopWidth) + px(cs.paddingTop),
+    first: tiles[0] ? tiles[0].top : null, sep: s && { w: s.width, h: s.height, mid: s.left + s.width / 2, above: s.top - tiles[0].bottom, below: tiles[1].top - s.bottom, bg: getComputedStyle(sep).backgroundColor },
+    tileMid: tiles[0] ? tiles[0].left + tiles[0].width / 2 : null, dockMid: dock.left + dock.width / 2,
+    pin: p && { top: p.top, bottom: p.bottom, left: p.left, mid: p.left + p.width / 2 }, listBottom: r(document.querySelector('.cdock-list')).bottom };
+})()`;
+
+test('sections: the divider sits centred between the top and main tiles, and the pinned tile ends on the sidebar card\'s bottom content line', { timeout: 120000 }, async () => {
+  const page = await open({ count: 6, currentId: 't5', sections: { t0: 'top', t5: 'bottom' } });
+  const w = JSON.parse(await page.evaluate(`JSON.stringify(${PLACES})`));
+  await page.close();
+  assert.ok(Math.abs(w.first - w.cardContentTop) < 0.01, `the first tile starts on the card's content line as before: ${w.first} vs ${w.cardContentTop}`);
+  assert.deepEqual([w.sep.w, w.sep.h], [24, 1], 'a 24 by 1 divider');
+  assert.ok(Math.abs(w.sep.mid - w.tileMid) < 0.01, 'centred on the tiles');
+  assert.deepEqual([w.sep.above, w.sep.below], [12, 12], 'the tile gap plus s-1 on each side');
+  assert.notEqual(w.sep.bg, 'rgba(0, 0, 0, 0)', 'the divider is drawn');
+  assert.ok(Math.abs(w.pin.bottom - w.cardContentBottom) < 0.01, `the pinned tile ends at ${w.pin.bottom}, the card's content ends at ${w.cardContentBottom}`);
+  assert.ok(Math.abs(w.pin.mid - w.tileMid) < 0.01, 'the pinned tile is in the same column as the others');
+  assert.ok(w.pin.top >= w.listBottom, 'the pinned tile sits below the scroll list, never inside it');
+});
+
+test('sections: with 30 tenants the list scrolls and the pinned tile stays at the foot, in view', { timeout: 120000 }, async () => {
+  const page = await open({ count: 30, currentId: 't29', sections: { t0: 'top', t29: 'bottom' } });
+  const w = JSON.parse(await page.evaluate(`JSON.stringify(${PLACES})`));
+  const scroll = JSON.parse(await page.evaluate(`JSON.stringify((() => { const l = document.querySelector('.cdock-list'); return { max: l.scrollHeight - l.clientHeight, top: l.scrollTop, pageY: scrollY }; })())`));
+  await page.close();
+  assert.ok(scroll.max > 0, 'the scroll list overflows');
+  assert.equal(scroll.top, 0, 'a current pinned tile does not scroll the list');
+  assert.equal(scroll.pageY, 0, 'nor the page');
+  assert.ok(Math.abs(w.pin.bottom - w.cardContentBottom) < 0.01 && w.pin.bottom <= w.vh, `the pinned tile ends at ${w.pin.bottom} in a ${w.vh}px viewport`);
+});
+
 /* The page is scrolled and the list is scrolled; the active tenant changes to a tile out of view. */
 const JUMPS = [
   { name: 'page at 300, list at its end, to the first tile', tall: 'after', start: 't29', pageY: 300, to: 't0', want: (w) => w.listTop === 0 },
