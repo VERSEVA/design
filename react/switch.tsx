@@ -9,7 +9,7 @@ export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
   ({ label, className, ...rest }, ref) => (
     <label className={cx('sel', 'switch-wrap', className)}>
-      <input ref={ref} className="sw" type="checkbox" {...rest} />
+      <input ref={ref} className="sw" type="checkbox" role="switch" {...rest} />
       <span className="switch" aria-hidden="true" />
       {label}
     </label>

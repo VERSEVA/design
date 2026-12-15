@@ -42,7 +42,7 @@ describe('1.2.0 copies keep compiling and rendering', () => {
     expect(heads).toHaveLength(2);
     fireEvent.click(heads[1]);
     expect(heads[1].getAttribute('aria-expanded')).toBe('false');
-    expect(container.querySelector('#snav-insights')?.hasAttribute('hidden')).toBe(true);
+    expect(document.getElementById(heads[1].getAttribute('aria-controls')!)?.hasAttribute('hidden')).toBe(true);
     expect(localStorage.getItem('legacy.shut')).toBe('["Insights"]');
     fireEvent.click(heads[0]);
     expect(heads[0].getAttribute('aria-expanded')).toBe('true');

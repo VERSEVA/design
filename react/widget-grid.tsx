@@ -8,7 +8,7 @@ import {
 import type { Columns, LayoutItem, Removed, RowMove, WidgetSize, WidgetSpec } from './widget-state';
 import { WidgetGallery } from './widget-gallery';
 import { cx } from './cx';
-import { inert } from './inert';
+import { hasOpenModal, inert } from './inert';
 import type { WidgetGridLabels } from './widget-state';
 import { WIDGET_GRID_LABELS } from './widget-state';
 
@@ -86,10 +86,6 @@ const INTERACTIVE = 'a,button,input,select,textarea,label,[role="button"],[conte
 const UNDO_MS = 6000;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
-
-function inOpenModal(): boolean {
-  return typeof document !== 'undefined' && document.querySelector('[aria-modal="true"]:not([hidden])') !== null;
-}
 
 function matches(q: string): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
@@ -228,13 +224,16 @@ export function WidgetGrid({
     if (!before || !grid) return;
     const dur = durationMs(grid, '--dur-4', 480);
     for (const el of grid.querySelectorAll<HTMLElement>('.wtile[data-id]')) {
+      el.getAnimations?.().forEach((a) => {
+        if (!('animationName' in a)) a.cancel();
+      });
       const from = before.get(el.dataset.id as string);
       if (!from || typeof el.animate !== 'function') continue;
       const to = el.getBoundingClientRect();
       const dx = from.left - to.left;
       const dy = from.top - to.top;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { id: 'wtile-flip', duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
     }
   });
 
@@ -242,7 +241,7 @@ export function WidgetGrid({
   React.useEffect(() => {
     if (!editing) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || inOpenModal()) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || hasOpenModal()) return;
       // Scoped: only from inside the grid, the Edit toggle, or nowhere (after a long-press with the mouse).
       const at = document.activeElement;
       const grid = gridRef.current;

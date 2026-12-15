@@ -31,6 +31,8 @@ export interface LiveActivityProps {
   leaveDelay?: number;
   /** Built-in words; English defaults in ACTIVITY_LABELS. */
   labels?: Partial<ActivityLabels>;
+  /** Heading level for the activity panel title. Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -55,7 +57,7 @@ function focusNextControl(root: HTMLElement | null) {
  * Cancel and Retry. Announces start, done, cancel and 25% steps politely;
  * failures as alerts. Data comes in as props; nothing is fetched here.
  */
-export function LiveActivity({ activities, onCancel, onRetry, onDone, onLeave, onClearDone, emptyAction, onOpenChange, leaveDelay = DONE_LEAVE_MS, labels, className }: LiveActivityProps) {
+export function LiveActivity({ activities, onCancel, onRetry, onDone, onLeave, onClearDone, emptyAction, onOpenChange, leaveDelay = DONE_LEAVE_MS, labels, headingLevel = 4, className }: LiveActivityProps) {
   const L = withDefaults(ACTIVITY_LABELS, labels);
   const { list, duplicates } = dedupeActivities(activities);
   const [open, setOpen] = React.useState(false);
@@ -202,7 +204,11 @@ export function LiveActivity({ activities, onCancel, onRetry, onDone, onLeave, o
         </button>
         <div className="menu-list panel lact-panel" id={panelId} role="dialog" aria-labelledby={titleId} tabIndex={-1} hidden={!open} ref={panelRef}>
           <div className="panel-hd">
-            <h4 id={titleId}>{L.title}</h4>
+            {headingLevel === 2
+              ? <h2 id={titleId} className="hd-title">{L.title}</h2>
+              : headingLevel === 3
+                ? <h3 id={titleId} className="hd-title">{L.title}</h3>
+                : <h4 id={titleId} className="hd-title">{L.title}</h4>}
             {onClearDone && (
               <button type="button" disabled={!anyDone} onClick={() => { onClearDone(); panelRef.current?.focus(); }}>{L.clearDone}</button>
             )}
@@ -235,8 +241,8 @@ export function LiveActivity({ activities, onCancel, onRetry, onDone, onLeave, o
                     {((s === 'running' || s === 'pending') && onCancel) || (s === 'error' && onRetry) ? (
                       <div className="lact-acts">
                         {s === 'error'
-                          ? <button type="button" className="btn btn-secondary sm" onClick={() => { onRetry?.(a.id); panelRef.current?.focus(); }}>{L.retry}</button>
-                          : <button type="button" className="btn btn-ghost sm" onClick={() => { cancelled.current.add(a.id); onCancel?.(a.id); panelRef.current?.focus(); }}>{L.cancel}</button>}
+                          ? <button type="button" className="btn btn-secondary sm" aria-label={`${L.retry} ${a.name}`} onClick={() => { onRetry?.(a.id); panelRef.current?.focus(); }}>{L.retry}</button>
+                          : <button type="button" className="btn btn-ghost sm" aria-label={`${L.cancel} ${a.name}`} onClick={() => { cancelled.current.add(a.id); onCancel?.(a.id); panelRef.current?.focus(); }}>{L.cancel}</button>}
                       </div>
                     ) : null}
                   </li>

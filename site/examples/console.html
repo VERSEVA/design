@@ -11,13 +11,14 @@
 <style>
   * { margin: 0; box-sizing: border-box; }
   body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
-  .crumb { position: sticky; top: 0; z-index: 10; background: var(--bg); display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-bottom: 1px solid var(--hairline); font-size: 12.5px; color: var(--text-3); }
+  .crumb { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-bottom: 1px solid var(--hairline); font-size: 12.5px; color: var(--text-3); }
   .crumb a { color: var(--text-2); text-decoration: none; font-family: var(--font-display); font-weight: var(--display-weight); }
   .cshell { --sticky-top: 57px; }
   .mainhead { display: flex; align-items: center; gap: var(--s-4); }
   .mainhead h1 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 20px; letter-spacing: -0.015em; flex: 1; }
   .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s-4); }
   .quotes td { white-space: nowrap; }
+  .quotes .sort-btn { font-size: inherit; font-weight: inherit; color: inherit; min-height: 28px; padding: var(--s-1) var(--s-2); margin-inline: calc(var(--s-2) * -1); }
   @media (max-width: 900px) {
     .duo { grid-template-columns: minmax(0, 1fr); }
     .mainhead { flex-wrap: wrap; }
@@ -99,7 +100,7 @@
         <div class="menu end">
           <button type="button" class="ibtn" aria-label="Notifications, 3 unread" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="num" aria-hidden="true">3</span></button>
           <div class="menu-list panel" id="notif-panel" role="dialog" aria-labelledby="notif-title" tabindex="-1" hidden>
-            <div class="panel-hd"><h4 id="notif-title">Notifications</h4><button type="button" data-markall>Mark all read</button></div>
+            <div class="panel-hd"><h2 class="hd-title" id="notif-title">Notifications</h2><button type="button" data-markall>Mark all read</button></div>
             <ul class="notifs">
               <li><button type="button" class="notif unread"><span class="avc" aria-hidden="true">MR</span><span class="tx"><b>Q-2081</b> verified by M. Reyes <span class="metaline"><time datetime="PT2M">2 min ago</time></span></span> <span class="sr-only">Unread</span><span class="udot" aria-hidden="true"></span></button></li>
               <li><button type="button" class="notif unread"><span class="avc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></span><span class="tx">Machine <b>M-14</b> placed on hold <span class="metaline"><time datetime="PT1H">1 hour ago</time></span></span> <span class="sr-only">Unread</span><span class="udot" aria-hidden="true"></span></button></li>
@@ -129,14 +130,14 @@
         <button class="btn btn-primary sm" type="button">New quote</button>
       </div>
       <div class="statrow">
-        <div class="stat glass"><div class="num">18</div><div class="lbl">Open quotes</div><div class="delta"><span class="badge ok">3 verified today</span></div></div>
-        <div class="stat glass"><div class="num">4.4<i>ms</i></div><div class="lbl">p95 response</div></div>
-        <div class="stat glass"><div class="num">97<i>%</i></div><div class="lbl">Provenance complete</div></div>
-        <div class="stat glass"><div class="num">2</div><div class="lbl">Awaiting ruling</div><div class="delta"><span class="badge warn">Blocked on client</span></div></div>
+        <div class="stat glass"><div class="lbl">Open quotes</div><div class="num">18</div><div class="delta"><span class="badge ok">3 verified today</span></div></div>
+        <div class="stat glass"><div class="lbl">p95 response</div><div class="num">4.4<i>ms</i></div></div>
+        <div class="stat glass"><div class="lbl">Provenance complete</div><div class="num">97<i>%</i></div></div>
+        <div class="stat glass"><div class="lbl">Awaiting ruling</div><div class="num">2</div><div class="delta"><span class="badge warn">Blocked on client</span></div></div>
       </div>
       <div class="duo">
         <div class="chartcard glass">
-          <h4>Quotes closed</h4>
+          <h2 class="hd-title">Quotes closed</h2>
           <div class="sub">Last 6 weeks</div>
           <div class="bars">
             <div class="bar"><div class="fill" style="height:34%"></div><span class="mlab">W1</span></div>
@@ -149,7 +150,7 @@
           <div class="takeaway">Throughput doubled after the provenance sweep landed in W4.</div>
         </div>
         <section class="glass">
-          <div class="hd"><h4>Recent activity</h4><span class="badge neutral">3</span></div>
+          <div class="hd"><h2 class="hd-title">Recent activity</h2><span class="badge neutral">3</span></div>
           <ol class="lrows tline">
             <li class="lrow"><span class="avc" title="Verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span class="tx"><b>Quote 2081 verified</b><span class="metaline">K. Webb · <time datetime="PT2M">2 minutes ago</time></span></span><span class="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span></li>
             <li class="lrow"><span class="avc" title="Machine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><span class="tx"><b>Machine 12 recalibrated</b><span class="metaline">M. Reyes · <time datetime="PT1H">1 hour ago</time></span></span><span class="badge neutral">Logged</span></li>
@@ -158,16 +159,16 @@
         </section>
       </div>
       <section class="glass quotes">
-        <div class="hd"><h4>Quotes</h4><span class="badge neutral">4</span></div>
-        <table class="table">
-          <thead><tr><th class="pick"><label><input type="checkbox" aria-label="Select all quotes"></label></th><th>Quote</th><th class="client">Client</th><th>Status</th><th class="num">Amount</th></tr></thead>
+        <div class="hd"><h2 class="hd-title">Quotes</h2><span class="badge neutral">4</span></div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th class="pick"><label><input type="checkbox" aria-label="Select all quotes"></label></th><th>Quote</th><th class="client">Client</th><th>Status</th><th class="num" aria-sort="none"><button type="button" class="btn btn-ghost sm sort-btn">Amount<span class="sort-ind" aria-hidden="true"></span></button></th></tr></thead>
           <tbody>
             <tr><td class="pick"><label><input type="checkbox" aria-label="Select Q-2081"></label></td><td>Q-2081</td><td class="client">Northline Foods</td><td><div class="menu inline"><button type="button" class="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="false" aria-label="Status of Q-2081"><span class="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span></button></div></td><td class="num">48,220.00</td></tr>
             <tr><td class="pick"><label><input type="checkbox" aria-label="Select Q-2080"></label></td><td>Q-2080</td><td class="client">Harbor Botanics</td><td><div class="menu inline"><button type="button" class="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="false" aria-label="Status of Q-2080"><span class="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>Pending</span></button></div></td><td class="num">12,940.00</td></tr>
             <tr><td class="pick"><label><input type="checkbox" aria-label="Select Q-2079"></label></td><td>Q-2079</td><td class="client">Crestpoint Labs</td><td><div class="menu inline"><button type="button" class="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="false" aria-label="Status of Q-2079"><span class="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span></button></div></td><td class="num">86,410.00</td></tr>
             <tr><td class="pick"><label><input type="checkbox" aria-label="Select Q-2078"></label></td><td>Q-2078</td><td class="client">Meridian Goods</td><td><div class="menu inline"><button type="button" class="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="false" aria-label="Status of Q-2078"><span class="badge err"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m3 3 4 4M7 3 3 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Rejected</span></button></div></td><td class="num">7,300.00</td></tr>
           </tbody>
-        </table>
+        </table></div>
       </section>
       <div class="bulkbar" role="toolbar" aria-label="Bulk actions" hidden>
         <span class="count" aria-live="polite">0 selected</span>
@@ -181,7 +182,7 @@
 </div>
 <div class="scrim" hidden></div>
 <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="wn-title" hidden>
-  <div class="drawer-hd"><h4 id="wn-title">What's new</h4><span class="vchip">v0.3.0</span><button type="button" class="ibtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="drawer-hd"><h2 class="hd-title" id="wn-title">What's new</h2><span class="vchip">v0.3.0</span><button type="button" class="ibtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="drawer-bd" tabindex="0" role="region" aria-label="Release notes"></div>
 </div>
 <div id="toastwrap"></div>
@@ -194,10 +195,13 @@
     [...table.rows].forEach((r) => { r.hidden = q !== '' && !r.textContent.toLowerCase().includes(q); });
   });
   const amountTh = document.querySelector('.quotes th.num');
-  amountTh.style.cursor = 'pointer';
+  const amountBtn = amountTh.querySelector('button');
+  const sortInd = amountBtn.querySelector('.sort-ind');
   let asc = false;
-  amountTh.addEventListener('click', () => {
+  amountBtn.addEventListener('click', () => {
     asc = !asc;
+    amountTh.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+    sortInd.textContent = asc ? ' ↑' : ' ↓';
     [...table.rows]
       .sort((a, b) => {
         const num = (r) => parseFloat(r.cells[4].textContent.replace(/,/g, ''));
@@ -629,7 +633,7 @@
         const v = esc(RULES.displayVersion(r.version));
         const changes = RULES.sortChanges(r.changes).map((c) =>
           `<li class="chg"><span class="k"><span class="badge ${RULES.changeTone(c.kind, fresh)}">${esc(RULES.kindLabel(c.kind))}</span></span><span>${esc(c.text)}</span></li>`).join('');
-        return `<section class="rel${fresh ? '' : ' seen'}" aria-label="${v}"><div class="relhead"><h5>${v}</h5><time datetime="${esc(r.date)}">${esc(RULES.formatReleaseDate(r.date))}</time></div><ul class="chgs">${changes}</ul></section>`;
+        return `<section class="rel${fresh ? '' : ' seen'}" aria-label="${v}"><div class="relhead"><h3 class="hd-title">${v}</h3><time datetime="${esc(r.date)}">${esc(RULES.formatReleaseDate(r.date))}</time></div><ul class="chgs">${changes}</ul></section>`;
       }).join('')
       : '<div class="empty">No release notes</div>';
   };

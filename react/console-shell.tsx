@@ -2,15 +2,11 @@
 import * as React from 'react';
 import { COLLAPSE_KEY, COLLAPSE_SHORTCUT, dockTenants, isCollapseShortcut, railTipPosition, readCollapsed, safeStorage, writeCollapsed } from './console-state';
 import { cx } from './cx';
+import { hasOpenModal } from './inert';
 import { TenantDock } from './tenant-dock';
 import type { TenantDockProps } from './tenant-dock';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
-
-/** True while an aria-modal dialog (What's new or any app modal) is open: page shortcuts stand down. */
-function inOpenModal(): boolean {
-  return typeof document !== 'undefined' && document.querySelector('[aria-modal="true"]:not([hidden])') !== null;
-}
 
 export interface ConsoleShellLabels { collapseSidebar: string; expandSidebar: string }
 
@@ -166,7 +162,7 @@ export function ConsoleShell({
   React.useEffect(() => {
     if (shortcut === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isCollapseShortcut(e, shortcut) || inOpenModal()) return;
+      if (!isCollapseShortcut(e, shortcut) || hasOpenModal()) return;
       const side = sideRef.current;
       if (side && getComputedStyle(side).display === 'none') return;
       e.preventDefault();

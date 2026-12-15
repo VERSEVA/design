@@ -8,11 +8,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: Variant;
   size?: Size;
   loading?: boolean;
+  /** Accessible status text announced while loading. Default "Loading". */
+  loadingLabel?: string;
 }
 
 /** Law 8: equal-sized pairs; the fill says which leads. Press sits the control down 1px (contract). */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'primary', size = 'md', loading = false, disabled, className, children, type, ...rest }, ref) => (
+  ({ variant = 'primary', size = 'md', loading = false, loadingLabel = 'Loading', disabled, className, children, type, ...rest }, ref) => (
     <button
       ref={ref}
       type={type ?? 'button'}
@@ -21,8 +23,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading && <span className="spinner" aria-hidden="true" />}
-      {children}
+      {loading ? (
+        <span style={{ display: 'inline-grid', placeItems: 'center' }}>
+          <span style={{ gridArea: '1 / 1', visibility: 'hidden', display: 'inline-flex', alignItems: 'center', gap: 'inherit' /* sp-ok: preserve .btn icon+label width */ }} aria-hidden="true">
+            {children}
+          </span>
+          <span className="spinner" style={{ gridArea: '1 / 1' }} aria-hidden="true" />
+          <span className="sr-only">{loadingLabel}</span>
+        </span>
+      ) : children}
     </button>
   )
 );

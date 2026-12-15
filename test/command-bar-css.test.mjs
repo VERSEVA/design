@@ -132,8 +132,8 @@ test('states: hover, focus-visible, press, disabled, loading, empty and error ea
     '.cmdk-ans:not([aria-busy="true"]) .cmdk-caret', '.cmdk-load .skel',
   ]), []);
   assert.match(bodyOf('.cmdk:has(.cmdk-input:focus-visible) .cmdk-opt[aria-selected="true"]'), /outline:2px solid var\(--focus\)/, 'the active option carries the focus ring while the field has focus');
-  assert.match(bodyOf('.cmdk-opt[aria-disabled="true"]'), /opacity:\.45/);
-  assert.match(bodyOf('.cmdk-trigger:disabled'), /opacity:\.45/);
+  assert.match(bodyOf('.cmdk-opt[aria-disabled="true"]'), /opacity:(?:\.45|var\(--disabled-opacity\))/);
+  assert.match(bodyOf('.cmdk-trigger:disabled'), /opacity:(?:\.45|var\(--disabled-opacity\))/);
   assert.match(bodyOf('.cmdk-empty'), /color:var\(--text-2\)/, 'empty state in --text-2');
   assert.match(bodyOf('.cmdk-err svg'), /color:var\(--danger\)/, 'error carries the danger icon; the word carries the meaning');
 });
@@ -143,7 +143,7 @@ test('hit areas: options are at least 44px tall', () => {
 });
 
 test('stacking: the overlay sits above the drawer and the skip link', () => {
-  assert.match(bodyOf('.cmdk-ovl'), /position:fixed;inset:0;z-index:19/);
+  assert.match(bodyOf('.cmdk-ovl'), /position:fixed;inset:0;z-index:var\(--z-overlay\)/);
 });
 
 test('phone: below 600px the bar is a full-height sheet', () => {

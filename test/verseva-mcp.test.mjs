@@ -5,8 +5,11 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
+import { DepResolveError, resolveRegistryDeps } from '../bin/cmd-add.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const pkgRoot = path.resolve(here, '..');
+const registry = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'registry.json'), 'utf8'));
 const bin = path.join(here, '..', 'bin', 'verseva-mcp.mjs');
 const fx = (...p) => path.join(here, 'fixtures', ...p);
 
@@ -193,4 +196,125 @@ test('a JSON null, number or string line gets -32600 with id null instead of cra
   const got = await rawSession(['null', '42', '"tools/list"', '{"jsonrpc":"2.0","id":8,"method":"ping"}'], 4);
   for (const m of got.slice(0, 3)) assert.deepEqual(m, { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid request' } });
   assert.equal(got[3].id, 8);
+});
+
+/** Every relative `./foo` import in a source file, normalized to its bare module stem. */
+const localImports = (file) => [...fs.readFileSync(file, 'utf8').matchAll(/\bfrom\s+['"]\.\/([^'"]+)['"]/g)]
+  .map((m) => m[1].replace(/\.m?[jt]sx?$/, ''));
+
+test('resolveRegistryDeps resolves transitive closures in dependency-first order and enforces cycle, depth, and item caps', () => {
+  for (const comp of registry.components) {
+    const resolved = resolveRegistryDeps(registry, comp.name);
+    const indexByName = new Map(resolved.map((item, idx) => [item.name, idx]));
+    assert.equal(resolved.at(-1).name, comp.name, `${comp.name} lands last`);
+    for (const item of resolved) {
+      for (const imp of localImports(path.join(pkgRoot, item.file))) {
+        assert.ok(indexByName.has(imp), `${comp.name}: missing transitive dep "${imp}" imported by ${item.name}`);
+        assert.ok(indexByName.get(imp) < indexByName.get(item.name), `${comp.name}: "${imp}" must resolve before ${item.name}`);
+      }
+    }
+  }
+
+  const cycleReg = {
+    components: [
+      { name: 'a', file: 'react/cx.ts', deps: ['b'] },
+      { name: 'b', file: 'react/cx.ts', deps: ['a'] },
+    ],
+  };
+  assert.throws(() => resolveRegistryDeps(cycleReg, 'a'), (e) => e instanceof DepResolveError && /cycle/.test(e.message));
+
+  const exactDepthReg = {
+    components: Array.from({ length: 11 }, (_, i) => ({
+      name: `d${i}`, file: 'react/cx.ts', deps: i < 10 ? [`d${i + 1}`] : [],
+    })),
+  };
+  assert.equal(resolveRegistryDeps(exactDepthReg, 'd0').length, 11);
+
+  const deepReg = {
+    components: Array.from({ length: 12 }, (_, i) => ({
+      name: `n${i}`, file: 'react/cx.ts', deps: i < 11 ? [`n${i + 1}`] : [],
+    })),
+  };
+  assert.throws(() => resolveRegistryDeps(deepReg, 'n0'), (e) => e instanceof DepResolveError && /deeper than 10/.test(e.message));
+
+  const exact50Reg = {
+    components: [
+      { name: 'root', file: 'react/cx.ts', deps: Array.from({ length: 49 }, (_, i) => `leaf${i}`) },
+      ...Array.from({ length: 49 }, (_, i) => ({ name: `leaf${i}`, file: 'react/cx.ts', deps: [] })),
+    ],
+  };
+  const resolved50 = resolveRegistryDeps(exact50Reg, 'root');
+  assert.equal(resolved50.length, 50);
+  assert.equal(resolved50.at(-1).name, 'root');
+
+  const wideReg = {
+    components: [
+      { name: 'root', file: 'react/cx.ts', deps: Array.from({ length: 50 }, (_, i) => `leaf${i}`) },
+      ...Array.from({ length: 50 }, (_, i) => ({ name: `leaf${i}`, file: 'react/cx.ts', deps: [] })),
+    ],
+  };
+  assert.throws(() => resolveRegistryDeps(wideReg, 'root'), (e) => e instanceof DepResolveError && /more than 50/.test(e.message));
+});
+
+test('add_component installs all transitive deps for account-capsule, funnel, and widget-grid', async () => {
+  const cases = [
+    ['account-capsule', ['account-capsule.tsx', 'menu.tsx', 'console-state.ts', 'cx.ts']],
+    ['funnel', ['funnel.tsx', 'viz.tsx', 'bounded-state.ts', 'labels.ts', 'cx.ts']],
+    ['widget-grid', ['widget-grid.tsx', 'widget-gallery.tsx', 'widget-state.ts', 'inert.ts', 'cx.ts']],
+  ];
+  for (const [name, expectedFiles] of cases) {
+    const proj = fs.mkdtempSync(path.join(os.tmpdir(), `verseva-mcp-${name}-`));
+    try {
+      const got = await session([
+        { id: 1, method: 'initialize', params: {} },
+        { id: 2, method: 'tools/call', params: { name: 'add_component', arguments: { name } } },
+      ], { cwd: proj });
+      assert.notEqual(got[2].result.isError, true, `${name}: ${got[2].result.content[0].text}`);
+      const dir = path.join(proj, 'src', 'components', 'verseva');
+      const present = new Set(fs.readdirSync(dir));
+      assert.deepEqual([...present].sort(), [...expectedFiles].sort(), `${name}: installed file set`);
+      const stems = new Set([...present].map((f) => f.replace(/\.m?[jt]sx?$/, '')));
+      for (const f of present) {
+        for (const imp of localImports(path.join(dir, f))) {
+          assert.ok(stems.has(imp), `${name}: ${f} imports missing ./${imp}`);
+        }
+      }
+    } finally {
+      fs.rmSync(proj, { recursive: true, force: true });
+    }
+  }
+});
+
+test('add_component refuses a symlinked transitive dep or symlinked target dir without leaving partial writes', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verseva-mcp-sym-'));
+  try {
+    const proj1 = path.join(root, 'proj1');
+    const dir1 = path.join(proj1, 'src', 'components', 'verseva');
+    fs.mkdirSync(dir1, { recursive: true });
+    const outsideFile = path.join(root, 'outside-cx.ts');
+    fs.symlinkSync(outsideFile, path.join(dir1, 'cx.ts'));
+    const got1 = await session([
+      { id: 1, method: 'initialize', params: {} },
+      { id: 2, method: 'tools/call', params: { name: 'add_component', arguments: { name: 'account-capsule' } } },
+    ], { cwd: proj1 });
+    assert.equal(got1[2].result.isError, true);
+    assert.match(got1[2].result.content[0].text, /refused: .*symlink/);
+    assert.equal(fs.existsSync(outsideFile), false);
+    assert.deepEqual(fs.readdirSync(dir1), ['cx.ts'], 'no partial files written on symlink refusal');
+
+    const proj2 = path.join(root, 'proj2');
+    const outsideDir = path.join(root, 'outside-dir');
+    fs.mkdirSync(path.join(proj2, 'src'), { recursive: true });
+    fs.mkdirSync(outsideDir, { recursive: true });
+    fs.symlinkSync(outsideDir, path.join(proj2, 'src', 'components'));
+    const got2 = await session([
+      { id: 1, method: 'initialize', params: {} },
+      { id: 2, method: 'tools/call', params: { name: 'add_component', arguments: { name: 'button' } } },
+    ], { cwd: proj2 });
+    assert.equal(got2[2].result.isError, true);
+    assert.match(got2[2].result.content[0].text, /refused: .*symlink/);
+    assert.deepEqual(fs.readdirSync(outsideDir), []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

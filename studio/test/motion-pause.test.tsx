@@ -31,6 +31,8 @@ describe('Pause motion (WCAG 2.2.2)', () => {
     expect(sheet).toMatch(/animation-duration:\s*0\.01ms\s*!important/);
     expect(sheet).toMatch(/animation-iteration-count:\s*1\s*!important/);
     expect(sheet).toMatch(/animation-delay:\s*0s\s*!important/);
+    expect(sheet).toMatch(/transition-duration:\s*0\.01ms\s*!important/);
+    expect(sheet).toMatch(/transition-delay:\s*0s\s*!important/);
     expect(sheet).not.toMatch(/animation:\s*none|animation-play-state/);
     fireEvent.click(btn);
     expect(html().dataset.motion).toBeUndefined();
@@ -76,14 +78,25 @@ describe('Pause motion (WCAG 2.2.2)', () => {
     expect(cur(container)).not.toBe(first);
   });
 
-  it('reduced motion keeps its behaviour: the control reads pressed and no page attribute is written', async () => {
+  it('reduced motion keeps its behaviour: the control reads pressed, reacts live to media changes, and writes no page attribute', async () => {
     const mm = window.matchMedia;
-    window.matchMedia = ((q: string) => ({ ...mm(q), matches: q.includes('reduce') })) as typeof window.matchMedia;
+    let reduced = true;
+    const listeners = new Set<() => void>();
+    window.matchMedia = ((q: string) => ({
+      ...mm(q),
+      matches: q.includes('reduce') ? reduced : false,
+      addEventListener: (_: string, fn: () => void) => { if (q.includes('reduce')) listeners.add(fn); },
+      removeEventListener: (_: string, fn: () => void) => { listeners.delete(fn); },
+    })) as unknown as typeof window.matchMedia;
     try {
       const { getByRole } = render(<App />);
       await act(async () => { navigate('/foundations'); });
-      expect(getByRole('button', { name: 'Pause motion' }).getAttribute('aria-pressed')).toBe('true');
+      const btn = getByRole('button', { name: 'Pause motion' });
+      expect(btn.getAttribute('aria-pressed')).toBe('true');
       expect(html().dataset.motion).toBeUndefined();
+      reduced = false;
+      await act(async () => { listeners.forEach((fn) => fn()); });
+      expect(btn.getAttribute('aria-pressed')).toBe('false');
     } finally {
       window.matchMedia = mm;
     }

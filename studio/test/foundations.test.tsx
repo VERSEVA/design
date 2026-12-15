@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { FoundationsPage, SECTIONS } from '../src/foundations/FoundationsPage';
+import { PAIRS } from '../../bin/contrast-pairs.mjs';
 import tokens from '../src/data/tokens.json';
 
 const size = (...families: string[]) => tokens.filter((t) => families.includes(t.family)).length;
@@ -46,7 +47,7 @@ describe('foundations page', () => {
       expect(n, id).toBeGreaterThan(0);
       expect(container.querySelectorAll(`#${id} [data-token]`).length, id).toBe(n);
     }
-    expect(container.querySelectorAll('[data-token]').length).toBe(80);
+    expect(container.querySelectorAll('[data-token]').length).toBe(tokens.length);
   });
 
   it('draws one curve per ease token with a replay control', () => {
@@ -66,14 +67,16 @@ describe('foundations page', () => {
     expect(bg()).toContain('rgb(1, 2, 3)');
   });
 
-  it('tables every contrast pair with ratio, floor and a status badge', async () => {
+  it('tables every contrast pair with ratio, APCA Lc pill, floor and a status badge', async () => {
     const { container } = render(<FoundationsPage />);
     const rows = container.querySelectorAll('#contrast tbody tr');
-    expect(rows).toHaveLength(22);
+    expect(rows).toHaveLength(PAIRS.length);
     const first = rows[0].textContent!;
-    expect(first).toContain('17.84');
+    expect(first).toContain('16.28');
+    expect(first).toMatch(/Lc [+-]?\d+\.\d/);
     expect(first).toContain('4.5');
-    expect(container.querySelectorAll('#contrast .badge.ok')).toHaveLength(22);
+    expect(container.querySelectorAll('#contrast .badge.ok')).toHaveLength(PAIRS.length);
+    expect(container.querySelectorAll('#contrast .badge.neutral')).toHaveLength(PAIRS.length);
     document.documentElement.style.setProperty('--text-3', 'var(--bg)');
     await flipTheme();
     expect(container.querySelectorAll('#contrast .badge.err').length).toBeGreaterThan(0);

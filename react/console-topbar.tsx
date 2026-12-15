@@ -4,6 +4,7 @@ import { Menu } from './menu';
 import type { MenuItemDef } from './menu';
 import { badgeCount, displayVersion, isSearchShortcut, safeHref, shortcutLabel, unreadCount, withDefaults } from './console-state';
 import { cx } from './cx';
+import { hasOpenModal } from './inert';
 import { CONSOLE_TOPBAR_LABELS } from './console-state';
 
 export interface Crumb { label: string; href?: string }
@@ -47,6 +48,8 @@ export interface ConsoleTopbarProps {
   renderLink?: (crumb: Crumb, children: React.ReactNode) => React.ReactNode;
   /** Built-in words; English defaults in CONSOLE_TOPBAR_LABELS. */
   labels?: Partial<ConsoleTopbarLabels>;
+  /** Heading level for the notifications panel title. Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -55,11 +58,6 @@ export {
   CONSOLE_TOPBAR_LABELS,
 };
 export type ConsoleTopbarLabels = typeof CONSOLE_TOPBAR_LABELS;
-
-/** True while an aria-modal dialog (What's new or any app modal) is open: page shortcuts stand down. */
-function inOpenModal(): boolean {
-  return typeof document !== 'undefined' && document.querySelector('[aria-modal="true"]:not([hidden])') !== null;
-}
 
 export interface ConsoleSearchProps {
   placeholder: string;
@@ -98,7 +96,7 @@ export function ConsoleSearch({ placeholder, label = 'Search', value, defaultVal
   React.useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isSearchShortcut(e) || inOpenModal()) return;
+      if (!isSearchShortcut(e) || hasOpenModal()) return;
       e.preventDefault();
       ref.current?.focus();
       ref.current?.select();
@@ -136,11 +134,12 @@ interface NotificationsProps {
   onOpen?: (id: string) => void;
   onMarkAllRead?: () => void;
   onViewAll?: () => void;
+  headingLevel: 2 | 3 | 4;
   L: ConsoleTopbarLabels;
 }
 
 /** Bell + a non-modal dialog panel. Escape returns focus to the bell; Tab out or an outside pointer closes. */
-function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, onViewAll, L }: NotificationsProps) {
+function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, onViewAll, headingLevel, L }: NotificationsProps) {
   const [open, setOpen] = React.useState(false);
   const panelId = React.useId();
   const titleId = React.useId();
@@ -209,7 +208,11 @@ function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, 
       </button>
       <div className="menu-list panel" id={panelId} role="dialog" aria-labelledby={titleId} tabIndex={-1} hidden={!open} ref={panelRef}>
         <div className="panel-hd">
-          <h4 id={titleId}>{L.notifications}</h4>
+          {headingLevel === 2
+            ? <h2 id={titleId} className="hd-title">{L.notifications}</h2>
+            : headingLevel === 3
+              ? <h3 id={titleId} className="hd-title">{L.notifications}</h3>
+              : <h4 id={titleId} className="hd-title">{L.notifications}</h4>}
           {onMarkAllRead && (
             <button type="button" disabled={unread === 0} onClick={() => { onMarkAllRead(); panelRef.current?.focus(); }}>
               {L.markAllRead}
@@ -247,7 +250,7 @@ function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, 
  */
 export function ConsoleTopbar({
   crumbs, search, notifications, notificationsLoading = false, notificationsError, onNotificationsRetry, onNotificationOpen, onMarkAllRead,
-  onViewAllNotifications, guides, whatsNew, end, renderLink, labels, className,
+  onViewAllNotifications, guides, whatsNew, end, renderLink, labels, headingLevel = 4, className,
 }: ConsoleTopbarProps) {
   const L = withDefaults(CONSOLE_TOPBAR_LABELS, labels);
   const last = crumbs.length - 1;
@@ -294,6 +297,7 @@ export function ConsoleTopbar({
             error={notificationsError}
             onRetry={onNotificationsRetry}
             L={L}
+            headingLevel={headingLevel}
             onOpen={onNotificationOpen}
             onMarkAllRead={onMarkAllRead}
             onViewAll={onViewAllNotifications}

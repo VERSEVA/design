@@ -13,7 +13,7 @@ const TOKENS_RAW = read('tokens.css');
 const THEMES = ['cobalt', 'forest', 'slate', 'violet'];
 const SECTION_HEAD = "/* ---- Console shell (1.3.0): glass sidebar, rail, top bar, What's new ---- */";
 const NEXT_HEAD = '/* ---- Stat tile / KPI ---- */';
-const LOCAL_VARS = ['accent-fill', 'accent-fill-hover', 'attn-scroll', 'd', 'dc-angle', 'mx', 'my', 'sticky-bottom', 'sticky-top', 'rt-x', 'rt-y', 'vizband-base', 'vizband-top'];
+const LOCAL_VARS = ['accent-fill', 'accent-fill-hover', 'attn-scroll', 'd', 'dc-angle', 'mx', 'my', 'progress', 'sticky-bottom', 'sticky-top', 'rt-x', 'rt-y', 'vizband-base', 'vizband-top'];
 
 // ---- CSS reading ----
 function splitSelectors(prelude) {
@@ -195,10 +195,10 @@ test('rail keeps every name: visually hidden, never display:none', () => {
 });
 
 test('stacking order matches the contract', () => {
-  const z = (sel) => (bodyOf(sel).match(/z-index:(\d+)/) ?? [])[1];
+  const z = (sel) => (bodyOf(sel).match(/z-index:([^;]+)/) ?? [])[1];
   assert.deepEqual(
     { tbar: z('.tbar'), cside: z('.cside'), railtip: z('.railtip'), scrim: z('.scrim'), drawer: z('.drawer'), skip: z('.cshell .skip:focus') },
-    { tbar: '12', cside: '13', railtip: '15', scrim: '16', drawer: '17', skip: '18' },
+    { tbar: 'var(--z-chrome)', cside: 'var(--z-rail)', railtip: 'var(--z-tooltip)', scrim: 'var(--z-scrim)', drawer: 'var(--z-overlay)', skip: 'var(--z-skip)' },
   );
 });
 

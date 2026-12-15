@@ -8,13 +8,31 @@ shipped as CSS in `components.css`.
 
 - **States are contract:** default / hover / active / focus-visible / disabled, plus loading and
   error where the component can load or fail. A component missing a state is unfinished.
-- **Focus:** `:focus-visible` ring, 2px `--focus`, 2px offset, visible on both themes. Never
-  `outline: none` without a replacement.
-- **Touch targets:** ≥ 44×44px effective hit area on touch surfaces.
-- **Contrast:** labels ≥ 4.5:1, large text and non-text meaningful parts ≥ 3:1.
+- **Focus & clearance:** `:focus-visible` ring, 2px `--focus`, 2px offset (or `--text-1` on active
+  accent-bloom controls so the ring never blends into the bloom), visible on both themes. Never
+  `outline: none` without a replacement. Pages with sticky headers or fixed bottom nav declare
+  `--sticky-top` and `--sticky-bottom` so `scroll-padding` and `scroll-margin` keep focused controls
+  unobscured (WCAG 2.4.11).
+- **Target sizes & Fitts's separation:** `>= 24px` (`28px` floor in `components.css`) hit area for
+  desktop controls and `>= 44×44px` on touch surfaces (`@media (pointer: coarse)`), with at least
+  `8px` (`gap: var(--s-2)`) separating sibling actions. On narrow screens (`< 560px`), confirmation
+  and sheet footers stack full-width (`column-reverse`, primary on top, Cancel below) so destructive
+  and cancel taps never collide.
+- **200% text scaling & 320px reflow:** all component `font-size` rules use `rem` (16px root) and
+  text-bearing controls use `min-height` with `height: auto` so 200% zoom (`32px` root) and `320px`
+  viewports hold without clipping or horizontal page scroll.
+- **Contrast:** labels >= 4.5:1, large text and non-text meaningful parts >= 3:1.
 - **Never color-alone:** state changes pair color with text, icon, or shape.
-- **Motion:** `--dur-1`/`--dur-2` + `--ease-standard`, transform/opacity (+ color) only.
+- **Assistive media:** `@media (prefers-reduced-transparency: reduce)` nulls glass translucency and
+  `backdrop-filter` to solid ladder fills; `@media (forced-colors: active)` restores `CanvasText`
+  borders and indicators, `Highlight`/`HighlightText` selection states, `GrayText` disabled states
+  at `opacity: 1`, and transparent outlines on shadow-ring focus controls.
+- **Motion:** `--dur-1`/`--dur-2` + `--ease-standard` (enter on `--ease-entrance`, exit on
+  `--dur-exit`/`--ease-exit`), transform/opacity (+ color) only; `prefers-reduced-motion: reduce`
+  collapses travel and loops while keeping `--dur-fade: 120ms` opacity crossfades.
 - **Keyboard:** every pointer interaction has a keyboard path; focus order follows visual order.
+- **Headings:** panel, card, modal, and drawer titles decouple CSS from heading tags via `.hd-title`
+  (`headingLevel?: 2 | 3 | 4` in React) so pages maintain monotonic heading outlines.
 - **View first, edit on intent (ratified by Xhunn 2026-08-22):** a surface that shows a
   person their own data opens in a READING state, not an editing one. Fields render as
   values, and an explicit Edit turns the block into inputs with Save and Cancel. Reasons:
@@ -37,20 +55,35 @@ the recorded failure mode (a dozen live-looking dead buttons).
 
 ## Button: `.btn`
 
-- Variants: `primary` (accent fill, `--accent-ink` label), `secondary` (`--surface` +
-  `--hairline` border), `ghost`, `destructive` (confirm or undo downstream).
-- Sizes sm 32 / md 40 / lg 48; label weight per `--btn-weight`; icon gap `--s-2`.
-- States per the floor; loading = spinner replaces label, width locked, `aria-busy`.
+- Variants: `primary` (`--accent-fill` matte body, `--accent-ink` label, `--btn-inset` +
+  `--btn-shadow`), `secondary` (`--sec-fill` + 1px `--sec-border` clearing 3:1 on both themes),
+  `ghost`, `destructive` (`--danger-bg` + `--danger` + `--danger-border`, confirm or undo
+  downstream). Flat themes null matte tokens per `docs/theming.md`.
+- Sizes sm (`min-height: 32px`) / md (`40px`) / lg (`48px`), `height: auto` for 200% text scaling;
+  label weight per `--btn-weight`; icon gap `--s-2`; `44px` on coarse pointers.
+- States per the floor: `:disabled` on filled `.btn-primary` / `.btn-secondary` holds `opacity: 1`
+  with semantic `--disabled-bg` / `--disabled-ink` / `--disabled-border` (non-filled buttons use
+  `--disabled-opacity: 0.48`); `loading` preserves the label in an invisible span to lock button
+  width (0px shift) with centered `.spinner` + `.sr-only` status and `aria-busy="true"`.
 - One primary per view. Label is a verb. **Hierarchy comes from FILL, not size:** a
-  primary/secondary pair sits equal-sized. Themes may define a matte `--accent-fill` gradient;
-  it holds label AA and carries no colored outer glow.
-- **Dark-floor deviation required:** the secondary recipe's `--hairline` border does not clear
-  the 3:1 boundary floor on a dark ground; the boundary comes from the text ladder or a fill.
+  primary/secondary pair sits equal-sized. Accent buttons carry no colored outer glow.
 
 ## Input / field: `.field`
 
-Label above (placeholder is never the label), 40/48px heights, `--r-sm`, error replaces help with
-`aria-invalid` + `aria-describedby` wired. Inline validation on blur; error copy says how to fix.
+Label above (placeholder is never the label), `min-height: 40px` (`height: auto`), `--r-sm`, 2px
+`outline: 2px solid var(--focus); outline-offset: 1px` focus ring, disabled fields on
+`--surface-sunken` with `--text-2` ink (visually distinct from `::placeholder` in `--text-3`).
+
+- **Persistent help & dedicated error (`.help` + `.field-err`):** keep `.help` visible when an error
+  fires; render the error in a dedicated `.field-err` (`role="alert"`) below it and wire BOTH IDs
+  into `aria-describedby` alongside `aria-invalid="true"`. Format hints and constraints stay legible
+  while the user fixes the value.
+- **Validation timing ("Reward early, punish late"):** validate on blur or submit first, never on
+  the first keystroke while typing a valid draft. Once a field is marked invalid, clear the error
+  live as soon as the value becomes valid.
+- **Auth inputs (WCAG 3.3.7 / 3.3.8):** standard login, signup, and password fields keep
+  `autocomplete` enabled and never block paste so password managers work. Only write-only API key
+  inputs (`SecretField` below) opt out.
 
 ### Secret field: `SecretField` (write-only)
 
@@ -108,25 +141,51 @@ screen shows it again, to anyone. It composes `.field`, `.badge`, `.btn`, `.chip
 
 ## Selection controls: `.sel`, `.switch`
 
-20px control, 44px hit area, `--accent` selected. Checkbox = many-of, radio = one-of (2–5),
-switch = instant effect. Label inside hit area.
+18px control (`--accent` selected; `.chk` stays neutral inside content per Law 3), `>= 28px`
+desktop / `44px` touch hit area, `:focus-visible` ring. Checkbox = many-of, radio = one-of (2–5),
+switch = instant effect (`role="switch"` on the checkbox input; `.switch-wrap[aria-busy="true"]`
+during async saves). Label inside hit area.
 
 ## Card: `.card`
 
-`--surface` + 1px `--hairline` + radius per theme posture; `--e-1` at most resting. Whole-card
+`--surface` + 1px `--hairline` + `--r-md` (or theme posture); `--e-1` at most resting. Whole-card
 link: one overlay `<a>`, inner interactives reachable. Hover: hairline strengthens or `--e-2`.
+Header titles accept `:is(h2, h3, h4, .hd-title)` (`headingLevel?: 2 | 3 | 4` in React).
+
+- **Card & compact surface hierarchy (ratified 2026-10-31, law 8):**
+  - **Proportioned media (`.card-media`, `.media`):** media supports text and never dwarfs it.
+    Flush media takes the card's radius; inset media follows the concentric corner rule
+    (`--r-inner`). `.media` reserves a fixed aspect ratio (`--ratio-wide` default) on
+    `--surface-sunken`, displays a blurred `.media-preview` while loading, and fades it out on
+    `[data-loaded]` without layout shift (optional `.media-vignette` protects overlaid text).
+  - **Identity header (`.card-head`):** proportioned 44px `.avc` beside left-aligned `.tx` title
+    and secondary line. Never center multi-line stacks of name, role, and bio.
+  - **Label-over-value metrics (`.card-metrics`):** `<dl>` row of `<div>` pairs stacking small
+    `--text-2` `<dt>` directly above larger `--text-1` `<dd>` (`tabular-nums`).
+  - **Body & actions:** body copy uses `--text-1`/`--text-2` (`>= 4.5:1`) and is cut short; one
+    primary action leads with equal-sized secondary in `.ft` (`.card .ft .btn` uses concentric
+    `--r-sm`). Containers hug content with padding from `--s-*` and no fixed heights that leave
+    dead space.
 
 ## Top navigation: `.topnav`
 
-56–64px; logo top-left links home; active link `--text-1` + marker; one CTA max. Sticky allowed
-(`backdrop-blur` allowed on fixed chrome). Mobile: disclosure menu, focus trapped, Escape closes.
+`min-height: 60px` (`height: auto`, wraps cleanly on narrow viewports); logo top-left links home;
+active link `--text-1` + marker; `:focus-visible` ring and `>= 28px` (`44px` touch) link targets;
+one CTA max. Sticky allowed (`backdrop-blur` allowed on fixed chrome). Mobile: disclosure menu,
+focus trapped, Escape closes.
 
 ## Table: `.table`
 
-Header `label` type (12px/600 sentence-case sans in `--text-2`; never uppercase tracked mono,
-law 4) + `--hairline` underline, rows ≥44px, hover `--surface-2`, numerics right-aligned
-tabular-nums, pinned header on long tables (`.pin`, below), states trio applies. Selectable rows
-and the bulk bar: see Bulk selection.
+Header `label` type (`0.75rem`/600 sentence-case sans in `--text-2`; never uppercase tracked mono,
+law 4) + `--hairline` underline, rows >=44px, hover `--surface-2`, numerics right-aligned
+`tabular-nums`, pinned header on long tables (`.pin`, below), states trio applies. Wrap wide tables
+in `.table-wrap` (`overflow-x: auto`) so `320px` viewports never scroll the page sideways.
+
+- **Sortable columns:** wrap sortable `<th>` labels in a `<button type="button">` (carrying
+  contract button classes such as `.btn.btn-ghost.sm`) and set `aria-sort="ascending" |
+  "descending" | "none"` on the `<th>`. Never bind click handlers directly to bare `<th>` cells.
+
+Selectable rows and the bulk bar: see Bulk selection.
 
 ## Pinned list header: `.pin` (long lists only)
 
@@ -203,24 +262,149 @@ bounded: it is the place the rows live.
   outside 1 to 12 falls back to 5 and warns in development. It renders lists; for a table, put
   the classes on by hand. Charts are bounded by their own contract, not this part.
 
-## Badge: `.badge` · Toast: `.toast` · Modal: `.modal`
+## Badge: `.badge`
 
-Badge: caption type, tinted fg/bg pairs, always with text. Toast: `--surface-2` + `--e-2`,
-auto-dismiss 4–6s paused on hover, `role="status"`, errors persist. Modal: `--r-lg` + `--e-3`,
-focus trapped, Escape closes non-destructive, focus returns to invoker, destructive action never
-default-focused.
+Caption type (`0.75rem`, `font-variant-numeric: tabular-nums`), tinted fg/bg pairs (`ok`, `warn`,
+`err`, `info`, `neutral`, `bloom`), always paired with text (never a dot alone). Status text on
+its tint clears 4.5:1 on every theme.
+
+## Toast: `.toast`
+
+Status feedback anchored in `.toastwrap` (fixed inline-end/bottom with `env(safe-area-inset-bottom)`
+and `var(--z-toast)`). Each `.toast` sits on `--surface-3` + `1px solid var(--hairline)` + `--e-2`,
+exits via `--dur-exit` / `--ease-exit`, and supports tones `ok`, `err`, and `info`.
+
+- **Persistent live regions:** `ToastProvider` keeps `<div className="toastwrap" role="status"
+  aria-live="polite" aria-atomic="true">` and a visually hidden `role="alert" aria-atomic="true"`
+  mounted at all times so screen readers announce the first toast reliably.
+- **Timing, hover/focus pause & queueing:** defaults are `5000ms` (`ok` / `info`), `7000ms` when an
+  action button (`.toast-act`, e.g. Undo) is present, and `Infinity` for `err` (persistent until
+  dismissed). Timers pause on `pointerenter` and `focus` and resume on leave/blur; Escape dismisses
+  the active toast; incoming toasts queue instead of clobbering an active error or Undo toast.
+  Dismiss button holds `>= 28px` (`44px` on coarse pointers) and uses `TOAST_LABELS.dismiss`.
+- **3-Tier Reversibility Ladder:**
+  1. **Tier 1 (Reversible, low cost: archive, remove widget, dismiss, move):** act immediately and
+     show an Undo toast (`7s`, hover/focus paused). Do not interrupt with a confirmation dialog.
+  2. **Tier 2 (Hard to undo or multi-record side effects: delete draft, remove member, revoke
+     token):** open `ConfirmDialog` following the Confirmation Modal standing rule.
+  3. **Tier 3 (Irreversible erasure of a named workspace, org, or account):** open `EraseDialog`
+     (`.modal.erase`) requiring exact-phrase arming.
+
+## Modal: `.modal`
+
+Centered overlay on `--surface-3` + `--r-lg` + `--e-3` over a `--scrim` backdrop (`--z-scrim`),
+entering on `--dur-2`/`--ease-entrance` and exiting on `--dur-exit`/`--ease-exit` via
+`@starting-style` and `allow-discrete`. React `Modal` renders on native `<dialog className="modal">`
+(`showModal()` / `close()`); HTML hosts use `.ovl` + `.modal` shipped in `components.css`.
+
+- **Focus, inertness & escape:** native `<dialog>` traps focus and makes the page inert (non-native
+  overlays use `inertSiblings()`). Global shortcuts (`[`, `Cmd+K`, `?`) check `hasOpenModal()`
+  (covering both `dialog[open]` and `[aria-modal="true"]:not([hidden])`). `aria-labelledby` points
+  to the title (`headingLevel?: 2 | 3 | 4`, `.hd-title`); `destructive` switches to
+  `role="alertdialog"`; `initialFocusRef` sets entry focus; closing restores focus to the invoker
+  (`returnTo`).
+- **Dismissal & dirty guard:** renders a default top-right 44x44px `.btn.btn-ghost.icon` Close (`×`,
+  `aria-label="Close"`). Escape and scrim clicks call `onClose`. Pass `dirty` and `onBeforeClose`
+  on edit modals or drawers to intercept dismissal when unsaved changes exist (pair with
+  `beforeunload` on full-page edit flows).
+- **Mobile footer:** below `560px`, `.modal .ft` stacks full-width in `column-reverse` (primary on
+  top, Cancel below, `min-height: 44px`).
+
+## Confirm dialog: `ConfirmDialog`, `EraseDialog`
+
+Implements the **Confirmation Modals** standing rule (ratified 2026-10-31, law 8; no lazy "Are you
+sure?").
+
+1. **Title = verb + object:** sentence case stating what happens and to what ("Delete project?",
+   "Remove 3 members?", "Archive invoice INV-204?"). Never "Are you sure?", "Confirm", or "Warning".
+   Body states the consequence and reversibility in 1–2 lines.
+2. **Left-aligned in two blocks:** title and body left-aligned; actions separated in `.ft`.
+3. **Top-right dismiss icon:** 44x44px Close (`×`) button (`aria-label="Close"`). Escape and scrim
+   click perform Cancel.
+4. **Conventional button order:** Cancel leading, primary/destructive trailing repeating the title's
+   verb ("Delete project", never "OK" or "Yes"). Mobile `< 560px` stacks full-width with primary on
+   top. On `destructive` dialogs (`role="alertdialog"`), focus lands on Cancel by default.
+5. **No all-caps labels:** sentence case for title, body, and buttons.
+
+- **`ConfirmDialog`** (`npx verseva add confirm-dialog`): wraps `Modal` with `title`, `body`,
+  `confirmLabel`, `cancelLabel` (`"Cancel"`), `destructive`, `loading`, `error` (`.callout.err`),
+  `onConfirm`, and `onClose`.
+- **`EraseDialog`** (`npx verseva add confirm-dialog`): Tier 3 typed confirmation (`.modal.erase`)
+  requiring exact `confirmPhrase` input to arm the `--danger-solid` / `--danger-ink` button. See
+  `Confirm-to-erase: .modal.erase` for full arming and error states.
 
 ## The states trio (every data surface)
 
-Empty says what belongs here + one creating action; loading = skeletons (`.skel`) mirroring real
-layout; error says what failed + retry + preserved input. Never bare "No data" or a raw code.
+Every data-bearing surface ships empty, loading, and error states. Never render bare "No data" or a
+raw error code.
+
+- **4-Type Empty State Matrix:**
+  1. **First-use / unpopulated:** state what belongs here plus one primary creating action.
+  2. **Filtered / zero-match search:** echo the active query or filter context and offer `Clear
+     search` / `Reset filters`.
+  3. **Cleared / inbox-zero** (notifications, release notes, activity feed): quiet confirmation
+     ("No notifications", "All caught up") with no forced CTA.
+  4. **Permission-denied / unavailable:** state why access is restricted and who or what grants it.
+- **Perceived speed latency tiers (ratified 2026-10-31, law 10):**
+  - **`< 100ms`:** respond instantaneously with no spinner or flash.
+  - **`150–400ms`:** optimistic result for likely, reversible actions (like, save, toggle, reorder)
+    with visible rollback and retry on failure; never optimistic for payments, sends, deletes, or
+    anything irreversible. For non-optimistic buttons, lock width and swap the label to `.spinner` +
+    `.sr-only`.
+  - **`1–10s`:** skeletons (`.skel`, `.skelstack`) mirroring the real loaded layout (same grid,
+    sizes, and seams) and `.media` fixed aspect-ratio boxes with blurred `.media-preview` fading
+    out on `[data-loaded]` so nothing shifts.
+  - **`> 10s`:** honest determinate `.progress` (GPU `scaleX(var(--progress, 1))`, easing cleanly
+    without stalling or faking completion) or live work (`.lact` steps, counts, partial results),
+    never a bare spinner. Start uploads, prefetches, and validation early; discard silently on
+    back-out.
+- **Error:** state what failed, why (when actionable), and a Retry button while preserving user
+  input.
 
 ## Segmented: `.seg` · Filter chips: `.fchip` · Search: `.searchbox`
 
-Segmented: 2–5 options, one active, arrow keys + `role="tablist"`, active pill brightness is
-MODE-SPECIFIC (navshell law). Chips: one scrollable row, selected = accent tint + weight 600,
-dismiss × has its own ≥24px target; filters never repaint chart series colors. Search:
-placeholder-as-hint is the one label exemption (`aria-label` required); shortcut chip in mono.
+- **Segmented (`.seg`):** 2–5 options on `--surface-sunken`, one active pill on `--surface` +
+  `--e-1`. Supports `role="radiogroup"` (default, `aria-checked`) or `role="tablist"`
+  (`aria-selected` when tied to a `tabpanel`), roving `tabIndex` (index 0 fallback when unmatched),
+  and `ArrowLeft` / `ArrowRight` / `Home` / `End` navigation.
+- **Filter chips (`.fchip`) vs read-only tags (`.tchip`):** interactive `.fchip` carries pill
+  radius (`--r-pill`), `--sec-border` control boundary, `aria-pressed`, and neutral pressed state
+  (Law 3 budget; filters never repaint chart series colors). Read-only `.tchip` uses flat borderless
+  `--surface-2` with `--r-sm` so static tags never mimic clickable filters.
+- **Search (`.searchbox`):** placeholder-as-hint is the one label exemption (`aria-label` required);
+  `.searchbox:has(input:focus-visible)` renders a 2px `--focus` ring; shortcut chip in mono.
+
+## Tabs: `.tabbar`
+
+In-page section tabs (`npx verseva add tabs`). Horizontal flex row with `overflow-x: auto` so
+narrow screens scroll within the bar rather than overflowing the page; active tab carries
+`aria-selected="true"`, weight `600`, and an inset `2px` `--accent` underline (never a hairline).
+
+- **Keyboard & activation:** `role="tablist"` / `role="tab"`, roving `tabIndex` (falling back to
+  index `0` when `value` is unmatched so the bar stays reachable), `ArrowLeft` / `ArrowRight`
+  wrapping cleanly, `Home` / `End`. Supports `activation?: 'automatic' | 'manual'`.
+- **States:** hover `--text-1`, `:focus-visible` inset 2px `--focus` ring, `44px` height on coarse
+  pointers.
+
+## Accordion: `.acc`
+
+Content disclosure built on native `<details>` / `<summary>` (`npx verseva add accordion`). Instant
+open/close with no height animation; indicator switches `+` / `–`.
+
+- **States & accessibility:** `:focus-visible` inset 2px `--focus` ring on `summary`, `44px`
+  `min-height` on coarse pointers, `text-wrap: pretty` in `.accbody`.
+
+## Tooltip: `.tip`
+
+Supplemental short label on the inverse ground (`--text-1` fill, `--bg` ink, `--z-tooltip`,
+`npx verseva add tooltip`). Never place interactive controls, multi-line documentation, or
+essential error copy in a tooltip.
+
+- **WCAG 1.4.13 (Hoverable, Dismissible, Persistent):** `.tipbox` restores `pointer-events: auto`
+  while shown and extends a transparent 10px `::after` bridge so moving the pointer onto the tip
+  never closes it; `Escape` dismisses an open tooltip via `.tiphide` (bound on `document` while
+  visible); React `Tooltip` merges any existing `aria-describedby` on the trigger instead of
+  overwriting it.
 
 ## List row: `.lrow` + `.metaline`
 
@@ -378,9 +562,11 @@ Under 900px the sidebar hides and `.navshell` stays the phone nav.
 
 **Sizes and stacking:** sidebar 252, rail 72, top bar 60, icon button 32 (44 on a coarse pointer,
 where nav rows, the collapse row, the account button and the platform stamp also reach 44),
-notifications panel 340, drawer 400, search 360. `.tbar` 12, `.cside` and `.cdock` 13 (sticky makes a
-stacking context, so the sidebar sits above the bar), menus and `.railtip` 15, `.scrim` 16,
-`.drawer` 17, the focused skip link 18.
+notifications panel 340, drawer 400, search 360. Layers ride the canonical `--z-*` scale
+(`docs/tokens.md` §5): `.tbar` `--z-chrome` (20), `.cside` and `.cdock` `--z-rail` (30),
+`.menu-list` `--z-popover` (50), `.railtip` `--z-tooltip` (60), `.scrim` `--z-scrim` (70),
+`.drawer` and `.cmdk-ovl` `--z-overlay` (80), `.toastwrap` `--z-toast` (90), focused `.skip`
+`--z-skip` (100). `ConsoleNav` wraps groups inside one `<nav>` landmark using `<div role="group">`.
 
 **States**
 
@@ -414,8 +600,9 @@ Reduced motion drops every transition, every press transform, the scrim fade and
 | What's new drawer | `role="dialog"` `aria-modal="true"` `aria-labelledby` its `h4`; close `aria-label="Close"`; each release a `section` named by its version; dates in `<time datetime>` | Opening focuses Close; the body `.drawer-bd` is a named region with `tabindex="0"` ("Release notes"), so Tab reaches it and arrows scroll it; Tab and Shift+Tab stay inside; Meta+K, Ctrl+K and `[` do nothing while it is open; Escape, Close or a scrim click closes; focus returns to what opened it | Scrim fades in `--dur-1`, sheet slides 16px in `--dur-2`; both off under reduced motion |
 | Rail tip | `aria-hidden="true"` (the names live in the controls) | Shows on hover and on keyboard focus; Escape hides it; it stays while the pointer is on it; hides on blur, scroll and expand. Tenant dock tiles show it too, with the sidebar expanded or collapsed | No animation |
 
-Titles inside these parts are `h4` and release versions `h5`, never `h2`. Every decorative `svg`
-carries `aria-hidden="true"`.
+Titles inside these parts use `.hd-title` (`headingLevel?: 2 | 3 | 4` in React, default `h4` in
+shell chrome and `h5` for release versions so document outlines stay monotonic). Every decorative
+`svg` carries `aria-hidden="true"`.
 
 **Rules: storage, unread, shortcuts**
 
@@ -810,8 +997,13 @@ the control. It pulls left by `--s-2` so the value keeps its column edge.
 - **States:** trigger hover `--surface-2`, `aria-expanded="true"` holds the fill; item hover /
   focus-visible per `.menu-item`; disabled item `:disabled` or `aria-disabled` at .45; saving =
   `aria-busy="true"` + `.spinner` in the item. `.menu.end` right-aligns the list.
-- **Keyboard:** Enter/Space opens, arrows move, Enter picks and closes, Escape closes and returns
-  focus to the trigger. Picking applies at once (no Save); undo comes from the toast.
+- **Keyboard & grouping (`Menu`):** Enter, Space, or ArrowDown opens on the checked item (or first
+  enabled item); ArrowUp opens on the last enabled item. Printable characters run 500ms typeahead;
+  arrows, Home, and End move; Enter picks and closes; Escape closes and returns focus to the
+  trigger. When `label` is omitted, the menu falls back to `aria-labelledby={triggerId}`. Supports
+  `role="menuitem" | "menuitemradio" | "menuitemcheckbox"`, `busy` (`aria-busy="true"` +
+  `.spinner`), and grouped `{ group, items }` sections. Picking applies at once (no Save); undo
+  comes from the toast.
 
 ## Read-only field list: `.kv`
 
@@ -837,7 +1029,8 @@ For irreversible deletes of a named record (a contact, an org, a workspace). A
 
 - **Armed only on an exact match:** the erase `.btn-destructive` stays `disabled` until the
   input equals the phrase (trimmed, case-sensitive, paste allowed); armed, it fills solid
-  `--danger` with `--bg` ink.
+  `--danger-solid` with `--danger-ink` (4.5:1 gated). React: `EraseDialog` in
+  `confirm-dialog`.
 - **Focus:** Cancel takes default focus (destructive never default-focused); Escape cancels;
   Enter submits only while armed.
 - **States:** erasing = the button gets `.spinner` + `aria-busy`, the input disables; failure =
@@ -861,8 +1054,11 @@ For irreversible deletes of a named record (a contact, an org, a workspace). A
 
 ## Stat tile: `.stat`
 
-Big numeral (display family, tabular-nums) + quiet caption + optional signed delta chip (never
-color-alone).
+Column flex card stacking a quiet `--text-2` `.lbl` directly above a larger display-face `--text-1`
+`.num` (`tabular-nums`), following the 2026-10-31 Card Hierarchy rule (DOM order places `.lbl`
+before `.num`; `components.css` also holds `.lbl { order: -1 }` for legacy markup). Optional
+`.delta` / `.trend` chip (never color-alone) or `.microbar`. Respect Law 3 accent budget on
+`.num i`.
 
 ## Charts: `.chartcard`, `.bars`, `.heat` (the data contract)
 
@@ -1124,6 +1320,48 @@ stored list with no valid item falls back to `defaultLayout`). `columns` forces 
 the CSS follows over the breakpoints. Ids from `addWidget` are never reused. `status` maps an id to
 `{ loading?, error?, disabled? }`; `onRetry(id)`. `parseLayout` drops items with an unknown kind,
 an unsupported size or a duplicate id, and returns null for anything that is not a JSON array or for a non-empty list with no valid item.
+
+## Motion kit: `Stagger`, `Reveal`, `Spotlight`, `Magnetic`, `NumberRoll`
+
+Token-driven motion primitives (`npx verseva add motion`) backed by `components.css` classes:
+
+- **Entrance & stagger (`.mo-rise`, `.mo-st` / `Stagger`):** fade + 10px rise on `--dur-3` /
+  `--ease-entrance`; `.mo-st` staggers children 60ms apart, capped at 6.
+- **Masked line reveal (`.mo-lines` / `Reveal`):** interruptible CSS transitions (never keyframes)
+  on `--dur-4` / `--ease-entrance` triggered by `.in`.
+- **Spotlight (`.spot` / `Spotlight`):** pointer-tracked radial accent wash (`--mx`/`--my`),
+  disabled on `@media (hover: none)` and bailing out cleanly under `prefers-reduced-motion: reduce`.
+- **Magnetic (`.magnet` / `Magnetic`):** follows pointer while hovered and settles on `--ease-back`.
+- **Rolling number (`.ticker` / `NumberRoll`):** digit columns translate on `transform` with
+  `tabular-nums`, edge mask, and `.sr-only` text for assistive technology.
+- **Utility choreography:** `.xswap` (sequenced out-then-in swap), `.attn` (pulse twice, hold, fade;
+  never persists), `.grow-y` / `.grow-x` (`fr`-track expansion entering on `--ease-entrance` and
+  exiting on `--dur-2`/`--ease-exit`; `.grow-y > *` flips visibility synchronously under reduced
+  motion), `.beam` and `.marq` (ambient only, never on data surfaces).
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` collapses `--motion-dist: 0` and
+  `--dur-1..4` / `--dur-exit` to `0ms`, keeps `--dur-fade: 120ms` opacity crossfades on overlays,
+  and cancels travel, press transforms, and ambient loops.
+
+## UX writing and microcopy
+
+Words are interface material: cut until clear, state facts over politeness, and match risk to verbs.
+
+- **3-part error formula:** every error message states (1) **what happened**, (2) **why** (when
+  actionable, never a raw status code or stack), and (3) **the next action** to recover ("Could not
+  save webhook. Endpoint returned 403; check the signing secret and retry."). Never blame the user
+  ("Invalid input").
+- **Reversible vs irreversible verbs:** reversible actions use reversible verbs ("Archive quote",
+  "Remove widget", "Hide column"); irreversible actions name the permanent consequence and the
+  object ("Delete project", "Revoke API key", "Erase Northline workspace"). Confirmation primary
+  buttons repeat the title's verb; never use "OK", "Yes", or bare "Delete".
+- **4-type empty state matrix:** match the empty state to its cause (first-use with one creating
+  CTA; filtered/zero-match with query context and `Clear search`; cleared/inbox-zero with quiet
+  closure and no CTA; permission-denied with who or what unlocks access).
+- **House copy rules:**
+  - Sentence case for all titles, labels, badges, and buttons (never all-caps).
+  - Zero em dashes in UI copy or package docs (use colons, commas, parentheses, or short sentences).
+  - **No doctrine prose in built UIs:** built surfaces render labels, counts, and data only, never
+    design-system explanations.
 
 ## Specimen rule
 

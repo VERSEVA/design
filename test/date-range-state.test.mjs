@@ -94,7 +94,7 @@ test('components.css carries the prototype rules, rule for rule', () => {
     'dialog.sheet{margin:auto auto var(--s-2)}',
     'dialog.modal{margin:auto}',
     '.fchip{font-family:inherit}',
-    'dialog.sheet::backdrop,dialog.modal::backdrop{background:color-mix(in srgb,var(--bg) 45%,transparent)}',
+    'dialog.sheet::backdrop,dialog.modal::backdrop{background:var(--scrim)}',
   ]) assert.ok(css.includes(rule), rule);
   /* the radiogroup form looks exactly like the tablist form */
   const decl = (sel) => { const at = css.indexOf(`${sel}{`) + sel.length + 1; return css.slice(at, css.indexOf('}', at)); };

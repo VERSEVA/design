@@ -118,3 +118,11 @@ export const SECRET_FIELD_LABELS: SecretFieldLabels = {
   saved: 'Saved',
   error: 'Not saved. Check the value and try again.',
 };
+
+export interface ToastLabels {
+  dismiss: string;
+}
+
+export const TOAST_LABELS: ToastLabels = {
+  dismiss: 'Dismiss',
+};

@@ -67,19 +67,21 @@ test('slug follows the GitHub heading anchor rules', () => {
   assert.equal(slug('Secret field: `SecretField` (write-only)'), 'secret-field-secretfield-write-only');
 });
 
-test('the law parser reads exactly laws 1 to 14 from docs/laws.md', () => {
+test('the law parser reads sequential laws from docs/laws.md without trailing prose', () => {
   const laws = parseLaws(lawsMd);
-  assert.deepEqual([...laws.keys()], Array.from({ length: 14 }, (_, i) => i + 1));
+  assert.ok(laws.size >= 14, `expected at least 14 laws, got ${laws.size}`);
+  assert.deepEqual([...laws.keys()], Array.from({ length: laws.size }, (_, i) => i + 1));
   for (const [n, body] of laws) assert.ok(body.startsWith(`${n}. **`), `law ${n} starts with its number`);
-  assert.doesNotMatch(laws.get(14), /Also in force/);
+  assert.doesNotMatch(laws.get(laws.size), /Also in force/);
 });
 
 test('every component entry names its laws and a contract anchor that resolves to one real heading', () => {
   const anchors = headings(contractMd).map((h) => h.anchor);
+  const laws = parseLaws(lawsMd);
   for (const c of components) {
     assert.ok(Array.isArray(c.laws) && c.laws.length > 0, `${c.name}: laws`);
     assert.deepEqual(c.laws, [...new Set(c.laws)].sort((a, b) => a - b), `${c.name}: laws sorted, no repeats`);
-    for (const n of c.laws) assert.ok(Number.isInteger(n) && n >= 1 && n <= 14, `${c.name}: law ${n}`);
+    for (const n of c.laws) assert.ok(Number.isInteger(n) && laws.has(n), `${c.name}: law ${n}`);
     assert.equal(typeof c.contract, 'string', `${c.name}: contract`);
     assert.equal(anchors.filter((a) => a === c.contract).length, 1, `${c.name}: #${c.contract} resolves to exactly one heading`);
   }
@@ -191,4 +193,94 @@ test('a component file that is a symlink is not followed, even when it points in
   fs.symlinkSync(root, linked);
   assert.equal(cli(['brief', 'card'], { pkg: linked }).code, 0);
   fs.rmSync(pkg, { recursive: true, force: true });
+});
+
+test('headings() preserves nested ### and #### subsections inside parent ## sections while leaving direct ### slugs addressable', () => {
+  const md = [
+    '# Doc',
+    '',
+    '## Parent section',
+    'Parent intro.',
+    '',
+    '### Child A',
+    'Child A body.',
+    '',
+    '```md',
+    '## Not a real heading inside fence',
+    '```',
+    '',
+    '#### Deep note',
+    'Deep body.',
+    '',
+    '### Child B',
+    'Child B body.',
+    '',
+    '## Sibling section',
+    'Sibling body.',
+  ].join('\n');
+  const byAnchor = new Map(headings(md).map((h) => [h.anchor, h]));
+  assert.equal(byAnchor.has('not-a-real-heading-inside-fence'), false);
+
+  const parent = byAnchor.get('parent-section');
+  assert.match(parent.body, /Parent intro\./);
+  assert.match(parent.body, /### Child A/);
+  assert.match(parent.body, /#### Deep note/);
+  assert.match(parent.body, /### Child B/);
+  assert.doesNotMatch(parent.body, /Sibling body/);
+
+  const childA = byAnchor.get('child-a');
+  assert.match(childA.body, /Child A body\./);
+  assert.match(childA.body, /#### Deep note/);
+  assert.doesNotMatch(childA.body, /Child B body/);
+
+  const deep = byAnchor.get('deep-note');
+  assert.equal(deep.body, 'Deep body.');
+
+  const childB = byAnchor.get('child-b');
+  assert.equal(childB.body, 'Child B body.');
+});
+
+test('brief for field includes its nested ### Secret field subsection and brief for secret-field resolves directly', () => {
+  const fieldBrief = cli(['brief', 'field']);
+  assert.equal(fieldBrief.code, 0, fieldBrief.out);
+  assert.match(fieldBrief.out, /### Secret field: `SecretField` \(write-only\)/);
+  assert.match(fieldBrief.out, /SECRET_FIELD_LABELS/);
+  assert.doesNotMatch(fieldBrief.out, /## Selection controls/);
+
+  const secretBrief = cli(['brief', 'secret-field']);
+  assert.equal(secretBrief.code, 0, secretBrief.out);
+  assert.match(secretBrief.out, /## Contract: Secret field: `SecretField` \(write-only\)/);
+  assert.match(secretBrief.out, /SECRET_FIELD_LABELS/);
+  assert.doesNotMatch(secretBrief.out, /Label above \(placeholder is never the label\)/);
+  assert.doesNotMatch(secretBrief.out, /## Selection controls/);
+});
+
+test('parseLaws() preserves blank-separated dated amendments, parses future laws beyond 14, and ignores restarted lists', () => {
+  const md = [
+    '# Laws',
+    '',
+    '1. **First law.** Body line.',
+    '7. **Radius posture.** Base wording.',
+    '',
+    '   **Concentric nested corners (amended 2026-12-06):**',
+    '   - inner = outer - border - padding',
+    '14. **Signature carriage.** Carriage text.',
+    '15. **Future law.** Added later.',
+    '',
+    'Also in force from the contract: trailing note.',
+    '',
+    '## Standing rules',
+    '',
+    '1. **Not law one.** Must not overwrite law 1.',
+    '2. **Not law two.** Must not enter laws map.',
+  ].join('\n');
+  const laws = parseLaws(md);
+  assert.deepEqual([...laws.keys()], [1, 7, 14, 15]);
+  assert.match(laws.get(1), /First law/);
+  assert.doesNotMatch(laws.get(1), /Not law one/);
+  assert.match(laws.get(7), /Concentric nested corners \(amended 2026-12-06\)/);
+  assert.match(laws.get(7), /inner = outer - border - padding/);
+  assert.match(laws.get(15), /Future law/);
+  assert.doesNotMatch(laws.get(15), /Also in force/);
+  assert.doesNotMatch(laws.get(15), /Standing rules/);
 });

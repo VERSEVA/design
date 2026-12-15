@@ -15,33 +15,34 @@
 <style>
   * { margin: 0; box-sizing: border-box; }
   body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.6; }
+  .skip { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip:focus { position: fixed; left: var(--s-3); top: var(--s-3); width: auto; height: auto; margin: 0; padding: var(--s-2) var(--s-3); clip-path: none; z-index: var(--z-skip); background: var(--surface); color: var(--text-1); border-radius: var(--r-sm); box-shadow: 0 0 0 2px var(--focus); text-decoration: none; }
   .page { max-width: var(--container-content); margin: 0 auto; padding: var(--s-8) var(--s-5) var(--s-9); }
   h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.025em; line-height: 1.08; }
-  .stop { color: var(--accent); }
   .lede { color: var(--text-2); max-width: 56ch; padding-top: var(--s-4); }
-  .actions { display: flex; gap: var(--s-3); padding-top: var(--s-5); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); padding-top: var(--s-5); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-4); padding-top: var(--s-7); }
   footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); padding-top: var(--s-8); color: var(--text-3); font-size: 12.5px; }
   .badge-line { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 13px; color: var(--text-2); }
 </style>
 </head>
 <body>
-<main class="page">
-  <span class="badge ok">You're on the signature</span>
-  <h1>Say the one true thing<span class="stop">.</span></h1>
+<a class="skip" href="#main">Skip to content</a>
+<main class="page" id="main" tabindex="-1">
+  <h1>Say the one true thing.</h1>
   <p class="lede">Delete this copy, keep the bones: one accent spent on the primary action, body type for humans, space from the scale, and the gate run before you ship.</p>
   <div class="actions">
     <button class="btn btn-primary" type="button">Primary action</button>
     <button class="btn btn-secondary" type="button">Second path</button>
   </div>
   <div class="grid">
-    <div class="card"><div class="hd"><h4>First card</h4></div><div class="bd">Product cards sit at 14px radius. Header divides; footer acts.</div></div>
-    <div class="card"><div class="hd"><h4>Second card</h4></div><div class="bd">Status is a word on a tint, never a dot alone.</div></div>
-    <div class="card"><div class="hd"><h4>Third card</h4></div><div class="bd">Run <code style="font-family: var(--font-mono); font-size: 12.5px">npx verseva-gate</code> before anything ships.</div></div>
+    <div class="card"><div class="hd"><h2>First card</h2></div><div class="bd">Product cards sit at 14px radius. Header divides; footer acts.</div></div>
+    <div class="card"><div class="hd"><h2>Second card</h2></div><div class="bd">Status is a word on a tint, never a dot alone.</div></div>
+    <div class="card"><div class="hd"><h2>Third card</h2></div><div class="bd">Run <code style="font-family: var(--font-mono); font-size: 12.5px">npx verseva-gate</code> before anything ships.</div></div>
   </div>
   <footer>
     <span>Your name here</span>
-    <span class="badge-line">Built on VERSEVA Design<span class="stop">.</span></span>
+    <span class="badge-line">Built on VERSEVA Design.</span>
   </footer>
 </main>
 </body>

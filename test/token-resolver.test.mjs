@@ -303,18 +303,21 @@ test('the shipped tokens.css and every preset resolve fully, in both modes', () 
 
 test('the shipped values land where a browser puts them', () => {
   const t = resolveTokens([read('tokens.css'), ...themeFiles.map((f) => read('themes', f))]).themes;
-  assert.deepEqual(t.signature.dark.accent, color(232, 53, 46));
+  assert.deepEqual(t.signature.dark.accent, color(217, 43, 36));
+  assert.deepEqual(t.signature.dark['accent-ink'], color(255, 255, 255));
   assert.deepEqual(t.signature.light.accent, color(196, 43, 33));
   assert.deepEqual(t.cobalt.dark.accent, color(77, 159, 255));
   assert.deepEqual(t.cobalt.light.accent, color(29, 78, 216));
+  assert.deepEqual(t.cobalt.dark['data-alt'], color(217, 155, 56));
+  assert.deepEqual(t.cobalt.light['data-alt'], color(180, 105, 14));
   // late binding through the brand: the ladder follows the brand accent
-  assert.deepEqual(t.signature.dark['data-1'], color(232, 53, 46, 0.36));
+  assert.deepEqual(t.signature.dark['data-1'], color(217, 43, 36, 0.36));
   assert.deepEqual(t.cobalt.dark['data-1'], color(77, 159, 255, 0.36));
   assert.deepEqual(t.cobalt.light['data-3'], color(29, 78, 216));
-  assert.deepEqual(t.signature.dark['data-0'], color(244, 245, 247, 0.08));
+  assert.deepEqual(t.signature.dark['data-0'], color(232, 235, 240, 0.08));
   assert.deepEqual(t.signature.light['data-0'], color(14, 17, 22, 0.08));
   // accent-on: a white mix in dark, var(--accent-hover) in light (the light flip redefines it)
-  assert.deepEqual(t.signature.dark['accent-on'], color(242, 144, 140));
+  assert.deepEqual(t.signature.dark['accent-on'], color(234, 138, 135));
   assert.deepEqual(t.signature.light['accent-on'], color(166, 33, 25));
   assert.deepEqual(t.cobalt.light['accent-on'], color(26, 63, 176));
   // untouched by the brand: inherited from the signature for that mode
@@ -352,4 +355,66 @@ test('an unquoted url() inside a var() fallback does not close the var() early',
   assert.deepEqual(one(':root{--x: var(--missing, url(a.png) 10px)}'), string('url(a.png) 10px'));
   assert.deepEqual(one(':root{--x: var(--missing, url(a.png)) 10px}'), string('url(a.png) 10px'));
   assert.deepEqual(one(':root{--m: 2px; --x: var(--missing, url(a.png) var(--m)) solid}'), string('url(a.png) 2px solid'));
+});
+
+test('assistive @media and @supports blocks are allowed and leave default dark/light resolution intact', () => {
+  const css = `
+    :root { --accent: #D92B24; --glass-blur: 26px; --dur-2: 200ms; }
+    [data-theme="light"] { --accent: #C42B21; }
+    @media (prefers-reduced-transparency: reduce) {
+      :root:root { --glass-blur: 0px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root:root { --dur-2: 0ms; }
+    }
+    @media (forced-colors: active) {
+      :root { --accent: Highlight; }
+    }
+    @media (color-gamut: p3) {
+      @supports (color: color(display-p3 1 0 0)) {
+        :root { --accent: color(display-p3 0.85 0.17 0.14); }
+      }
+    }
+    @supports (transition-timing-function: linear(0, 1)) {
+      :root { --dur-2: 240ms; }
+    }
+  `;
+  const out = resolveTokens([css]);
+  assert.deepEqual(out.unresolved, []);
+  assert.deepEqual(out.themes.signature.dark.accent, color(217, 43, 36));
+  assert.deepEqual(out.themes.signature.light.accent, color(196, 43, 33));
+  assert.deepEqual(out.themes.signature.dark['glass-blur'], string('26px'));
+  assert.deepEqual(out.themes.signature.dark['dur-2'], string('200ms'));
+});
+
+test('conditional @media/@supports blocks still reject unsupported selectors, !important, prefers-color-scheme and crafted bypasses', () => {
+  assert.throws(
+    () => resolveTokens([':root { --x: #010101; } @media (prefers-reduced-motion: reduce) { .card { --x: #020202; } }']),
+    /unsupported selector "\.card"/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --x: #010101; } @media (prefers-reduced-motion: reduce) { :root { --x: #020202 !important; } }']),
+    /!important/,
+  );
+  for (const bad of [
+    ':root { --x: #010101; } @media (prefers-color-scheme: dark) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media (min-width: 768px) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media not (prefers-reduced-motion: reduce) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media only screen and (prefers-reduced-motion: reduce) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media screen and (prefers-reduced-motion: reduce) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media (prefers-reduced-motion: reduce), screen { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media (prefers-reduced-motion: reduce) and (width >= 600px) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @media (prefers-reduced-motion: reduce) or (min-width: 1px) { :root { --x: #020202; } }',
+    ':root { --x: #010101; } @supports not (display: none) { :root { --dur-2: 0ms; } }',
+  ]) {
+    assert.throws(() => resolveTokens([bad]), /unsupported at-rule "@(media|supports)/, bad);
+  }
+  for (const gated of [
+    ':root { --text-1: #E8EBF0; } @supports (display: grid) { :root { --text-1: #000000; } }',
+    ':root { --accent: #D92B24; } @supports (color: oklch(0 0 0)) { :root { --accent: #000000; } }',
+    ':root { --text-1: #E8EBF0; } @media (prefers-reduced-motion: reduce) { :root { --text-1: #000000; } }',
+    ':root { --bg: #0B0D10; } @media (prefers-reduced-transparency: reduce) { :root { --bg: #000000; } }',
+  ]) {
+    assert.throws(() => resolveTokens([gated]), /contrast-gated/, gated);
+  }
 });

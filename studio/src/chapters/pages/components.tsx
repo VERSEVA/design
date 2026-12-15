@@ -40,7 +40,9 @@ function SecretSpecimen({ name, id, stored = false, view = false, filled = false
       <div className="specimen" inert>
         <div className={error ? 'field error' : 'field'}>
           <div className="chiprow">
-            <label htmlFor={view ? undefined : id} id={`${id}-l`}>Access token</label>
+            {view
+              ? <span id={`${id}-l`} style={{ fontSize: '0.875rem', fontWeight: 500 }}>Access token</span>
+              : <label htmlFor={id} id={`${id}-l`}>Access token</label>}
             {stored && (
               <span className="badge ok">
                 <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8.5l3 3 6-7" /></svg>
@@ -442,7 +444,7 @@ export function Page() {
                 {' '}
                 <button className="btn btn-ghost" type="button">Ghost</button>
                 {' '}
-                <button className="btn btn-destructive" type="button">Delete</button>
+                <button className="btn btn-destructive" type="button">Delete project</button>
                 {' '}
                 <button className="btn btn-primary sm" type="button">Small</button>
                 {' '}
@@ -671,8 +673,11 @@ export function Page() {
             <div className="demo">
               <div className="specimen">
                 <div className="modal">
-                  <div className="bd">
+                  <div className="hd">
                     <h4>Issue quote 2081?</h4>
+                    <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                  </div>
+                  <div className="bd">
                     <p>Every line carries provenance. This sends it to the client.</p>
                   </div>
                   <div className="ft">
@@ -687,8 +692,11 @@ export function Page() {
             <div className="demo">
               <div className="specimen">
                 <div className="modal erase" role="alertdialog" aria-labelledby="erase-t" aria-describedby="erase-d">
-                  <div className="bd">
+                  <div className="hd">
                     <h4 id="erase-t">Erase Marisol Vega?</h4>
+                    <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                  </div>
+                  <div className="bd">
                     <p id="erase-d">Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
                     <div className="field">
                       <label htmlFor="erase-in">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
@@ -703,8 +711,11 @@ export function Page() {
               </div>
               <div className="specimen">
                 <div className="modal erase" role="alertdialog" aria-label="Erase Marisol Vega, armed">
-                  <div className="bd">
+                  <div className="hd">
                     <h4>Erase Marisol Vega?</h4>
+                    <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                  </div>
+                  <div className="bd">
                     <p>Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
                     <div className="field">
                       <label htmlFor="erase-in2">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
@@ -719,8 +730,11 @@ export function Page() {
               </div>
               <div className="specimen">
                 <div className="modal erase" role="alertdialog" aria-label="Erase Marisol Vega, failed">
-                  <div className="bd">
+                  <div className="hd">
                     <h4>Erase Marisol Vega?</h4>
+                    <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                  </div>
+                  <div className="bd">
                     <p>Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
                     <div className="field">
                       <label htmlFor="erase-in3">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
@@ -1417,9 +1431,13 @@ export function Page() {
             <div className="demo">
               <div className="specimen">
                 <nav className="crumbs" aria-label="Breadcrumb">
-                  <span className="sep">/</span>
+                  <a href="#crumbsdoc">Operate</a>
                   {' '}
-                  <span className="sep">/</span>
+                  <span className="sep" aria-hidden="true">/</span>
+                  {' '}
+                  <a href="#crumbsdoc">Quotes</a>
+                  {' '}
+                  <span className="sep" aria-hidden="true">/</span>
                   {' '}
                   <span aria-current="page">Quote 2081</span>
                 </nav>
@@ -1449,7 +1467,7 @@ export function Page() {
                 <div className="field">
                   <label htmlFor="doc-progress">Sourcing · 8 of 12 vendors confirmed</label>
                   <div className="progress" id="doc-progress" role="progressbar" aria-valuenow={67} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="fill" style={{ width: "67%" }}></div>
+                    <div className="fill" style={{ '--progress': 0.67 } as React.CSSProperties}></div>
                   </div>
                 </div>
               </div>

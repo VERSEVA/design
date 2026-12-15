@@ -64,13 +64,13 @@ type Kind = 'color' | 'image' | 'shadow' | 'radius' | 'space' | 'font' | 'weight
 
 function kindOf(t: Token): Kind {
   const n = t.name;
-  if (/^--(e-\d+|glass-(shadow|glow|inset)|nav-pill-inset|accent-active-glow)$/.test(n)) return 'shadow';
-  if (n === '--surface-body' || n === '--accent-bloom') return 'image';
-  if (t.family === 'radius') return 'radius';
-  if (t.family === 'spacing' || n === '--nav-gap') return 'space';
+  if (/^--(e-\d+|glass-(shadow|glow|inset)|nav-pill-inset|accent-active-glow|btn-(inset|shadow))$/.test(n)) return 'shadow';
+  if (/^--(surface-body|accent-bloom|accent-fill(-hover)?|sec-fill)$/.test(n)) return 'image';
+  if (/^--r-/.test(n)) return 'radius';
+  if (t.family === 'spacing' || n === '--nav-gap' || n === '--pad-outer' || n === '--bw-outer') return 'space';
   if (/^--font-/.test(n)) return 'font';
   if (/-weight$/.test(n)) return 'weight';
-  if (/^--(glass-(blur|sat)|container-|dur-|ease-)/.test(n)) return 'value';
+  if (/^--(glass-(blur|sat)|container-|dur-|ease-|motion-|z-|ratio-|fs-|lh-|ls-|disabled-opacity)/.test(n)) return 'value';
   return 'color';
 }
 

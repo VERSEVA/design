@@ -196,7 +196,9 @@ export function SecretField({ label, isSet, onSave, labels, name, id, className 
   return (
     <div className={cx('field', editing && error !== null && 'error', className)} onKeyDown={onFieldKeyDown}>
       <div className="chiprow">
-        <label htmlFor={editing ? inputId : undefined} id={labelId}>{label}</label>
+        {editing
+          ? <label htmlFor={inputId} id={labelId}>{label}</label>
+          : <span id={labelId} style={{ fontSize: '0.875rem', fontWeight: 500 }}>{label}</span>}
         {stored && <Badge tone="ok">{CHECK}{L.set}</Badge>}
       </div>
       {editing && (

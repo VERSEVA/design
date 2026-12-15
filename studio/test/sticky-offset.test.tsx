@@ -21,11 +21,11 @@ const block = (css: string, sel: string) => {
 };
 const mobile = STUDIO.slice(STUDIO.indexOf('@media (max-width: 899.98px)'));
 
-describe('sticky offset: one variable for every scroll margin', () => {
-  it('every scroll-margin-top in the studio reads --studio-scroll-pad, never a pixel literal', () => {
-    const hits = cssFiles(SRC).flatMap((f) => [...strip(fs.readFileSync(f, 'utf8')).matchAll(/scroll-margin-top:\s*([^;}]+)/g)].map((m) => `${path.relative(SRC, f)}: ${m[1].trim()}`));
-    expect(hits.length).toBeGreaterThanOrEqual(3);
-    expect(hits.filter((h) => !h.endsWith('var(--studio-scroll-pad)'))).toEqual([]);
+describe('sticky offset: one variable for root scroll-padding (no double-offset)', () => {
+  it('applies --studio-scroll-pad once on html scroll-padding-top with no redundant scroll-margin-top', () => {
+    expect(block(STUDIO, 'html')).toMatch(/scroll-padding-top:\s*var\(--studio-scroll-pad(?:,\s*\d+px)?\)/);
+    const margins = cssFiles(SRC).flatMap((f) => [...strip(fs.readFileSync(f, 'utf8')).matchAll(/scroll-margin-top:\s*([^;}]+)/g)].map((m) => `${path.relative(SRC, f)}: ${m[1].trim()}`));
+    expect(margins).toEqual([]);
   });
 
   it('the variable is the header plus the phone select, with fallbacks at each breakpoint', () => {
