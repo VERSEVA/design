@@ -17,13 +17,14 @@ export function ContrastSection() {
         <div className="fd-scroll">
           <table className="table fd-table">
             <thead>
-              <tr><th>Pair</th><th className="num">Ratio</th><th className="num">Floor</th><th>Status</th></tr>
+              <tr><th>Pair</th><th className="num">Ratio</th><th className="num">APCA</th><th className="num">Floor</th><th>Status</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={`${r.fg} ${r.bg}`} data-pair={`${r.fg}/${r.bg}`}>
                   <td className="mono">{r.fg} on {r.bg}</td>
                   <td className="num mono">{live ? r.ratio.toFixed(2) : ''}</td>
+                  <td className="num mono">{live && <Badge tone="neutral">{`Lc ${r.lc > 0 ? '+' : ''}${r.lc.toFixed(1)}`}</Badge>}</td>
                   <td className="num mono">{r.floor}</td>
                   <td>{live && <Badge tone={r.pass ? 'ok' : 'err'}>{r.pass ? 'Pass' : 'Fail'}</Badge>}</td>
                 </tr>

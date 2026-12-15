@@ -23,58 +23,90 @@ afterEach(() => {
 });
 
 describe('ToastProvider / useToast', () => {
-  it('renders nothing until a toast is shown', () => {
-    mount();
-    expect(screen.queryByRole('status')).toBeNull();
+  it('keeps persistent visual wrapper and polite/alert live regions mounted with no toast until shown', () => {
+    const { container } = mount();
+    const wrap = container.querySelector('.toastwrap')!;
+    expect(wrap.getAttribute('role')).toBeNull();
+    expect(container.querySelector('.toast')).toBeNull();
+    const status = screen.getByRole('status');
+    expect(status.className).toBe('sr-only');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent).toBe('');
+    expect(screen.getByRole('alert').textContent).toBe('');
   });
 
-  it('shows the message in a polite status live region with its tone class', () => {
-    mount();
+  it('shows the message with its tone class and announces non-err text only in the polite status region', () => {
+    const { container } = mount();
     fireEvent.click(screen.getByText('show Quote issued.'));
     const region = screen.getByRole('status');
     expect(region.getAttribute('aria-live')).toBe('polite');
-    expect(region.textContent).toContain('Quote issued.');
-    expect(region.querySelector('.toast')!.className).toBe('toast ok');
+    expect(region.textContent).toBe('Quote issued.');
+    expect(screen.getByRole('alert').textContent).toBe('');
+    const toast = container.querySelector('.toastwrap .toast')!;
+    expect(toast.className).toBe('toast ok');
+    expect(toast.textContent).toContain('Quote issued.');
   });
 
-  it('marks an error toast with the err tone, still announced', () => {
-    mount();
+  it('announces an error toast strictly in the alert region without duplicating in status', () => {
+    const { container } = mount();
     fireEvent.click(screen.getByText('show Blocked: ruling open.'));
-    const region = screen.getByRole('status');
-    expect(region.textContent).toContain('Blocked: ruling open.');
-    expect(region.querySelector('.toast')!.className).toBe('toast err');
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(screen.getByRole('alert').textContent).toBe('Blocked: ruling open.');
+    const toast = container.querySelector('.toastwrap .toast')!;
+    expect(toast.className).toBe('toast err');
+    expect(toast.textContent).toContain('Blocked: ruling open.');
   });
 
   it('removes the toast when Dismiss is clicked', () => {
-    mount();
+    const { container } = mount();
     fireEvent.click(screen.getByText('show Quote issued.'));
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(container.querySelector('.toast')).toBeNull();
     expect(screen.queryByText('Quote issued.')).toBeNull();
   });
 
-  it('hides the toast after the 2.4s timeout (fake timers)', () => {
+  it('hides an ok toast after the 5s timeout (fake timers)', () => {
     vi.useFakeTimers();
-    mount();
+    const { container } = mount();
     fireEvent.click(screen.getByText('show Quote issued.'));
-    act(() => vi.advanceTimersByTime(2399));
-    expect(screen.getByRole('status').textContent).toContain('Quote issued.');
+    act(() => vi.advanceTimersByTime(4999));
+    expect(screen.getByRole('status').textContent).toBe('Quote issued.');
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(container.querySelector('.toast')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
-  it('keeps one toast at a time and restarts the timer on a new show', () => {
+  it('queues incoming toasts FIFO and keeps error toasts persistent until dismissed', () => {
     vi.useFakeTimers();
-    mount();
+    const { container } = mount();
     fireEvent.click(screen.getByText('show Quote issued.'));
     act(() => vi.advanceTimersByTime(2000));
     fireEvent.click(screen.getByText('show Blocked: ruling open.'));
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(screen.getByRole('status').textContent).toContain('Blocked: ruling open.');
-    act(() => vi.advanceTimersByTime(2000));
-    expect(screen.getByRole('status').textContent).toContain('Blocked: ruling open.');
-    act(() => vi.advanceTimersByTime(400));
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('Quote issued.');
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(screen.getByRole('alert').textContent).toBe('Blocked: ruling open.');
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(screen.getByRole('alert').textContent).toBe('Blocked: ruling open.');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(container.querySelector('.toast')).toBeNull();
+  });
+
+  it('dismisses on Escape unless a modal is open', () => {
+    const { container } = mount();
+    fireEvent.click(screen.getByText('show Quote issued.'));
+    const dlg = document.createElement('dialog');
+    dlg.setAttribute('open', '');
+    document.body.appendChild(dlg);
+    try {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(container.querySelector('.toast')).not.toBeNull();
+    } finally {
+      dlg.remove();
+    }
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(container.querySelector('.toast')).toBeNull();
   });
 
   it('clears its pending timer on unmount', () => {

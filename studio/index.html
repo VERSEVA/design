@@ -22,9 +22,9 @@
     if (b === 'custom') {
       const c = JSON.parse(localStorage.getItem('verseva-custom') || 'null');
       const hex = (v) => typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v);
-      const ok = (o) => !!o && hex(o.accent) && hex(o.hover) && hex(o.ink);
+      const ok = (o) => !!o && hex(o.accent) && hex(o.hover) && hex(o.ink) && (o.dataAlt === undefined || hex(o.dataAlt));
       if (c && ok(c.dark) && ok(c.light)) {
-        const blk = (o) => '--accent:' + o.accent + ';--accent-hover:' + o.hover + ';--accent-ink:' + o.ink + ';--focus:' + o.accent;
+        const blk = (o) => '--accent:' + o.accent + ';--accent-hover:' + o.hover + ';--accent-ink:' + o.ink + ';--focus:' + o.accent + (o.dataAlt ? ';--data-alt:' + o.dataAlt : '');
         const st = document.createElement('style');
         st.id = 'vsv-custom';
         st.textContent = ':root[data-brand="custom"]{' + blk(c.dark) + '}:root[data-brand="custom"][data-theme="light"]{' + blk(c.light) + '}';

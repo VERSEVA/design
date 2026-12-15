@@ -5,10 +5,12 @@
   --accent-hover: #B4C2D2;
   --accent-ink: #0A0E14;
   --focus: #9FB0C3;
+  --data-alt: #D99B38;
 }
 [data-brand="slate"][data-theme="light"] {
   --accent: #49566B;
   --accent-hover: #3A4557;
   --accent-ink: #FFFFFF;
   --focus: #49566B;
+  --data-alt: #B4690E;
 }

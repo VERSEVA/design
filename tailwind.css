@@ -7,8 +7,8 @@
 
    Imports the signature tokens and maps roles into Tailwind namespaces so
    utilities stay on-token (bg-surface, text-text-2, border-hairline,
-   rounded-lg → --r-lg, shadow-2 → --e-2). Spacing stays on Tailwind's own
-   4px scale, which is the craft scale: p-1=--s-1 … p-32=--s-10.
+   rounded-lg -> --r-lg, shadow-2 -> --e-2). Spacing stays on Tailwind's own
+   4px scale, which is the craft scale: p-1=--s-1 ... p-32=--s-10.
    Values live in tokens.css only; this file maps names, never values.
    ========================================================================= */
 
@@ -16,9 +16,12 @@
 
 @theme inline {
   --color-*: initial;
+  --color-surface-sunken: var(--surface-sunken);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-scrim: var(--scrim);
   --color-hairline-soft: var(--hairline-soft);
   --color-hairline: var(--hairline);
   --color-hairline-strong: var(--hairline-strong);
@@ -27,16 +30,45 @@
   --color-text-3: var(--text-3);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
   --color-accent-ink: var(--accent-ink);
   --color-focus: var(--focus);
   --color-accent-2: var(--accent-2);
   --color-highlight: var(--highlight);
+  --color-wash-hover: var(--wash-hover);
+  --color-wash-active: var(--wash-active);
+  --color-selected-bg: var(--selected-bg);
+  --color-disabled-bg: var(--disabled-bg);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-disabled-border: var(--disabled-border);
+  --color-sec-border: var(--sec-border);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
+  --color-warn-border: var(--warn-border);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-ink: var(--danger-ink);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-data-0: var(--data-0);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-alt: var(--data-alt);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-div-low: var(--div-low);
+  --color-div-mid: var(--div-mid);
+  --color-div-high: var(--div-high);
   --color-white: #FFFFFF;
   --color-black: #000000; /* hex-ok: bridge absolute, not a design value; pair with --color-white above */
   --color-transparent: transparent;
@@ -46,22 +78,79 @@
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 
+  --text-display: var(--fs-display);
+  --text-h1: var(--fs-h1);
+  --text-h2: var(--fs-h2);
+  --text-h3: var(--fs-h3);
+  --text-body-lg: var(--fs-body-lg);
+  --text-body: var(--fs-body);
+  --text-ui: var(--fs-ui);
+  --text-sm: var(--fs-sm);
+  --text-xs: var(--fs-xs);
+  --text-caption: var(--fs-caption);
+  --text-label: var(--fs-label);
+  --text-micro: var(--fs-micro);
+
+  --leading-display: var(--lh-display);
+  --leading-h1: var(--lh-h1);
+  --leading-h2: var(--lh-h2);
+  --leading-h3: var(--lh-h3);
+  --leading-body-lg: var(--lh-body-lg);
+  --leading-body: var(--lh-body);
+  --leading-ui: var(--lh-ui);
+  --leading-sm: var(--lh-sm);
+  --leading-caption: var(--lh-caption);
+  --leading-label: var(--lh-label);
+
+  --tracking-display: var(--ls-display);
+  --tracking-h1: var(--ls-h1);
+  --tracking-h2: var(--ls-h2);
+  --tracking-body: var(--ls-body);
+  --tracking-caption: var(--ls-caption);
+
   --radius-*: initial;
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
   --radius-pill: var(--r-pill);
   --radius-btn: var(--r-btn);
+  --radius-inner: var(--r-inner);
+
+  --aspect-video: var(--ratio-video);
+  --aspect-wide: var(--ratio-wide);
+  --aspect-card: var(--ratio-card);
+  --aspect-square: var(--ratio-square);
 
   --shadow-*: initial;
   --shadow-1: var(--e-1);
   --shadow-2: var(--e-2);
   --shadow-3: var(--e-3);
 
+  --z-base: var(--z-base);
+  --z-sticky: var(--z-sticky);
+  --z-chrome: var(--z-chrome);
+  --z-rail: var(--z-rail);
+  --z-nav: var(--z-nav);
+  --z-popover: var(--z-popover);
+  --z-tooltip: var(--z-tooltip);
+  --z-scrim: var(--z-scrim);
+  --z-overlay: var(--z-overlay);
+  --z-toast: var(--z-toast);
+  --z-skip: var(--z-skip);
+
   --ease-standard: var(--ease-standard);
   --ease-emph: var(--ease-emph);
   --ease-spring: var(--ease-spring);
   --ease-entrance: var(--ease-entrance);
+  --ease-exit: var(--ease-exit);
+  --ease-back: var(--ease-back);
+
+  --dur-1: var(--dur-1);
+  --dur-2: var(--dur-2);
+  --dur-3: var(--dur-3);
+  --dur-4: var(--dur-4);
+  --dur-exit: var(--dur-exit);
+  --dur-fade: var(--dur-fade);
 
   --container-prose: var(--container-prose);
   --container-content: var(--container-content);

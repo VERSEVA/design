@@ -4,6 +4,7 @@ import { buildSections, firstSelectable, isAsyncIterable, moveSelection, resultC
 import type { BarOption } from './command-state';
 import { isSearchShortcut, shortcutLabel, withDefaults } from './console-state';
 import { cx } from './cx';
+import { hasOpenModal, inertSiblings } from './inert';
 import { COMMAND_BAR_LABELS } from './command-state';
 
 export interface Command {
@@ -78,10 +79,9 @@ function composing(e: React.KeyboardEvent): boolean {
   return e.nativeEvent.isComposing || e.keyCode === 229;
 }
 
-/** Another aria-modal dialog is open (not this bar): the shortcut stands down. */
+/** Another modal dialog (native <dialog open> or aria-modal) is open (not this bar): the shortcut stands down. */
 function otherModalOpen(self: Element | null): boolean {
-  if (typeof document === 'undefined') return false;
-  return [...document.querySelectorAll('[aria-modal="true"]:not([hidden])')].some((el) => el !== self);
+  return hasOpenModal(self);
 }
 
 export interface CommandBarTriggerProps {
@@ -131,6 +131,7 @@ export function CommandBar({
   const [ask, setAsk] = React.useState<AskState | null>(null);
   const [selState, setSelState] = React.useState({ key: '', i: -1 });
   const baseId = React.useId();
+  const overlayRef = React.useRef<HTMLDivElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -168,6 +169,8 @@ export function CommandBar({
     restoreFocus();
     setOpen(false);
   };
+  const closeRef = React.useRef(close);
+  closeRef.current = close;
 
   // Open: remember what had focus, start clean, focus the field. Closed from outside: put focus back if it fell to the page.
   React.useEffect(() => {
@@ -182,7 +185,11 @@ export function CommandBar({
     setForced(false);
     setAsk(null);
     inputRef.current?.focus();
-    return cancelAsk;
+    const releaseInert = inertSiblings(overlayRef.current);
+    return () => {
+      releaseInert();
+      cancelAsk();
+    };
   }, [isOpen]);
 
   // Meta+K / Ctrl+K toggles, also while typing elsewhere; stands down under another modal.
@@ -190,14 +197,14 @@ export function CommandBar({
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
       if (!isSearchShortcut(e)) return;
-      if (isOpen) { e.preventDefault(); close(); return; }
-      if (otherModalOpen(null)) return;
+      if (otherModalOpen(isOpen ? dialogRef.current : null)) return;
       e.preventDefault();
-      setOpen(true);
+      if (isOpen) closeRef.current();
+      else setOpen(true);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  });
+  }, [shortcut, isOpen, setOpen]);
 
   // Keep the active option in view.
   React.useEffect(() => {
@@ -293,7 +300,7 @@ export function CommandBar({
   };
 
   return (
-    <div className="cmdk-ovl" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div ref={overlayRef} className="cmdk-ovl" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div
         ref={dialogRef}
         className={cx('cmdk', className)}

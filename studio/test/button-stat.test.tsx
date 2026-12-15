@@ -53,23 +53,24 @@ describe('Button', () => {
     expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('loading disables the button, sets aria-busy and prepends a hidden spinner', () => {
+  it('loading disables the button, sets aria-busy, locks width and renders a centered spinner + sr-only label', () => {
     render(<Button loading>Save</Button>);
-    const b = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    const b = screen.getByRole('button', { name: 'Loading' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     expect(b.getAttribute('aria-busy')).toBe('true');
-    const spinner = b.firstElementChild as HTMLElement;
-    expect(spinner.className).toBe('spinner');
+    const spinner = b.querySelector('.spinner') as HTMLElement;
+    expect(spinner).not.toBeNull();
     expect(spinner.getAttribute('aria-hidden')).toBe('true');
+    expect(b.querySelector('.sr-only')?.textContent).toBe('Loading');
   });
 });
 
 describe('Stat', () => {
-  it('renders the value in .num and the label in .lbl, with no unit or delta by default', () => {
+  it('renders the label in .lbl above the value in .num, with no unit or delta by default', () => {
     const { container } = render(<Stat value={42} label="Open invoices" />);
     const root = container.firstElementChild as HTMLElement;
     expect(root.className).toBe('stat');
-    expect(Array.from(root.children).map((c) => c.className)).toEqual(['num', 'lbl']);
+    expect(Array.from(root.children).map((c) => c.className)).toEqual(['lbl', 'num']);
     expect(root.querySelector('.num')!.textContent).toBe('42');
     expect(root.querySelector('.num i')).toBeNull();
     expect(root.querySelector('.lbl')!.textContent).toBe('Open invoices');
@@ -87,14 +88,14 @@ describe('Stat', () => {
     expect(num.querySelector('i')!.textContent).toBe('%');
   });
 
-  it('wraps children in .delta after the label', () => {
+  it('wraps children in .delta after the numeral', () => {
     const { container } = render(
       <Stat value={8} label="Seats">
         +2 this week
       </Stat>,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(Array.from(root.children).map((c) => c.className)).toEqual(['num', 'lbl', 'delta']);
+    expect(Array.from(root.children).map((c) => c.className)).toEqual(['lbl', 'num', 'delta']);
     expect(root.querySelector('.delta')!.textContent).toBe('+2 this week');
   });
 

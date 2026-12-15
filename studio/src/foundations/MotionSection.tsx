@@ -17,7 +17,7 @@ export function MotionSection() {
   const live = useLive();
   const still = usePauseMotion();
   const all = tokensOf('motion');
-  const durs = all.filter((t) => t.name.startsWith('--dur-'));
+  const durs = all.filter((t) => !t.name.startsWith('--ease-'));
   const eases = all.filter((t) => t.name.startsWith('--ease-'));
   const [run, setRun] = useState(false);
   const [gen, setGen] = useState(0);

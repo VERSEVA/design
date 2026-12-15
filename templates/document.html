@@ -34,10 +34,10 @@
   .doc-section > ol { padding-left: var(--s-5); display: grid; gap: var(--s-2); }
   .doc-block { padding-top: var(--s-5); }
 
-  /* Labelled numbers: label above value, the class of number under it. */
+  /* Labelled numbers: components.css stacks .lbl above .num; document scale only here. */
   .doc-page .statrow { gap: var(--s-4); }
-  .doc-page .stat { display: flex; flex-direction: column; gap: var(--s-2); }
-  .doc-page .stat .lbl { order: -1; margin: 0; font-size: 14px; color: var(--text-2); }
+  .doc-page .stat { gap: var(--s-2); }
+  .doc-page .stat .lbl { font-size: 14px; }
   .doc-page .stat .num small { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
   .doc-page .badge { align-self: flex-start; }
 
@@ -100,9 +100,9 @@
     <p>New accounts wait 14&nbsp;days before their first use. Running data import and access review side by side brings that to 7&nbsp;days for two weeks of engineering.</p>
     <div class="doc-block">
       <div class="statrow">
-        <div class="stat"><div class="num">14<small>&nbsp;days</small></div><div class="lbl">Time to first use today</div><span class="badge neutral">Fact</span></div>
-        <div class="stat"><div class="num">7<small>&nbsp;days</small></div><div class="lbl">Time to first use after the change</div><span class="badge neutral">Estimate</span></div>
-        <div class="stat"><div class="num">2<small>&nbsp;weeks</small></div><div class="lbl">Engineering cost</div><span class="badge neutral">Estimate</span></div>
+        <div class="stat"><div class="lbl">Time to first use today</div><div class="num">14<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
+        <div class="stat"><div class="lbl">Time to first use after the change</div><div class="num">7<small>&nbsp;days</small></div><span class="badge neutral">Estimate</span></div>
+        <div class="stat"><div class="lbl">Engineering cost</div><div class="num">2<small>&nbsp;weeks</small></div><span class="badge neutral">Estimate</span></div>
       </div>
     </div>
     <details class="doc-src"><summary class="btn btn-ghost sm">Sources</summary><ul><li>Onboarding log, accounts opened January to June.</li><li>Estimate: the longer of the two parallel steps, import at 5&nbsp;days, plus 2&nbsp;days of setup.</li></ul></details>

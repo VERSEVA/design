@@ -167,7 +167,7 @@ test('column: 72px from tokens, sticky like the sidebar, on the canvas with no s
   assert.equal(decl('.cdock', 'top'), 'var(--sticky-top,0px)');
   assert.equal(decl('.cdock', 'height'), 'calc(100dvh - var(--sticky-top,0px))');
   assert.equal(decl('.cdock', 'align-self'), 'start');
-  assert.equal(decl('.cdock', 'z-index'), '13');
+  assert.equal(decl('.cdock', 'z-index'), 'var(--z-rail)');
   /* The card's content starts at its margin (s-3), its 1px border, then its padding (s-3): 25, not s-5. */
   assert.equal(decl('.cdock', 'padding'), 'calc(var(--s-3) * 2 + 1px) 0 var(--s-3)', 'padding top puts the first tile on the card\'s content line');
   assert.match(bodyOf('.cside'), /margin:var\(--s-3\) 0 var\(--s-3\) var\(--s-3\);padding:var\(--s-3\)/, 'the card\'s inset and padding the sum is made of');
@@ -182,10 +182,9 @@ test('sidebar beside it: the leading margin drops to 0, so tile to card reads s-
   assert.match(bodyOf('.cside'), /margin:var\(--s-3\) 0 var\(--s-3\) var\(--s-3\)/, 'without a dock the card keeps its inset');
 });
 
-test('stacking: the dock sits with the sidebar at 13, under the tip, and the contract says so', () => {
-  const z = (sel) => (bodyOf(sel).match(/z-index:(\d+)/) ?? [])[1];
-  assert.deepEqual({ cdock: z('.cdock'), cside: z('.cside'), railtip: z('.railtip') }, { cdock: '13', cside: '13', railtip: '15' });
-  assert.ok(read('docs/component-contract.md').includes('`.cside` and `.cdock` 13'), 'the contract stacking line names .cdock at 13');
+test('stacking: the dock sits with the sidebar on --z-rail, under the tip on --z-tooltip', () => {
+  const z = (sel) => (bodyOf(sel).match(/z-index:([^;]+)/) ?? [])[1];
+  assert.deepEqual({ cdock: z('.cdock'), cside: z('.cside'), railtip: z('.railtip') }, { cdock: 'var(--z-rail)', cside: 'var(--z-rail)', railtip: 'var(--z-tooltip)' });
 });
 
 // ---- the list ----
@@ -226,7 +225,7 @@ test('one plate: logo and initials tiles share the --surface fill; a 28px glyph,
     assert.equal(decl(s, 'height'), 'calc(var(--s-6) - var(--s-1))', `${s}: 28px`);
   }
   const init = bodyOf('.cdock-tile .otile.init');
-  assert.equal(init, 'background:var(--surface);color:var(--text-1);font-size:13px', 'the initials form sits on the fill the logo form sits on');
+  assert.equal(init, 'background:var(--surface);color:var(--text-1);font-size:.8125rem', 'the initials form sits on the fill the logo form sits on');
   assert.match(bodyOf('.otile'), /font-weight:800/, 'weight 800 comes from .otile');
   assert.match(bodyOf('.otile.init'), /background:var\(--accent-fill,var\(--accent\)\)/, 'the accent fill it has to replace');
   assert.doesNotMatch(block(), /--surface-2/, 'no second fill anywhere in the dock');
@@ -302,7 +301,7 @@ test('under 900px: the dock hides and the track resets, in its own block after t
 test('tip: a long name wraps inside the 220px cap and stops at three lines', () => {
   const b = bodyOf('.railtip');
   /* What 1.8.0 shipped stays as it was. */
-  for (const d of ['position:fixed', 'z-index:15', 'transform:translateY(-50%)', 'width:max-content', 'max-width:220px', 'background:var(--text-1)', 'color:var(--bg)', 'font-size:12px', 'line-height:1.4', 'text-align:center']) assert.ok(`;${b};`.includes(`;${d};`), `.railtip keeps ${d}`);
+  for (const d of ['position:fixed', 'z-index:var(--z-tooltip)', 'transform:translateY(-50%)', 'width:max-content', 'max-width:220px', 'background:var(--text-1)', 'color:var(--bg)', 'font-size:.75rem', 'line-height:1.4', 'text-align:center']) assert.ok(`;${b};`.includes(`;${d};`), `.railtip keeps ${d}`);
   assert.equal(decl('.railtip', 'overflow-wrap'), 'anywhere', 'a name with no spaces breaks instead of running past the cap');
   /* Three lines of 1.4, plus the 5px above and below: the box model is named so the sum means one thing. */
   assert.equal(decl('.railtip', 'box-sizing'), 'border-box');

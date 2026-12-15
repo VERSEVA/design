@@ -39,6 +39,8 @@ export interface DateRangeProps {
   disabled?: boolean;
   /** Prefix for the ids of the fields, the trigger and the list. Default React.useId(). */
   id?: string;
+  /** Heading level for the custom-range dialog title. Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -104,12 +106,13 @@ interface CustomDialogProps {
   min?: string;
   max?: string;
   snap?: DateRangeSnap;
+  headingLevel: 2 | 3 | 4;
   onApply: (draft: Draft) => void;
   onDone: () => void;
 }
 
 /** Custom dates in the existing .sheet (phone) or .modal, on a native dialog: focus trap, Escape, inert page. */
-function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDone }: CustomDialogProps) {
+function CustomDialog({ kind, id, initial, labels, min, max, snap, headingLevel, onApply, onDone }: CustomDialogProps) {
   const ref = React.useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = React.useState(initial);
   const [errors, setErrors] = React.useState<DateRangeErrors>({});
@@ -159,6 +162,8 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
     </div>
   );
 
+  const HeadingTag: 'h2' | 'h3' | 'h4' = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
+
   return (
     <dialog
       ref={ref}
@@ -176,13 +181,13 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
         <>
           <div className="grab" aria-hidden="true" />
           <div className="bd">
-            <h4 id={`${id}-t`}>{labels.customTitle}</h4>
+            <HeadingTag id={`${id}-t`} className="hd-title">{labels.customTitle}</HeadingTag>
             {fields}
           </div>
         </>
       ) : (
         <div className="bd">
-          <h4 id={`${id}-t`}>{labels.customTitle}</h4>
+          <HeadingTag id={`${id}-t`} className="hd-title">{labels.customTitle}</HeadingTag>
           <button type="button" className="btn btn-ghost icon" aria-label={labels.close} onClick={done}>{CLOSE}</button>
           {fields}
         </div>
@@ -204,7 +209,7 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
  */
 export function DateRange({
   variant = 'segmented', presets, value, onChange, custom = false, compare = false, snap, min, max, zone,
-  formatRange = rangeText, formatCustom, labels, disabled = false, id, className,
+  formatRange = rangeText, formatCustom, labels, disabled = false, id, headingLevel = 4, className,
 }: DateRangeProps) {
   const L: DateRangeLabels = { ...DATE_RANGE_LABELS, ...labels };
   const autoId = React.useId();
@@ -301,7 +306,7 @@ export function DateRange({
   const line = formatRange(value.from, value.to);
   const versus = compare && value.compare ? ` · ${L.vsPrevious}` : '';
   const sheet = dialog && (
-    <CustomDialog kind={dialog} id={`${uid}-d`} initial={{ from: value.from, to: value.to }} labels={L} min={lo} max={hi} snap={snap} onApply={applyDialog} onDone={closeDialog} />
+    <CustomDialog kind={dialog} id={`${uid}-d`} initial={{ from: value.from, to: value.to }} labels={L} min={lo} max={hi} snap={snap} headingLevel={headingLevel} onApply={applyDialog} onDone={closeDialog} />
   );
 
   if (variant === 'menu') {

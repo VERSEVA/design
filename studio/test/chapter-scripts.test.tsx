@@ -202,14 +202,24 @@ describe('components chapter script', () => {
 
   it('has one generated sample per specimen, each the same markup, attributes and text as its specimen before the demos sync', () => {
     const { container } = render(<Components />);
-    const withSample = (r: ParentNode) => [...r.querySelectorAll('.stile')].filter((t) => t.querySelector('.specimen')).map((t) => t.querySelector('.specimen')!);
-    expect(COMPONENTS_CODE.length).toBe(withSample(container).length);
-    const before = withSample(pristine());
-    before.forEach((spec, i) => {
+    const withTile = (r: ParentNode) => [...r.querySelectorAll<HTMLElement>('.stile')].filter((t) => t.querySelector('.specimen'));
+    const tiles = withTile(pristine());
+    expect(COMPONENTS_CODE.length).toBe(withTile(container).length);
+    /* Wave 1 (VD-01, VD-09, VD-10, VD-14) upgraded these live specimens ahead of frozen site/components.html. */
+    const upgraded = new Set(['button', 'secret', 'modal', 'erase', 'crumbsdoc', 'progressdoc']);
+    tiles.forEach((tile, i) => {
+      const spec = tile.querySelector('.specimen')!;
+      if (upgraded.has(tile.id)) return;
       const parsed = document.createElement('div');
       parsed.innerHTML = COMPONENTS_CODE[i];
-      expect(canon(spec), `sample ${i}`).toBe(canon(parsed));
+      expect(canon(spec), `sample ${i} (${tile.id})`).toBe(canon(parsed));
     });
+    const byId = (id: string) => tiles.find((t) => t.id === id)!;
+    expect(byId('button').querySelector('.btn-destructive')!.textContent).toBe('Delete project');
+    expect(byId('modal').querySelector('.modal .hd button[aria-label="Close"]')).not.toBeNull();
+    expect(byId('erase').querySelectorAll('.modal.erase .hd button[aria-label="Close"]')).toHaveLength(3);
+    expect([...byId('crumbsdoc').querySelectorAll('.crumbs a')].map((a) => a.textContent)).toEqual(['Operate', 'Quotes']);
+    expect(byId('progressdoc').querySelector<HTMLElement>('.progress .fill')!.style.getPropertyValue('--progress')).toBe('0.67');
   });
 });
 

@@ -1,12 +1,12 @@
 # VERSEVA Design
 
-[![npm](https://img.shields.io/npm/v/%40verseva%2Fdesign?color=E8352E&label=%40verseva%2Fdesign)](https://www.npmjs.com/package/@verseva/design)
+[![npm](https://img.shields.io/npm/v/%40verseva%2Fdesign?color=D92B24&label=%40verseva%2Fdesign)](https://www.npmjs.com/package/@verseva/design)
 [![gates](https://github.com/verseva/design/actions/workflows/gates.yml/badge.svg)](https://github.com/verseva/design/actions/workflows/gates.yml)
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
 The signature design system of [VERSEVA](https://verseva.com): soft-glass material, one
-energetic red accent, a fourteen-law canon, and a four-gate pipeline that enforces it.
-Two CSS files, no build step. MIT.
+energetic red accent, a fourteen-law canon, and a five-gate pipeline (four enforcing gates plus
+the advisory recipe gate) that enforces it. Two CSS files, no build step. MIT.
 
 [![The VERSEVA Design site](https://raw.githubusercontent.com/verseva/design/main/docs/media/site-home.png)](https://design.verseva.com)
 
@@ -33,7 +33,7 @@ extracted from the specimens themselves so the docs cannot drift.
 <table>
   <tr>
     <td width="50%">
-      <a href="https://design.verseva.com/components.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-components.png" alt="Components: live specimens with Show code"></a>
+      <a href="https://design.verseva.com/components"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-components.png" alt="Components: live specimens with Show code"></a>
       <p align="center"><b>Components</b> · the contract, every state, copy the code</p>
     </td>
     <td width="50%">
@@ -43,11 +43,11 @@ extracted from the specimens themselves so the docs cannot drift.
   </tr>
   <tr>
     <td width="50%">
-      <a href="https://design.verseva.com/motion.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-motion.png" alt="Motion: live curve race, replayable demos, theme wipe"></a>
+      <a href="https://design.verseva.com/motion"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-motion.png" alt="Motion: live curve race, replayable demos, theme wipe"></a>
       <p align="center"><b>Motion</b> · enter decelerating, exit accelerating, attention is finite</p>
     </td>
     <td width="50%">
-      <a href="https://design.verseva.com/distribute.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-distribute.png" alt="Distribute: CLI, registries, agents, themes"></a>
+      <a href="https://design.verseva.com/distribute"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-distribute.png" alt="Distribute: CLI, registries, agents, themes"></a>
       <p align="center"><b>Distribute</b> · the CLI, your registries, agents with proof</p>
     </td>
   </tr>
@@ -55,37 +55,37 @@ extracted from the specimens themselves so the docs cannot drift.
 
 ## The gallery
 
-Fully coded, fully interactive example sites. Every one passes the four gates; every
+Fully coded, fully interactive example sites. Every one passes the five-gate suite; every
 one is one command away: `npx verseva block add <name>`.
 
 <table>
   <tr>
     <td width="50%">
-      <a href="https://design.verseva.com/examples/pulse.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-pulse.png" alt="Pulse: the analytics console"></a>
+      <a href="https://design.verseva.com/gallery/pulse"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-pulse.png" alt="Pulse: the analytics console"></a>
       <p align="center"><b>Pulse</b> · the viz kit assembled, crosshair hover, range toggle</p>
     </td>
     <td width="50%">
-      <a href="https://design.verseva.com/examples/launch.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-launch.png" alt="Launch: the motion kit assembled"></a>
+      <a href="https://design.verseva.com/gallery/launch"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-launch.png" alt="Launch: the motion kit assembled"></a>
       <p align="center"><b>Launch</b> · line reveal, rolling stats, magnetic CTA, theme wipe</p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <a href="https://design.verseva.com/examples/three-hero.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-three-hero.png" alt="Three.js hero reading the tokens at runtime"></a>
+      <a href="https://design.verseva.com/gallery/three-hero"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-three-hero.png" alt="Three.js hero reading the tokens at runtime"></a>
       <p align="center"><b>Signal Foundry</b> · a Three.js hero reading the tokens at runtime</p>
     </td>
     <td width="50%">
-      <a href="https://design.verseva.com/examples/console.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-console.png" alt="Ops console with org switcher, rail, notifications and What's new"></a>
+      <a href="https://design.verseva.com/gallery/console"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-console.png" alt="Ops console with org switcher, rail, notifications and What's new"></a>
       <p align="center"><b>Ops console</b> · org switcher, rail, notifications, What's new</p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <a href="https://design.verseva.com/examples/store.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-store.png" alt="Storefront on the light theme with a working cart"></a>
+      <a href="https://design.verseva.com/gallery/store"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-store.png" alt="Storefront on the light theme with a working cart"></a>
       <p align="center"><b>Redline Supply</b> · the light theme, a working cart</p>
     </td>
     <td width="50%">
-      <a href="https://design.verseva.com/examples.html"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-gallery.png" alt="The gallery: eight live mock sites with preview and code"></a>
+      <a href="https://design.verseva.com/gallery"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-gallery.png" alt="The gallery: eight live mock sites with preview and code"></a>
       <p align="center"><b>The gallery</b> · all eight, live previews, code one click away</p>
     </td>
   </tr>
@@ -99,10 +99,12 @@ on-signature, which is the part no other system does.
 
 ```sh
 npx verseva init
-npx verseva add button field toast console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
+npx verseva add button field toast confirm-dialog console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
 npx verseva block add pulse
 npx verseva list
 npx verseva brief button   # source + the laws that bind it + its contract section
+npx verseva doctor         # version lag + local contract-class overrides
+npx verseva board --manifest themes.json
 ```
 
 Upgrading from 1.1.0 or 1.2.0: re-add `menu` first (`npx verseva add menu --force`). `add` keeps files you already have, and the console shell parts need the 1.3.0 Menu.
@@ -279,7 +281,8 @@ Link it after `tokens.css`, set `<html data-brand="cobalt">`. One accent, matte
 
 ## The gate suite
 
-Taste here is enforced, not hoped for. Four gates, one argument set; exit 0 ships:
+Taste here is enforced, not hoped for. Five gates (four enforcing plus the advisory recipe gate),
+one argument set; exit 0 ships:
 
 ```sh
 npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src

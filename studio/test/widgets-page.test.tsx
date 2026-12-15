@@ -67,7 +67,7 @@ describe('/widgets', () => {
     const wrap = end.querySelector<HTMLElement>('.lact-wrap')!;
     expect(wrap.hidden).toBe(false);
     fireEvent.click(end.querySelector('.lact')!);
-    fireEvent.click(within(wrap).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(wrap).getByRole('button', { name: 'Cancel Deploy studio' }));
     expect(end.querySelectorAll('.lact-item')).toHaveLength(0);
   });
 

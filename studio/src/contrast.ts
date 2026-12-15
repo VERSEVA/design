@@ -3,7 +3,7 @@
 import { PAIRS } from '../../bin/contrast-pairs.mjs';
 
 export type RGB = [number, number, number];
-export interface PairResult { fg: string; bg: string; ratio: number; floor: number; pass: boolean }
+export interface PairResult { fg: string; bg: string; ratio: number; lc: number; floor: number; pass: boolean }
 
 type RGBA = [number, number, number, number];
 
@@ -18,6 +18,22 @@ function luminance([r, g, b]: RGB): number {
 export function ratio(fg: RGB, bg: RGB): number {
   const [hi, lo] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/** APCA-W3 (0.0.98G-4g) perceptual lightness contrast (Lc): positive dark-on-light, negative light-on-dark. */
+export function apcaContrast([fr, fg, fb]: RGB, [br, bg, bb]: RGB): number {
+  const y = (r: number, g: number, b: number) =>
+    0.2126729 * (r / 255) ** 2.4 + 0.7151522 * (g / 255) ** 2.4 + 0.0721750 * (b / 255) ** 2.4;
+  const clamp = (v: number) => (v > 0.022 ? v : v + (0.022 - v) ** 1.414);
+  const yt = clamp(y(fr, fg, fb));
+  const yb = clamp(y(br, bg, bb));
+  if (Math.abs(yb - yt) < 0.0005) return 0;
+  if (yb > yt) {
+    const sapc = (yb ** 0.56 - yt ** 0.57) * 1.14;
+    return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (yb ** 0.65 - yt ** 0.62) * 1.14;
+  return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
 }
 
 export function composite(fg: RGB, bg: RGB, alpha: number): RGB {
@@ -66,7 +82,7 @@ const over = (top: RGBA, under: RGB): RGB => composite([top[0], top[1], top[2]],
 
 /** Every PAIRS entry, unmeasured: what renders before the live theme can be read. */
 export function pendingPairs(): PairResult[] {
-  return PAIRS.map(([fg, chain, floor]) => ({ fg, bg: chain.join('+'), ratio: 0, floor, pass: false }));
+  return PAIRS.map(([fg, chain, floor]) => ({ fg, bg: chain.join('+'), ratio: 0, lc: 0, floor, pass: false }));
 }
 
 /** Measures every PAIRS entry on the element's live theme; an unresolvable pair fails at ratio 0. */
@@ -84,8 +100,10 @@ export function evaluatePairs(root: HTMLElement = document.documentElement): Pai
       if (!layer) { backdrop = null; break; }
       backdrop = over(factor ? [layer[0], layer[1], layer[2], layer[3] * parseFloat(factor)] : layer, backdrop);
     }
-    if (!fg || !backdrop) return { fg: fgName, bg, ratio: 0, floor, pass: false };
-    const r = ratio(fg[3] < 1 ? over(fg, backdrop) : [fg[0], fg[1], fg[2]], backdrop);
-    return { fg: fgName, bg, ratio: r, floor, pass: r >= floor };
+    if (!fg || !backdrop) return { fg: fgName, bg, ratio: 0, lc: 0, floor, pass: false };
+    const fgRgb: RGB = fg[3] < 1 ? over(fg, backdrop) : [fg[0], fg[1], fg[2]];
+    const r = ratio(fgRgb, backdrop);
+    const lc = apcaContrast(fgRgb, backdrop);
+    return { fg: fgName, bg, ratio: r, lc, floor, pass: r >= floor };
   });
 }

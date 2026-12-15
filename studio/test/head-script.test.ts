@@ -19,15 +19,28 @@ afterEach(() => {
 
 describe('head script', () => {
   it('applies a stored custom accent before first paint, with the runtime style text', () => {
-    const d = deriveAccent('#7c3aed');
+    for (const pick of ['#7c3aed', '#4d9fff', '#0e7a46']) {
+      document.getElementById('vsv-custom')?.remove();
+      delete root.dataset.brand;
+      const d = deriveAccent(pick);
+      localStorage.setItem('verseva-brand', 'custom');
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify({ pick: d.pick, dark: d.dark, light: d.light }));
+      run();
+      expect(root.dataset.brand, pick).toBe('custom');
+      expect(document.getElementById('vsv-custom')!.textContent, pick).toBe(styleText({ dark: d.dark, light: d.light }));
+      /* the style lands before the stylesheets, so it must out-rank tokens.css (:root, [data-theme="light"]) */
+      const style = document.getElementById('vsv-custom')!;
+      expect(style.textContent, pick).toMatch(/^:root\[data-brand="custom"\]\{[^}]+\}:root\[data-brand="custom"\]\[data-theme="light"\]\{/);
+    }
+  });
+
+  it('refuses an invalid stored dataAlt override', () => {
     localStorage.setItem('verseva-brand', 'custom');
-    localStorage.setItem(CUSTOM_KEY, JSON.stringify({ pick: d.pick, dark: d.dark, light: d.light }));
+    const evil = { accent: '#4D9FFF', hover: '#6FB1FF', ink: '#06101C', dataAlt: 'red;}body{display:none' };
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify({ pick: '#4D9FFF', dark: evil, light: evil }));
     run();
-    expect(root.dataset.brand).toBe('custom');
-    expect(document.getElementById('vsv-custom')!.textContent).toBe(styleText({ dark: d.dark, light: d.light }));
-    /* the style lands before the stylesheets, so it must out-rank tokens.css (:root, [data-theme="light"]) */
-    const style = document.getElementById('vsv-custom')!;
-    expect(style.textContent).toMatch(/^:root\[data-brand="custom"\]\{[^}]+\}:root\[data-brand="custom"\]\[data-theme="light"\]\{/);
+    expect(root.dataset.brand).toBeUndefined();
+    expect(document.getElementById('vsv-custom')).toBeNull();
   });
 
   it('refuses a stored custom value that is not a six digit hex, and falls back to the signature', () => {

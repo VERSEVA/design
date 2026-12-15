@@ -50,7 +50,9 @@ test('the block runs on the console shell anatomy', () => {
     'Kestrel Co <span class="mhint">Admin</span>',
     'M. Reyes <span class="metaline">',
   ]) assert.ok(html.includes(needle), `missing: ${needle}`);
-  assert.doesNotMatch(html, /orgchip|<h2\b/);
+  assert.doesNotMatch(html, /orgchip/);
+  assert.doesNotMatch(html, /<h[456]\b/, 'monotonic headings: h1 -> h2 -> h3 only');
+  assert.ok(html.includes('<th class="num" aria-sort="none"><button type="button"'), 'sortable column uses button + aria-sort');
   assert.deepEqual(html.match(/<span class="otile[^"]*"(?![^>]*aria-hidden="true")[^>]*>/g) ?? [], [], 'org tiles are aria-hidden');
 });
 

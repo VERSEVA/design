@@ -18,5 +18,3 @@ export function SkeletonRow() {
     </div>
   );
 }
-
-/* .skelstack { display: grid; gap: var(--s-2); } ships in the site css; add it at class level. */

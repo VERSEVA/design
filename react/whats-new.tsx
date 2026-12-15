@@ -6,6 +6,7 @@ import {
 } from './console-state';
 import type { ChangeKind, Release, ReleaseChange } from './console-state';
 import { cx } from './cx';
+import { inertSiblings } from './inert';
 import { WHATS_NEW_LABELS, PLATFORM_MARK_LABELS } from './console-state';
 
 export type { ChangeKind, Release, ReleaseChange };
@@ -38,6 +39,8 @@ export interface WhatsNewProps {
   labels?: Partial<WhatsNewLabels>;
   /** Date formatting, default 'en-US'. */
   locale?: string;
+  /** Heading level for the drawer title (releases step one level below). Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -98,9 +101,10 @@ const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not
  * bright, older ones quiet. Focus moves to Close, Tab cycles inside, and
  * Escape, Close or the scrim return focus to whatever opened it.
  */
-export function WhatsNew({ open, onClose, version, releases, lastSeen = null, loading = false, error, onRetry, title = "What's new", labels, locale, className }: WhatsNewProps) {
+export function WhatsNew({ open, onClose, version, releases, lastSeen = null, loading = false, error, onRetry, title = "What's new", labels, locale, headingLevel = 4, className }: WhatsNewProps) {
   const L = withDefaults(WHATS_NEW_LABELS, labels);
   const titleId = React.useId();
+  const scrimRef = React.useRef<HTMLDivElement>(null);
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const onCloseRef = React.useRef(onClose);
@@ -110,6 +114,7 @@ export function WhatsNew({ open, onClose, version, releases, lastSeen = null, lo
   React.useEffect(() => {
     if (!open) return;
     const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const releaseInert = inertSiblings(drawerRef.current, scrimRef.current);
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); return; }
@@ -126,6 +131,7 @@ export function WhatsNew({ open, onClose, version, releases, lastSeen = null, lo
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
+      releaseInert();
       if (returnTo?.isConnected) returnTo.focus();
     };
   }, [open]);
@@ -134,13 +140,15 @@ export function WhatsNew({ open, onClose, version, releases, lastSeen = null, lo
 
   const shown = visibleReleases(releases, version);
   const newest = shown[0]?.version ?? version;
+  const HeadingTag: 'h2' | 'h3' | 'h4' = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
+  const RelHeadingTag: 'h3' | 'h4' | 'h5' = headingLevel === 2 ? 'h3' : headingLevel === 3 ? 'h4' : 'h5';
 
   return (
     <>
-      <div className="scrim" aria-hidden="true" onClick={onClose} />
+      <div ref={scrimRef} className="scrim" aria-hidden="true" onClick={onClose} />
       <div className={cx('drawer', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={drawerRef}>
         <div className="drawer-hd">
-          <h4 id={titleId}>{title}</h4>
+          <HeadingTag id={titleId} className="hd-title">{title}</HeadingTag>
           <span className="vchip">{displayVersion(version)}</span>
           <button ref={closeRef} type="button" className="ibtn" aria-label={L.close} onClick={onClose}>{X}</button>
         </div>
@@ -162,7 +170,7 @@ export function WhatsNew({ open, onClose, version, releases, lastSeen = null, lo
             return (
               <section key={r.version} className={cx('rel', !fresh && 'seen')} aria-label={v}>
                 <div className="relhead">
-                  <h5>{v}</h5>
+                  <RelHeadingTag className="hd-title">{v}</RelHeadingTag>
                   <time dateTime={r.date}>{formatReleaseDate(r.date, locale)}</time>
                 </div>
                 <ul className="chgs">

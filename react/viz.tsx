@@ -321,7 +321,7 @@ export function LineChart({ labels: every, series: whole, reference, height = 14
       {gapped ? <span className="vizframe">{plot}{gapBands(all, W, height, base, pad)}{gapWord(all, L.withheld)}</span> : plot}
       {reference && <span className="reftag" style={{ top: `${(refY / height) * 100}%` }} aria-hidden={table ? 'true' : undefined}>{reference.label}</span>}
       {hover !== null && (
-        <div className="viztip" role="status">
+        <div className="viztip">
           <b>{labels[hover]}</b>
           {shown.map((s) => {
             const v = s.values[hover];

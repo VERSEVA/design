@@ -515,8 +515,9 @@ describe('SecretField: states', () => {
     expect(input(container)).toBeNull();
     const replace = button('Replace');
     expect(replace.className).toBe('btn btn-secondary sm');
-    const label = container.querySelector('label')!;
-    expect(label.hasAttribute('for')).toBe(false);
+    expect(container.querySelector('label')).toBeNull();
+    const label = container.querySelector('.chiprow > span[id]')!;
+    expect(label.textContent).toBe('Access token');
     expect(replace.getAttribute('aria-describedby')).toBe(label.id);
   });
 
@@ -720,7 +721,7 @@ describe('SecretField: the studio specimen is the part', () => {
     for (const state of states) {
       const name = state.querySelector('.grouplabel')!.textContent!;
       const want = state.querySelector('.specimen > .field')!;
-      const id = (want.querySelector('label')!.id).replace(/-l$/, '');
+      const id = (want.querySelector('[id$="-l"]')!.id).replace(/-l$/, '');
       const got = (await STATES[name](id)).querySelector('.field')!;
       expect(canon(got), name).toBe(canon(want));
     }

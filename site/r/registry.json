@@ -14,7 +14,7 @@
       "file": "react/inert.ts",
       "kind": "util",
       "deps": [],
-      "description": "inert props that type-check and render the same on React 18 and 19"
+      "description": "inert props for React 18 and 19, plus hasOpenModal and inertSiblings overlay helpers"
     },
     {
       "name": "labels",
@@ -53,7 +53,7 @@
         7,
         10
       ],
-      "contract": "badge-badge--toast-toast--modal-modal",
+      "contract": "badge-badge",
       "description": "Status word on a tint; never a dot alone"
     },
     {
@@ -144,7 +144,7 @@
         12
       ],
       "contract": "segmented-seg--filter-chips-fchip--search-searchbox",
-      "description": "Segmented control; aria-selected carries it"
+      "description": "Segmented control; radiogroup by default or tablist with panelId, roving tabindex and arrow keys"
     },
     {
       "name": "chips",
@@ -168,15 +168,19 @@
       "name": "toast",
       "file": "react/toast.tsx",
       "kind": "component",
-      "deps": [],
+      "deps": [
+        "labels",
+        "cx",
+        "inert"
+      ],
       "laws": [
         1,
         2,
         7,
         10
       ],
-      "contract": "badge-badge--toast-toast--modal-modal",
-      "description": "ToastProvider + useToast; one at a time, bottom-right"
+      "contract": "toast-toast",
+      "description": "ToastProvider + useToast; persistent live regions, queued toasts, Undo action, hover/focus pause, Escape dismiss"
     },
     {
       "name": "modal",
@@ -191,8 +195,28 @@
         7,
         8
       ],
-      "contract": "badge-badge--toast-toast--modal-modal",
-      "description": "Dialog at r-lg with escape/overlay close"
+      "contract": "modal-modal",
+      "description": "Native dialog at r-lg with top-right Close, focus restore, alertdialog mode and dirty close guard"
+    },
+    {
+      "name": "confirm-dialog",
+      "file": "react/confirm-dialog.tsx",
+      "kind": "component",
+      "deps": [
+        "modal",
+        "button",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        10
+      ],
+      "contract": "confirm-dialog-confirmdialog-erasedialog",
+      "description": "ConfirmDialog (verb + object, Cancel default-focused when destructive) and EraseDialog (typed-phrase confirmation)"
     },
     {
       "name": "stat",
@@ -210,7 +234,7 @@
         10
       ],
       "contract": "stat-tile-stat",
-      "description": "Display-face numeral over a quiet label"
+      "description": "Quiet label above a display-face numeral"
     },
     {
       "name": "skeleton",
@@ -340,7 +364,8 @@
       "deps": [
         "menu",
         "console-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -360,7 +385,8 @@
       "kind": "component",
       "deps": [
         "console-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -381,6 +407,7 @@
       "deps": [
         "console-state",
         "cx",
+        "inert",
         "tenant-dock"
       ],
       "laws": [
@@ -434,7 +461,7 @@
         7,
         11
       ],
-      "contract": "global-floor-every-component",
+      "contract": "tabs-tabbar",
       "description": "In-page section tabs; accent underline, never a hairline"
     },
     {
@@ -468,7 +495,7 @@
         7,
         11
       ],
-      "contract": "global-floor-every-component",
+      "contract": "accordion-acc",
       "description": "Content accordion on native details/summary"
     },
     {
@@ -482,7 +509,7 @@
         2,
         7
       ],
-      "contract": "global-floor-every-component",
+      "contract": "tooltip-tip",
       "description": "Hover/focus label on the inverse ground"
     },
     {
@@ -535,7 +562,7 @@
         5,
         8
       ],
-      "contract": "global-floor-every-component",
+      "contract": "motion-kit-stagger-reveal-spotlight-magnetic-numberroll",
       "description": "The motion kit: Stagger, Reveal (masked lines), Spotlight (group), Magnetic, NumberRoll; enter on entrance, settle on back, reduced-motion honored"
     },
     {
@@ -551,7 +578,8 @@
       "kind": "component",
       "deps": [
         "widget-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -615,7 +643,8 @@
       "deps": [
         "command-state",
         "console-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         1,

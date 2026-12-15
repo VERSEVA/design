@@ -135,17 +135,39 @@ describe('Copy theme', () => {
     .replace(/#[0-9A-Fa-f]{6}/g, '#HEX').replace(/data-brand="[a-z]+"/g, 'data-brand="SLUG"').replace(/\s+/g, ' ');
 
   it('is a [data-brand="custom"] theme.css in the same shape as themes/*.css', () => {
-    const css = themeCss(deriveAccent('#7c3aed'));
-    expect(css.startsWith('/* ')).toBe(true);
-    for (const f of fs.readdirSync(path.join(repo, 'themes'))) {
-      expect(shape(css), f).toBe(shape(fs.readFileSync(path.join(repo, 'themes', f), 'utf8')));
+    const nonBlue = themeCss(deriveAccent('#0e7a46'));
+    const blue = themeCss(deriveAccent('#4d9fff'));
+    expect(nonBlue.startsWith('/* ')).toBe(true);
+    expect(blue.startsWith('/* ')).toBe(true);
+    for (const f of ['forest.css', 'violet.css']) {
+      expect(shape(nonBlue), f).toBe(shape(fs.readFileSync(path.join(repo, 'themes', f), 'utf8')));
     }
-    expect(css).toContain('[data-brand="custom"] {');
-    expect(css).toContain('[data-brand="custom"][data-theme="light"] {');
+    for (const f of ['cobalt.css', 'slate.css']) {
+      expect(shape(blue), f).toBe(shape(fs.readFileSync(path.join(repo, 'themes', f), 'utf8')));
+    }
+    expect(nonBlue).toContain('[data-brand="custom"] {');
+    expect(nonBlue).toContain('[data-brand="custom"][data-theme="light"] {');
+  });
+
+  it('auto-shifts --data-alt to warm ochre for blue-adjacent custom accents and leaves non-blue picks untouched (VD-07)', () => {
+    for (const pick of ['#4D9FFF', '#9FB0C3', '#00B4D8']) {
+      const d = deriveAccent(pick);
+      expect(d.dark.dataAlt, `${pick} dark`).toBe('#D99B38');
+      expect(d.light.dataAlt, `${pick} light`).toBe('#B4690E');
+      const t = styleText({ dark: d.dark, light: d.light });
+      expect(t).toContain('--data-alt:#D99B38');
+      expect(t).toContain('--data-alt:#B4690E');
+    }
+    for (const pick of ['#0E7A46', '#D92B24', '#808080']) {
+      const d = deriveAccent(pick);
+      expect(d.dark.dataAlt, `${pick} dark`).toBeUndefined();
+      expect(d.light.dataAlt, `${pick} light`).toBeUndefined();
+      expect(styleText({ dark: d.dark, light: d.light })).not.toContain('--data-alt');
+    }
   });
 
   it('parses: the contrast gate measures it clean in all four theme axes', () => {
-    for (const pick of ['#7c3aed', '#ffff00', '#fefefe', '#010203']) {
+    for (const pick of ['#7c3aed', '#4d9fff', '#ffff00', '#fefefe', '#010203']) {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-custom-'));
       const file = path.join(dir, 'custom.css');
       fs.writeFileSync(file, themeCss(deriveAccent(pick)));

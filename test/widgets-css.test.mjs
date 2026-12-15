@@ -147,7 +147,7 @@ test('tile ships every contract state', () => {
   ];
   assert.deepEqual(need.filter((s) => !SELECTORS.has(s)), []);
   assert.match(bodyOf('.wtile:focus-visible'), /outline:2px solid var\(--focus\)/);
-  assert.match(bodyOf('.wtile[aria-disabled="true"]'), /opacity:\.45/);
+  assert.match(bodyOf('.wtile[aria-disabled="true"]'), /opacity:(?:\.45|var\(--disabled-opacity\))/);
 });
 
 const CONTROLS = ['.wtile-x', '.wtile-sizes button', '.wtile-move button', '.wtile-handle', '.wgrid-add', '.wstack-dot', '.wstack-pause', '.wstack-step', '.wgal-sizes button'];

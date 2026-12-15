@@ -45,16 +45,7 @@ function ObjectTile({ o, onOpen }: { o: LibObject; onOpen: () => void }) {
 }
 
 function EditionSeg({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
-  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = options[(options.indexOf(value) + step + options.length) % options.length];
-    onChange(next);
-    const host = e.currentTarget;
-    requestAnimationFrame(() => [...host.querySelectorAll('button')].find((b) => b.textContent === next)?.focus());
-  };
-  return <div onKeyDown={onKeyDown}><Segmented options={options} value={value} onChange={onChange} aria-label="Edition" /></div>;
+  return <Segmented options={options} value={value} onChange={onChange} aria-label="Edition" />;
 }
 
 function ObjectDetail({ o, onClose }: { o: LibObject; onClose: () => void }) {
