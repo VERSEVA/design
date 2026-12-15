@@ -2,13 +2,7 @@ name: gates
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'ops/**'
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - 'ops/**'
 permissions:
   contents: read
 concurrency:
