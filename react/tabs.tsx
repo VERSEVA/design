@@ -16,30 +16,37 @@ export interface TabsProps {
    * role="tabpanel" and aria-labelledby `${panelId}-${value}-tab` (the tab's id).
    */
   panelId?: string;
+  /** 'automatic' (default): arrows move focus and select. 'manual': arrows move focus only; Enter/Space activates. */
+  activation?: 'automatic' | 'manual';
   className?: string;
   'aria-label'?: string;
 }
 
 /**
  * In-page section tabs. The active underline is the accent, never a hairline
- * (law 11). Keyboard per the APG tabs pattern: roving tabindex, arrows move
- * and select, Home/End jump.
+ * (law 11). Keyboard per the APG tabs pattern: roving tabindex (index 0 fallback
+ * when unmatched), arrows wrap, Home/End jump, automatic or manual activation.
  */
-export function Tabs({ items, value, onChange, panelId, className, ...rest }: TabsProps) {
+export function Tabs({ items, value, onChange, panelId, activation = 'automatic', className, ...rest }: TabsProps) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const activeIndex = items.findIndex((i) => i.value === value);
+  const tabStop = activeIndex >= 0 ? activeIndex : 0;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const current = items.findIndex((i) => i.value === value);
+    const n = items.length;
+    if (n === 0) return;
+    const focused = refs.current.indexOf(document.activeElement as HTMLButtonElement);
+    const current = focused >= 0 ? focused : tabStop;
     let next = -1;
-    if (e.key === 'ArrowRight') next = (current + 1) % items.length;
-    else if (e.key === 'ArrowLeft') next = (current - 1 + items.length) % items.length;
+    if (e.key === 'ArrowRight') next = (current + 1) % n;
+    else if (e.key === 'ArrowLeft') next = (current - 1 + n) % n;
     else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = items.length - 1;
+    else if (e.key === 'End') next = n - 1;
     if (next === -1) return;
     e.preventDefault();
     const item = items[next];
     if (!item) return;
-    onChange(item.value);
+    if (activation === 'automatic') onChange(item.value);
     refs.current[next]?.focus();
   };
 
@@ -54,7 +61,7 @@ export function Tabs({ items, value, onChange, panelId, className, ...rest }: Ta
           id={panelId ? `${panelId}-${item.value}-tab` : undefined}
           aria-selected={item.value === value}
           aria-controls={panelId ? `${panelId}-${item.value}` : undefined}
-          tabIndex={item.value === value ? 0 : -1}
+          tabIndex={i === tabStop ? 0 : -1}
           onClick={() => onChange(item.value)}
         >
           {item.label}

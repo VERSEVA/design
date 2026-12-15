@@ -10,6 +10,7 @@
 /* Element resets stop at a ported chapter (.chap): its legacy site.css never had them (native.css carries what it did). */
 *, :where(:not(.chap *))::before, :where(:not(.chap *))::after { box-sizing: border-box; }
 html, body { margin: 0; }
+html { scroll-padding-top: var(--studio-scroll-pad, 68px); }
 body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p { margin: 0; }
 a:where(:not(.chap *)) { color: inherit; }
@@ -26,11 +27,11 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
   --attn-scroll: var(--studio-scroll-pad);
 }
 /* Skip link (WCAG 2.4.1): first in the shell, hidden until focused; the .cshell .skip recipe. */
-.studio-skip { position: fixed; left: var(--s-3); top: var(--s-3); z-index: 30; padding: var(--s-2) var(--s-3); background: var(--surface); color: var(--text-1); border-radius: var(--r-sm); font-weight: 600; text-decoration: none; }
+.studio-skip { position: fixed; left: var(--s-3); top: var(--s-3); z-index: var(--z-skip); padding: var(--s-2) var(--s-3); background: var(--surface); color: var(--text-1); border-radius: var(--r-sm); font-weight: 600; text-decoration: none; }
 .studio-skip:not(:focus) { width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .studio-skip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus); }
 /* Top bar: the package .tbar (three columns once it holds the .searchbox trigger). */
-.studio-head.tbar { top: 0; z-index: 20; padding: 0 var(--s-5); }
+.studio-head.tbar { top: 0; z-index: var(--z-chrome); padding: 0 var(--s-5); }
 .tbar-start { grid-column: 1; min-width: 0; display: flex; align-items: center; }
 .lockup { display: flex; align-items: center; gap: var(--s-2); min-width: 0; text-decoration: none; font-family: var(--font-display); letter-spacing: -.01em; }
 .lockup b { font-weight: var(--display-weight); }
@@ -54,7 +55,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 /* Color: the accent dot (identity, like the org mark) and its popover. */
 .accentdot .accentswatch { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--hairline-strong), inset 0 0 0 1px var(--hairline); }
 .colorwrap { display: flex; }
-.colorwrap .colorpop { align-content: start; left: auto; right: 0; width: 360px; max-height: min(640px, calc(100dvh - 80px)); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-3); gap: var(--s-3); z-index: 21; }
+.colorwrap .colorpop { align-content: start; left: auto; right: 0; width: 360px; max-height: min(640px, calc(100dvh - 80px)); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-3); gap: var(--s-3); z-index: var(--z-popover); }
 .colorpop .grab { display: none; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--text-3); opacity: .4; margin: 0 auto; }
 .colorscrim { display: none; }
 .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-1); }
@@ -92,7 +93,8 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 .studio-head .cmdk-trigger { min-height: 36px; }
 
 .studio-select { display: none; padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--hairline); background: var(--bg); }
-.studio-select select { width: 100%; height: 44px; padding: 0 var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--text-1); font: inherit; }
+.studio-select-row { display: flex; align-items: center; gap: var(--s-2); }
+.studio-select select { flex: 1; min-width: 0; width: 100%; height: 44px; padding: 0 var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--text-1); font: inherit; }
 .studio-select select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--hairline-strong); box-shadow: none; }
 
 /* Body: sidebar (232px, or the 72px rail under <html data-rail="collapsed">), main, and on
@@ -100,7 +102,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 /* Full bleed: the side nav sits flush against the window's left edge; only the content column is capped (below). */
 .studio-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
 :root[data-rail="collapsed"] .studio-body { grid-template-columns: 72px minmax(0, 1fr); }
-.studio-side { position: sticky; z-index: 14; top: var(--studio-head-h); align-self: start; height: calc(100dvh - var(--studio-head-h)); overflow-y: auto; border-right: 1px solid var(--hairline-soft); }
+.studio-side { position: sticky; z-index: var(--z-rail); top: var(--studio-head-h); align-self: start; height: calc(100dvh - var(--studio-head-h)); overflow-y: auto; border-right: 1px solid var(--hairline-soft); }
 .side-full { display: flex; flex-direction: column; min-height: 100%; padding: var(--s-4) var(--s-4) var(--s-3); }
 .side-full .sgroup:first-child { margin-top: 0; }
 .side-full .sgroup + .sgroup { margin-top: var(--s-5); }
@@ -113,7 +115,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 :root[data-nav-shut~="gallery"] .sgroup[data-g="gallery"]:not(:has([aria-current])) .sgroup-chev { transform: rotate(-90deg); }
 .snav a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* The toggle stays in view at the bottom of the sidebar, however long the nav: sticky inside its own scroll. */
-.side-full .collapse-row { position: sticky; bottom: 0; z-index: 1; margin-top: auto; min-height: 40px; background: var(--bg); box-shadow: 0 -1px 0 var(--hairline-soft); }
+.side-full .collapse-row { position: sticky; bottom: 0; z-index: var(--z-sticky); margin-top: auto; min-height: 40px; background: var(--bg); box-shadow: 0 -1px 0 var(--hairline-soft); }
 .side-full .collapse-row:hover { background: color-mix(in srgb, var(--text-1) 6%, var(--bg)); }
 .side-rail { display: none; flex-direction: column; align-items: center; gap: var(--s-1); min-height: 100%; padding: var(--s-4) 0 var(--s-3); }
 :root[data-rail="collapsed"] .side-full { display: none; }
@@ -128,10 +130,10 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 .railbtn.active svg { color: var(--accent-on); }
 .side-rail .collapse-row { margin-top: auto; width: 44px; padding: 0; justify-content: center; }
 .side-rail .collapse-row svg { width: 16px; height: 16px; transform: scaleX(-1); }
-.railfly { position: fixed; left: var(--rt-x, 0px); top: var(--rt-y, 0px); z-index: 16; width: 240px; max-height: calc(100dvh - var(--rt-y, 0px) - var(--s-4)); overflow-y: auto; padding: var(--s-2); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--e-2); }
+.railfly { position: fixed; left: var(--rt-x, 0px); top: var(--rt-y, 0px); z-index: var(--z-popover); width: 240px; max-height: calc(100dvh - var(--rt-y, 0px) - var(--s-4)); overflow-y: auto; padding: var(--s-2); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--e-2); }
 .railfly[hidden] { display: none; }
 .railfly .grouplabel { display: block; padding: var(--s-1) 9px var(--s-1); }
-.railtip { z-index: 16; }
+.railtip { z-index: var(--z-tooltip); }
 .studio-main { min-width: 0; width: 100%; max-width: 1208px; justify-self: center; padding: 0 var(--s-7) var(--s-9); }
 .studio-main h1:focus { outline: none; }
 
@@ -154,7 +156,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 /* ---- page rhythm (SEAM LAW: sections breathe) ---- */
 .page { padding-top: var(--s-8); }
 .display { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.03em; line-height: .98; font-size: clamp(2.4rem, 5.6vw, 4.6rem); max-width: 16ch; }
-.section { padding-top: var(--s-8); scroll-margin-top: var(--studio-scroll-pad); }
+.section { padding-top: var(--s-8); }
 .section > h2 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 1.5rem; letter-spacing: -.02em; margin-bottom: var(--s-5); display: flex; align-items: baseline; gap: var(--s-3); }
 .section > h2 .cnt { font-family: var(--font-mono); font-size: .75rem; color: var(--text-3); font-weight: 400; letter-spacing: 0; }
 .grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
@@ -169,7 +171,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
   :root { --studio-head-h: 61px; --studio-select-h: 61px; }
   .studio-body, :root[data-rail="collapsed"] .studio-body { grid-template-columns: minmax(0, 1fr); }
   .studio-side { display: none; }
-  .studio-select { display: block; position: sticky; z-index: 15; }
+  .studio-select { display: block; position: sticky; z-index: var(--z-sticky); }
   .studio-head.tbar { grid-template-columns: minmax(0, 1fr) max-content; padding: 0 var(--s-4); column-gap: var(--s-3); }
   .studio-head.tbar > .cmdk-trigger { display: none; }
   .studio-head .tbar-end { grid-column: 2; gap: 0; }
@@ -183,8 +185,8 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
   .cmdk { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
   .cmdk-ft, .cmdk-field > .cmdk-kbd { display: none; }
   .cmdk-close { display: grid; width: 44px; height: 44px; margin-right: calc(var(--s-2) * -1); }
-  .colorscrim { display: block; position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 55%, transparent); }
-  .studio-head .colorwrap .menu-list.colorpop { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 82dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: var(--s-2) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom)); }
+  .colorscrim { display: block; position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }
+  .studio-head .colorwrap .menu-list.colorpop { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 82dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: var(--s-2) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom)); z-index: var(--z-overlay); }
   .colorpop .grab { display: block; }
 }
 @media (max-width: 420px) {

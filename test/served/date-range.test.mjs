@@ -22,7 +22,11 @@ const THIRTEEN = { range: '91', from: '2026-08-31', to: '2026-11-29', compare: f
    with a dispatched focusout when the headless page holds no focus. */
 const LIB = `
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const tick = () => sleep(80);
+  const tick = async () => {
+    await sleep(80);
+    document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
+    await sleep(20);
+  };
   const spec = (tile, i) => document.querySelectorAll('#' + tile + ' .specimen')[i];
   const val = (s) => JSON.parse(s.dataset.value);
   const emits = (s) => Number(s.dataset.emits);
@@ -342,7 +346,7 @@ for (const scheme of ['dark', 'light']) {
     assert.deepEqual([r.custom.checked, r.custom.fields, r.custom.pressed, r.custom.line], [['custom'], true, 'true', '5 Oct to 1 Nov 2026 · UTC · vs previous']);
     assert.deepEqual([r.custom.from.value, r.custom.to.value, r.custom.from.error, r.custom.to.error], ['2026-10-05', '2026-11-01', false, false]);
     assert.ok(r.disabled.all && r.disabled.count >= 5, 'every control in the disabled specimen is disabled');
-    assert.deepEqual([r.disabled.opacity, r.disabled.cursor, r.menuDisabled], ['0.45', 'not-allowed', true]);
+    assert.deepEqual([r.disabled.opacity, r.disabled.cursor, r.menuDisabled], ['0.48', 'not-allowed', true]);
     assert.deepEqual(r.states, [5, 5]);
     assert.deepEqual(r.names, [['Default', 'Two presets', 'Custom, compare on', 'Invalid range', 'Disabled'], ['Default', 'Two presets', 'Custom range', 'Compare on', 'Disabled']]);
     assert.ok(r.named, 'each state is a name over its specimen');

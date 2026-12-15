@@ -96,15 +96,34 @@ export function pickAtHue(base: HueBase, v: number): string {
 
 /* ---- the canvas each mode is gated against, read from the tokens model ---- */
 type Canvas = { bg: RGB; surface: RGB; surface2: RGB; text1: RGB };
-const tok = (name: string, mode: Mode): RGB => {
+const tokHex = (name: string, mode: Mode): string => {
   const row = (tokens as ReadonlyArray<{ name: string; dark: string; light: string }>).find((t) => t.name === name);
   if (!row) throw new Error(`accent: no ${name} in the tokens model`);
-  return rgbOf(row[mode]);
+  return row[mode];
 };
+const tok = (name: string, mode: Mode): RGB => rgbOf(tokHex(name, mode));
 const CANVAS: Record<Mode, Canvas> = {
   dark: { bg: tok('--bg', 'dark'), surface: tok('--surface', 'dark'), surface2: tok('--surface-2', 'dark'), text1: tok('--text-1', 'dark') },
   light: { bg: tok('--bg', 'light'), surface: tok('--surface', 'light'), surface2: tok('--surface-2', 'light'), text1: tok('--text-1', 'light') },
 };
+const DATA_ALT_HUE: Record<Mode, number> = {
+  dark: rgbToOklch(tok('--data-alt', 'dark'))[2],
+  light: rgbToOklch(tok('--data-alt', 'light'))[2],
+};
+/* Warm ochre (--cat-3) when a chromatic custom accent sits within 45 deg of default blue --data-alt. */
+const DATA_ALT_SHIFT: Record<Mode, string> = {
+  dark: tokHex('--cat-3', 'dark'),
+  light: tokHex('--cat-3', 'light'),
+};
+const hueGap = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
+function dataAltFor(accent: string, mode: Mode): string | undefined {
+  const [, C, H] = toOklch(accent);
+  if (C < 0.015) return undefined;
+  return hueGap(H, DATA_ALT_HUE[mode]) <= 45 ? DATA_ALT_SHIFT[mode] : undefined;
+}
 
 /* Ink candidates: a deep shade of the accent's own hue, or near white. */
 const darkInk = (H: number) => fromOklch(0.16, 0.03, H);
@@ -138,7 +157,8 @@ function rolesFor(accent: string, mode: Mode): Roles {
   const ink = [darkInk(H), lightInk()]
     .map((k) => ({ k, score: Math.min(ratio(rgbOf(k), a), ratio(rgbOf(k), hv)) }))
     .sort((x, y) => y.score - x.score)[0].k;
-  return { accent, hover, ink };
+  const dataAlt = dataAltFor(accent, mode);
+  return dataAlt ? { accent, hover, ink, dataAlt } : { accent, hover, ink };
 }
 
 const passes = (cs: Check[]) => cs.every((c) => c.pass);

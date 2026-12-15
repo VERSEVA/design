@@ -13,6 +13,11 @@ import { REDESIGNED } from './redesigned';
 import chapters from '../src/data/chapters.json';
 import { fireEvent } from '@testing-library/react';
 import { FILTERS } from '../src/gallery/meta';
+import registry from '../../registry.json';
+import { PAIRS } from '../../bin/contrast-pairs.mjs';
+
+const DIST_ITEMS = registry.components.length + registry.blocks.filter((b) => !('source' in b && b.source)).length + registry.themes.length;
+const DIST_PAIRS = PAIRS.length * 2;
 
 /* The spans as the stylesheets write them, read from components.css (.wgrid columns, .wtile[data-size]
    spans, the 1100px override) and tiles.css (XL on one content row), so a CSS change reaches this test. */
@@ -150,6 +155,8 @@ export const COPY: Record<string, { dropped: string[]; changed: Record<string, s
   'web-ui': {
     dropped: [],
     changed: {
+      '4.5 / 4.5 / 3': ['4.5 / 4.5 / 4.5'],
+      'Short statements, tight tracking, accent full stop': ['Short statements, tight tracking'],
       'Radius + press · amended 2026-08-31': ['Radius + press', 'amended 2026-08-31'],
       'buttons · equal-sized pairs, fill decides': ['Buttons'],
       'status · word-carrying chips': ['Status'],
@@ -157,7 +164,16 @@ export const COPY: Record<string, { dropped: string[]; changed: Record<string, s
       'segmented + field': ['Segmented + field'],
     },
   },
-  distribute: { dropped: [], changed: {} },
+  distribute: {
+    dropped: [],
+    changed: {
+      'npx verseva build verseva build: 25 items + registry.json -> site/r': [`npx verseva build verseva build: ${DIST_ITEMS} items + registry.json -> site/r`],
+      'cobalt · 64 pairs proven': [`cobalt · ${DIST_PAIRS} pairs proven`],
+      'forest · 64 pairs proven': [`forest · ${DIST_PAIRS} pairs proven`],
+      'violet · 64 pairs proven': [`violet · ${DIST_PAIRS} pairs proven`],
+      'slate · 64 pairs proven': [`slate · ${DIST_PAIRS} pairs proven`],
+    },
+  },
   gallery: {
     /* Open becomes Live (after the tags); the count-up and the skeleton demos replace their own
        text on mount, so 2,481 and the loaded row are not on screen when the guard reads. */
@@ -271,8 +287,9 @@ describe('Distribute tiles', () => {
     const root = page('distribute');
     expect([...root.querySelectorAll('section.stile')].map((t) => t.getAttribute('data-size'))).toEqual(['m', 'm', 'xl', 'xl']);
     expect([...root.querySelectorAll('pre.cmd')].map((p) => p.textContent!.split('\n').length)).toEqual([5, 2, 1]);
+    expect(root.querySelector('#registries .wtile-meta')!.textContent).toBe(`${DIST_ITEMS} items`);
     expect(root.querySelectorAll('#agents tbody tr').length).toBe(5);
-    expect(root.querySelectorAll('#theme-presets .badge.ok').length).toBe(4);
+    expect(root.querySelectorAll('#theme-presets .badge.ok').length).toBe(registry.themes.length);
   });
 });
 

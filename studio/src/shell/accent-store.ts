@@ -3,11 +3,17 @@
 // Loads with the color popover; on a cold load the head script alone applies the stored choice.
 import { applyTheme, getTheme } from '../theme';
 
-export interface Roles { accent: string; hover: string; ink: string }
+export interface Roles { accent: string; hover: string; ink: string; dataAlt?: string }
 
 export const CUSTOM_KEY = 'verseva-custom';
 
-const decls = (r: Roles) => [['--accent', r.accent], ['--accent-hover', r.hover], ['--accent-ink', r.ink], ['--focus', r.accent]] as const;
+const decls = (r: Roles): ReadonlyArray<readonly [string, string]> => [
+  ['--accent', r.accent],
+  ['--accent-hover', r.hover],
+  ['--accent-ink', r.ink],
+  ['--focus', r.accent],
+  ...(r.dataAlt ? [['--data-alt', r.dataAlt] as const] : []),
+];
 export const declsOf = decls;
 
 /** One line, the same text the head script builds from storage before first paint. The head
@@ -24,9 +30,9 @@ export function readCustom(raw: string | null): { pick: string; dark: Roles; lig
   try {
     const v = JSON.parse(raw);
     const ok = (s: unknown) => typeof s === 'string' && /^#[0-9A-Fa-f]{6}$/.test(s);
-    const roles = (o: Roles | undefined) => !!o && ok(o.accent) && ok(o.hover) && ok(o.ink);
+    const roles = (o: Roles | undefined) => !!o && ok(o.accent) && ok(o.hover) && ok(o.ink) && (o.dataAlt === undefined || ok(o.dataAlt));
     if (!ok(v?.pick) || !roles(v.dark) || !roles(v.light)) return null;
-    const pick = (r: Roles) => ({ accent: r.accent, hover: r.hover, ink: r.ink });
+    const pick = (r: Roles): Roles => (r.dataAlt ? { accent: r.accent, hover: r.hover, ink: r.ink, dataAlt: r.dataAlt } : { accent: r.accent, hover: r.hover, ink: r.ink });
     return { pick: v.pick, dark: pick(v.dark), light: pick(v.light) };
   } catch { return null; }
 }
@@ -46,7 +52,7 @@ function writeCustomStyle(v: { dark: Roles; light: Roles }) {
 
 /** Stores a derived custom accent, writes its rules and switches the brand to it. */
 export function applyCustom(v: { pick: string; dark: Roles; light: Roles }) {
-  const roles = (r: Roles) => ({ accent: r.accent, hover: r.hover, ink: r.ink });
+  const roles = (r: Roles): Roles => (r.dataAlt ? { accent: r.accent, hover: r.hover, ink: r.ink, dataAlt: r.dataAlt } : { accent: r.accent, hover: r.hover, ink: r.ink });
   const stored = { pick: v.pick, dark: roles(v.dark), light: roles(v.light) };
   try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(stored)); } catch { /* storage blocked */ }
   writeCustomStyle(stored);

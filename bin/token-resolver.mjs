@@ -203,15 +203,131 @@ function parseSelector(selector) {
   return alternatives;
 }
 
+// Assistive and display-capability media features allowed in tokens.css.
+// They overlay the default dark/light cascade at runtime without changing
+// default resolved token values; prefers-color-scheme stays unsupported
+// because light mode is modelled strictly via [data-theme="light"].
+const CONDITIONAL_MEDIA_FEATURES = new Set([
+  'prefers-reduced-transparency',
+  'prefers-reduced-motion',
+  'prefers-contrast',
+  'forced-colors',
+  'color-gamut',
+  'dynamic-range',
+  'inverted-colors',
+]);
+const COLOR_CAPABILITY_MEDIA_FEATURES = new Set([
+  'prefers-contrast',
+  'forced-colors',
+  'color-gamut',
+  'dynamic-range',
+  'inverted-colors',
+]);
+// Contrast-gated palette tokens may not be silently overridden inside @supports
+// or non-color assistive blocks (prefers-reduced-motion / prefers-reduced-transparency).
+const CONTRAST_GATED_TOKENS = new Set([
+  'bg', 'surface', 'surface-2', 'surface-3', 'surface-sunken',
+  'text-1', 'text-2', 'text-3',
+  'accent', 'accent-hover', 'accent-active', 'accent-ink', 'focus',
+  'success', 'success-bg', 'warn', 'warn-bg',
+  'danger', 'danger-bg', 'danger-solid', 'danger-ink',
+  'info', 'info-bg', 'data-alt',
+]);
+
+/** Validates that `cond` consists strictly of balanced `(...)` clauses joined by `and` (no `not`, `or`, or commas). */
+function isPositiveSupportsCondition(cond) {
+  let i = 0;
+  let clauses = 0;
+  while (i < cond.length) {
+    while (i < cond.length && /\s/.test(cond[i])) i++;
+    if (cond[i] !== '(') return false;
+    const close = closing(cond, i);
+    if (close === -1) return false;
+    const inner = cond.slice(i + 1, close).trim();
+    if (!inner || /^not\b/i.test(inner)) return false;
+    clauses++;
+    i = close + 1;
+    while (i < cond.length && /\s/.test(cond[i])) i++;
+    if (i < cond.length) {
+      if (!/^and\b/i.test(cond.slice(i))) return false;
+      i += 3;
+      if (i >= cond.length || !/\s|\(/.test(cond[i])) return false;
+    }
+  }
+  return clauses > 0;
+}
+
+/**
+ * Classifies an allowed assistive/capability @media or @supports at-rule, or returns null.
+ * Rejects commas, `not`/`only`, bare media types, `or`, and range syntax in @media.
+ */
+function classifyConditionalAtRule(selector) {
+  if (splitTop(selector, ';').length > 1) return null;
+  const sup = selector.match(/^@supports\s+([\s\S]+)$/i);
+  if (sup) {
+    return isPositiveSupportsCondition(sup[1].trim()) ? { kind: 'supports', allowsColorOverride: false } : null;
+  }
+  const med = selector.match(/^@media\s+([\s\S]+)$/i);
+  if (!med) return null;
+  const cond = med[1].trim();
+  if (!cond || cond.includes(',')) return null;
+  const clauses = cond.split(/\s+and\s+/i);
+  const features = [];
+  for (const clause of clauses) {
+    const m = clause.trim().match(/^\(\s*([a-z-]+)\s*(?::\s*([a-z0-9-]+)\s*)?\)$/i);
+    if (!m) return null;
+    const feature = m[1].toLowerCase();
+    if (!CONDITIONAL_MEDIA_FEATURES.has(feature)) return null;
+    features.push(feature);
+  }
+  if (features.length === 0) return null;
+  return {
+    kind: 'media',
+    allowsColorOverride: features.some((f) => COLOR_CAPABILITY_MEDIA_FEATURES.has(f)),
+  };
+}
+
+/** Validates blocks nested inside an allowed conditional at-rule without adding them to the default cascade. */
+function validateConditionalBody(body, label, parentSelector, allowsColorOverride) {
+  for (const { selector, body: inner, nested } of collectBlocks(body, label)) {
+    const decls = declarationsOf(inner);
+    if (nested ? !/(^|[\s;{])--[\w-]+\s*:/.test(inner) : decls.length === 0) continue;
+    if (selector.startsWith('@')) {
+      const cond = nested ? classifyConditionalAtRule(selector) : null;
+      if (cond) {
+        validateConditionalBody(inner, label, selector, allowsColorOverride || cond.allowsColorOverride);
+        continue;
+      }
+      throw new Error(`token-resolver: unsupported at-rule "${selector.split(/[;{]/)[0].trim()}" precedes or wraps custom properties; the cascade cannot place it`);
+    }
+    const alternatives = parseSelector(selector);
+    if (!alternatives || nested) {
+      throw new Error(`token-resolver: unsupported selector "${selector}" declares custom properties; the cascade cannot place it`);
+    }
+    for (const [name, value] of decls) {
+      if (/!\s*important\s*$/i.test(value)) throw new Error(`token-resolver: --${name} uses !important, which is not supported`);
+      if (!allowsColorOverride && CONTRAST_GATED_TOKENS.has(name)) {
+        throw new Error(`token-resolver: --${name} is contrast-gated and cannot be overridden inside "${parentSelector.split(/[;{]/)[0].trim()}"`);
+      }
+    }
+  }
+}
+
 /** The rules of every file, flattened in source order, plus the brand slugs seen. */
 function collectRules(cssTexts, labels) {
   const rules = [];
   const brands = [];
   for (const [index, css] of cssTexts.entries()) {
-    for (const { selector, body, nested } of collectBlocks(css, labels[index] ?? `input ${index}`)) {
+    const label = labels[index] ?? `input ${index}`;
+    for (const { selector, body, nested } of collectBlocks(css, label)) {
       const decls = declarationsOf(body);
       if (nested ? !/(^|[\s;{])--[\w-]+\s*:/.test(body) : decls.length === 0) continue;
       if (selector.startsWith('@')) {
+        const cond = nested ? classifyConditionalAtRule(selector) : null;
+        if (cond) {
+          validateConditionalBody(body, label, selector, cond.allowsColorOverride);
+          continue;
+        }
         throw new Error(`token-resolver: unsupported at-rule "${selector.split(/[;{]/)[0].trim()}" precedes or wraps custom properties; the cascade cannot place it`);
       }
       const alternatives = parseSelector(selector);

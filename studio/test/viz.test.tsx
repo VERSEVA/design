@@ -77,12 +77,13 @@ describe('LineChart', () => {
     const svg = document.querySelector('.vizplot svg')!;
     stubBox(svg);
     move(svg, 160);
-    const tip = screen.getByRole('status');
+    const tip = document.querySelector('.viztip')!;
+    expect(tip.getAttribute('role')).toBeNull();
     expect(tip.querySelector('b')!.textContent).toBe('Tue');
     expect(tip.textContent).toContain('A 2 kg');
     expect(tip.textContent).toContain('B 5 kg');
     fireEvent.pointerLeave(svg);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.querySelector('.viztip')).toBeNull();
   });
 
   it('skips a short second series on hover instead of throwing', () => {
@@ -98,7 +99,7 @@ describe('LineChart', () => {
     const svg = document.querySelector('.vizplot svg')!;
     stubBox(svg);
     expect(() => move(svg, 320)).not.toThrow();
-    const tip = screen.getByRole('status');
+    const tip = container.querySelector('.viztip')!;
     expect(tip.textContent).toContain('A 3');
     expect(tip.textContent).not.toContain('B');
     expect(container.querySelectorAll('circle[r="4"]')).toHaveLength(1);
@@ -593,7 +594,7 @@ describe('LineChart: null gaps', () => {
     stubBox(svg);
     expect(() => move(svg, 160)).not.toThrow();
     expect(container.querySelectorAll('circle')).toHaveLength(0);
-    expect(screen.getByRole('status').textContent).toBe('WedA withheld');
+    expect(container.querySelector('.viztip')!.textContent).toBe('WedA withheld');
   });
 
   it('marks an all-null series beside a complete one with a full-width band, and keeps it in the legend', () => {
@@ -633,7 +634,7 @@ describe('LineChart: null gaps', () => {
     const svg = document.querySelector('.vizplot svg')!;
     stubBox(svg);
     move(svg, 160);
-    const tip = screen.getByRole('status');
+    const tip = container.querySelector('.viztip')!;
     expect(tip.querySelector('b')!.textContent).toBe('Wed');
     const rows = [...tip.querySelectorAll('span')];
     expect(rows.map((r) => r.textContent)).toEqual(['A withheld', 'B 0 kg']);
@@ -649,6 +650,6 @@ describe('LineChart: null gaps', () => {
     const svg = document.querySelector('.vizplot svg')!;
     stubBox(svg);
     move(svg, 160);
-    expect(screen.getByRole('status').textContent).toBe('WedA Not shown');
+    expect(document.querySelector('.viztip')!.textContent).toBe('WedA Not shown');
   });
 });

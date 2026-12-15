@@ -61,7 +61,7 @@ describe('AssetLibraryPage', () => {
     expect(momentum.getAttribute('aria-pressed')).toBe('true');
     expect(objectTiles()).toHaveLength(6);
     fireEvent.click(within(document.getElementById('objects')!).getByRole('button', { name: /^All/ }));
-    fireEvent.click(screen.getByRole('tab', { name: '02' }));
+    fireEvent.click(screen.getByRole('radio', { name: '02' }));
     expect(objectTiles()).toHaveLength(18);
   });
 

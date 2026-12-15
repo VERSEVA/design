@@ -93,11 +93,13 @@ export function Spotlight({ className, children, onPointerMove, ...rest }: Spotl
   React.useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     onPointerMove?.(e);
+    if (reduced()) return;
     last.current = { x: e.clientX, y: e.clientY };
     const host = e.currentTarget;
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
+      if (reduced()) return;
       const p = last.current;
       if (!p) return;
       for (const card of host.querySelectorAll<HTMLElement>('.spot')) {

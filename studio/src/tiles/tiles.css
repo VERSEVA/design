@@ -24,8 +24,8 @@
 
 .stile-foot { justify-content: flex-end; flex-wrap: wrap; }
 
-/* Inset panel, concentric with the tile: inner radius = tile radius - tile padding. */
-.stile-code { margin: 0; max-height: 360px; overflow: auto; padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: calc(var(--r-lg) - var(--s-4)); background: var(--surface-2); color: var(--text-1); font-family: var(--font-mono); font-size: .75rem; line-height: 1.7; white-space: pre; tab-size: 2; }
+/* Inset panel, concentric with the tile: inner = max(outer / 2, outer - border - padding). */
+.stile-code { margin: 0; max-height: 360px; overflow: auto; padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); background: var(--surface-2); color: var(--text-1); font-family: var(--font-mono); font-size: .75rem; line-height: 1.7; white-space: pre; tab-size: 2; }
 .stile-code:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .stile-code code { font: inherit; color: inherit; }
 
@@ -35,7 +35,7 @@
 @keyframes stile-in { from { opacity: 0; transform: translateY(calc(var(--s-1) * -1)); } }
 
 @media (max-width: 559.98px) {
-  .stile-code { padding: var(--s-3); border-radius: calc(var(--r-lg) - var(--s-3)); }
+  .stile-code { padding: var(--s-3); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-3))); }
 }
 
 /* A loaded sample on its way: the panel's own shape, three lines of skeleton. */

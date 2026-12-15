@@ -78,7 +78,7 @@ test('capsule: hover, open, focus-visible, press, disabled, loading, done, error
     '.lact[data-state="done"] .lact-ti', '.lact[data-state="error"] .lact-ti', '.lact-ring', '.lact-track', '.lact-arc', '.lact-tx', '.lact-name', '.lact-pc', '.lact-more',
   ]), []);
   assert.match(bodyOf('.lact:focus-visible'), /outline:2px solid var\(--focus\)/);
-  assert.match(bodyOf('.lact:disabled'), /opacity:\.45/);
+  assert.match(bodyOf('.lact:disabled'), /opacity:(?:\.45|var\(--disabled-opacity\))/);
   assert.match(bodyOf('.lact[hidden]'), /display:none/);
 });
 

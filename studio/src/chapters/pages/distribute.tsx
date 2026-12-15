@@ -1,9 +1,18 @@
 // Distribute: every specimen as a studio tile (1.7.0 redesign), in the /widgets language.
 // The commands and the tool table are the frozen site/distribute.html content; the tiles are new.
 // The page has no generated code samples, so the tiles carry no Show code.
+import registry from '../../../../registry.json';
+import { PAIRS } from '../../../../bin/contrast-pairs.mjs';
 import { NativeChapter } from '../NativeChapter';
 import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
 import './distribute.css';
+
+/* Count mirrors bin/cmd-build.mjs: components + non-source blocks + themes. */
+const REGISTRY_COUNT =
+  registry.components.length
+  + registry.blocks.filter((b) => !('source' in b && b.source)).length
+  + registry.themes.length;
+const THEME_PAIRS = PAIRS.length * 2;
 
 /* One header icon per category. */
 const ICON = {
@@ -21,8 +30,8 @@ export function Page() {
         <SpecimenTile id="source-distribution" name="Source distribution" icon={ICON.cli} size="m" meta="5 commands">
           <pre className="cmd">{"npx verseva init\nnpx verseva add button field toast console-nav\nnpx verseva block add quote-tool\nnpx verseva theme add cobalt\nnpx verseva list"}</pre>
         </SpecimenTile>
-        <SpecimenTile id="registries" name="Registries" icon={ICON.cli} size="m" meta="25 items">
-          <pre className="cmd">{"npx verseva build\nverseva build: 25 items + registry.json -> site/r"}</pre>
+        <SpecimenTile id="registries" name="Registries" icon={ICON.cli} size="m" meta={`${REGISTRY_COUNT} items`}>
+          <pre className="cmd">{`npx verseva build\nverseva build: ${REGISTRY_COUNT} items + registry.json -> site/r`}</pre>
         </SpecimenTile>
         <SpecimenTile id="agents" name="Agents" icon={ICON.cli} size="xl" meta="5 tools">
           <pre className="cmd">{"npx verseva mcp init --client claude"}</pre>
@@ -59,12 +68,11 @@ export function Page() {
             </table>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="theme-presets" name="Theme presets" icon={ICON.theme} size="xl" meta="4 presets">
+        <SpecimenTile id="theme-presets" name="Theme presets" icon={ICON.theme} size="xl" meta={`${registry.themes.length} presets`}>
           <div className="demo">
-            <span className="badge ok">cobalt · 64 pairs proven</span>
-            <span className="badge ok">forest · 64 pairs proven</span>
-            <span className="badge ok">violet · 64 pairs proven</span>
-            <span className="badge ok">slate · 64 pairs proven</span>
+            {registry.themes.map((t) => (
+              <span key={t.name} className="badge ok">{`${t.name} · ${THEME_PAIRS} pairs proven`}</span>
+            ))}
           </div>
         </SpecimenTile>
       </SpecimenGrid>

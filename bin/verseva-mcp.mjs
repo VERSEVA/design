@@ -13,6 +13,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildBrief } from './brief.mjs';
+import { DepResolveError, InstallGuardError, preflightTargetFiles, resolveRegistryDeps, validatePackageSource } from './cmd-add.mjs';
 
 const pkgRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const registry = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'registry.json'), 'utf8'));
@@ -56,7 +57,7 @@ const TOOLS = [
   },
   {
     name: 'run_gate',
-    description: 'Run the full 4-gate suite (hex, contrast, spacing, type) on project paths and return the verdict. Exit-clean output means the work is provably on-signature; violations come back as file:line. Use this to prove your own output before telling the user it is done.',
+    description: 'Run the gate suite (enforcing hex, contrast, spacing, type plus advisory recipe) on project paths and return the verdict. Exit-clean output means the work is provably on-signature; violations come back as file:line. Use this to prove your own output before telling the user it is done.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -105,23 +106,38 @@ function callTool(name, args = {}) {
     return error ? errText(error) : text(brief);
   }
   if (name === 'add_component') {
-    const comp = registry.components.find((c) => c.name === args.name);
-    if (!comp) return errText(`unknown component: ${args.name}`);
-    const dir = path.resolve(args.dir ?? 'src/components/verseva');
-    if (dir !== process.cwd() && !dir.startsWith(process.cwd() + path.sep)) {
-      return errText(`refused: dir resolves outside the project (${dir}); add_component writes inside the working directory only`);
+    const dirArg = args.dir === undefined ? 'src/components/verseva' : args.dir;
+    if (typeof dirArg !== 'string') {
+      return errText('refused: dir must be a string');
+    }
+    let items;
+    try {
+      items = resolveRegistryDeps(registry, args.name);
+    } catch (e) {
+      if (e instanceof DepResolveError) return errText(e.message);
+      throw e;
+    }
+    let plan;
+    let absDir;
+    try {
+      const sources = items.map((item) => validatePackageSource(pkgRoot, item.file));
+      const cwd = process.cwd();
+      const pre = preflightTargetFiles(dirArg, items.map((item) => item.file), {
+        cwd,
+        containToCwd: true,
+        displayDir: path.resolve(cwd, dirArg),
+      });
+      absDir = pre.absDir;
+      plan = pre.entries.map((entry, idx) => ({ src: sources[idx], dest: entry.absDest, exists: entry.exists }));
+    } catch (e) {
+      if (e instanceof InstallGuardError) return errText(e.message);
+      throw e;
     }
     const written = [];
-    for (const dep of [...comp.deps, comp.name]) {
-      const item = registry.components.find((c) => c.name === dep);
-      if (!item) return errText(`registry is inconsistent: dep ${dep} not found`);
-      fs.mkdirSync(dir, { recursive: true });
-      const dest = path.join(dir, path.basename(item.file));
-      let st = null;
-      try { st = fs.lstatSync(dest); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-      if (st?.isSymbolicLink()) return errText(`refused: ${dest} is a symlink; will not write through it`);
-      if (!st) {
-        fs.copyFileSync(path.join(pkgRoot, item.file), dest);
+    for (const { src, dest, exists } of plan) {
+      if (!exists) {
+        fs.mkdirSync(absDir, { recursive: true });
+        fs.copyFileSync(src, dest);
         written.push(dest);
       }
     }

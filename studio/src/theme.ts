@@ -68,6 +68,11 @@ export function initTheme() {
   setAttrs(document.documentElement, current);
   const mq = window.matchMedia('(prefers-color-scheme: light)');
   mq.addEventListener?.('change', () => { if (current.mode === 'system') applyTheme(current); });
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  rm.addEventListener?.('change', () => {
+    pauseListeners.forEach((l) => l());
+    window.dispatchEvent(new Event('vsv-motion'));
+  });
 }
 
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
@@ -88,8 +93,7 @@ export function useHydrated(): boolean {
 /* The View Transition circle wipe (site/theme.js, ratified 09-01); reduced motion flips instantly. */
 export function wipe(e: { clientX?: number; clientY?: number } | null, fn: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!doc.startViewTransition || reduce) { fn(); return; }
+  if (!doc.startViewTransition || isMotionPaused()) { fn(); return; }
   const x = e?.clientX || innerWidth / 2;
   const y = e?.clientY || 40;
   const t = doc.startViewTransition(fn);
@@ -110,7 +114,7 @@ export function wipe(e: { clientX?: number; clientY?: number } | null, fn: () =>
    play-state:paused (a route mounted while paused would hold rise at opacity 0). */
 let paused = false;
 const pauseListeners = new Set<() => void>();
-const PAUSE_CSS = ':root[data-motion="paused"] *, :root[data-motion="paused"] *::before, :root[data-motion="paused"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }';
+const PAUSE_CSS = ':root[data-motion="paused"] *, :root[data-motion="paused"] *::before, :root[data-motion="paused"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }';
 export function applyMotionPause(d: Document) {
   if (!d.querySelector('style[data-vsv-pause]')) {
     const st = d.createElement('style');
@@ -132,7 +136,16 @@ export function isMotionPaused() {
 }
 export function usePauseMotion(): boolean {
   return useSyncExternalStore(
-    (l) => { pauseListeners.add(l); return () => pauseListeners.delete(l); },
+    (l) => {
+      pauseListeners.add(l);
+      const rm = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : null;
+      const onChange = () => { l(); window.dispatchEvent(new Event('vsv-motion')); };
+      rm?.addEventListener?.('change', onChange);
+      return () => {
+        pauseListeners.delete(l);
+        rm?.removeEventListener?.('change', onChange);
+      };
+    },
     () => isMotionPaused(),
     () => false,
   );

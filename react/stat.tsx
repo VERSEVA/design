@@ -8,12 +8,12 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
   label: string;
 }
 
-/** Display-face numerals over a quiet label. Wrap a set in <div className="statrow">. */
+/** Quiet label above a display-face numeral. Wrap a set in <div className="statrow">. */
 export function Stat({ value, unit, label, className, children, ...rest }: StatProps) {
   return (
     <div className={cx('stat', className)} {...rest}>
-      <div className="num">{value}{unit && <i>{unit}</i>}</div>
       <div className="lbl">{label}</div>
+      <div className="num">{value}{unit && <i>{unit}</i>}</div>
       {children && <div className="delta">{children}</div>}
     </div>
   );

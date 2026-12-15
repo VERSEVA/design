@@ -265,3 +265,92 @@ test("registry deps match each component's ./ imports", () => {
     for (const d of c.deps) assert.ok(names.has(d), `${c.name}: dep "${d}" is not a registry component`);
   }
 });
+
+test('add installs full transitive deps for account-capsule and funnel, and refuses cycles cleanly', () => {
+  const cwd1 = tmp();
+  const r1 = run(['add', 'account-capsule'], cwd1);
+  assert.equal(r1.code, 0, r1.out);
+  const dir1 = path.join(cwd1, 'src', 'components', 'verseva');
+  assert.deepEqual(fs.readdirSync(dir1).sort(), ['account-capsule.tsx', 'console-state.ts', 'cx.ts', 'menu.tsx']);
+
+  const cwd2 = tmp();
+  const r2 = run(['add', 'funnel'], cwd2);
+  assert.equal(r2.code, 0, r2.out);
+  const dir2 = path.join(cwd2, 'src', 'components', 'verseva');
+  assert.deepEqual(fs.readdirSync(dir2).sort(), ['bounded-state.ts', 'cx.ts', 'funnel.tsx', 'labels.ts', 'viz.tsx']);
+
+  const cwd3 = tmp();
+  fs.writeFileSync(path.join(cwd3, 'a.json'), JSON.stringify({
+    name: 'a', kind: 'component', deps: ['./b.json'],
+    files: [{ path: 'a.ts', content: 'export const a = 1;\n' }],
+  }));
+  fs.writeFileSync(path.join(cwd3, 'b.json'), JSON.stringify({
+    name: 'b', kind: 'component', deps: ['./a.json'],
+    files: [{ path: 'b.ts', content: 'export const b = 2;\n' }],
+  }));
+  const r3 = run(['add', './a.json'], cwd3);
+  assert.equal(r3.code, 1, r3.out);
+  assert.match(r3.out, /cycle/);
+  assert.equal(fs.existsSync(path.join(cwd3, 'src', 'components', 'verseva')), false);
+});
+
+test('add refuses a symlinked target ancestor directory and leaves outside dir untouched', () => {
+  const root = tmp();
+  const cwd = path.join(root, 'proj');
+  const outside = path.join(root, 'outside');
+  fs.mkdirSync(path.join(cwd, 'src'), { recursive: true });
+  fs.mkdirSync(outside, { recursive: true });
+  fs.symlinkSync(outside, path.join(cwd, 'src', 'components'));
+  const r = run(['add', 'button'], cwd);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /refused: .*symlink/);
+  assert.deepEqual(fs.readdirSync(outside), []);
+});
+
+test('add pre-flights all files atomically so a bad extension or symlink target leaves zero partial writes', () => {
+  const cwd1 = tmp();
+  fs.writeFileSync(path.join(cwd1, 'mixed.json'), JSON.stringify({
+    name: 'mixed', kind: 'component', deps: [],
+    files: [
+      { path: 'good.ts', content: 'export const ok = 1;\n' },
+      { path: 'evil.sh', content: 'echo pwned\n' },
+    ],
+  }));
+  const r1 = run(['add', './mixed.json'], cwd1);
+  assert.equal(r1.code, 1, r1.out);
+  assert.match(r1.out, /not an installable type/);
+  assert.equal(fs.existsSync(path.join(cwd1, 'src', 'components', 'verseva')), false);
+
+  const cwd2 = tmp();
+  const dir2 = path.join(cwd2, 'src', 'components', 'verseva');
+  fs.mkdirSync(dir2, { recursive: true });
+  const outside = path.join(cwd2, 'precious.tsx');
+  fs.symlinkSync(outside, path.join(dir2, 'account-capsule.tsx'));
+  const r2 = run(['add', 'account-capsule', '--force'], cwd2);
+  assert.equal(r2.code, 1, r2.out);
+  assert.match(r2.out, /symlink/);
+  assert.equal(fs.existsSync(outside), false);
+  assert.deepEqual(fs.readdirSync(dir2), ['account-capsule.tsx'], 'no deps written when later file is a symlink');
+});
+
+test('localItem refuses a symlinked source file inside the package', () => {
+  const pkgRoot = path.resolve(here, '..');
+  const pkg = tmp();
+  for (const d of ['bin', 'react']) fs.cpSync(path.join(pkgRoot, d), path.join(pkg, d), { recursive: true });
+  fs.copyFileSync(path.join(pkgRoot, 'registry.json'), path.join(pkg, 'registry.json'));
+  const outside = path.join(tmp(), 'secret.tsx');
+  fs.writeFileSync(outside, 'OUTSIDE-SECRET\n');
+  fs.rmSync(path.join(pkg, 'react', 'badge.tsx'));
+  fs.symlinkSync(outside, path.join(pkg, 'react', 'badge.tsx'));
+  const cwd = tmp();
+  let r;
+  try {
+    const stdout = execFileSync(process.execPath, [path.join(pkg, 'bin', 'verseva.mjs'), 'add', 'badge'], { encoding: 'utf8', cwd });
+    r = { code: 0, out: stdout };
+  } catch (e) {
+    r = { code: e.status, out: `${e.stdout ?? ''}${e.stderr ?? ''}` };
+  }
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /refused: registry file react\/badge\.tsx is a symlink/);
+  assert.equal(fs.existsSync(path.join(cwd, 'src', 'components', 'verseva')), false);
+});

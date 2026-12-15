@@ -19,7 +19,7 @@
 .lib-grow { flex: 1; align-self: center; }
 
 /* Detail surface: overlay is the consumer's (kit contract). */
-.lib-ovl { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: var(--s-5); background: color-mix(in srgb, var(--text-1) 18%, transparent); }
+.lib-ovl { position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; align-items: center; justify-content: center; padding: var(--s-5); background: var(--scrim); }
 .lib-ovl.is-phone { align-items: flex-end; padding: 0; }
 .lib-dialog { max-height: calc(100dvh - 2 * var(--s-5)); overflow-y: auto; }
 .lib-dialog:focus { outline: none; }
