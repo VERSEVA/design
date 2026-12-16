@@ -4,9 +4,12 @@
 [![gates](https://github.com/verseva/design/actions/workflows/gates.yml/badge.svg)](https://github.com/verseva/design/actions/workflows/gates.yml)
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
-The signature design system of [VERSEVA](https://verseva.com): Whisper-Glass material, one
-energetic red accent, a fourteen-law canon, and a six-gate pipeline (four enforcing gates plus
-the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build step. MIT.
+The signature design system of [VERSEVA](https://verseva.com): **VERSEVA Spatial Glass**
+(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.0.0`), three constant frost
+strata (`30px / 20px / 12px`), live gaze Fresnel optics, one energetic red accent, a fourteen-law
+canon, and a six-gate pipeline (four enforcing gates including composited Spatial Glass contrast
+checks, plus the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build
+step. MIT.
 
 [![The VERSEVA Design site](https://raw.githubusercontent.com/verseva/design/main/docs/media/site-home.png)](https://design.verseva.com)
 
@@ -24,6 +27,33 @@ npm i @verseva/design
 
 Consumer surfaces boot light (`<html data-theme="light">`); consoles run the dark
 default. `templates/starter.html` is a working single-file starting point.
+
+## VERSEVA Spatial Glass (3.0)
+
+`@verseva/design@3.0.0` introduces **VERSEVA Spatial Glass** (Monochrome Volumetric Glass + Modular
+Bento), evolving the signature material into three physically separated achromatic Z-planes while
+keeping 100% of CRAFT invariants intact:
+
+- **Three constant frost strata (`30px / 20px / 12px`):** Z0 grounds the viewport in a strictly
+  achromatic studio light field (`--z0-field` on `#070809` Dark / `#E6E7EA` Mineral Alabaster
+  Light, Dark combined peak alpha `<= 0.19`); Z1 Bento and metric platters (`.glass-z1` /
+  `.bento-tile`, `--r-bento: 20px` + concentric `--r-inner: 12px`) float on constant `20px` Medium
+  Optical Frost with a double-edge meniscus and static 120px monochrome sandblast micro-grain; Z2
+  floating chrome (`.glass-z2` / `.spatial-dock` / `.modal-sheet` / `.navshell`) floats on
+  constant `30px` Heavy Spatial Frost; Tier 3 Clear Crystal Capsules (`.cmd-pill` / `.glass-pill`)
+  float on constant `12px` Clear Crystal.
+- **Calm optical wells for dense reading:** long-form editorial prose (`> 65ch`), dense
+  multi-column tables, charts, and multi-field forms sit inside recessed `.glass-well` containers
+  (`--glass-well`).
+- **Live gaze Fresnel optics at locked 60fps:** pointer hover and keyboard `:focus-within` wake
+  `--gx`/`--gy` Fresnel borders (`0.34 -> 1.0`) with zero-overshoot `linear()` spring lift
+  (`translateY(-1.5px)`), constant `backdrop-filter` blur per Z-tier (zero hover blur repaint
+  jank), and zero sibling opacity dimming.
+- **Verified optics & reduced transparency:** max non-accent RGB channel delta `<= 5` across Dark
+  and Light (zero blue-slate shadows), worst-case peak-light + live-gaze WCAG AA headroom
+  (`8.46:1 / 5.46:1 / 3.61:1` Dark; `15.48:1 / 7.66:1 / 5.26:1` Light), and automatic solid
+  fallbacks (`--glass-z1-solid` / `--glass-z2-solid`) under `@media (prefers-reduced-transparency:
+  reduce)` and `[data-reduced-transparency="true"]`.
 
 ## The chapters
 
@@ -99,7 +129,7 @@ on-signature, which is the part no other system does.
 
 ```sh
 npx verseva init                                     # or: npx verseva init --framework next|vite|astro
-npx verseva add button field toast confirm-dialog console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
+npx verseva add button field toast confirm-dialog spatial-glass console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
 npx verseva add combobox popover drawer sheet callout state-view data-table copy-button pagination progress
 npx verseva block add pulse                          # also: pricing, crud-detail, system-states
 npx verseva add email                                # self-contained transactional email template (also: deck, document)
@@ -271,10 +301,11 @@ tokens, component contract, theming guide, and registry bundle),
 
 ## Native (Swift 6)
 
-Craft laws (color ladders, contrast floors, spacing, radius, motion curves, elevation) are
-platform-invariant across Web and Apple platforms (D12 Native Platform Boundary in `docs/laws.md`),
-while web-only material tokens (`--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay on
-the web so Apple surfaces inherit native system Liquid Glass chrome.
+Craft laws (color ladders, contrast floors, spacing, radius including `--r-bento: 20px` as
+`VersevaRadius.rBento`, motion curves, elevation) are platform-invariant across Web and Apple
+platforms (D12 Native Platform Boundary in `docs/laws.md`), while web-only material tokens
+(`--z0-*`, `--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay on the web so Apple
+surfaces inherit native system Liquid Glass chrome.
 
 ```sh
 node bin/emit-swift-tokens.mjs --check
@@ -319,7 +350,7 @@ npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src
 | Gate | Fails on | Exception |
 |---|---|---|
 | `verseva-hex-gate` | Any hardcoded hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, or `oklch()` literal not drawn from tokens | `hex-ok` + reason |
-| `verseva-contrast-gate` | A token pair below 4.5:1 body / 3:1 parts, in dark, light, `prefers-contrast: more`, or any `[data-brand]` block, alpha composited | none: craft law |
+| `verseva-contrast-gate` | A token pair below 4.5:1 body / 3:1 parts, in dark, light, `prefers-contrast: more`, any `[data-brand]` block, or composited Spatial Glass worst-case peak Z0 light + live gaze and `--glass-well` floors, alpha composited | none: craft law |
 | `verseva-spacing-gate` | Inline margin/padding/gap (the seam law), multi-line JSX style objects included | `sp-ok` + reason |
 | `verseva-type-gate` | Off-token faces, consumer sizes below 11px (preserving 9.5–10.5px Law 4 mono microlabels), Tailwind `text-[Npx]`, uppercase mono, `font:` shorthand | `type-ok` + reason |
 
@@ -333,10 +364,12 @@ exit code (stopped after 60 seconds; `--no-advisory` skips them):
 - **`verseva-a11y-craft-gate`:** static accessibility and craft audit catching `outline: none`
   without `:focus-visible`, undefined `var(--*)` without fallbacks, non-semantic clickable
   `<div>`/`<span>`, custom animations or `backdrop-filter` missing reduced-motion /
-  reduced-transparency guards, em dashes, retired `.stop`, lazy `"Are you sure?"` prompts, and
+  reduced-transparency guards, em dashes, retired `.stop`, lazy `"Are you sure?"` prompts,
   `action-footer-order` violations (Split-End Action Grammar DOM order and overlay `.btn-secondary`
-  Cancel buttons). Waive a single line with `craft-ok: <reason>`; run standalone with `--strict`
-  to exit 1.
+  Cancel buttons), `achromatic-neutrality` (non-accent neutral RGB channel spread `> 6`), and
+  `hover-blur-jank` (`backdrop-filter: blur(...)` mutation inside `:hover`, `:focus`,
+  `:focus-within`, or `:active` selectors). Waive a single line with `craft-ok: <reason>`; run
+  standalone with `--strict` to exit 1.
 
 | Control | Effect |
 |---|---|

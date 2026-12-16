@@ -9,7 +9,7 @@ deviations. Roles and the contract are never redefined by a theme.
 
 | Cut | Who | What they inherit |
 |---|---|---|
-| **FULL signature** | Owned surfaces | Everything: craft roles + the soft-glass material values as shipped |
+| **FULL signature** | Owned surfaces | Everything: craft roles + Monochrome Volumetric Glass (VERSEVA Spatial Glass) material values as shipped |
 | **CRAFT signature** | Partner / white-label surfaces | The skeleton, laws, quality floors, and moves; the partner's values on top; **no credit line** on the surface |
 
 Partner theme files stay under partner org paths. Never conflate ownership.
@@ -28,15 +28,51 @@ Partner theme files stay under partner org paths. Never conflate ownership.
      light, as shipped in `themes/cobalt.css` and `themes/slate.css`) so two-series charts keep
      unmistakable hue separation.
 3. **Bans must null.** A theme that bans a material (e.g. no glass, no bloom, or flat buttons)
-   overrides the material tokens to inert values: `--glass-blur: 0px`, `--glass-sat: 1`,
-   `--surface-body: none`, `--glass-inset: none`, `--glass-rim: none`, `--accent-bloom: none`; and for flat themes that
-   ban matte button gradients or bevels, `--accent-fill: var(--accent)`,
+   overrides both 3.0 Spatial Glass tokens and legacy 2.0 material aliases to inert values:
+   `--z0-field: none`, `--glass-z1-fill: var(--surface)`, `--glass-z2-fill: var(--surface-3)`,
+   `--glass-z1-blur: none`, `--glass-z2-blur: none`, `--glass-pill-blur: none`,
+   `--glass-gaze-glow: none`, `--glass-fresnel-ring: none`, `--glass-grain: none`,
+   `--glass-blur: 0px`, `--glass-sat: 1`, `--glass-fill-3: var(--surface)`,
+   `--surface-body: none`, `--glass-inset: none`, `--glass-rim: none`, `--accent-bloom: none`; and
+   for flat themes that ban matte button gradients or bevels, `--accent-fill: var(--accent)`,
    `--accent-fill-hover: var(--accent-hover)`, `--btn-inset: none`, `--btn-shadow: none`, and
    `--sec-fill: var(--surface)` (holding `--sec-border` at >=3:1 or a clear fill boundary per
    Law 11). Values agreeing while materials disagree is the recorded failure mode.
 4. **Deviation is a decision.** Every departure from the signature carries a stated reason in
    the register (posture, material, faces). Silence means inherited unchanged; say so with an
    "inherited roles" table so an unmentioned role is distinguishable from an overlooked one.
+
+## Partner themes and Monochrome Volumetric Glass
+
+Partner and white-label themes choose one of two clean postures on top of 3.0 Spatial Glass:
+
+- **Inherit Monochrome Volumetric Glass (accent-only theme):** re-value `--accent`,
+  `--accent-hover`, `--accent-active`, `--accent-ink`, `--focus`, and (when the accent sits near
+  blue) `--data-alt` inside `[data-brand="<slug>"]` and `[data-brand="<slug>"][data-theme="light"]`,
+  leaving the strictly achromatic Z0/Z1/Z2 glass planes (`#070809` Dark / `#E6E7EA` Mineral
+  Alabaster Light) untouched. Because Z0/Z1/Z2 hold neutral RGB delta `<= 5`, any gate-proven
+  brand accent reads cleanly as the sole chromatic voice. Verify Light accent and status tokens
+  against both `#E6E7EA` (`--bg`) and `#FFFFFF` (`--surface`).
+- **Opt out of Spatial Glass (opaque / flat partner theme):** null all 3.0 Spatial Glass tokens
+  and legacy aliases as listed in step 3 above, set `"material": "none"` in `verseva.json` to skip
+  the recipe material census, and verify with `verseva board` (`bans: ["glass"]`) that no blur,
+  field, rim, or gaze layer remains active.
+
+When a theme customizes Z0 backdrops or glass tokens directly, two upgraded gates hold the craft
+floor automatically:
+
+- **Achromatic neutrality (`achromatic-neutrality` in `verseva-a11y-craft-gate`):** flags any
+  literal color on neutral surface, glass, hairline, or shadow tokens (`--bg`, `--surface*`,
+  `--text-*`, `--hairline*`, `--glass-*`, `--z0-*`, `--nav-*`, `--e-*`) whose RGB channel spread
+  `max(R,G,B) - min(R,G,B) > 6`, preventing blue-slate shadow drift or tinted wallpaper haze.
+- **Peak Z0 + gaze contrast (`verseva-contrast-gate`):** when `--glass-z1-fill`, `--glass-z2-fill`,
+  or `--glass-well` are declared, composites `--bg` plus peak `--z0-field` light stops (Dark
+  combined peak luminance ceiling `<= 0.19`) through the translucent glass fill and live
+  `--glass-gaze-glow`, failing any theme that dips below `4.5:1` (`--text-1`, `--text-2`) or
+  `3.0:1` (`--text-3` on peak gaze; `4.5:1` across all rungs inside `--glass-well`).
+- **Constant blur tier lock (`hover-blur-jank` in `verseva-a11y-craft-gate`):** forbids changing
+  `backdrop-filter: blur(...)` inside `:hover`, `:focus`, `:focus-within`, or `:active` selectors
+  so Spatial Glass stays locked at 60fps.
 
 ## Onboarding checklist (a theme is not live until all four)
 
@@ -85,12 +121,14 @@ the exit code, even on an error or a hang (stopped after 60 seconds); `--no-advi
 `verseva-recipe-gate` flags contract-owned elements (button, table, field, select, dialog,
 `role="alertdialog"`) built without contract classes, and a project with no material use.
 `verseva-a11y-craft-gate` audits static accessibility and craft rules (including focus rings,
-undefined tokens, assistive media guards, em dashes, retired `.stop`, lazy confirms, and
-`action-footer-order` for Split-End Action Grammar). Run either gate standalone with `--strict` to
-fail on findings. For live verification without OS toggles, `tokens.css` and `components.css`
-expose `[data-sim-transparency="reduce"]` and `[data-sim-contrast="more"]` simulation hooks. Waive
-one recipe element with `recipe-ok: <reason>`; in `verseva.json`, `recipeAllow` lists path
-substrings to skip and `material: "none"` skips the census for a surface that carries no glass:
+undefined tokens, assistive media guards, em dashes, retired `.stop`, lazy confirms,
+`action-footer-order` for Split-End Action Grammar, `achromatic-neutrality` delta `<= 6`, and
+`hover-blur-jank`). Run either gate standalone with `--strict` to fail on findings. For live
+verification without OS toggles, `tokens.css` and `components.css` expose
+`[data-reduced-transparency="true"]`, `[data-gaze="off"]`, `[data-sim-transparency="reduce"]`, and
+`[data-sim-contrast="more"]` runtime and simulation hooks. Waive one recipe element with
+`recipe-ok: <reason>`; in `verseva.json`, `recipeAllow` lists path substrings to skip and
+`material: "none"` skips the census for a surface that carries no glass:
 
 ```json
 { "recipeAllow": ["src/legacy/"], "material": "full" }

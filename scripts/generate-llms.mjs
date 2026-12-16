@@ -18,11 +18,11 @@ const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 const GATES = [
   ['verseva-hex-gate', 'Enforcing', 'Blocks hardcoded hex, rgb(), rgba(), hsl(), hsla(), and oklch() literals not drawn from tokens.'],
-  ['verseva-contrast-gate', 'Enforcing', 'Measures WCAG AA contrast across dark, light, prefers-contrast: more, and every [data-brand] theme.'],
+  ['verseva-contrast-gate', 'Enforcing', 'Measures WCAG AA contrast across dark, light, prefers-contrast: more, every [data-brand] theme, and composited Spatial Glass worst-case Z0 peak-light + live gaze surfaces and optical wells.'],
   ['verseva-spacing-gate', 'Enforcing', 'Blocks inline margin, padding, and gap styles (Law 6 Seam Law).'],
   ['verseva-type-gate', 'Enforcing', 'Enforces the type trio, 11px consumer floor (9.5-10.5px mono microlabels), Tailwind text-[Npx], and bans uppercase mono.'],
   ['verseva-recipe-gate', 'Advisory (--strict-recipe)', 'Flags hand-built buttons, tables, fields, selects, dialogs, alertdialogs, and projects consuming no signature material.'],
-  ['verseva-a11y-craft-gate', 'Advisory (--strict)', 'Checks outline:none without :focus-visible, undefined var(--*), non-semantic clicks, missing motion/transparency guards, em dashes, retired .stop, lazy confirms, and Split-End action-footer-order.'],
+  ['verseva-a11y-craft-gate', 'Advisory (--strict)', 'Checks outline:none without :focus-visible, undefined var(--*), non-semantic clicks, missing motion/transparency guards, em dashes, retired .stop, lazy confirms, Split-End action-footer-order, achromatic-neutrality (non-accent delta <= 6), and hover-blur-jank (no backdrop-filter blur mutation on hover/focus/active).'],
 ];
 
 const CLI_COMMANDS = [
@@ -131,7 +131,7 @@ export function buildLlmsTxt(root = defaultRoot) {
   const lines = [
     `# VERSEVA Design (${pkg.name} v${pkg.version})`,
     '',
-    '> Sculpted Whisper-Glass design system, fourteen dated craft laws, zero-dependency React source components, six-gate static enforcement suite, 13-tool MCP server, tiered llms*.txt endpoints, and Swift 6 native token emitter.',
+    '> VERSEVA Spatial Glass (Monochrome Volumetric Glass) design system, fourteen dated craft laws, modular Bento and zero-dependency React source components, six-gate static enforcement suite, 13-tool MCP server, tiered llms*.txt endpoints, and Swift 6 native token emitter.',
     '',
     '## Quickstart',
     '',
@@ -150,7 +150,7 @@ export function buildLlmsTxt(root = defaultRoot) {
     '## Primary Documentation',
     '',
     `- [Laws](${home}/docs/laws.md): The 14 dated laws governing material, color ladders, accent budget, type, seams, corners, states, perceived speed, and native boundaries.`,
-    `- [Token Architecture](${home}/docs/tokens.md): Color ladders, matte button roles, fluid type ramp, 4px spacing, compact density, RTL --dir scalar, concentric --r-inner, 11-step --z-* stacking, --motion-scale, precision linear() springs, data-viz scales, Sculpted Whisper-Glass (--glass-rim), and assistive media.`,
+    `- [Token Architecture](${home}/docs/tokens.md): Achromatic optical Z-plane color ladders, Monochrome Volumetric Glass (--z0-field, --glass-z1-*, --glass-z2-*, --glass-pill-*, --glass-gaze-glow, --glass-fresnel-ring, --glass-well, --glass-grain, aliased --glass-rim), --r-bento + concentric --r-inner, matte button roles, fluid type ramp, 4px spacing, compact density, RTL --dir scalar, 11-step --z-* stacking, --motion-scale, precision linear() springs, data-viz scales, and assistive media.`,
     `- [Component Contract](${home}/docs/component-contract.md): Accessibility floor, Split-End action footer grammar, RTL mirroring matrix, choice budgets, UX microcopy rules, and per-component state/ARIA contracts.`,
     `- [Theming Guide](${home}/docs/theming.md): [data-brand] scoping, --data-alt hue separation, banning/nulling material tokens, and enforcement.`,
     '',
@@ -170,8 +170,8 @@ export function buildLlmsTxt(root = defaultRoot) {
     '- **Accent & matte buttons:** `--accent`, `--accent-hover`, `--accent-active`, `--accent-ink`, `--focus`, `--accent-fill`, `--accent-fill-hover`, `--btn-inset`, `--btn-shadow`, `--sec-fill`, `--sec-border`.',
     '- **Status roles:** `--success`, `--warn`, `--danger`, `--info` (each with `-bg` and `-border`), plus `--danger-solid` and `--danger-ink`.',
     '- **Type, spacing, density & RTL:** `--font-sans/display/mono`, fluid `--fs-*` / `--lh-*` / `--ls-*`, 4px `--s-1..10`, `[data-density="compact"]` (`--pad-card`, `--pad-cell-y`, `--pad-cell-x`, `--row-h`, `--control-h`), and `--dir` (`1` LTR / `-1` RTL).',
-    '- **Radius, stacking & motion:** `--r-sm/md/lg/pill/btn`, concentric `--r-inner`, `--ratio-*`, 11-step `--z-base..--z-skip`, `--motion-scale`, `--dur-1..4`, `--dur-exit`, `--dur-fade`, `--stagger-step`, `--stagger-max`, and precision springs `--ease-spring-snappy` / `--ease-spring-gentle`.',
-    '- **Material & assistive media:** `--glass-fill-3`, `--glass-border`, `--glass-blur`, `--glass-sat`, `--glass-shadow`, `--glass-glow`, `--glass-inset`, `--glass-rim`, `--surface-body`, `--nav-*`, `--accent-bloom`; plus `prefers-reduced-motion: reduce`, `prefers-reduced-transparency: reduce`, `prefers-contrast: more` (AAA 7:1 text / 3:1 hairlines), and `forced-colors: active`.',
+    '- **Radius, stacking & motion:** `--r-sm/md/bento/lg/pill/btn`, concentric `--r-inner`, `--ratio-*`, 11-step `--z-base..--z-skip`, `--motion-scale`, `--dur-1..4`, `--dur-exit`, `--dur-fade`, `--stagger-step`, `--stagger-max`, and precision springs `--ease-spring-snappy` / `--ease-spring-gentle`.',
+    '- **Spatial Glass material & assistive media:** `--z0-field`, `--glass-z1-*`, `--glass-z2-*`, `--glass-pill-*`, `--glass-gaze-glow`, `--glass-fresnel-ring`, `--glass-well*`, `--glass-grain`, plus legacy 2.0 aliases (`--glass-fill-3`, `--glass-border`, `--glass-blur`, `--glass-sat`, `--glass-shadow`, `--glass-glow`, `--glass-inset`, `--glass-rim`, `--surface-body`), `--nav-*`, `--accent-bloom`; plus `prefers-reduced-motion: reduce`, `prefers-reduced-transparency: reduce` (`[data-reduced-transparency="true"]`), `[data-gaze="off"]`, `prefers-contrast: more` (AAA 7:1 text / 3:1 hairlines), and `forced-colors: active`.',
     '',
     `## React Components (${components.length})`,
     '',
@@ -314,8 +314,8 @@ export function buildLlmsTokensTxt(root = defaultRoot) {
     '- Brand themes: `[data-brand="<slug>"]` (`cobalt`, `forest`, `violet`, `slate`, or consumer brand theme).',
     '- Compact density: `[data-density="compact"]` adjusts `--pad-card`, `--pad-cell-y`, `--pad-cell-x`, `--row-h`, `--control-h`.',
     '- RTL mirroring: `[dir="rtl"]` / `:dir(rtl)` flips `--dir` from `1` to `-1` with 100% logical CSS properties.',
-    '- Motion playback & assistive media: `--motion-scale: 1`, `@media (prefers-reduced-motion: reduce)`, `@media (prefers-reduced-transparency: reduce)`, `@media (prefers-contrast: more)` (AAA 7:1 text / 3:1 hairlines), `@media (forced-colors: active)`.',
-    '- Native Swift 6 parity: `node bin/emit-swift-tokens.mjs --check` emits Swift 6 token structs excluding web-only glass/nav/bloom tokens (Law 13 / D12).',
+    '- Motion playback & assistive media: `--motion-scale: 1`, `@media (prefers-reduced-motion: reduce)`, `@media (prefers-reduced-transparency: reduce)` (`[data-reduced-transparency="true"]` solid `--glass-z1-solid` / `--glass-z2-solid` fallback), `[data-gaze="off"]`, `@media (prefers-contrast: more)` (AAA 7:1 text / 3:1 hairlines), `@media (forced-colors: active)`.',
+    '- Native Swift 6 parity: `node bin/emit-swift-tokens.mjs --check` emits Swift 6 token structs (`VersevaRadius.rBento` included) while keeping `--z0-*`, `--glass-*`, `--nav-*`, `--accent-bloom`, and `--surface-body` web-only (Law 13 / D12).',
     '',
     `## Resolved Signature Tokens (${tokenNames.length})`,
     '',

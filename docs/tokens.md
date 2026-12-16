@@ -15,7 +15,8 @@ Values: see `tokens.css` (dark default, `[data-theme="light"]` flip block).
 | Role | Meaning |
 |---|---|
 | `--surface-sunken` | Recessed wells (`.seg`, `.switch`, `.progress`, disabled inputs, `.media` frame) |
-| `--bg` | Page floor |
+| `--bg` | Z0 page floor (`#070809` Dark / `#E6E7EA` Mineral Alabaster Light) |
+| `--z0-field` | Strictly achromatic Z0 studio light field (overhead dome, diagonal light ribbon, 64px calibration grid) refracted behind Z1/Z2 glass |
 | `--surface` / `--surface-2` | Card / raised or nested surface (and read-only `.tchip`) |
 | `--surface-3` | Floating overlays (`.modal`, `.drawer`, `.sheet`, `.menu-list`, `.toast`, `.viztip`, `.cmdk`) |
 | `--scrim` | Backdrop scrim behind modals, drawers, sheets and command bar |
@@ -44,16 +45,25 @@ Values: see `tokens.css` (dark default, `[data-theme="light"]` flip block).
   >= 4.5:1; large display, `--focus` (on `--bg`, `--surface`, `--surface-2`), and non-text
   meaningful parts >= 3:1. Calibrated signature values:
   - Dark CTA: `--accent` `#D92B24` / `--accent-hover` `#C4251E` with `#FFFFFF` `--accent-ink`
-    (4.86:1 WCAG AA / Lc -77.4 APCA on `--accent`; 5.78:1 on `--accent-hover`).
-  - Dark text ladder: `--text-1` `#E8EBF0` (16.28 / 15.55 / 14.83), `--text-2` `#ADB4C0`
-    (9.33 / 8.91 / 8.50), `--text-3` `#8D95A3` (6.45 / 6.16 / 5.88 on `--bg` / `--surface` /
-    `--surface-2`), calibrated for both WCAG AA and APCA perceptual legibility while curbing
-    dark-mode halation.
-  - Light text and danger: `--text-3` `#686F7D` (4.63 / 5.05 / 4.51 on `--bg` / `--surface` /
-    `--surface-2`); `--danger` `#9B1C42` (7.96:1 on `--surface`, 6.70:1 on `--danger-bg` +
-    `--surface`), separated cleanly from light `--accent` `#C42B21`.
-  `verseva-contrast-gate` enforces every pair across dark, light, `@media (prefers-contrast: more)`
-  AAA overrides, and every `[data-brand]` theme.
+    (4.86:1 WCAG AA / Lc -77.4 APCA on `--accent`; 5.78:1 on `--accent-hover`). Light CTA:
+    `--accent` `#C42B21` with `#FFFFFF` `--accent-ink` (5.65:1).
+  - Dark text ladder (achromatic delta `<= 3`): `--text-1` `#F4F5F7`, `--text-2` `#C6C7CA`,
+    `--text-3` `#A0A2A5` on Z0 `#070809` / `--surface` `#111214` / `--surface-2` `#17181B`. Over
+    Z1 Spatial Glass, typical contrast holds `16.19:1 / 10.45:1 / 6.90:1` and worst-case triple-stacked
+    peak Z0 light + live gaze holds `8.46:1 / 5.46:1 / 3.61:1` (`--glass-well` holds `16.84:1 / 10.87:1 / 7.18:1`).
+  - Light text, warn, and danger (achromatic delta `<= 5`): `--text-1` `#0C0D0F`, `--text-2`
+    `#434548`, `--text-3` `#5B5D60` on Z0 `#E6E7EA` Mineral Alabaster / `--surface` `#FFFFFF` /
+    `--surface-2` `#F0F1F3` (worst-case dark mineral shadow overlap on Z1 holds `15.48:1 / 7.66:1 / 5.26:1`);
+    Light `--warn` calibrated to `#7A570C` (`>= 4.5:1` on `#E6E7EA`); `--danger` `#9B1C42` separated
+    cleanly from Light `--accent` `#C42B21`. All Light shadows use neutral graphite `rgba(15, 16, 19, ...)`
+    with zero blue-slate tinting.
+  `verseva-contrast-gate` enforces every solid ladder pair AND worst-case composited Spatial Glass
+  (peak `--z0-field` + `--glass-z1-fill` / `--glass-z2-fill` + `--glass-gaze-glow` and `--glass-well`)
+  across dark, light, `@media (prefers-contrast: more)` AAA overrides, and every `[data-brand]` theme.
+- **Achromatic neutrality ceiling (law 1 & law 2):** all non-accent neutral surface, glass,
+  hairline, shadow, and text tokens hold `max(R,G,B) - min(R,G,B) <= 5` in the signature (enforced
+  at `<= 6` by `achromatic-neutrality` in `verseva-a11y-craft-gate`). VERSEVA crimson remains the
+  sole chromatic voice on neutral glass planes.
 - **Muted and earned:** no saturated-for-attention values.
 - **Status is never color-alone:** pair with icon or text.
 - **Ladder discipline:** grays come from the 5-rung canvas, hairline, and text ladders, never ad-hoc values.
@@ -112,9 +122,11 @@ class level, never per-screen inline margins.
 ## 4. Radius & aspect ratios
 
 Signature posture is **soft-large** (law 7): `--r-sm` (10px) inputs, chips and standalone controls;
-`--r-md` (14px) product cards, panels and buttons (`--r-btn: var(--r-md)`); `--r-lg` (22px) modals,
-drawers and elevated surfaces (sheets 26–30px); `--r-pill` (999px) pills and avatars; decorative and
-data marks 4–8px and never on a control. Themes declare ONE posture and map the roles to it.
+`--r-md` (14px) compact product cards, panels and buttons (`--r-btn: var(--r-md)`); `--r-bento`
+(20px) volumetric Spatial Glass Bento tiles (paired with concentric `--r-inner: 12px` inside tiles;
+emitted to Swift 6 `VersevaRadius.rBento` under D12); `--r-lg` (22px) modals, drawers and elevated
+surfaces (sheets 26–30px); `--r-pill` (999px) pills, capsules and avatars; decorative and data
+marks 4–8px and never on a control. Themes declare ONE posture and map the roles to it.
 
 - **Concentric nested corners (law 7, ratified 2026-12-06):**
   `--r-inner: max(calc(var(--r-outer) / 2), calc(var(--r-outer) - var(--bw-outer) - var(--pad-outer)))`
@@ -185,34 +197,74 @@ keeping raw `ms` literals on `--dur-*`/`--stagger-*` in `:root` for Swift 6 emit
 - **Furniture:** `--chart-grid` recessive (`var(--hairline)`), `--chart-label` (`var(--text-3)`)
   mono <=10px (`--fs-micro`).
 
-## 8. Signature material (soft-glass) & assistive media
+## 8. Signature material (Monochrome Volumetric Glass) & assistive media
 
-The VERSEVA surface language: soft (rounded, pressable, soft-shadowed) converged with glass
-(light, translucency, air), lit by ONE overhead light source. Roles: `--glass-fill-3`,
-`--glass-border`, `--glass-blur`, `--glass-sat`, `--glass-shadow`, `--glass-glow`,
-`--glass-inset`, `--glass-rim` (Sculpted Whisper-Glass specular rim on floating chrome while
-`.card` stays razor-clean matte), `--surface-body`; navshell tiers `--nav-gap`, `--nav-frame`,
-`--nav-main`, `--nav-pill-inset`; accent devices `--accent-on`, `--accent-bloom`,
-`--accent-active-glow`; matte button roles `--accent-fill`, `--accent-fill-hover`, `--btn-inset`,
-`--btn-shadow`, `--sec-fill`, `--sec-border` (no colored outer glow, label AA held).
+The 3.0 VERSEVA surface language (**VERSEVA Spatial Glass**: Monochrome Volumetric Glass, ratified
+2026-12-17 in Law 1) evolves soft-glass into three physically separated achromatic Z-planes plus
+recessed optical reading wells, lit by ONE overhead studio light field and coupled to live gaze
+Fresnel optics. All `--z0-*` and `--glass-*` tokens remain web-only under D12 (Law 13) so Apple
+platforms inherit native system Liquid Glass chrome.
 
-Richness comes from material, light, edge, and curve, NOT decorative gradients.
+### 3.0 Spatial Glass token roles
+
+| Role | Tier | Meaning |
+|---|---|---|
+| `--z0-field` | Z0 Studio Field | Strictly achromatic overhead light dome, diagonal monochrome light ribbon (Dark combined peak alpha `<= 0.19`), and 64px calibration hair-grid refracted through Z1/Z2 glass |
+| `--glass-z1-fill` / `--glass-z1-blur` | Z1 Medium Frost (`20px`) | Obsidian-smoke (Dark) or frosted-quartz (Light) Bento platter fill + constant `blur(20px) saturate(108%) contrast(103%)` (Light adds `brightness(1.02)`) |
+| `--glass-z1-border` / `--glass-z1-border-hover` | Z1 Medium Frost | Crisp Z1 glass rim and awakened focus/hover border (`rgba(255,255,255,.18/.28)` Dark; `rgba(255,255,255,.88/.96)` Light) |
+| `--glass-z1-shadow` / `--glass-z1-shadow-hover` | Z1 Medium Frost | Outer neutral contact keyline, grounded float shadow, and double-edge optical meniscus (bright top entry rim, 2px concentric inner crystal wall, bottom refractive exit bounce) |
+| `--glass-z1-solid` | Z1 Fallback | Opaque reduced-transparency fallback fill (`#131417` Dark / `#F8F9FA` Light) |
+| `--glass-z2-fill` / `--glass-z2-blur` | Z2 Heavy Frost (`30px`) | Elevated Spatial Dock, Command Rail, Navshell, and Split-End Modal fill + constant `blur(30px) saturate(110%) contrast(104%)` |
+| `--glass-z2-border` / `--glass-z2-shadow` | Z2 Heavy Frost | Intensified perimeter catchlight, outer keyline, levitation shadow, and amplified double-edge meniscus separating Z2 above Z1 |
+| `--glass-z2-solid` | Z2 Fallback | Opaque reduced-transparency fallback fill (`#1A1B1F` Dark / `#FFFFFF` Light) |
+| `--glass-pill-fill` / `--glass-pill-blur` / `--glass-pill-border` / `--glass-pill-shadow` | Tier 3 Clear Crystal (`12px`) | Floating Command Pills and status capsules (`.cmd-pill` / `.glass-pill`) on constant `blur(12px) saturate(112%) brightness(1.04)` Dark (`108%` / `1.02` Light) |
+| `--glass-gaze-glow` | Live Gaze Specular | 360px radial sheen anchored to `var(--gx, 50%) var(--gy, 0%)`, contrast-capped (`0.11` Dark / `0.76` Light) so peak gaze clears WCAG AA |
+| `--glass-fresnel-ring` | Live Fresnel Perimeter | 320px radial perimeter ring at `var(--gx, 50%) var(--gy, 0%)` masked to a 1.25px border (`0.34` resting to `1.0` active Dark; `0.40` to `1.0` Light) |
+| `--glass-well` / `--glass-well-border` / `--glass-well-shadow` | Recessed Optical Well | Calm recessed container (`rgba(6, 7, 9, .68)` Dark / `rgba(15, 16, 19, .065)` Light) for long-form prose (`> 65ch`), dense tables, charts, and multi-field forms |
+| `--glass-grain` | Micro-Texture | Static cached 120px monochrome SVG `fractalNoise` sandblast tile (`opacity 0.04` Dark / `0.028` Light) at zero per-frame filter cost |
+| `--r-bento` | Bento Geometry | `20px` outer radius for volumetric Bento platters paired with concentric `--r-inner: 12px` |
+
+### Legacy 2.0 material aliases (retained through 3.x)
+
+The 2.0 tokens stay defined for backward compatibility with existing consumers, navshells, and
+matte controls:
+
+| Legacy token | 3.0 status and migration |
+|---|---|
+| `--glass-fill-3` | Retained as a pure `rgba(...)` color (`rgba(22, 23, 27, .76)` Dark / `rgba(255, 255, 255, .84)` Light) so legacy `background-color` chrome consumers keep working; migrate new spatial surfaces to `--glass-z1-fill` / `--glass-z2-fill` |
+| `--glass-blur` | Retained at `20px` for legacy callers; new surfaces use constant tier tokens `--glass-z1-blur` (`20px`), `--glass-z2-blur` (`30px`), or `--glass-pill-blur` (`12px`) |
+| `--glass-rim` & `--glass-inset` | Double-edge optical meniscus is unified into `--glass-z1-shadow` and `--glass-z2-shadow`; legacy aliases stay defined through 3.x (scheduled for removal in 4.0) |
+| `--glass-sat` | Calibrated from `1.5` to `1.08` so scrolled media and crimson charts never oversaturate behind frosted glass |
+
+Additional unchanged signature roles: `--glass-border`, `--glass-shadow`, `--glass-glow`,
+`--surface-body`; navshell tiers `--nav-gap`, `--nav-frame`, `--nav-main`, `--nav-pill-inset`;
+accent devices `--accent-on`, `--accent-bloom`, `--accent-active-glow`; matte button roles
+`--accent-fill`, `--accent-fill-hover`, `--btn-inset`, `--btn-shadow`, `--sec-fill`, `--sec-border`
+(no colored outer glow, label AA held).
+
+Richness comes from material, light, edge, and curve, NOT decorative color gradients.
 **matte-is-not-flat**; **nav-tier-brightness is mode-specific** (see `laws.md`). A theme that
-bans the material (opaque brands) must NULL these tokens, not just skip them: values agreeing
-while materials disagree is the recorded failure mode.
+bans the material (opaque brands) must NULL both 3.0 and legacy glass tokens, not just skip them:
+values agreeing while materials disagree is the recorded failure mode.
 
-- **Reduced transparency (`@media (prefers-reduced-transparency: reduce)` & `[data-sim-transparency="reduce"]`):** `tokens.css` nulls
-  translucent material tokens to solid ladder values (`--glass-fill-3: var(--surface)`,
-  `--glass-border: var(--hairline-strong)`, `--glass-blur: 0px`, `--glass-sat: 1`,
-  `--glass-glow: none`, `--glass-inset: none`, `--glass-rim: none`, `--surface-body: none`,
-  `--nav-frame: var(--surface-2)`, `--nav-main: var(--surface)`, `--nav-pill-inset: none`,
-  `--scrim: var(--bg)`), and `components.css` removes `backdrop-filter` from fixed chrome
-  (`.navshell`, `.bulkbar`).
+- **Reduced transparency (`@media (prefers-reduced-transparency: reduce)`, `[data-reduced-transparency="true"]`, & `[data-sim-transparency="reduce"]`):**
+  `tokens.css` replaces translucent fills with solid neutral ladder values
+  (`--glass-z1-fill: var(--glass-z1-solid)`, `--glass-z2-fill: var(--glass-z2-solid)`,
+  `--glass-fill-3: var(--surface)`, `--glass-border: var(--hairline-strong)`,
+  `--nav-frame: var(--surface-2)`, `--nav-main: var(--surface)`, `--scrim: var(--bg)`), clears
+  blur and optical layers (`--z0-field: none`, `--glass-z1-blur: none`, `--glass-z2-blur: none`,
+  `--glass-pill-blur: none`, `--glass-gaze-glow: none`, `--glass-grain: none`, `--glass-blur: 0px`,
+  `--glass-sat: 1`, `--glass-glow: none`, `--glass-inset: none`, `--glass-rim: none`,
+  `--surface-body: none`, `--nav-pill-inset: none`), and `components.css` removes `backdrop-filter`
+  from all Spatial Glass tiers and fixed chrome.
+- **Static gaze toggle (`[data-gaze="off"]`):** suppresses live `--glass-gaze-glow` speculars and
+  lowers resting Fresnel ring opacity while preserving static sandblast micro-grain and double-edge
+  meniscus borders.
 - **Higher contrast (`@media (prefers-contrast: more)` & `[data-sim-contrast="more"]`):** `tokens.css` supplies dark and light
-  AAA blocks lifting `--text-1..3` past 7:1 (`#FFFFFF` / `#D6DBE3` / `#B4BCC9` dark; `#0B0D12` /
-  `#282D38` / `#454C59` light) and strengthening `--hairline` / `--hairline-strong` to >= 3:1
-  non-text contrast (gated by `verseva-contrast-gate`). The `data-sim-*` attributes allow live
-  in-page stress testing without toggling OS settings.
+  AAA blocks (strictly achromatic delta `<= 5`) lifting `--text-1..3` past 7:1 and strengthening
+  `--hairline` / `--hairline-strong` to >= 3:1 non-text contrast (gated by `verseva-contrast-gate`).
+  The `data-sim-*` and `data-reduced-transparency` attributes allow live in-page stress testing
+  without toggling OS settings.
 - **Forced colors (`@media (forced-colors: active)`):** `components.css` restores `1px solid CanvasText`
   boundaries on surfaces and controls, `Highlight` / `HighlightText` on active, checked and selected
   states, `CanvasText` on dots, thumbs and chart fills, `GrayText` at `opacity: 1` on disabled
@@ -221,8 +273,10 @@ while materials disagree is the recorded failure mode.
 
 ## Tailwind
 
-v4: `@import "@verseva/design/tailwind.css"` (maps all color roles, 8 easings including precision
-springs, durations, stagger tokens, compact density spacing tokens, `--z-*` stacking scale, fluid
-type ramp, and aspect ratios into `@theme inline`; radius roles emit as `--radius-*`). v3:
+v4: `@import "@verseva/design/tailwind.css"` (maps all color roles including `--color-glass-well`,
+`--color-glass-z1-border`, and `--color-glass-z2-border`, 8 easings including precision springs,
+durations, stagger tokens, compact density spacing tokens, `--z-*` stacking scale, fluid type ramp,
+Spatial Glass shadows `--shadow-glass-z1` / `--shadow-glass-z2` / `--shadow-glass-pill`, and aspect
+ratios into `@theme inline`; radius roles emit as `--radius-*`, including `--radius-bento`). v3:
 `presets: [require('@verseva/design/preset')]`. Spacing rides Tailwind's own 4px scale
 (p-1 = `--s-1` … p-32 = `--s-10`).
