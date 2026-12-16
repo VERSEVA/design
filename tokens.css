@@ -197,8 +197,8 @@
   --chart-grid: var(--hairline);
   --chart-label: var(--text-3);
 
-  /* ---- SIGNATURE · VERSEVA Spatial Glass (3.0 Monochrome Volumetric Glass, 30px / 20px / 12px) ---- */
-  --z0-field: radial-gradient(ellipse 76% 48% at 50% -6%, rgba(255, 255, 255, 0.135) 0%, rgba(226, 228, 231, 0.05) 44%, transparent 74%), linear-gradient(126deg, transparent 16%, rgba(255, 255, 255, 0.025) 26%, rgba(255, 255, 255, 0.095) 36%, rgba(230, 231, 234, 0.03) 45%, transparent 56%, rgba(255, 255, 255, 0.075) 72%, transparent 84%), radial-gradient(ellipse 52% 34% at 84% 82%, rgba(236, 237, 240, 0.075) 0%, transparent 66%), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 64px);
+  /* ---- SIGNATURE · VERSEVA Spatial Glass (3.0.1 Calm Monochrome Volumetric Glass, 30px / 20px / 12px) ---- */
+  --z0-field: radial-gradient(ellipse 72% 46% at 50% -10%, rgba(255, 255, 255, 0.085) 0%, rgba(235, 236, 238, 0.025) 48%, transparent 78%);
   --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 30%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.03) 100%), linear-gradient(164deg, rgba(24, 25, 28, 0.68) 0%, rgba(15, 16, 19, 0.64) 56%, rgba(19, 20, 23, 0.68) 100%);
   --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(103%);
   --glass-z1-border: rgba(255, 255, 255, 0.18);
@@ -287,8 +287,8 @@
   --e-2: 0 6px 20px -6px rgba(0, 0, 0, .14);
   --e-3: 0 20px 48px -12px rgba(0, 0, 0, .20);
 
-  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over mineral alabaster, strictly neutral shadows */
-  --z0-field: radial-gradient(ellipse 80% 48% at 50% -8%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.36) 44%, transparent 74%), linear-gradient(126deg, rgba(15, 16, 19, 0.055) 10%, rgba(255, 255, 255, 0.84) 28%, rgba(255, 255, 255, 0.94) 36%, rgba(15, 16, 19, 0.075) 50%, rgba(15, 16, 19, 0.095) 60%, rgba(255, 255, 255, 0.72) 74%, rgba(15, 16, 19, 0.04) 88%), radial-gradient(ellipse 52% 36% at 86% 80%, rgba(15, 16, 19, 0.085) 0%, transparent 66%), repeating-linear-gradient(90deg, rgba(15, 16, 19, 0.036) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(15, 16, 19, 0.036) 0 1px, transparent 1px 64px);
+  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over calm mineral alabaster, strictly neutral shadows */
+  --z0-field: radial-gradient(ellipse 76% 48% at 50% -10%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.22) 48%, transparent 78%);
   --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.84) 0%, rgba(251, 252, 253, 0.62) 48%, rgba(246, 247, 249, 0.66) 76%, rgba(255, 255, 255, 0.78) 100%);
   --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(102%) brightness(1.02);
   --glass-z1-border: rgba(255, 255, 255, 0.88);

@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.0.1] - 2026-12-17
+
+Fast-track polish patch for `@verseva/design@3.0.0` so downstream apps adopt a calmer Spatial Glass Z0 canvas and a razor-sharp browser tab emblem immediately.
+
+### Changed
+
+- **Calm, grid-free Z0 studio field (`tokens.css`, `docs/tokens.md`).** Stripped the `64px` calibration grid lines (`repeating-linear-gradient`) and diagonal light ribbons from `--z0-field` in both Dark and Light modes, leaving a single calm, strictly achromatic overhead studio dome (`0.085` Dark / `0.72` Light peak) so Z1/Z2 volumetric glass platters stand cleanly without background noise.
+- **Legible browser tab favicon and app icon scaling (`studio/scripts/seo-kit.mjs`).** Upgraded `icon.svg` and `favicon.ico` (16px + 32px) from a 33% square tile (`5.3px` wide at 16px) to a bold `72-74%` VERSEVA mark inside a rounded obsidian squircle with a subtle glass perimeter rim and boosted `.72` overlapping wing opacity so the mark stays crisp on dark and light browser tabs. Scaled `apple-touch-icon.png` / `icon-192.png` / `icon-512.png` to `60%` and `icon-maskable-512.png` to `54%` while preserving `og.png` full clear space (`1/3`).
+
 ## [3.0.0] - 2026-12-17
 
 The **VERSEVA Spatial Glass** release. `@verseva/design@3.0.0` evolves the signature material from flat matte content cards over an unlit canvas into **Monochrome Volumetric Glass** + **Modular Bento**: a three-plane achromatic glass architecture (`Z0` studio light field, `Z1` `20px` Medium Optical Frost Bento platters with double-edge optical meniscus and static 120px micro-grain, `Z2` `30px` Heavy Spatial Frost floating chrome, Tier 3 `12px` Clear Crystal Command Pills, and recessed `.glass-well` reading containers), live pointer- and keyboard-coupled (`:focus-within`) `--gx`/`--gy` Fresnel optics locked to 60fps, achromatic optical Z-plane color calibration (zero blue-slate shadows, RGB channel delta `<= 5`), upgraded composited contrast and craft gates, Spatial Glass React primitives and MCP synonyms, and Swift 6 `VersevaRadius.rBento` parity while preserving 100% of CRAFT invariants.

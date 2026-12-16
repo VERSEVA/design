@@ -16,7 +16,7 @@ Values: see `tokens.css` (dark default, `[data-theme="light"]` flip block).
 |---|---|
 | `--surface-sunken` | Recessed wells (`.seg`, `.switch`, `.progress`, disabled inputs, `.media` frame) |
 | `--bg` | Z0 page floor (`#070809` Dark / `#E6E7EA` Mineral Alabaster Light) |
-| `--z0-field` | Strictly achromatic Z0 studio light field (overhead dome, diagonal light ribbon, 64px calibration grid) refracted behind Z1/Z2 glass |
+| `--z0-field` | Calm, strictly achromatic overhead studio dome refracted behind Z1/Z2 glass (zero grid lines or background noise) |
 | `--surface` / `--surface-2` | Card / raised or nested surface (and read-only `.tchip`) |
 | `--surface-3` | Floating overlays (`.modal`, `.drawer`, `.sheet`, `.menu-list`, `.toast`, `.viztip`, `.cmdk`) |
 | `--scrim` | Backdrop scrim behind modals, drawers, sheets and command bar |
@@ -209,7 +209,7 @@ platforms inherit native system Liquid Glass chrome.
 
 | Role | Tier | Meaning |
 |---|---|---|
-| `--z0-field` | Z0 Studio Field | Strictly achromatic overhead light dome, diagonal monochrome light ribbon (Dark combined peak alpha `<= 0.19`), and 64px calibration hair-grid refracted through Z1/Z2 glass |
+| `--z0-field` | Z0 Studio Field | Calm, strictly achromatic single overhead studio dome (Dark peak alpha `0.085 <= 0.19`, zero grid lines or diagonal stripes) refracted through Z1/Z2 glass |
 | `--glass-z1-fill` / `--glass-z1-blur` | Z1 Medium Frost (`20px`) | Obsidian-smoke (Dark) or frosted-quartz (Light) Bento platter fill + constant `blur(20px) saturate(108%) contrast(103%)` (Light adds `brightness(1.02)`) |
 | `--glass-z1-border` / `--glass-z1-border-hover` | Z1 Medium Frost | Crisp Z1 glass rim and awakened focus/hover border (`rgba(255,255,255,.18/.28)` Dark; `rgba(255,255,255,.88/.96)` Light) |
 | `--glass-z1-shadow` / `--glass-z1-shadow-hover` | Z1 Medium Frost | Outer neutral contact keyline, grounded float shadow, and double-edge optical meniscus (bright top entry rim, 2px concentric inner crystal wall, bottom refractive exit bounce) |
