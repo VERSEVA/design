@@ -135,31 +135,18 @@ describe('icon rail', () => {
     expect(fly.hasAttribute('hidden')).toBe(true);
   });
 
-  it('StudioSelect holds arrow-key browsing until Enter/Go while pointer selection navigates immediately (VD-02)', async () => {
+  it('MobileNavDrawer opens from the header menu button, navigates in the shell, and closes', async () => {
     const { container } = render(<App />);
-    const sel = container.querySelector<HTMLSelectElement>('.studio-select select')!;
-    expect(window.location.pathname).toBe('/');
-    await act(async () => {
-      fireEvent.keyDown(sel, { key: 'ArrowDown' });
-      fireEvent.change(sel, { target: { value: '/foundations' } });
-    });
-    expect(window.location.pathname).toBe('/');
-    expect(sel.value).toBe('/foundations');
-    expect(container.querySelector('.studio-select button[type="submit"]')?.textContent).toBe('Go');
-    await act(async () => { fireEvent.keyDown(sel, { key: 'Escape' }); });
-    expect(sel.value).toBe('/');
-    expect(container.querySelector('.studio-select button[type="submit"]')).toBeNull();
-    await act(async () => {
-      fireEvent.keyDown(sel, { key: 'ArrowDown' });
-      fireEvent.change(sel, { target: { value: '/foundations' } });
-      fireEvent.keyDown(sel, { key: 'Enter' });
-    });
+    const btn = container.querySelector<HTMLButtonElement>('.studio-head button.menubtn')!;
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => { fireEvent.click(btn); });
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    const drawer = document.querySelector<HTMLDialogElement>('dialog.studio-navdrawer')!;
+    expect(drawer).not.toBeNull();
+    const link = drawer.querySelector<HTMLAnchorElement>('a[href="/foundations"]')!;
+    await act(async () => { fireEvent.click(link, { button: 0 }); });
     expect(window.location.pathname).toBe('/foundations');
-    await act(async () => {
-      fireEvent.pointerDown(sel);
-      fireEvent.change(sel, { target: { value: '/motion' } });
-    });
-    expect(window.location.pathname).toBe('/motion');
+    expect(document.querySelector('dialog.studio-navdrawer')).toBeNull();
   });
 
   it('uses logical directional properties in studio.css and RTL inline-start geometry + arrow keys in StudioSidebar (VD-19)', async () => {
@@ -221,9 +208,9 @@ describe('command bar', () => {
     expect(document.querySelector('[aria-modal="true"]:not([hidden])')).not.toBeNull();
     await act(async () => { fireEvent.keyDown(document, { key: 'k', ctrlKey: true }); });
     await barOpen();
-    expect(container.querySelectorAll('.cmdk')).toHaveLength(1);
+    expect(container.querySelectorAll('.cmdk-ovl .cmdk')).toHaveLength(1);
     await act(async () => { fireEvent.keyDown(document, { key: 'k', metaKey: true }); });
-    expect(container.querySelector('.cmdk')).toBeNull();
+    expect(container.querySelector('.cmdk-ovl .cmdk')).toBeNull();
   });
 
   it('the top bar trigger and the phone icon button open the same bar', async () => {
@@ -239,7 +226,7 @@ describe('command bar', () => {
 });
 
 describe('On this page', () => {
-  it('lists the page sections on chapter and Foundations pages only', async () => {
+  it('lists the page sections on any route with more than one section (Foundations, chapters, Assets, Widgets)', async () => {
     const { container } = render(<App />);
     expect(container.querySelector('.pagetoc')).toBeNull();
     await act(async () => { navigate('/foundations'); });
@@ -250,7 +237,9 @@ describe('On this page', () => {
     await act(async () => { navigate('/motion'); });
     expect(container.querySelector('nav.pagetoc')).not.toBeNull();
     await act(async () => { navigate('/assets'); });
-    expect(container.querySelector('nav.pagetoc')).toBeNull();
+    expect(container.querySelector('nav.pagetoc')).not.toBeNull();
+    await act(async () => { navigate('/widgets'); });
+    expect(container.querySelector('nav.pagetoc')).not.toBeNull();
   });
 
   it('scroll-spy sets aria-current on the visible section', async () => {
@@ -273,8 +262,8 @@ describe('On this page', () => {
   it('scroll-spy keeps the first tile of a shared bento row, and the hash target inside that row', async () => {
     window.history.replaceState(null, '', '/components');
     const { container } = render(<App />);
-    /* Install and Spacing utilities share the top row (a sub-pixel apart); Button and Field the next. */
-    const tops = new Map<string, number>([['install', -40], ['spacing', -39.6], ['button', 400], ['field', 400]]);
+    /* Button and Copy button share the top row (a sub-pixel apart); Segmented and Filter chips the next. */
+    const tops = new Map<string, number>([['button', -40], ['copy-button', -39.6], ['seg', 400], ['fchip', 400]]);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const top = tops.get(this.id) ?? 900;
       return { top, bottom: top + 10, left: 0, right: 0, width: 0, height: 10, x: 0, y: top, toJSON() {} } as DOMRect;
@@ -284,12 +273,12 @@ describe('On this page', () => {
       await tick();
       return [...container.querySelectorAll('.pagetoc a[aria-current="location"]')].map((a) => a.getAttribute('href'));
     };
-    expect(await marked()).toEqual(['/components#install']);
-    await act(async () => { navigate('/components#spacing'); });
-    expect(await marked()).toEqual(['/components#spacing']);
-    /* A hash outside the winning row does not pull the mark. */
-    tops.set('install', -500); tops.set('spacing', -499.6); tops.set('button', -40); tops.set('field', -40);
     expect(await marked()).toEqual(['/components#button']);
+    await act(async () => { navigate('/components#copy-button'); });
+    expect(await marked()).toEqual(['/components#copy-button']);
+    /* A hash outside the winning row does not pull the mark. */
+    tops.set('button', -500); tops.set('copy-button', -499.6); tops.set('seg', -40); tops.set('fchip', -40);
+    expect(await marked()).toEqual(['/components#seg']);
     vi.restoreAllMocks();
   });
 

@@ -34,8 +34,8 @@ afterEach(() => {
 /* Returning visitors: a stored light + brand choice, a stored dark choice, and system on a light OS. */
 const BASE = [
   { name: 'stored light, cobalt', store: { 'verseva-brand': 'cobalt', 'verseva-theme': 'light' }, osLight: false, theme: 'light', mode: 'light', label: 'Theme: light. Switch to dark' },
-  { name: 'stored dark', store: { 'verseva-theme': 'dark' }, osLight: true, theme: undefined, mode: 'dark', label: 'Theme: dark. Switch to system' },
-  { name: 'system on a light OS', store: { 'verseva-theme': 'system' }, osLight: true, theme: 'light', mode: 'system', label: 'Theme: system. Switch to light' },
+  { name: 'stored dark', store: { 'verseva-theme': 'dark' }, osLight: true, theme: undefined, mode: 'dark', label: 'Theme: dark. Switch to light' },
+  { name: 'system on a light OS', store: { 'verseva-theme': 'system' }, osLight: true, theme: 'light', mode: 'system', label: 'Theme: light. Switch to dark' },
 ] as const;
 /* Each visitor with the sidebar expanded and collapsed to the rail (stored, applied by the head script). */
 const VISITORS = BASE.flatMap((v) => [false, true].map((rail) => ({ ...v, rail, name: `${v.name}, ${rail ? 'rail' : 'expanded'}`, store: rail ? { ...v.store, 'verseva-rail': '1' } : v.store })));
@@ -130,10 +130,9 @@ describe('hydration', () => {
         it(`${path} hydrates without a mismatch`, async () => {
           const el = await hydrate(path, path, v);
           /* A row with a parent (a gallery example or its code) marks its top-level row instead. */
-          const top = topOf(path);
           const nav = navActive(path);
           expect(el.querySelector(`.side-full .snav-page [aria-current="${nav === path ? 'page' : 'true'}"]`)?.getAttribute('href')).toBe(nav);
-          expect(el.querySelector<HTMLSelectElement>('.studio-select select')!.value).toBe(top);
+          expect(el.querySelector('.studio-head button.menubtn')).not.toBeNull();
           /* A code page hydrates with its whole source in place: no empty box, nothing pending. */
           const code = path.match(/^\/gallery\/([a-z0-9-]+)\/code$/);
           if (code) {
@@ -149,10 +148,7 @@ describe('hydration', () => {
         const el = await hydrate('/404', '/gallery/x', v);
         expect(el.querySelector('h1')?.textContent).toBe('Page not found');
         expect(el.querySelector('.snav-page [aria-current="page"]')).toBeNull();
-        /* the phone route menu names no current route */
-        const sel = el.querySelector<HTMLSelectElement>('.studio-select select')!;
-        expect(sel.value).toBe('');
-        expect(sel.selectedOptions[0]?.textContent).toBe('Go to');
+        expect(el.querySelector('.studio-head button.menubtn')).not.toBeNull();
       });
       it('a direct hit on /foundations/index.html is the Foundations page', async () => {
         const el = await hydrate('/foundations', '/foundations/index.html', v);
@@ -174,7 +170,7 @@ describe('/ hero hydrates still, then goes live', () => {
       expect(html).toMatch(/class="hero"/);
       expect(html).not.toMatch(/data-live/);
       expect(html).toMatch(/class="wgrid/);
-      expect(html).toMatch(/href="\/components#install"/);
+      expect(html).toMatch(/href="\/distribute"/);
       const el = await hydrate('/', '/', { ...v, rail: false, name: v.name });
       expect(el.querySelector('.hero')!.hasAttribute('data-live')).toBe(true);
       expect(el.querySelectorAll('.hero-live .wtile')).toHaveLength(3);

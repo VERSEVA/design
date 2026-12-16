@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import fs from 'node:fs';
-import { FrontDoorPage, INSTALL, INSTALL_HREF, COPIED_HOLD_MS, JOB_TICK_MS, JOB_CYCLES } from '../src/front/FrontDoorPage';
+import { FrontDoorPage, INSTALL, INSTALL_INIT, INSTALL_HREF, JOB_TICK_MS, JOB_CYCLES } from '../src/front/FrontDoorPage';
 import { applyTheme, setMotionPaused } from '../src/theme';
 
 const CSS = fs.readFileSync(`${__dirname}/../src/front/front.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -28,7 +28,7 @@ describe('front door', () => {
     expect(h1[0].textContent).toBe('One source. Every surface');
   });
 
-  it('carries one primary action and a quieter Browse', () => {
+  it('carries one primary action routing to /distribute and a quieter Browse', () => {
     const { container } = render(<FrontDoorPage />);
     const go = screen.getByRole('link', { name: 'Get started' });
     const browse = screen.getByRole('link', { name: 'Browse' });
@@ -36,27 +36,31 @@ describe('front door', () => {
     expect(browse.className).toContain('btn-secondary');
     expect(browse.getAttribute('href')).toBe('/components');
     expect(go.getAttribute('href')).toBe(INSTALL_HREF);
-    expect(INSTALL_HREF).toBe('/components#install');
+    expect(INSTALL_HREF).toBe('/distribute');
     expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
   });
 
-  it('Get started copies the install line, says Copied, then lands on the install section', async () => {
-    vi.useFakeTimers();
+  it('Get started routes cleanly to /distribute and .cta-cmd copies the selected install command', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const { container } = render(<FrontDoorPage />);
+    const pill = container.querySelector<HTMLButtonElement>('.cta-cmd')!;
+    expect(pill.textContent).toContain(INSTALL);
+    await act(async () => { fireEvent.click(pill); });
+    expect(writeText).toHaveBeenCalledWith(INSTALL);
+    expect(pill.textContent).toContain('Copied');
+    expect(window.location.pathname).toBe('/');
+    /* Toggle to CLI init command and copy */
+    fireEvent.click(screen.getByRole('button', { name: 'CLI' }));
+    expect(pill.textContent).toContain(INSTALL_INIT);
+    await act(async () => { fireEvent.click(pill); });
+    expect(writeText).toHaveBeenLastCalledWith(INSTALL_INIT);
+    /* Get started navigates directly to /distribute */
     const go = screen.getByRole('link', { name: 'Get started' });
     const ev = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
     act(() => { go.dispatchEvent(ev); });
     expect(ev.defaultPrevented).toBe(true);
-    expect(writeText).toHaveBeenCalledWith(INSTALL);
-    expect(INSTALL).toBe('npm i @verseva/design');
-    await act(async () => {});
-    expect(go.textContent).toBe('Copied');
-    expect(container.querySelector('.hero [aria-live="polite"]')?.textContent).toBe('Copied');
-    expect(window.location.pathname).toBe('/');
-    act(() => { vi.advanceTimersByTime(COPIED_HOLD_MS); });
-    expect(window.location.pathname + window.location.hash).toBe('/components#install');
+    expect(window.location.pathname).toBe('/distribute');
   });
 
   it('a modified click on Get started is left to the browser', () => {
@@ -181,29 +185,26 @@ describe('front door', () => {
     }
   });
 
-  describe('honest Copied', () => {
-    const click = () => {
-      const go = screen.getByRole('link', { name: 'Get started' });
-      const ev = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
-      act(() => { go.dispatchEvent(ev); });
-      return { go, ev };
+  describe('honest Copied on .cta-cmd', () => {
+    const click = (c: HTMLElement) => {
+      const pill = c.querySelector<HTMLButtonElement>('.cta-cmd')!;
+      act(() => { fireEvent.click(pill); });
+      return pill;
     };
     const region = (c: HTMLElement) => c.querySelector('.hero [aria-live="polite"]')?.textContent;
     const clip = (writeText: unknown) => Object.defineProperty(navigator, 'clipboard', { value: writeText === undefined ? undefined : { writeText }, configurable: true });
 
     it('says Copied only once writeText resolves', async () => {
-      vi.useFakeTimers();
       let done!: () => void;
       clip(vi.fn(() => new Promise<void>((r) => { done = r; })));
       const { container } = render(<FrontDoorPage />);
-      const { go } = click();
-      expect(go.textContent).toBe('Get started');
+      const pill = click(container);
+      expect(pill.textContent).not.toContain('Copied');
       expect(region(container)).toBe('');
       await act(async () => { done(); });
-      expect(go.textContent).toBe('Copied');
+      expect(pill.textContent).toContain('Copied');
       expect(region(container)).toBe('Copied');
-      act(() => { vi.advanceTimersByTime(COPIED_HOLD_MS); });
-      expect(window.location.pathname + window.location.hash).toBe(INSTALL_HREF);
+      expect(window.location.pathname).toBe('/');
     });
 
     for (const [name, writeText] of [
@@ -211,18 +212,15 @@ describe('front door', () => {
       ['no navigator.clipboard', undefined],
       ['writeText throws', vi.fn(() => { throw new TypeError('not allowed'); })],
     ] as const) {
-      it(`${name}: no Copied, points at the command, still lands on the install section`, async () => {
-        vi.useFakeTimers();
+      it(`${name}: never says Copied and stays on /`, async () => {
         clip(writeText);
         const { container } = render(<FrontDoorPage />);
-        const { go, ev } = click();
+        const pill = click(container);
         await act(async () => {});
-        expect(ev.defaultPrevented).toBe(true);
-        expect(go.textContent).toBe('Command below');
-        expect(region(container)).toBe('Command below');
+        expect(pill.textContent).toContain('Copy failed');
+        expect(region(container)).toBe('Copy failed');
         expect(container.textContent).not.toContain('Copied');
-        act(() => { vi.advanceTimersByTime(COPIED_HOLD_MS); });
-        expect(window.location.pathname + window.location.hash).toBe(INSTALL_HREF);
+        expect(window.location.pathname).toBe('/');
       });
     }
   });

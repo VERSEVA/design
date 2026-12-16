@@ -53,6 +53,14 @@ test('every /site/*.html page 308s to its studio route, and so does its root cop
   }
 });
 
+test('/library 308s to /assets (live studio route)', () => {
+  const r = redirectFor('/library');
+  assert.ok(r, '/library does not redirect');
+  assert.equal(r.status, 308);
+  assert.equal(pathOf(r.location), '/assets');
+  assert.ok(live.has('/assets'), '/assets is not a live route');
+});
+
 test('files that keep serving as files never redirect', () => {
   const files = [
     ...fs.readdirSync(path.join(root, 'site/r')).flatMap((f) => [`/r/${f}`, `/site/r/${f}`]),

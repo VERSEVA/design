@@ -24,7 +24,7 @@ export interface StaggerProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-/** Children fade + rise 10px, 60ms apart (the contract caps the stagger at 6). */
+/** Children fade + rise 10px, 40ms apart (--stagger-step), capped at --stagger-max (240ms). */
 export function Stagger({ className, children, ...rest }: StaggerProps) {
   return (
     <div className={cx('mo-st', className)} {...rest}>
@@ -192,19 +192,25 @@ export function NumberRoll({ value, className, ...rest }: NumberRollProps) {
   );
 }
 
+export interface ViewTransitionStartOptions {
+  /** Optional transition duration override in ms (sets --vsv-vt-dur while running; 0 runs synchronously). */
+  durationMs?: number;
+}
+
 export interface ViewTransitionController {
   /** True when the browser supports document.startViewTransition and reduced motion is off. */
   supported: boolean;
   /** Runs `update` inside document.startViewTransition when supported and motion is allowed; otherwise runs directly. */
-  start: (update: () => void | Promise<void>) => Promise<void>;
+  start: (update: () => void | Promise<void>, opts?: ViewTransitionStartOptions) => Promise<void>;
 }
 
 /**
  * Wraps the View Transitions API safely: bypasses transitions on SSR, unsupported
- * browsers, or when prefers-reduced-motion: reduce is active.
+ * browsers, durationMs === 0, or when prefers-reduced-motion: reduce is active.
  */
-export function useViewTransition(): ViewTransitionController {
+export function useViewTransition(defaultOptions?: ViewTransitionStartOptions): ViewTransitionController {
   const [supported, setSupported] = React.useState(false);
+  const defaultDuration = defaultOptions?.durationMs;
 
   React.useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -217,8 +223,13 @@ export function useViewTransition(): ViewTransitionController {
     return () => mq.removeEventListener?.('change', sync);
   }, []);
 
-  const start = React.useCallback(async (update: () => void | Promise<void>): Promise<void> => {
+  const start = React.useCallback(async (update: () => void | Promise<void>, opts?: ViewTransitionStartOptions): Promise<void> => {
     if (typeof document === 'undefined' || reduced()) {
+      await update();
+      return;
+    }
+    const durationMs = opts?.durationMs ?? defaultDuration;
+    if (durationMs !== undefined && durationMs <= 0) {
       await update();
       return;
     }
@@ -232,6 +243,19 @@ export function useViewTransition(): ViewTransitionController {
       await update();
       return;
     }
+    const rootStyle = document.documentElement?.style;
+    const hasDur = typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs > 0 && Boolean(rootStyle);
+    const appliedDur = hasDur ? `${durationMs}ms` : '';
+    const prevDur = hasDur ? rootStyle.getPropertyValue('--vsv-vt-dur') : '';
+    let restored = false;
+    const restoreDur = () => {
+      if (!hasDur || restored) return;
+      restored = true;
+      if (rootStyle.getPropertyValue('--vsv-vt-dur') !== appliedDur) return;
+      if (prevDur) rootStyle.setProperty('--vsv-vt-dur', prevDur);
+      else rootStyle.removeProperty('--vsv-vt-dur');
+    };
+    if (hasDur) rootStyle.setProperty('--vsv-vt-dur', appliedDur);
     let ran = false;
     const runUpdate = () => {
       ran = true;
@@ -239,11 +263,17 @@ export function useViewTransition(): ViewTransitionController {
     };
     try {
       const vt = doc.startViewTransition(runUpdate);
+      if (vt?.finished && typeof vt.finished.then === 'function') {
+        void vt.finished.then(restoreDur, restoreDur);
+      } else {
+        restoreDur();
+      }
       await (vt?.updateCallbackDone ?? vt?.finished);
     } catch {
+      restoreDur();
       if (!ran) await update();
     }
-  }, []);
+  }, [defaultDuration]);
 
   return { supported, start };
 }

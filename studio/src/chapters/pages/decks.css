@@ -1,0 +1,287 @@
+/* The Decks chapter, scoped to its page. Interactive 16:9 slide deck preview,
+   jumpable 5-beat structure table, and copyable template install. */
+[data-chapter="decks"] .dk-stage {
+  position: relative;
+  aspect-ratio: var(--ratio-video);
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--s-7) var(--s-6);
+  padding-inline: clamp(var(--s-4), 4vw, var(--s-7));
+  border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4)));
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--e-2);
+  overflow: hidden;
+  outline: none;
+}
+[data-chapter="decks"] .dk-stage:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-chapter="decks"] .dk-progress {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--surface-2);
+}
+[data-chapter="decks"] .dk-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--text-2);
+  transform-origin: left center;
+  transition: transform var(--dur-3) var(--ease-spring-snappy);
+}
+[data-chapter="decks"] .dk-ctl {
+  position: absolute;
+  inset-block-start: var(--s-3);
+  inset-inline-end: var(--s-3);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--glass-fill-3);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inset), var(--glass-rim);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+[data-chapter="decks"] .dk-count {
+  min-width: 48px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+[data-chapter="decks"] .dk-slide {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 44rem;
+}
+[data-chapter="decks"] .dk-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+[data-chapter="decks"] .dk-slide h3 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(20px, 2.8vw, 32px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  max-width: 24ch;
+  color: var(--text-1);
+}
+[data-chapter="decks"] .dk-sub {
+  font-size: 14px;
+  color: var(--text-2);
+  max-width: 52ch;
+}
+[data-chapter="decks"] .dk-body {
+  padding-block-start: var(--s-2);
+}
+[data-chapter="decks"] .dk-body .statrow {
+  gap: var(--s-3);
+}
+[data-chapter="decks"] .dk-body .stat {
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+}
+[data-chapter="decks"] .dk-body .stat .num {
+  font-size: clamp(24px, 3vw, 34px);
+}
+[data-chapter="decks"] .dk-body .stat .num small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-body .stat .badge {
+  align-self: flex-start;
+}
+[data-chapter="decks"] .dk-chart {
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+[data-chapter="decks"] .dk-chart .htrack i.dk-quiet {
+  background: var(--data-1);
+}
+[data-chapter="decks"] .dk-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+[data-chapter="decks"] .dk-card {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+[data-chapter="decks"] .dk-card-lbl {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-card-num {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+[data-chapter="decks"] .dk-card-num small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-card-note {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+[data-chapter="decks"] .dk-foot {
+  position: absolute;
+  inset-block-end: var(--s-3);
+  inset-inline: var(--s-4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+[data-chapter="decks"] .dk-hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+[data-chapter="decks"] .dk-src-wrap {
+  position: relative;
+  margin-inline-start: auto;
+}
+[data-chapter="decks"] .dk-src-panel {
+  position: absolute;
+  inset-block-end: calc(100% + var(--s-2));
+  inset-inline-end: 0;
+  z-index: 3;
+  width: min(360px, calc(100vw - var(--s-7)));
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--e-2);
+}
+[data-chapter="decks"] .dk-src-panel ul {
+  padding-inline-start: var(--s-4);
+  display: grid;
+  gap: var(--s-1);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-table tbody tr {
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-standard);
+}
+[data-chapter="decks"] .dk-table tbody tr:hover td {
+  background: var(--wash-hover);
+}
+[data-chapter="decks"] .dk-table tbody tr[data-active="true"] td {
+  background: var(--selected-bg);
+  color: var(--text-1);
+}
+[data-chapter="decks"] .dk-table td:last-child {
+  white-space: nowrap;
+  color: var(--text-1);
+}
+[data-chapter="decks"] .dk-beat-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding-inline: var(--s-2);
+  margin-inline-start: calc(var(--s-2) * -1);
+}
+[data-chapter="decks"] .dk-tpl {
+  display: grid;
+  gap: var(--s-4);
+}
+[data-chapter="decks"] .dk-cmd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+[data-chapter="decks"] .dk-cmd-row pre.cmd {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding-block: var(--s-3);
+  padding-inline: var(--s-4);
+}
+[data-chapter="decks"] .dk-specs {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-specs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-2);
+  border-block-end: 1px solid var(--hairline);
+}
+[data-chapter="decks"] .dk-specs li:last-child {
+  border-block-end: 0;
+}
+[data-chapter="decks"] .dk-specs b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+[data-chapter="decks"] .dk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@media (max-width: 639.98px) {
+  [data-chapter="decks"] .dk-stage {
+    aspect-ratio: auto;
+    min-height: 360px;
+    padding-block: var(--s-8) var(--s-8);
+    padding-inline: var(--s-4);
+  }
+  [data-chapter="decks"] .dk-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-chapter="decks"] .dk-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-chapter="decks"] .dk-progress i,
+  [data-chapter="decks"] .dk-table tbody tr {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-chapter="decks"] .dk-ctl {
+    background: var(--surface);
+    border-color: var(--hairline-strong);
+    box-shadow: var(--e-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

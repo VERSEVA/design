@@ -16,11 +16,23 @@ function injectThemes(d: Document) {
   }
 }
 
+const EMBED_CSS = ':root[data-embed="studio"] .crumb { display: none !important; }';
+
+function injectEmbed(d: Document) {
+  d.documentElement.dataset.embed = 'studio';
+  if (d.querySelector('style[data-vsv-embed]')) return;
+  const st = d.createElement('style');
+  st.dataset.vsvEmbed = '';
+  st.textContent = EMBED_CSS;
+  (d.head ?? d.documentElement).appendChild(st);
+}
+
 export function syncFrame(f: HTMLIFrameElement, state: ThemeState = getTheme()) {
   try {
     const d = f.contentDocument;
     if (!d?.documentElement) return;
     injectThemes(d);
+    injectEmbed(d);
     setAttrs(d.documentElement, state);
     applyMotionPause(d);
   } catch { /* cross-origin frame: leave it alone */ }

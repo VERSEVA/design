@@ -25,7 +25,7 @@ const EXEMPT = (p) => p === '/404.html' || /^\/(site\/)?examples\//.test(p) || d
 const pageFile = (p) => path.join(out, p === '/' ? 'index.html' : `${p.slice(1)}/index.html`);
 const isRedirect = (url) => !!redirectFor(url);
 const served = (p) => resolve(out, p).kind === 'file';
-const links = (html) => [...html.matchAll(/<(a|iframe)\b[^>]*?\s(?:href|src)="([^"]*)"/g)].map((m) => [m[1], m[2].replace(/&amp;/g, '&')]);
+const links = (html) => [...html.matchAll(/<(a|iframe)\b([^>]*?)\s(?:href|src)="([^"]*)"([^>]*)>/g)].map((m) => [m[1], m[3].replace(/&amp;/g, '&'), `${m[2]} ${m[4]}`]);
 
 /* Crawls out/ from `starts` (paths); returns { bad, links, pages }. */
 export function crawl(dir, starts, { legacy = LEGACY, exempt = EXEMPT, redirect = redirectFor } = {}) {
@@ -65,13 +65,15 @@ export function crawl(dir, starts, { legacy = LEGACY, exempt = EXEMPT, redirect 
     if (!studio) { if (!exempt(url.pathname)) bad.push(`${label}: no id="studio-root"`); continue; }
     if (pages.has(r.file)) continue;
     pages.add(r.file);
-    for (const [tag, href] of links(html)) {
+    for (const [tag, href, attrs] of links(html)) {
       if (!href || href.startsWith('#')) continue;
       const next = new URL(href, url);
       if (next.origin !== SITE) continue;
       checked++;
-      /* an example may load in a frame, but a link to one leaves the shell: link its gallery page */
-      if (tag === 'a' && /^\/(site\/)?examples\/[^/]+\.html$/.test(next.pathname)) bad.push(`${key} -> ${href}: a link out of the shell to an example file`);
+      /* an example may load in a frame or open full in a new tab (_blank) from its /gallery/<slug> page;
+         a same-tab link to an example leaves the shell instead of routing to its gallery page */
+      const newTabFromGallery = /\btarget="_blank"/i.test(attrs) && /^\/gallery\/[^/]+$/.test(url.pathname);
+      if (tag === 'a' && /^\/(site\/)?examples\/[^/]+\.html$/.test(next.pathname) && !newTabFromGallery) bad.push(`${key} -> ${href}: a link out of the shell to an example file`);
       queue.push({ url: next, from: key });
     }
   }

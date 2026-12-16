@@ -1,18 +1,12 @@
 // A ported chapter: the legacy page's body as studio markup, inside the same
 // stage the iframe used, so the shell, anchors and theme behave as on native
 // studio pages. Render-safe: nothing here touches window or storage until mount.
-//
-// Port pattern (ticket 7), one PR per chapter:
-//   pages/<slug>.tsx  exports Page (renders <NativeChapter slug>) and FROZEN, the
-//                     sha256 of site/<file>.html it was ported from
-//   pages/<slug>.css  the chapter's own <style>, every selector under [data-chapter="<slug>"]
-//   native.css        site.css content rules only, shared, scoped to .chap
-// What replaces the embed's behaviour lives here: deep-link scroll, link routing,
-// and the inline script run after mount.
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { jumpTo, navigate } from '../shell/router';
+import { SparkIcon } from '../shell/icons';
 import { resolveChapterLink } from './links';
 import chapters from '../data/chapters.json';
+import { version } from '../../../package.json';
 import './chapters.css';
 import './native.css';
 
@@ -30,9 +24,6 @@ function onChapterClick(e: MouseEvent<HTMLElement>, file: string) {
   if (!a || !e.currentTarget.contains(a) || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
   const href = a.getAttribute('href');
   if (!href) return;
-  /* A studio path is a root path whose last segment has no file extension:
-     /motion routes, /r/x.json and /examples/pulse.html are files and stay native
-     (legacy *.html chapter URLs still route, through resolveChapterLink). */
   const hasExt = /\.[\w-]+$/.test(href.split(/[?#]/)[0].split('/').pop() ?? '');
   if (href.startsWith('/') && !href.startsWith('//') && !hasExt) {
     e.preventDefault();
@@ -44,9 +35,46 @@ function onChapterClick(e: MouseEvent<HTMLElement>, file: string) {
   else if (t.kind === 'anchor') { e.preventDefault(); jumpTo(document.getElementById(t.id)); }
 }
 
+function buildChapterBrief(slug: string, title: string, sections: ReadonlyArray<{ id: string; label: string }>): string {
+  const secLines = sections.map((s) => `- #${s.id}: ${s.label}`);
+  return [
+    `# VERSEVA Design ${version} Chapter Brief: ${title} (/${slug})`,
+    '',
+    '## Install',
+    '```sh',
+    'npm i @verseva/design',
+    'npx verseva init',
+    '```',
+    '',
+    '## Sections',
+    ...secLines,
+    '',
+    '## Machine-Readable Endpoints',
+    '- Summary: https://design.verseva.com/llms.txt',
+    '- Components: https://design.verseva.com/llms-components.txt',
+    '- Tokens: https://design.verseva.com/llms-tokens.txt',
+    '- Full: https://design.verseva.com/llms-full.txt',
+    '',
+    '## Hard Constraints',
+    '- Zero off-token hex/rgb/hsl/oklch literals (use tokens.css semantic roles).',
+    '- Zero inline spacing styles (use --s-* tokens and layout recipes).',
+    '- Overlay footers: Cancel (.btn-secondary) first, Primary/Destructive last (split-ends).',
+    '- Logical CSS only (inline-start, inset-inline, margin-block); zero em dashes.',
+    '',
+    '## Verify Before Ship',
+    '```sh',
+    'npx verseva-gate --strict-recipe',
+    'npx verseva-a11y-craft-gate --strict',
+    '```',
+  ].join('\n');
+}
+
 export function NativeChapter({ slug, script, children }: { slug: string; script?: ChapterScript; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const file = chapters.find((c) => c.slug === slug)?.file ?? `${slug}.html`;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copied, setCopied] = useState(false);
+  const meta = chapters.find((c) => c.slug === slug);
+  const file = meta?.file ?? `${slug}.html`;
 
   useEffect(() => {
     const el = root.current;
@@ -54,13 +82,46 @@ export function NativeChapter({ slug, script, children }: { slug: string; script
     const ac = new AbortController();
     const cleanups: Array<() => void> = [];
     script?.(el, ac.signal, (fn) => cleanups.push(fn));
-    /* A cold deep link (/decks#structure) is App's: its effect runs after this one, once the script has laid the page out. */
     return () => { ac.abort(); cleanups.forEach((fn) => fn()); };
   }, [script]);
+
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  const copyForAi = async () => {
+    const h1 = root.current?.querySelector('h1')?.textContent?.trim() || meta?.label || slug;
+    const brief = buildChapterBrief(slug, h1, meta?.sections ?? []);
+    try {
+      await navigator.clipboard.writeText(brief);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = brief;
+      ta.setAttribute('readonly', '');
+      ta.className = 'sr-only';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch { /* ignore */ }
+      ta.remove();
+    }
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1600);
+  };
 
   return (
     <section className="chapter" data-chapter={slug}>
       <div className="chapter-stage">
+        <div className="chapter-ai-bar">
+          <button
+            type="button"
+            className="btn btn-ghost sm chapter-ai-btn"
+            onClick={copyForAi}
+            aria-label={`Copy ${meta?.label ?? slug} agent brief`}
+          >
+            <SparkIcon />
+            <span>{copied ? 'Copied brief' : 'Copy for AI'}</span>
+          </button>
+        </div>
+        {/* craft-ok: delegated click router for descendant <a> links */}
         <div ref={root} className="chap" onClick={(e) => onChapterClick(e, file)}>{children}</div>
       </div>
     </section>

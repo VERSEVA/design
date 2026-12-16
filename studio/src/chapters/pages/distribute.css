@@ -1,4 +1,374 @@
-/* The Distribute chapter, scoped to its page. The tiles come from tiles/tiles.css; these
-   rules lay out the specimens inside them (the legacy .spec box is the tile now). */
+/* The Distribute chapter, scoped to its page. 7-tile onboarding, MCP,
+   Paste-to-Prove browser gate sandbox, AI discovery, and live Theme Presets. */
 [data-chapter="distribute"] .stile-spec { gap: var(--s-4); }
-[data-chapter="distribute"] .demo { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: flex-start; }
+[data-chapter="distribute"] .ds-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+[data-chapter="distribute"] .ds-note {
+  font-size: 13px;
+  color: var(--text-2);
+}
+[data-chapter="distribute"] .ds-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+@media (max-width: 959.98px) {
+  [data-chapter="distribute"] .ds-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+[data-chapter="distribute"] .ds-step {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-soft);
+}
+[data-chapter="distribute"] .ds-step-hd {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-step-num {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+[data-chapter="distribute"] .ds-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  flex: 1;
+  min-width: 0;
+}
+[data-chapter="distribute"] .ds-step pre.cmd {
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  font-size: 12px;
+  line-height: 1.55;
+}
+[data-chapter="distribute"] .ds-cmdlist {
+  display: grid;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-cmdrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+[data-chapter="distribute"] .ds-cmdrow-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+[data-chapter="distribute"] .ds-cmdrow-text code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+[data-chapter="distribute"] .ds-cmdrow-text span {
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-chapter="distribute"] .ds-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-gatelist {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-gaterow {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-2);
+  border-block-end: 1px solid var(--hairline);
+  font-size: 12.5px;
+}
+[data-chapter="distribute"] .ds-gaterow:last-child {
+  border-block-end: 0;
+}
+[data-chapter="distribute"] .ds-gaterow code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-1);
+}
+[data-chapter="distribute"] .ds-gaterow span {
+  color: var(--text-2);
+}
+[data-chapter="distribute"] .ds-mcp-cfg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+@media (max-width: 859.98px) {
+  [data-chapter="distribute"] .ds-mcp-cfg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+[data-chapter="distribute"] .ds-mcp-side {
+  display: grid;
+  gap: var(--s-3);
+}
+[data-chapter="distribute"] .ds-codebox {
+  display: grid;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-codebox-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-codebox-hd code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-chapter="distribute"] .ds-codebox pre.cmd {
+  padding-block: var(--s-3);
+  padding-inline: var(--s-4);
+  font-size: 12px;
+  line-height: 1.55;
+}
+[data-chapter="distribute"] .ds-tools-table td:first-child {
+  white-space: nowrap;
+}
+[data-chapter="distribute"] .ds-tools-table td:nth-child(2) {
+  white-space: nowrap;
+}
+/* Paste-to-Prove Browser Gate Sandbox */
+[data-chapter="distribute"] .ds-p2p {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+@media (max-width: 959.98px) {
+  [data-chapter="distribute"] .ds-p2p {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+[data-chapter="distribute"] .ds-p2p-input {
+  display: grid;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-p2p-input textarea {
+  min-height: 230px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+  tab-size: 2;
+}
+[data-chapter="distribute"] .ds-p2p-out {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-soft);
+}
+[data-chapter="distribute"] .ds-p2p-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-p2p-gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+[data-chapter="distribute"] .ds-findings {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  max-height: 240px;
+  overflow-y: auto;
+}
+[data-chapter="distribute"] .ds-finding {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+[data-chapter="distribute"] .ds-finding-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-finding-line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+[data-chapter="distribute"] .ds-finding-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+[data-chapter="distribute"] .ds-finding-fix {
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-chapter="distribute"] .ds-clean {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  font-size: 13px;
+}
+[data-chapter="distribute"] .ds-clean b {
+  font-weight: 600;
+}
+/* AI discovery endpoints & Swift 6 */
+[data-chapter="distribute"] .ds-endpoints {
+  display: grid;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-ep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--dur-1) var(--ease-standard), background var(--dur-1) var(--ease-standard);
+}
+[data-chapter="distribute"] .ds-ep:hover {
+  border-color: var(--hairline-strong);
+  background: var(--surface);
+}
+[data-chapter="distribute"] .ds-ep:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-chapter="distribute"] .ds-ep-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+[data-chapter="distribute"] .ds-ep-info code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-1);
+}
+[data-chapter="distribute"] .ds-ep-info span {
+  font-size: 12px;
+  color: var(--text-2);
+}
+[data-chapter="distribute"] .ds-swift {
+  display: grid;
+  gap: var(--s-2);
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--hairline);
+}
+[data-chapter="distribute"] .ds-swift-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+/* Live Theme Presets */
+[data-chapter="distribute"] .ds-presets {
+  display: grid;
+  gap: var(--s-2);
+}
+[data-chapter="distribute"] .ds-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+[data-chapter="distribute"] .ds-preset[data-active="true"] {
+  border-color: var(--hairline-strong);
+  background: var(--selected-bg);
+}
+[data-chapter="distribute"] .ds-preset-id {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+[data-chapter="distribute"] .ds-preset-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+[data-chapter="distribute"] .ds-preset-meta {
+  display: grid;
+  gap: 1px;
+}
+[data-chapter="distribute"] .ds-preset-meta b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  text-transform: capitalize;
+}
+[data-chapter="distribute"] .ds-preset-meta span {
+  font-size: 11.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+[data-chapter="distribute"] .ds-preset-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-chapter="distribute"] .ds-ep {
+    transition: none;
+  }
+}

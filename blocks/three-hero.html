@@ -6,8 +6,8 @@
 <title>VERSEVA Design · Example: 3D hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..700&family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
-<link rel="stylesheet" href="../../tokens.css?v=1p3">
-<link rel="stylesheet" href="../../components.css?v=1p3">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
 <style>
   * { margin: 0; box-sizing: border-box; }
   body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.6; }
@@ -31,6 +31,7 @@
   }
   .below { max-width: var(--container-content); margin: 0 auto; padding: var(--s-9) var(--s-6); display: grid; gap: var(--s-5); }
   .below h2 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 24px; letter-spacing: -0.015em; }
+  .tok { font-family: var(--font-mono); font-size: 12.5px; }
   .trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-4); }
   footer { max-width: var(--container-content); margin: 0 auto; padding: 0 var(--s-6) var(--s-7); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); color: var(--text-3); font-size: 12.5px; }
   .badge-line { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 13px; color: var(--text-2); }
@@ -55,13 +56,13 @@
       <a class="btn btn-secondary lg" href="#how">How it's built</a>
     </div>
   </div>
-  <div class="hint">drag to orbit · scroll for the doctrine</div>
+  <div class="hint">Drag to orbit · Scroll for specs</div>
 </section>
 
 <section class="below" id="how">
   <h2>How the scene stays on-signature</h2>
   <div class="trio">
-    <div class="card"><div class="hd"><h3>Tokens at runtime</h3></div><div class="bd">Materials read <span style="font-family: var(--font-mono); font-size: 12.5px">--bg</span>, <span style="font-family: var(--font-mono); font-size: 12.5px">--surface-2</span> and <span style="font-family: var(--font-mono); font-size: 12.5px">--accent</span> with getComputedStyle. No hex ever enters the scene file.</div></div>
+    <div class="card"><div class="hd"><h3>Tokens at runtime</h3></div><div class="bd">Materials read <code class="tok">--bg</code>, <code class="tok">--surface-2</code> and <code class="tok">--accent</code> with getComputedStyle. No hex ever enters the scene file.</div></div>
     <div class="card"><div class="hd"><h3>One accent in 3D</h3></div><div class="bd">The red budget is one rim light and the particle edge. The mesh itself stays matte dark glass.</div></div>
     <div class="card"><div class="hd"><h3>Reduced motion honored</h3></div><div class="bd">With reduced motion set, the idle rotation stops and the scene renders on demand. Orbit stays manual.</div></div>
   </div>

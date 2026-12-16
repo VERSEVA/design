@@ -1,38 +1,1075 @@
-/* The Motion chapter, scoped to its page. The tiles come from tiles/tiles.css; these rules lay out
-   the specimens inside them (from site/motion.html's <style>, minus the demo box and code panel the
-   tiles replace). Every demo animates transform and opacity only. */
-[data-chapter="motion"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-start; }
-/* The staggered cards sit in a row, as they enter. A specimen with its own row or grid spaces its
-   parts by its gap, so it turns the shared seam off (chapters.css). */
-[data-chapter="motion"] #stagdemo { display: flex; flex-wrap: wrap; gap: var(--s-3); --specimen-seam: 0; }
-[data-chapter="motion"] .replaybar { width: 100%; display: flex; justify-content: flex-end; }
-[data-chapter="motion"] .mcard { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--e-1); min-width: 180px; }
-[data-chapter="motion"] .mcard b { font-size: 13.5px; font-weight: 600; display: block; }
-[data-chapter="motion"] .mcard span.mnote { font-size: 12px; color: var(--text-3); display: block; padding-top: var(--s-1); }
-[data-chapter="motion"] .curverow { display: flex; flex-direction: column; gap: var(--s-3); width: 100%; --specimen-seam: 0; }
-[data-chapter="motion"] .curve { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: var(--s-4); }
-[data-chapter="motion"] .curve .cl { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
-[data-chapter="motion"] .curve .track { position: relative; height: 22px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--hairline); }
-[data-chapter="motion"] .curve .ball { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
-[data-chapter="motion"] .curve.go .ball { transform: translateX(var(--trav)); }
-[data-chapter="motion"] .c-standard .ball { transition: transform 600ms var(--ease-standard); }
-[data-chapter="motion"] .c-entrance .ball { transition: transform 600ms var(--ease-entrance); }
-[data-chapter="motion"] .c-emph .ball { transition: transform 600ms var(--ease-emph); }
-[data-chapter="motion"] .c-exit .ball { transition: transform 600ms var(--ease-exit); }
-[data-chapter="motion"] .c-back .ball { transition: transform 600ms var(--ease-back); }
-[data-chapter="motion"] .heroline { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 30px; letter-spacing: -0.02em; line-height: 1.12; }
-[data-chapter="motion"] .swver { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); background: var(--surface); cursor: default; }
-[data-chapter="motion"] .statline { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 30px; font-variant-numeric: tabular-nums; }
-[data-chapter="motion"] .statline .ticker { vertical-align: baseline; }
-[data-chapter="motion"] .growdemo { width: 100%; max-width: 380px; }
-[data-chapter="motion"] .growdemo .inner { border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface); }
-[data-chapter="motion"] .growdemo .inner .pad { padding: var(--s-4); font-size: 13px; color: var(--text-2); }
-[data-chapter="motion"] .marqitem { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 14px; color: var(--text-3); white-space: nowrap; }
-[data-chapter="motion"] .skdemo { width: 100%; max-width: 340px; display: grid; gap: var(--s-3); }
-[data-chapter="motion"] .anti { display: grid; gap: var(--s-2); width: 100%; }
-[data-chapter="motion"] .anti .row { display: flex; align-items: baseline; gap: var(--s-3); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); font-size: 13.5px; color: var(--text-2); }
-[data-chapter="motion"] .anti .no { font-family: var(--font-mono); font-size: 11px; color: var(--danger); flex: none; }
-[data-chapter="motion"] .sprow { display: flex; flex-wrap: wrap; --specimen-seam: 0; }
-[data-chapter="motion"] .ambcol { display: grid; width: 100%; --specimen-seam: 0; }
-[data-chapter="motion"] .unit { font-size: 14px; color: var(--text-3); }
-[data-chapter="motion"] .beamcard { max-width: 320px; }
+/* Interactive Motion Lab (/motion): strictly scoped under [data-chapter="motion"] ,
+   100% logical CSS properties, tokens-only color roles, transform/opacity transitions only,
+   Sculpted Whisper-Glass restricted to floating .motion-bar chrome and contained glass Drawer. */
+
+/* ---- Chapter simulation variables & reduced-motion cascade ---- */
+[data-chapter="motion"] .chap {
+  --motion-scale: 1;
+}
+
+[data-chapter="motion"] .chap[data-motion-sim="slow"] {
+  --motion-scale: 4;
+  --dur-1: 480ms;
+  --dur-2: 800ms;
+  --dur-3: 1280ms;
+  --dur-4: 1920ms;
+  --dur-exit: 600ms;
+  --dur-fade: 480ms;
+  --stagger-step: 160ms;
+  --stagger-max: 960ms;
+  --motion-dist: 1;
+}
+
+[data-chapter="motion"] .chap[data-motion-sim="reduced"] {
+  --motion-scale: 0;
+  --motion-dist: 0;
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --dur-3: 0ms;
+  --dur-4: 0ms;
+  --dur-exit: 0ms;
+  --dur-fade: 0ms;
+  --stagger-step: 0ms;
+  --stagger-max: 0ms;
+}
+
+[data-chapter="motion"] .chap[data-motion-sim="reduced"] .beam::before,
+[data-chapter="motion"] .chap[data-motion-sim="reduced"] .marq .mrow,
+[data-chapter="motion"] .chap[data-motion-sim="reduced"] .skel::after,
+[data-chapter="motion"] .chap[data-motion-sim="reduced"] .spinner {
+  animation: none;
+}
+
+[data-chapter="motion"] .chap[data-motion-sim="reduced"] .spot::after {
+  display: none;
+}
+
+/* ---- Sticky Whisper-Glass Motion Lab Control Bar ---- */
+[data-chapter="motion"] .motion-bar {
+  position: sticky;
+  inset-block-start: calc(var(--studio-head-h, 66px) + var(--s-2));
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-block-end: var(--s-5);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-fill-3);
+  background-image: var(--surface-body);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-shadow), var(--glass-rim), var(--glass-inset);
+}
+
+[data-chapter="motion"] .motion-bar-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .motion-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  padding-block: var(--s-1);
+  padding-inline: var(--s-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  font-size: 0.75rem;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+[data-chapter="motion"] .mo-readout b {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+/* ---- Shared stage helpers (matte cards inside recessed .stile-stage) ---- */
+[data-chapter="motion"] .mo-stack {
+  display: grid;
+  gap: var(--s-3);
+  min-inline-size: 0;
+  --specimen-seam: 0;
+}
+
+[data-chapter="motion"] .mo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-caption {
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  min-inline-size: 0;
+}
+
+/* ---- Tile 1: Spring & curve lab (#curves) ---- */
+[data-chapter="motion"] .mo-curve-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+[data-chapter="motion"] .mo-curve-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-scrub {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-scrub label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+[data-chapter="motion"] .mo-scrub input[type="range"] {
+  min-block-size: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+[data-chapter="motion"] .mo-scrub-val {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+[data-chapter="motion"] .mo-curve-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--s-3);
+}
+
+[data-chapter="motion"] .mo-ccard {
+  display: grid;
+  gap: var(--s-2);
+  inline-size: 100%;
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-1);
+  text-align: start;
+  cursor: pointer;
+}
+
+[data-chapter="motion"] .mo-ccard[aria-pressed="true"] {
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-1);
+}
+
+[data-chapter="motion"] .mo-ccard:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[data-chapter="motion"] .mo-ccard-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-2);
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-ccard-tok {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+[data-chapter="motion"] .mo-ccard-feel {
+  font-size: 0.75rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  flex: none;
+}
+
+[data-chapter="motion"] .mo-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 108px;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-soft);
+}
+
+[data-chapter="motion"] .mo-svg-guide {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  fill: none;
+}
+
+[data-chapter="motion"] .mo-svg-axis {
+  stroke: var(--hairline-soft);
+  stroke-width: 1;
+  fill: none;
+}
+
+[data-chapter="motion"] .mo-svg-path {
+  stroke: var(--text-1);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+[data-chapter="motion"] .mo-ccard[aria-pressed="true"] .mo-svg-path {
+  stroke: var(--accent);
+}
+
+[data-chapter="motion"] .mo-svg-head-line {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+
+[data-chapter="motion"] .mo-svg-dot {
+  fill: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-ccard[aria-pressed="true"] .mo-svg-dot {
+  fill: var(--accent);
+}
+
+[data-chapter="motion"] .mo-rtrack {
+  position: relative;
+  block-size: 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+[data-chapter="motion"] .mo-rpuck {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: var(--r-pill);
+  background: var(--text-1);
+  transition: transform var(--dur-3) var(--ease-standard);
+}
+
+[data-chapter="motion"] .mo-ccard[aria-pressed="true"] .mo-rpuck {
+  background: var(--accent);
+}
+
+[data-chapter="motion"] .mo-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-formula code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+[data-chapter="motion"] .mo-ledger {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-ledger summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-4);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+[data-chapter="motion"] .mo-ledger summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-chapter="motion"] .mo-ledger summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--r-sm);
+}
+
+[data-chapter="motion"] .mo-ledger-list {
+  display: grid;
+  border-block-start: 1px solid var(--hairline);
+}
+
+[data-chapter="motion"] .mo-ledger-row {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-4);
+  border-block-end: 1px solid var(--hairline-soft);
+  font-size: 0.8125rem;
+}
+
+[data-chapter="motion"] .mo-ledger-row:last-child {
+  border-block-end: 0;
+}
+
+[data-chapter="motion"] .mo-ledger-name {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+[data-chapter="motion"] .mo-ledger-val {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+[data-chapter="motion"] .mo-ledger-job {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+/* ---- Tile 2: Interruptible motion (#interruptible) ---- */
+[data-chapter="motion"] .mo-lanes {
+  display: grid;
+  gap: var(--s-3);
+}
+
+[data-chapter="motion"] .mo-lane {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-lane-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-lane-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-rail {
+  position: relative;
+  block-size: 36px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+[data-chapter="motion"] .mo-rail-ticks {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--s-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+[data-chapter="motion"] .mo-rail-ticks span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+[data-chapter="motion"] .mo-puck {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  box-shadow: var(--e-1);
+}
+
+[data-chapter="motion"] .mo-puck-trans {
+  transition: transform var(--dur-4) var(--ease-spring-snappy);
+}
+
+[data-chapter="motion"] .mo-puck-kf {
+  background: var(--text-2);
+}
+
+/* ---- Tile 3: Overlays & sheets (#overlays) ---- */
+[data-chapter="motion"] .mo-ovl-stage {
+  position: relative;
+  block-size: 228px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+}
+
+[data-chapter="motion"] .mo-ovl-bg {
+  position: absolute;
+  inset: var(--s-3);
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  pointer-events: none;
+}
+
+[data-chapter="motion"] .mo-ovl-bar {
+  block-size: 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+}
+
+[data-chapter="motion"] .mo-ovl-bar-short {
+  inline-size: 46%;
+}
+
+[data-chapter="motion"] .mo-ovl-bar-mid {
+  inline-size: 74%;
+}
+
+[data-chapter="motion"] .mo-ovl-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-exit) var(--ease-exit);
+}
+
+[data-chapter="motion"] .mo-ovl-stage[data-open="true"] .mo-ovl-scrim {
+  opacity: 1;
+  transition: opacity var(--dur-1) var(--ease-standard);
+}
+
+[data-chapter="motion"] .mo-ovl-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-3);
+  box-shadow: var(--e-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-exit) var(--ease-exit), transform var(--dur-exit) var(--ease-exit);
+}
+
+[data-chapter="motion"] .mo-ovl-stage[data-open="true"] .mo-ovl-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--dur-3) var(--ease-entrance), transform var(--dur-3) var(--ease-spring-gentle);
+}
+
+[data-chapter="motion"] .mo-ovl-modal {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: min(304px, calc(100% - var(--s-5)));
+  border-radius: var(--r-md);
+  transform: translate(calc(-50% * var(--dir)), calc(-50% + 8px * var(--motion-dist))) scale(0.96);
+}
+
+[data-chapter="motion"] .mo-ovl-stage[data-open="true"] .mo-ovl-modal {
+  transform: translate(calc(-50% * var(--dir)), -50%) scale(1);
+}
+
+[data-chapter="motion"] .mo-ovl-drawer {
+  inset-block: var(--s-2);
+  inset-inline-end: var(--s-2);
+  inline-size: min(264px, calc(100% - var(--s-4)));
+  border-radius: var(--r-md);
+  border-color: var(--glass-border);
+  background-color: var(--glass-fill-3);
+  background-image: var(--surface-body);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+  transform: translateX(calc(24px * var(--dir) * var(--motion-dist)));
+}
+
+[data-chapter="motion"] .mo-ovl-stage[data-open="true"] .mo-ovl-drawer {
+  transform: translateX(0);
+}
+
+[data-chapter="motion"] .mo-ovl-sheet {
+  inset-block-end: 0;
+  inset-inline: var(--s-2);
+  border-start-start-radius: var(--r-lg);
+  border-start-end-radius: var(--r-lg);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  transform: translateY(calc(24px * var(--motion-dist)));
+}
+
+[data-chapter="motion"] .mo-ovl-stage[data-open="true"] .mo-ovl-sheet {
+  transform: translateY(0);
+}
+
+[data-chapter="motion"] .mo-mini-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-3) var(--s-2);
+  padding-inline: var(--s-4);
+}
+
+[data-chapter="motion"] .mo-mini-hd b {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-mini-bd {
+  padding-block: 0 var(--s-3);
+  padding-inline: var(--s-4);
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  flex: 1;
+}
+
+[data-chapter="motion"] .mo-mini-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-4);
+  border-block-start: 1px solid var(--hairline);
+}
+
+[data-chapter="motion"] .mo-mini-grab {
+  inline-size: 32px;
+  block-size: 4px;
+  border-radius: var(--r-pill);
+  background: var(--text-3);
+  opacity: 0.45;
+  margin-block: var(--s-2) 0;
+  margin-inline: auto;
+}
+
+/* ---- Tile 4: Toast stack (#toasts) ---- */
+[data-chapter="motion"] .mo-toast-stage {
+  position: relative;
+  min-block-size: 204px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+[data-chapter="motion"] .mo-toast-item {
+  position: relative;
+  overflow: hidden;
+  inline-size: min(100%, 340px);
+  max-inline-size: 100%;
+}
+
+[data-chapter="motion"] .mo-toast-bar {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: var(--accent);
+  transform-origin: calc(50% - 50% * var(--dir)) 50%;
+}
+
+[data-chapter="motion"] .mo-toast-item.ok .mo-toast-bar {
+  background: var(--success);
+}
+
+[data-chapter="motion"] .mo-toast-item.info .mo-toast-bar {
+  background: var(--info);
+}
+
+[data-chapter="motion"] .mo-toast-empty {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+/* ---- Tile 5: Gliding selection (#selection) ---- */
+[data-chapter="motion"] .mo-sel-group {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-sel-panel {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  padding-block-start: var(--s-1);
+}
+
+/* ---- Tile 6: Stateful button & tactile press (#tactile) ---- */
+[data-chapter="motion"] .mo-lock-grid {
+  display: inline-grid;
+  place-items: center;
+}
+
+[data-chapter="motion"] .mo-lock-slot {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-lock-ghost {
+  visibility: hidden;
+}
+
+[data-chapter="motion"] .mo-check-svg {
+  inline-size: 15px;
+  block-size: 15px;
+  transform: scale(1);
+  transition: transform var(--dur-2) var(--ease-spring-snappy), opacity var(--dur-1) var(--ease-standard);
+}
+
+[data-chapter="motion"] .mo-press-icon {
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+[data-chapter="motion"] .mo-press-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+/* ---- Tile 7: Disclosure & stagger (#disclosure) ---- */
+[data-chapter="motion"] .mo-chev {
+  inline-size: 15px;
+  block-size: 15px;
+  transition: transform var(--dur-2) var(--ease-standard);
+}
+
+[data-chapter="motion"] .mo-chev-open {
+  transform: rotate(180deg);
+}
+
+[data-chapter="motion"] .mo-grow-inner {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  margin-block-start: var(--s-2);
+  display: grid;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-grow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-grow-row b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+[data-chapter="motion"] .mo-st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-st-item {
+  display: grid;
+  gap: var(--s-1);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-st-item b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-st-delay {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* ---- Tile 8: View transitions (#transitions) ---- */
+[data-chapter="motion"] .mo-wipe-pad {
+  inline-size: 100%;
+  min-block-size: 76px;
+  flex-direction: column;
+  gap: var(--s-1);
+  border-style: dashed;
+  border-color: var(--hairline-strong);
+  background: var(--surface);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-4);
+}
+
+[data-chapter="motion"] .mo-vt-card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  display: grid;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-vt-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--hairline);
+}
+
+[data-chapter="motion"] .mo-vt-metric {
+  display: grid;
+  gap: 2px;
+}
+
+[data-chapter="motion"] .mo-vt-metric span {
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-vt-metric b {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+/* ---- Tile 9: Numbers & text swap (#numbers) ---- */
+[data-chapter="motion"] .mo-statline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.875rem;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-statunit {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-swap-btn {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+[data-chapter="motion"] .mo-heroline {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+/* ---- Tile 10: Pointer & loading (#pointer) ---- */
+[data-chapter="motion"] .mo-quad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+[data-chapter="motion"] .mo-quad-card {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-quad-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-quad-hd b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-spot-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-spot-cell {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-2);
+  font-size: 0.75rem;
+  color: var(--text-2);
+  text-align: center;
+}
+
+[data-chapter="motion"] .mo-mag-stage {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-skel-box {
+  min-block-size: 52px;
+  display: grid;
+  align-content: center;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-skel-box .skel {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+
+[data-chapter="motion"] .mo-skel-w60 {
+  inline-size: 60%;
+}
+
+[data-chapter="motion"] .mo-skel-w84 {
+  inline-size: 84%;
+}
+
+[data-chapter="motion"] .mo-resolved-row {
+  display: grid;
+  gap: 2px;
+}
+
+[data-chapter="motion"] .mo-resolved-row b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-beam-pad {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  display: grid;
+  gap: var(--s-1);
+}
+
+[data-chapter="motion"] .mo-beam-pad b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ---- Assistive media guards ---- */
+@media (prefers-reduced-transparency: reduce) {
+  [data-chapter="motion"] .motion-bar,
+  [data-chapter="motion"] .mo-ovl-drawer {
+    background-color: var(--surface);
+    background-image: none;
+    border-color: var(--hairline-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--e-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-chapter="motion"] .mo-rpuck,
+  [data-chapter="motion"] .mo-puck-trans,
+  [data-chapter="motion"] .mo-ovl-scrim,
+  [data-chapter="motion"] .mo-ovl-panel,
+  [data-chapter="motion"] .mo-check-svg,
+  [data-chapter="motion"] .mo-chev {
+    transition-duration: 0ms;
+  }
+
+  [data-chapter="motion"] .beam::before,
+  [data-chapter="motion"] .marq .mrow,
+  [data-chapter="motion"] .skel::after,
+  [data-chapter="motion"] .spinner {
+    animation: none;
+  }
+}
+
+/* ---- Narrow viewport & mobile (375px) ---- */
+@media (max-width: 559.98px) {
+  [data-chapter="motion"] .motion-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-chapter="motion"] .motion-bar .seg {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-chapter="motion"] .motion-bar .seg button {
+    min-block-size: 40px;
+    padding-inline: var(--s-2);
+    font-size: 0.75rem;
+  }
+
+  [data-chapter="motion"] .mo-ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+
+  [data-chapter="motion"] .mo-quad {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-chapter="motion"] .mo-scrub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+}

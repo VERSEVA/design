@@ -1,5 +1,8 @@
-/* Specimen tiles: the /widgets tile (.wgrid, .wtile in components.css) for studio pages.
-   Only what a specimen adds is here; every value is a token. */
+/* Specimen tiles: matte documentation cards (Taste Call #1 Option A; Whisper-Glass stays on
+   floating chrome and dashboard .wtile widgets). Only what a specimen adds is here; every value is a token. */
+
+.stile { background: var(--surface); background-image: none; border: 1px solid var(--hairline); box-shadow: var(--e-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.stile-stage { padding: var(--s-4); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); background: var(--surface-sunken); border: 1px solid var(--hairline-soft); }
 
 /* Rows hug their specimens: a tile's height is its content, never a fixed 180px.
    XL takes one content row (nothing sits beside it); L keeps its two, beside two Ms. */
@@ -22,7 +25,10 @@
 .stile-spec > * { min-width: 0; }
 .stile-empty { flex: 1; display: flex; align-items: center; min-height: var(--s-8); font-size: .8125rem; color: var(--text-2); }
 
-.stile-foot { justify-content: flex-end; flex-wrap: wrap; }
+.stile-foot { justify-content: flex-end; flex-wrap: wrap; gap: var(--s-2); }
+.stile-foot-start { margin-inline-end: auto; display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
+.stile-foot-end { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
+.stile-cli { font-family: var(--font-mono); font-size: .75rem; }
 
 /* Inset panel, concentric with the tile: inner = max(outer / 2, outer - border - padding). */
 .stile-code { margin: 0; max-height: 360px; overflow: auto; padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); background: var(--surface-2); color: var(--text-1); font-family: var(--font-mono); font-size: .75rem; line-height: 1.7; white-space: pre; tab-size: 2; }
@@ -34,7 +40,7 @@
 }
 @keyframes stile-in { from { opacity: 0; transform: translateY(calc(var(--s-1) * -1)); } }
 
-/* Inspect tabs (HTML | React | Keys & ARIA | States | AI Spec), revealed only when code is open. */
+/* Inspect tabs (HTML | CSS | React | Keys & ARIA | States | AI Spec), revealed only when code is open. */
 .stile-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
 .stile-tab { min-height: 32px; padding: var(--s-1) var(--s-3); border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; }
 .stile-tab:hover { color: var(--text-1); background: var(--wash-hover); }
@@ -45,14 +51,16 @@
 .stile-panel { max-height: 360px; overflow: auto; padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); background: var(--surface-2); color: var(--text-1); display: grid; gap: var(--s-3); font-size: .75rem; }
 .stile-panel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .stile-group { display: grid; gap: var(--s-2); }
-.stile-kv { margin: 0; display: grid; gap: var(--s-2); }
-.stile-kv-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.stile-kv { margin: 0; display: grid; }
+.stile-kv-row { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: var(--s-3); padding-block: var(--s-1); border-bottom: 1px solid var(--hairline-soft); }
+.stile-kv-row:last-child { border-bottom: 0; }
 .stile-kv dt { margin: 0; }
 .stile-kv dd { margin: 0; color: var(--text-2); text-align: end; }
 .stile-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .stile-chip { font-family: var(--font-mono); font-size: .75rem; padding: var(--s-1) var(--s-2); border-radius: var(--r-sm); border: 1px solid var(--hairline); background: var(--surface); color: var(--text-1); }
 
 @media (max-width: 559.98px) {
+  .stile-stage { padding: var(--s-3); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-3))); }
   .stile-code, .stile-panel { padding: var(--s-3); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-3))); }
 }
 
@@ -61,3 +69,6 @@
 .stile-code-wait .skel:nth-child(2) { width: 80%; }
 .stile-code-wait .skel:nth-child(3) { width: 55%; }
 .stile-code-err { flex: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .stile { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

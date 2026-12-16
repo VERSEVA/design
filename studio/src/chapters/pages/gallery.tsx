@@ -1,17 +1,15 @@
-// Gallery (1.7.0 redesign): the mock sites as a bento of studio tiles (name and tags in the
-// header, a live thumbnail in the body, Live and Code in the footer), filtered by tag; the
-// details and inspiration shots as tiles too. The shots are WebP at the size they are shown
-// (site/examples/renders/<name>-<width>.webp, cut from the PNG beside them), each in a box
-// that holds a 28px preview (gallery.css) until the shot has loaded. Gallery links stay in the shell: Live goes to
-// /gallery/<slug>, Code to /gallery/<slug>/code; thumbnails load /examples/*.html, which
-// serve as files. The legacy inline script still runs the detail demos (gallery.script.ts).
+// Gallery (1.7.0 redesign, 2.0 polish): the mock sites as a bento of studio tiles (name and
+// capability tags in the header, clickable live thumbnail in the body, Live / Code / Copy CLI in
+// the footer), filtered by tag; the details and inspiration shots as tiles too.
 import { useState } from 'react';
+import { CopyButton } from '../../../../react/copy-button';
 import type { TileSize } from '../../tiles/SpecimenTile';
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
 import { chunk } from '../../shell/chunk';
+import { onStudioLink } from '../../shell/router';
 import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
 import { GALLERY } from '../../gallery/examples';
-import { META, FILTERS, bentoSizes } from '../../gallery/meta';
+import { META, FILTERS, REPO_ONLY, bentoSizes, blockInstallCmd } from '../../gallery/meta';
 import { Thumb } from '../../gallery/Thumb';
 import '../../gallery/gallery.css';
 import './gallery.css';
@@ -30,11 +28,12 @@ const count = (f: string) => GALLERY.filter((g) => META[g.slug].filters.includes
 
 const ALERT = tileIcon(<><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></>);
 
-/* One example: a live thumbnail, or, when the example does not load, the error with Retry in the
-   thumbnail's own box: the tile keeps its size and its Live and Code links. */
+/* One example: a clickable sibling overlay over the inert live thumbnail, or the error with Retry
+   in the thumbnail's own box; footer exposes Live, Code, and one-click Copy CLI / path. */
 function ExampleTile({ slug, label, size }: { slug: string; label: string; size: TileSize }) {
   const [failed, setFailed] = useState(false);
   const nameId = `g-${slug}-name`;
+  const cmd = blockInstallCmd(slug);
   return (
     <SpecimenTile
       level={3}
@@ -45,6 +44,12 @@ function ExampleTile({ slug, label, size }: { slug: string; label: string; size:
       actions={<>
         <a className="btn btn-secondary sm" href={`/gallery/${slug}`} aria-describedby={nameId}>Live</a>
         <a className="btn btn-ghost sm" href={`/gallery/${slug}/code`} aria-describedby={nameId}>Code</a>
+        <CopyButton
+          className="gcli-btn"
+          value={cmd}
+          label={REPO_ONLY.has(slug) ? 'Copy path' : 'Copy CLI'}
+          aria-label={`Copy ${cmd}`}
+        />
       </>}
     >
       {failed
@@ -56,7 +61,12 @@ function ExampleTile({ slug, label, size }: { slug: string; label: string; size:
             </div>
           </div>
         )
-        : <Thumb slug={slug} title={label} onFail={() => setFailed(true)} />}
+        : (
+          <>
+            <Thumb slug={slug} title={label} onFail={() => setFailed(true)} />
+            <a className="gthumb-link" href={`/gallery/${slug}`} aria-label={`Open ${label} live`} onClick={onStudioLink} />
+          </>
+        )}
     </SpecimenTile>
   );
 }
@@ -72,7 +82,7 @@ function MockSites() {
   const pick = (k: string, n: number) => { setF(k); setSaid(`${n} ${n === 1 ? 'example' : 'examples'}`); };
   return (
     <>
-      <div className="chiprow" id="gfilter">
+      <div className="chiprow scroll-fade-x" id="gfilter">
         {chips.map(([k, l, n]) => (
           <button key={k} className="fchip" type="button" aria-pressed={f === k} data-f={k} onClick={() => pick(k, n)}>{l}<span className="cnt">{n}</span></button>
         ))}
@@ -141,7 +151,7 @@ export function Page() {
       <section className="ch">
         <h2 id="details">Details</h2>
         <SpecimenGrid className="spells">
-          <SpecimenTile level={3} size="s" name="Press physics" meta={<span className="badge neutral">law 8</span>}>
+          <SpecimenTile level={3} size="s" name="Press physics" meta={<span className="badge neutral">2 idioms</span>}>
             <div className="demo">
               <button className="btn btn-primary" type="button">Hold me down</button>
               <button className="btn btn-secondary" type="button">Me too</button>

@@ -4,7 +4,7 @@
 [![gates](https://github.com/verseva/design/actions/workflows/gates.yml/badge.svg)](https://github.com/verseva/design/actions/workflows/gates.yml)
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
-The signature design system of [VERSEVA](https://verseva.com): soft-glass material, one
+The signature design system of [VERSEVA](https://verseva.com): Whisper-Glass material, one
 energetic red accent, a fourteen-law canon, and a six-gate pipeline (four enforcing gates plus
 the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build step. MIT.
 
@@ -85,8 +85,8 @@ one is one command away: `npx verseva block add <name>`.
       <p align="center"><b>Redline Supply</b> · the light theme, a working cart</p>
     </td>
     <td width="50%">
-      <a href="https://design.verseva.com/gallery"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-gallery.png" alt="The gallery: eight live mock sites with preview and code"></a>
-      <p align="center"><b>The gallery</b> · all eight, live previews, code one click away</p>
+      <a href="https://design.verseva.com/gallery"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-gallery.png" alt="The gallery: eleven live mock sites with preview and code"></a>
+      <p align="center"><b>The gallery</b> · all eleven, live previews, code one click away</p>
     </td>
   </tr>
 </table>
@@ -263,9 +263,11 @@ Agents can inspect structured component schemas, audit inline HTML/TSX/CSS snipp
 fix hints, install components with full transitive dependencies, and run `run_gate` to prove their
 output stayed on-signature before calling anything done.
 
-For static AI discovery without MCP, the built site also publishes machine-readable indexes at
-`design.verseva.com/llms.txt` (concise map) and `design.verseva.com/llms-full.txt` (complete laws,
-tokens, component contract, theming guide, and registry bundle).
+For static AI discovery without MCP, the built site publishes four tiered machine-readable indexes:
+`design.verseva.com/llms.txt` (concise map), `design.verseva.com/llms-full.txt` (complete laws,
+tokens, component contract, theming guide, and registry bundle),
+`design.verseva.com/llms-components.txt` (component schemas, props, ARIA, and contract briefs), and
+`design.verseva.com/llms-tokens.txt` (complete token reference and CSS custom properties).
 
 ## Native (Swift 6)
 
@@ -331,8 +333,10 @@ exit code (stopped after 60 seconds; `--no-advisory` skips them):
 - **`verseva-a11y-craft-gate`:** static accessibility and craft audit catching `outline: none`
   without `:focus-visible`, undefined `var(--*)` without fallbacks, non-semantic clickable
   `<div>`/`<span>`, custom animations or `backdrop-filter` missing reduced-motion /
-  reduced-transparency guards, em dashes, retired `.stop`, and lazy `"Are you sure?"` prompts.
-  Waive a single line with `craft-ok: <reason>`; run standalone with `--strict` to exit 1.
+  reduced-transparency guards, em dashes, retired `.stop`, lazy `"Are you sure?"` prompts, and
+  `action-footer-order` violations (Split-End Action Grammar DOM order and overlay `.btn-secondary`
+  Cancel buttons). Waive a single line with `craft-ok: <reason>`; run standalone with `--strict`
+  to exit 1.
 
 | Control | Effect |
 |---|---|

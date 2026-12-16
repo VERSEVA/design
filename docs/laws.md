@@ -70,7 +70,13 @@ enforce, binding by engagement contract rather than by gate.
    ratified 2026-10-31: verb + object sentence-case title, 1–2 line consequence body, left-aligned
    blocks, 44px top-right `×` close button, Cancel first with default focus on destructive
    dialogs, primary button repeats the title's verb, full-width primary-on-top stack on mobile,
-   and Escape or scrim click cancels.) (Amended 2026-12-16, Precision Spring: interactive
+   and Escape or scrim click cancels.) (Amended 2026-12-16, Split-End Action Grammar: dialog,
+   drawer, sheet, popover, card, and form footers (`.ft`, `.drawer-ft`, `.popover-ft`, `.form-ft`)
+   split Cancel/secondary escape to `inline-start` and Primary/destructive commit to `inline-end`
+   via logical `margin-inline-end: auto` (explicit `.ft-start`/`.ft-end` for multi-action rows,
+   `.ft-cluster` opt-out for non-cancel tool strips), standardize overlay Cancel buttons to
+   `.btn-secondary`, and stack full-width `column-reverse` (primary on top, Cancel below) under
+   `560px` or `@container (max-width: 360px)`.) (Amended 2026-12-16, Precision Spring: interactive
    transitions use physics-derived zero-overshoot `linear()` spring curves (`--ease-spring-snappy`
    for tactile controls and reveals, `--ease-spring-gentle` for large overlays and drawers, backed
    by `@supports` cubic-bezier fallbacks) with `--stagger-step: 40ms` capped at `--stagger-max: 240ms`.)
@@ -106,7 +112,8 @@ enforce, binding by engagement contract rather than by gate.
     law generalizes, it lands here, not in one brand's theme. (Amended 2026-11-27: a fifth
     gate, recipe, runs in the suite as advisory: it reports and never fails the build.
     Promotion to enforcing is a later ruling.) (Amended 2026-12-16: a sixth gate,
-    `verseva-a11y-craft-gate`, runs as advisory for static accessibility and craft checks,
+    `verseva-a11y-craft-gate`, runs as advisory for static accessibility and craft checks
+    (including `action-footer-order` for Split-End Action Grammar),
     `--strict-recipe` promotes recipe to enforcing, and all gates support `--json` structured
     diagnostics. **D12 Native Platform Boundary (ratified 2026-12-16):** craft laws (color
     ladders, contrast floors, accent budget, type hierarchy, seams, states, and confirmation

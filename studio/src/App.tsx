@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { StudioHeader } from './shell/StudioHeader';
-import { StudioSelect, StudioSidebar } from './shell/StudioSidebar';
+import { StudioSidebar } from './shell/StudioSidebar';
 import { NOT_FOUND, routeFor } from './shell/routes';
-import { dropStrayF, focusTarget, scrollToHash, usePath } from './shell/router';
+import { dropStrayF, focusTarget, onStudioLink, scrollToHash, usePath } from './shell/router';
 import { useStickyOffset } from './shell/stickyOffset';
 import { applyHead } from './shell/head';
 import { PageToc, hasToc } from './shell/PageToc';
+import { version } from '../../package.json';
 
 /* WCAG 2.4.1: the first focusable element of the shell. Without JS the #main fragment still
    jumps; with it, focus moves to <main> and the URL keeps its own hash. */
@@ -37,11 +38,20 @@ export function App() {
   return (
     <div className="studio">
       <a className="studio-skip" href="#main" onClick={onSkip}>Skip to content</a>
-      <StudioHeader />
-      <StudioSelect path={route.path} />
+      <StudioHeader path={route.path} />
       <div className={`studio-body${toc ? ' has-toc' : ''}`}>
         <StudioSidebar path={route.path} />
-        <main ref={main} className="studio-main" id="main"><Page /></main>
+        <div className="studio-col">
+          <main ref={main} className="studio-main" id="main"><Page /></main>
+          <footer className="studio-foot">
+            <span className="mono">@verseva/design {version} · MIT</span>
+            <span className="studio-foot-links">
+              <a href="/distribute" onClick={onStudioLink}>Distribute</a>
+              <a href="/llms.txt">llms.txt</a>
+              <a href="https://github.com/verseva/design">GitHub</a>
+            </span>
+          </footer>
+        </div>
         {toc && <PageToc key={route.path} route={route} />}
       </div>
     </div>

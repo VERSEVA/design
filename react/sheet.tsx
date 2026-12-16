@@ -10,7 +10,10 @@ export interface SheetProps {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  /** Footer actions; Cancel first, primary or destructive last. */
   footer?: React.ReactNode;
+  /** Optional inline-start footer slot (.ft-start) for 3-button, wizard, or danger+pair footers. */
+  footerStart?: React.ReactNode;
   /** Element focused when the sheet opens. */
   initialFocusRef?: React.RefObject<HTMLElement | null>;
   closeLabel?: string;
@@ -48,7 +51,7 @@ function isNativeModal(d: HTMLDialogElement): boolean {
  * scrim, grab handle, 44px Close control, dirty close guard, and explicit focus restoration.
  */
 export function Sheet({
-  open, onClose, title, children, footer, initialFocusRef,
+  open, onClose, title, children, footer, footerStart, initialFocusRef,
   closeLabel = OVERLAY_LABELS.close, headingLevel = 2, dirty = false, onBeforeClose, describedBy, className,
 }: SheetProps) {
   const titleId = React.useId();
@@ -159,16 +162,21 @@ export function Sheet({
       }}
     >
       <div className="grab" aria-hidden="true" />
+      <div className="hd">
+        <HeadingTag id={titleId} className="hd-title">{title}</HeadingTag>
+        <button type="button" className="btn btn-ghost icon" aria-label={closeLabel} onClick={requestClose}>
+          {CLOSE_ICON}
+        </button>
+      </div>
       <div className="bd">
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <HeadingTag id={titleId} className="hd-title">{title}</HeadingTag>
-          <button type="button" className="btn btn-ghost icon" aria-label={closeLabel} onClick={requestClose}>
-            {CLOSE_ICON}
-          </button>
-        </div>
         {children}
       </div>
-      {footer && <div className="ft">{footer}</div>}
+      {(footerStart || footer) && (
+        <div className="ft">
+          {footerStart && <div className="ft-start">{footerStart}</div>}
+          {footer && (footerStart ? <div className="ft-end">{footer}</div> : footer)}
+        </div>
+      )}
     </dialog>
   );
 }

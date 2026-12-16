@@ -11,6 +11,8 @@ export interface ModalProps {
   children: React.ReactNode;
   /** Footer actions; Cancel first, primary or destructive last. */
   footer?: React.ReactNode;
+  /** Optional inline-start footer slot (.ft-start) for 3-button, wizard, or danger+pair footers. */
+  footerStart?: React.ReactNode;
   /** Destructive confirmation dialogs announce as role="alertdialog". */
   destructive?: boolean;
   /** Element focused when the dialog opens (e.g. Cancel on destructive dialogs). */
@@ -54,7 +56,7 @@ function isNativeModal(d: HTMLDialogElement): boolean {
  * restoration on close. Escape and scrim clicks close cleanly (respecting onBeforeClose).
  */
 export function Modal({
-  open, onClose, title, children, footer, destructive = false, initialFocusRef,
+  open, onClose, title, children, footer, footerStart, destructive = false, initialFocusRef,
   closeLabel = 'Close', headingLevel = 2, dirty = false, onBeforeClose, describedBy, className,
 }: ModalProps) {
   const titleId = React.useId();
@@ -174,7 +176,12 @@ export function Modal({
       <div className="bd">
         {children}
       </div>
-      {footer && <div className="ft">{footer}</div>}
+      {(footerStart || footer) && (
+        <div className="ft">
+          {footerStart && <div className="ft-start">{footerStart}</div>}
+          {footer && (footerStart ? <div className="ft-end">{footer}</div> : footer)}
+        </div>
+      )}
     </dialog>
   );
 }

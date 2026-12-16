@@ -16,8 +16,9 @@ import { SKELETON_BLOCKS } from './skeletons';
 
 export const PHONE = '(max-width: 559.98px)';
 export const MAX_LIVE = { wide: 6, phone: 3 } as const;
-/* The width an example is laid out at before it is scaled to its box. */
-const LAYOUT_W = 1280;
+/* The width an example is laid out at before it is scaled to its box (compact on phones for legibility). */
+const LAYOUT_W_WIDE = 1280;
+const LAYOUT_W_PHONE = 680;
 /* After load the example's own loop runs this long, so a count-up or a first 3D frame lands before it is held. */
 const SETTLE_MS = 900;
 
@@ -212,8 +213,10 @@ export function Thumb({ slug, title, onFail }: { slug: string; title: string; on
       const w = b.clientWidth;
       const h = b.clientHeight;
       if (!w) return;
-      f.style.height = `${Math.round((LAYOUT_W * h) / w)}px`;
-      f.style.transform = `scale(${w / LAYOUT_W})`;
+      const layoutW = window.matchMedia?.(PHONE).matches ? LAYOUT_W_PHONE : LAYOUT_W_WIDE;
+      f.style.width = `${layoutW}px`;
+      f.style.height = `${Math.round((layoutW * h) / w)}px`;
+      f.style.transform = `scale(${w / layoutW})`;
     };
     ctl.current = () => { sync(); settle(); };
     /* The gate goes on now, on the blank window the frame starts with: a frame's first document

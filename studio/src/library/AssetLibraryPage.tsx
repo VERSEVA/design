@@ -1,8 +1,9 @@
 // Asset Library: 3D objects and loops. Labels, counts, file types and sizes only.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { FilterChips } from '../../../react/chips';
 import { Segmented } from '../../../react/segmented';
 import library from '../data/library.json';
+import { SearchIcon } from '../shell/icons';
 import { getTheme } from '../theme';
 import { ThreeStage } from '../three/ThreeStage';
 import { useThemedThumb } from '../three/thumbs';
@@ -37,7 +38,13 @@ function Dl({ href, label }: { href: string; label: string }) {
 function ObjectTile({ o, onOpen }: { o: LibObject; onOpen: () => void }) {
   const src = useThemedThumb(o.id, o.glb, o.thumb);
   return (
-    <button type="button" className="card lib-tile" aria-label={`Open ${o.title}`} onClick={onOpen}>
+    <button
+      // recipe-ok: interactive 3D object gallery card trigger
+      type="button"
+      className="card lib-tile"
+      aria-label={`Open ${o.title}`}
+      onClick={onOpen}
+    >
       <img src={src} alt={o.title} width={512} height={512} loading="lazy" decoding="async" />
       <span className="lib-meta"><span className="lib-name">{o.title}</span><span className="mono muted">{o.id}</span></span>
     </button>
@@ -45,7 +52,12 @@ function ObjectTile({ o, onOpen }: { o: LibObject; onOpen: () => void }) {
 }
 
 function EditionSeg({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
-  return <Segmented options={options} value={value} onChange={onChange} aria-label="Edition" />;
+  return (
+    <div className="lib-edition">
+      <span className="grouplabel">Edition</span>
+      <Segmented options={options} value={value} onChange={onChange} aria-label="Edition" />
+    </div>
+  );
 }
 
 function ObjectDetail({ o, onClose }: { o: LibObject; onClose: () => void }) {
@@ -64,7 +76,7 @@ function ObjectDetail({ o, onClose }: { o: LibObject; onClose: () => void }) {
       footer={<>
         <Dl href={o.downloads.png} label="PNG" />
         <Dl href={o.downloads.glb} label="GLB" />
-        <button type="button" className="btn btn-secondary sm" aria-busy={busy || undefined} disabled={busy} onClick={exportNow}>
+        <button type="button" className="btn btn-primary sm" aria-busy={busy || undefined} disabled={busy} onClick={exportNow}>
           {busy && <span className="spinner" aria-hidden="true" />}GLB in this theme
         </button>
         <span role="status" aria-live="polite">{failed && <span className="badge err">Export failed</span>}</span>
@@ -85,18 +97,55 @@ function Objects({ items }: { items: LibObject[] }) {
   const [family, setFamily] = useState(ALL);
   const editions = useMemo(() => ['All', ...[...new Set(items.map((o) => o.edition))].sort()], [items]);
   const [edition, setEdition] = useState('All');
+  const [query, setQuery] = useState('');
   const [open, setOpen] = useState<LibObject | null>(null);
-  const shown = items.filter((o) => (family === ALL || o.family === family) && (edition === 'All' || o.edition === edition));
+  const searchId = useId();
+
+  const needle = query.trim().toLowerCase();
+  const shown = items.filter((o) => {
+    if (family !== ALL && o.family !== family) return false;
+    if (edition !== 'All' && o.edition !== edition) return false;
+    if (!needle) return true;
+    return o.title.toLowerCase().includes(needle)
+      || o.id.toLowerCase().includes(needle)
+      || o.family.toLowerCase().includes(needle)
+      || o.uses.some((u) => u.toLowerCase().includes(needle));
+  });
+
   return (
     <section id="objects" className="section" aria-labelledby="objects-h">
       <h2 id="objects-h">3D objects <span className="cnt">{shown.length}</span></h2>
       <div className="lib-filters">
-        <FilterChips options={setChips(items, (o) => o.family)} selected={[family]} onChange={(v) => setFamily(v[0] ?? ALL)} />
-        <EditionSeg options={editions} value={edition} onChange={setEdition} />
+        <div className="lib-chips scroll-fade-x">
+          <FilterChips options={setChips(items, (o) => o.family)} selected={[family]} onChange={(v) => setFamily(v[0] ?? ALL)} />
+        </div>
+        <div className="lib-controls">
+          <label className="searchbox lib-search" htmlFor={searchId}>
+            <SearchIcon />
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter by name, ID, or use"
+              aria-label="Filter 3D objects"
+            />
+          </label>
+          <EditionSeg options={editions} value={edition} onChange={setEdition} />
+        </div>
       </div>
-      <div className="lib-grid">
-        {shown.map((o) => <ObjectTile key={o.id} o={o} onOpen={() => setOpen(o)} />)}
-      </div>
+      {shown.length > 0 ? (
+        <div className="lib-grid">
+          {shown.map((o) => <ObjectTile key={o.id} o={o} onOpen={() => setOpen(o)} />)}
+        </div>
+      ) : (
+        <div className="empty lib-empty">
+          <b>No matching objects</b>
+          <button type="button" className="btn btn-secondary sm" onClick={() => { setFamily(ALL); setEdition('All'); setQuery(''); }}>
+            Reset filters
+          </button>
+        </div>
+      )}
       {open && <ObjectDetail o={open} onClose={() => setOpen(null)} />}
     </section>
   );

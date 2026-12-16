@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react';
 import { navigate, onNavigate } from './router';
 import type { Route } from './routes';
 
-/** Pages that carry the rail: Foundations and every chapter with sections. */
-export const hasToc = (r: Route) => r.sections.length > 0 && (r.path === '/foundations' || (r.group === 'Chapters' && !r.parent));
+/** Pages that carry the rail: any route with more than one section (Foundations, Assets, Widgets, and chapters). */
+export const hasToc = (r: Route) => r.sections.length > 1;
 
 /* rAF position watcher (IntersectionObserver pauses in hidden panes; see learnings). The last
    section counts as current once the page is scrolled to its end. Sections that are tiles in one

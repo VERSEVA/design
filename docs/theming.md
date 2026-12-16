@@ -83,10 +83,14 @@ and `verseva-a11y-craft-gate`. Their findings print under an `advisory:` heading
 the exit code, even on an error or a hang (stopped after 60 seconds); `--no-advisory` skips them,
 `--strict-recipe` promotes recipe to enforcing, and `--json` emits machine-readable diagnostics.
 `verseva-recipe-gate` flags contract-owned elements (button, table, field, select, dialog,
-`role="alertdialog"`) built without contract classes, and a project with no material use. Run it
-alone with `--strict` to fail on findings. Waive one element with `recipe-ok: <reason>`; in
-`verseva.json`, `recipeAllow` lists path substrings to skip and `material: "none"` skips the
-census for a surface that carries no glass:
+`role="alertdialog"`) built without contract classes, and a project with no material use.
+`verseva-a11y-craft-gate` audits static accessibility and craft rules (including focus rings,
+undefined tokens, assistive media guards, em dashes, retired `.stop`, lazy confirms, and
+`action-footer-order` for Split-End Action Grammar). Run either gate standalone with `--strict` to
+fail on findings. For live verification without OS toggles, `tokens.css` and `components.css`
+expose `[data-sim-transparency="reduce"]` and `[data-sim-contrast="more"]` simulation hooks. Waive
+one recipe element with `recipe-ok: <reason>`; in `verseva.json`, `recipeAllow` lists path
+substrings to skip and `material: "none"` skips the census for a surface that carries no glass:
 
 ```json
 { "recipeAllow": ["src/legacy/"], "material": "full" }

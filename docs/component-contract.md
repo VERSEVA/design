@@ -62,6 +62,30 @@ layouts and horizontal slides mirror cleanly when `dir="rtl"` is set. Mark direc
 | Breadcrumb separators, stepper flow, pagination Prev/Next | Checkmarks, brand marks, numeric signs, machine IDs and code |
 | Linear progress fill direction | Phone numbers, URLs, semantic status icons |
 
+### Split-end action footer grammar
+
+Action footers across cards, modals, sheets, drawers, popovers, and inline forms (`.card .ft`,
+`.modal .ft`, `.sheet .ft`, `.drawer-ft`, `.popover-ft`, `.form-ft`) separate Cancel/escape from
+Primary/destructive commit to opposite inline ends so safe exit and irreversible action never sit
+8px apart. Built purely on logical CSS (`margin-inline-end: auto` on `:first-child:not(:last-child)`),
+with explicit multi-action wrappers `.ft-start` (leading group) and `.ft-end` (trailing group),
+and `.ft-cluster` opt-out for non-cancel utility/download strips. In modals, confirm dialogs,
+drawers, and sheets, Cancel uses `.btn.btn-secondary` (equal-sized to the primary/destructive CTA,
+Law 8); reserve `.btn.btn-ghost` for low-gravity inline micro-actions. Enforced statically by
+`action-footer-order` in `verseva-a11y-craft-gate`.
+
+| Topology | DOM Order | LTR Desktop (`>= 560px`) | RTL Desktop (`dir="rtl"`) | Mobile (`< 560px` / `@container <= 360px`) | Tab Focus Order |
+|---|---|---|---|---|---|
+| **1-button** | `Done` | `[             Done]` | `[Done             ]` | `[      Done      ]` | `Done` |
+| **2-button** | `Cancel`, `Save` | `[Cancel       Save]` | `[Save       Cancel]` | `Save` above `Cancel` (`column-reverse`, 44px) | `Cancel` -> `Save` (`Cancel` default on destructive) |
+| **3-button (bare)** | `Cancel`, `Draft`, `Publish` | `[Cancel   Draft Publish]` | `[Publish Draft   Cancel]` | `Publish` -> `Draft` -> `Cancel` | `Cancel` -> `Draft` -> `Publish` |
+| **3-button (danger + pair)** | `.ft-start` `Delete`, `.ft-end` `Cancel`, `Save` | `[Delete   Cancel Save]` | `[Save Cancel   Delete]` | `Save` -> `Cancel` -> `Delete` | `Delete` -> `Cancel` -> `Save` |
+| **Wizard** | `.ft-start` `Back`, `.ft-end` `Save draft`, `Continue` | `[Back   Save draft Continue]` | `[Continue Save draft   Back]` | `Continue` -> `Save draft` -> `Back` | `Back` -> `Save draft` -> `Continue` |
+
+React overlay primitives (`Modal`, `Drawer`, `Sheet`, `Popover`) keep `footer?: React.ReactNode`
+backward-compatible (automatic split-ends for 2+ children) and accept optional
+`footerStart?: React.ReactNode` for explicit 3-button / wizard / danger+pair layouts.
+
 ## Consumption note (the tokens-only foot-gun)
 
 `tokens.css` carries values only. A consumer that imports tokens without `components.css`
@@ -78,7 +102,9 @@ the recorded failure mode (a dozen live-looking dead buttons).
   `ghost`, `destructive` (`--danger-bg` + `--danger` + `--danger-border`, confirm or undo
   downstream). Flat themes null matte tokens per `docs/theming.md`.
 - Sizes sm (`min-height: 32px`) / md (`40px`) / lg (`48px`), `height: auto` for 200% text scaling;
-  label weight per `--btn-weight`; icon gap `--s-2`; `44px` on coarse pointers.
+  `justify-content: center; text-decoration: none;` (so `<a class="btn">` never underlines and
+  width-locked loading spinners stay centered); label weight per `--btn-weight`; icon gap `--s-2`;
+  `44px` on coarse pointers.
 - States per the floor: `:disabled` on filled `.btn-primary` / `.btn-secondary` holds `opacity: 1`
   with semantic `--disabled-bg` / `--disabled-ink` / `--disabled-border` (non-filled buttons use
   `--disabled-opacity: 0.48`); `loading` preserves the label in an invisible span to lock button
@@ -320,10 +346,12 @@ exits via `--dur-exit` / `--ease-exit`, and supports tones `ok`, `err`, and `inf
 
 ## Modal: `.modal`
 
-Centered overlay on `--surface-3` + `--r-lg` + `--e-3` over a `--scrim` backdrop (`--z-scrim`),
+Centered overlay (`width: 420px; max-width: 100%` so `container-type: inline-size` never collapses
+in flex containers) on `--surface-3` + `--r-lg` + `--e-3` over a `--scrim` backdrop (`--z-scrim`),
 entering on `--dur-2`/`--ease-entrance` and exiting on `--dur-exit`/`--ease-exit` via
 `@starting-style` and `allow-discrete`. React `Modal` renders on native `<dialog className="modal">`
-(`showModal()` / `close()`); HTML hosts use `.ovl` + `.modal` shipped in `components.css`.
+(`showModal()` / `close()`) and accepts `footer` plus optional `footerStart`; HTML hosts use `.ovl`
++ `.modal` shipped in `components.css`.
 
 - **Focus, inertness & escape:** native `<dialog>` traps focus and makes the page inert (non-native
   overlays use `inertSiblings()`). Global shortcuts (`[`, `Cmd+K`, `?`) check `hasOpenModal()`
@@ -335,7 +363,9 @@ entering on `--dur-2`/`--ease-entrance` and exiting on `--dur-exit`/`--ease-exit
   `aria-label="Close"`). Escape and scrim clicks call `onClose`. Pass `dirty` and `onBeforeClose`
   on edit modals or drawers to intercept dismissal when unsaved changes exist (pair with
   `beforeunload` on full-page edit flows).
-- **Mobile footer:** below `560px`, `.modal .ft` stacks full-width in `column-reverse` (primary on
+- **Footer split-ends & mobile stack:** `.modal .ft` splits Cancel (`.btn-secondary`, leading) to
+  `inline-start` and Primary/Destructive (trailing) to `inline-end`. Below `560px` (or
+  `@container (max-width: 360px)`), `.modal .ft` stacks full-width in `column-reverse` (primary on
   top, Cancel below, `min-height: 44px`).
 
 ## Confirm dialog: `ConfirmDialog`, `EraseDialog`
@@ -392,7 +422,9 @@ raw error code.
 ## Segmented: `.seg` · Filter chips: `.fchip` · Search: `.searchbox`
 
 - **Segmented (`.seg`):** 2–5 options on `--surface-sunken`, one active pill on `--surface` +
-  `--e-1`. Supports `role="radiogroup"` (default, `aria-checked`) or `role="tablist"`
+  `--e-1` backed by a GPU transform-only spring-gliding `.seg-indicator` (`--dur-2` /
+  `--ease-spring-snappy`, RTL-safe via `isRtl()`, zero-JS static fallback, instant reduced-motion
+  snap). Supports `role="radiogroup"` (default, `aria-checked`) or `role="tablist"`
   (`aria-selected` when tied to a `tabpanel`), roving `tabIndex` (index 0 fallback when unmatched),
   and `ArrowLeft` / `ArrowRight` / `Home` / `End` navigation.
 - **Filter chips (`.fchip`) vs read-only tags (`.tchip`):** interactive `.fchip` carries pill
@@ -406,7 +438,9 @@ raw error code.
 
 In-page section tabs (`npx verseva add tabs`). Horizontal flex row with `overflow-x: auto` so
 narrow screens scroll within the bar rather than overflowing the page; active tab carries
-`aria-selected="true"`, weight `600`, and an inset `2px` `--accent` underline (never a hairline).
+`aria-selected="true"`, weight `600`, and an inset `2px` `--accent` underline (never a hairline)
+with GPU transform-only spring-gliding `.tabbar-indicator` (`--dur-2` / `--ease-spring-snappy`,
+RTL-safe, zero-JS static fallback, instant reduced-motion snap).
 
 - **Keyboard & activation:** `role="tablist"` / `role="tab"`, roving `tabIndex` (falling back to
   index `0` when `value` is unmatched so the bar stays reachable), `ArrowLeft` / `ArrowRight`
@@ -443,11 +477,13 @@ Row ≥44px: leading avatar/icon, primary line body/600, metaline 12px sentence-
 ## Sheet: `.sheet`
 
 Mobile bottom sheet (`npx verseva add sheet`, `<dialog class="sheet">`), top corners 26–30px,
-visible grabber, focus trapped via native modal dialog or focus-trap helper, backdrop scrim click
-and Escape dismiss, content scrolls cleanly inside fixed header/footer chrome. On desktop
-viewports (`>= 768px`), `.sheet` may present as an end-aligned side sheet (`360–480px`) or
-bottom-anchored utility sheet. Supports `open`, `onClose`, `title`, and `dirty` close protection.
-Navigation never lives in a sheet.
+visible grabber, semantic `.hd` header with `44x44px` close button, focus trapped via native modal
+dialog or focus-trap helper, backdrop scrim click and Escape dismiss, content scrolls cleanly inside
+fixed header/footer chrome (`.sheet .ft` split-ends on desktop, `column-reverse` full-width stack
+under `560px`). On desktop viewports (`>= 768px`), `.sheet` renders at `width: 400px; max-width: 100%`
+as an end-aligned side sheet (`360–480px`) or bottom-anchored utility sheet. Supports `open`,
+`onClose`, `title`, `footer`, `footerStart`, and `dirty` close protection. Navigation never lives
+in a sheet.
 
 ## Date range: `.range-ctl`, `.range-fields` (1.8)
 
@@ -1358,7 +1394,10 @@ an unsupported size or a duplicate id, and returns null for anything that is not
 Token-driven motion primitives (`npx verseva add motion`) backed by `components.css` classes:
 
 - **Entrance & stagger (`.mo-rise`, `.mo-st` / `Stagger`):** fade + 10px rise on `--dur-3` /
-  `--ease-entrance`; `.mo-st` staggers children 60ms apart, capped at 6.
+  `--ease-entrance`; `.mo-st` staggers children `40ms` apart (`--stagger-step`), capped at
+  `--stagger-max` (`240ms`, 6 children).
+- **View transitions (`useViewTransition`):** SSR- and reduced-motion-safe helper wrapping
+  `document.startViewTransition` with optional `{ durationMs?: number }`.
 - **Masked line reveal (`.mo-lines` / `Reveal`):** interruptible CSS transitions (never keyframes)
   on `--dur-4` / `--ease-entrance` triggered by `.in`.
 - **Spotlight (`.spot` / `Spotlight`):** pointer-tracked radial accent wash (`--mx`/`--my`),
@@ -1395,7 +1434,7 @@ Searchable single-select and multi-select autocomplete (`npx verseva add combobo
 Anchored floating panel for rich controls, pickers, or secondary forms (`npx verseva add popover`).
 Renders `.popover` (or `.popover.glass` for Whisper-Glass floating chrome with `--glass-rim`) at
 `--z-popover`, supporting `[data-align="start" | "end"]`, `.popover-hd`, `.popover-bd`, and
-`.popover-ft`.
+split-end `.popover-ft` (with optional `footerStart`).
 
 - **Scope boundary:** use `.popover` for interactive rich content (filters, account summaries, mini
   forms); use `.menu` for command lists and `.tip` for short non-interactive text hints.
@@ -1406,10 +1445,10 @@ Renders `.popover` (or `.popover.glass` for Whisper-Glass floating chrome with `
 ## Drawer: `.drawer`
 
 Standalone slide-over detail, inspector, or editor panel (`npx verseva add drawer`). Pairs `.scrim`
-(`--z-scrim`) with `.drawer` (`--z-overlay`, `360–480px` desktop width, full-width on narrow
-phones), logical placement (`side="end"` default, `side="start"` optional, automatically mirrored
-in RTL via `--dir`), `.drawer-hd` (title + 44px close `.ibtn`), scrollable `.drawer-bd`, and
-optional sticky `.drawer-ft`.
+(`--z-scrim`) with native `<dialog class="drawer">` (`--z-overlay`, `360–480px` desktop width,
+full-width on narrow phones), logical placement (`side="end"` default, `side="start"` optional,
+automatically mirrored in RTL via `--dir`), `.drawer-hd` (title + `44x44px` close `.btn.icon`),
+scrollable `.drawer-bd`, and optional sticky split-end `.drawer-ft` (`footer` + `footerStart`).
 
 - **Interaction & safety:** traps focus while open, closes on Escape or scrim click, returns focus
   to the opener on close, and supports a `dirty` close guard when editing unsaved fields. Record

@@ -5,7 +5,12 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { COMPONENT_INSPECT } from '../src/chapters/pages/components.inspect';
+import { MOTION_INSPECT } from '../src/chapters/pages/motion.inspect';
+import { DATA_VIZ_INSPECT } from '../src/chapters/pages/data-viz.inspect';
 import { SAMPLED } from '../src/chapters/pages/components';
+import { SAMPLED as MOTION_SAMPLED } from '../src/chapters/pages/motion';
+import { SAMPLED as VIZ_SAMPLED } from '../src/chapters/pages/data-viz';
+import type { SpecimenInspect } from '../src/tiles/SpecimenTile';
 
 const repo = path.resolve(__dirname, '../..');
 const COMPONENTS_CSS = fs.readFileSync(path.join(repo, 'components.css'), 'utf8');
@@ -112,5 +117,48 @@ describe('components.inspect.ts parity with package sources', () => {
       expect(SAMPLED, `unknown tile id ${id}`).toContain(id);
     }
     expect(INSPECT_SRC).not.toContain(String.fromCharCode(0x2014));
+  });
+});
+
+describe.each<[string, Record<string, SpecimenInspect>, readonly string[]]>([
+  ['motion.inspect.ts', MOTION_INSPECT, MOTION_SAMPLED],
+  ['data-viz.inspect.ts', DATA_VIZ_INSPECT, VIZ_SAMPLED],
+])('%s parity with package sources', (_label, map, sampled) => {
+  it('covers every sampled tile with verified classes, tokens, CLI slugs, React exports, and zero em dashes', () => {
+    expect(Object.keys(map).sort()).toEqual([...sampled].sort());
+    const missing: string[] = [];
+    for (const [id, spec] of Object.entries(map)) {
+      const clsLine = spec.aiSpec?.split('\n').find((l) => l.startsWith('classes:'));
+      if (clsLine) {
+        for (const m of clsLine.matchAll(/\.([a-z][\w-]*)/g)) {
+          if (!hasCssClass(m[1])) missing.push(`${id}: .${m[1]}`);
+        }
+      }
+      const tokLine = spec.aiSpec?.split('\n').find((l) => l.startsWith('tokens:'));
+      if (tokLine) {
+        for (const m of tokLine.matchAll(/(--[a-z][\w-]*)/g)) {
+          if (!DEFINED_TOKENS.has(m[1])) missing.push(`${id}: ${m[1]}`);
+        }
+      }
+      const instLine = spec.aiSpec?.split('\n').find((l) => l.startsWith('install:'));
+      if (instLine) {
+        const slugs = instLine.replace(/^install:\s*npx verseva add\s+/, '').trim().split(/\s+/).filter(Boolean);
+        for (const slug of slugs) {
+          if (!REGISTRY_SLUGS.has(slug)) missing.push(`${id}: slug ${slug}`);
+        }
+      }
+      if (spec.react) {
+        for (const m of spec.react.matchAll(/import\s+\{([^}]+)\}\s+from\s+'@verseva\/design\/react\/([\w-]+)'/g)) {
+          const modFile = path.join(repo, 'react', `${m[2]}.tsx`);
+          if (!fs.existsSync(modFile)) { missing.push(`${id}: missing react/${m[2]}.tsx`); continue; }
+          const modSrc = fs.readFileSync(modFile, 'utf8');
+          for (const sym of m[1].split(',').map((s) => s.trim()).filter(Boolean)) {
+            if (!new RegExp(`export\\s+(?:function|const|class)\\s+${sym}\\b`).test(modSrc)) missing.push(`${id}: ${sym} not in react/${m[2]}.tsx`);
+          }
+        }
+      }
+      expect(JSON.stringify(spec), id).not.toContain(String.fromCharCode(0x2014));
+    }
+    expect(missing).toEqual([]);
   });
 });

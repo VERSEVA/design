@@ -91,11 +91,10 @@ describe('tile sizes that close the rows', () => {
     expect(c.querySelector('#switcher')!.nextElementSibling!.id).toBe('capsule');
   });
 
-  it('sets Row menu to M after Menu at M, with Select at L beside Skeleton and Tabs', () => {
+  it('pairs Menu and Row menu at M side by side and closes every bento row cleanly', () => {
     const c = page();
-    const ids = ['skeleton', 'select', 'tabs', 'menu', 'rowmenu'];
-    expect(ids.map((id) => size(c, id))).toEqual(['m', 'l', 'm', 'm', 'm']);
-    const order = [...c.querySelectorAll('section.stile')].map((t) => t.id);
-    expect(order.slice(order.indexOf('skeleton'), order.indexOf('rowmenu') + 1)).toEqual(ids);
+    expect([size(c, 'menu'), size(c, 'rowmenu')]).toEqual(['m', 'm']);
+    expect(c.querySelector('#menu')!.nextElementSibling!.id).toBe('rowmenu');
+    expect([size(c, 'badge'), size(c, 'toast'), size(c, 'modal')]).toEqual(['m', 'm', 'xl']);
   });
 });

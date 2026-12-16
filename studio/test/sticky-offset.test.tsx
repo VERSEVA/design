@@ -28,14 +28,13 @@ describe('sticky offset: one variable for root scroll-padding (no double-offset)
     expect(margins).toEqual([]);
   });
 
-  it('the variable is the header plus the phone select, with fallbacks at each breakpoint', () => {
+  it('the variable clears the sticky header with zero mobile select overhead at each breakpoint', () => {
     const root = block(STUDIO, ':root');
     expect(root).toMatch(/--studio-head-h:\s*\d+px/);
     expect(root).toMatch(/--studio-select-h:\s*0px/);
     expect(root).toMatch(/--studio-scroll-pad:\s*calc\(var\(--studio-head-h\) \+ var\(--studio-select-h\) \+ var\(--s-\d\)\)/);
     expect(block(mobile, ':root')).toMatch(/--studio-head-h:\s*\d+px/);
-    expect(block(mobile, ':root')).toMatch(/--studio-select-h:\s*\d+px/);
-    expect(mobile).toMatch(/\.studio-select \{[^}]*top:\s*var\(--studio-head-h\)/);
+    expect(block(mobile, ':root')).toMatch(/--studio-select-h:\s*0px/);
     expect(STUDIO).toMatch(/\.studio-side \{[^}]*top:\s*var\(--studio-head-h\)/);
   });
 });
@@ -60,14 +59,14 @@ describe('sticky offset: measured live', () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); heights.clear(); document.documentElement.style.cssText = ''; });
 
-  it('writes the header and select heights to the root and follows a resize', () => {
-    heights.set('.studio-head', 191).set('.studio-select', 61);
+  it('writes the header height to the root and follows a resize (zero select bar height)', () => {
+    heights.set('.studio-head', 191);
     render(<App />);
     const root = document.documentElement.style;
     expect(root.getPropertyValue('--studio-head-h')).toBe('191px');
-    expect(root.getPropertyValue('--studio-select-h')).toBe('61px');
-    expect(observed.flatMap((e) => [...e.classList])).toEqual(expect.arrayContaining(['studio-head', 'studio-select']));
-    heights.set('.studio-head', 65).set('.studio-select', 0);
+    expect(root.getPropertyValue('--studio-select-h')).toBe('0px');
+    expect(observed.flatMap((e) => [...e.classList])).toContain('studio-head');
+    heights.set('.studio-head', 65);
     act(() => fire());
     expect(root.getPropertyValue('--studio-head-h')).toBe('65px');
     expect(root.getPropertyValue('--studio-select-h')).toBe('0px');

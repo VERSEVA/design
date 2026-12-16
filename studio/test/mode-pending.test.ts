@@ -19,11 +19,11 @@ describe('mode button before hydration', () => {
     });
   }
 
-  it('studio.css draws exactly one icon per recorded mode, and the system icon with no script', () => {
+  it('studio.css draws one resolved Sun/Moon icon from <html data-theme> with no first-paint animation', () => {
     const css = read('../src/studio.css');
     expect(css).toContain('.modebtn .mi { display: none; }');
-    for (const m of ['light', 'dark', 'system']) expect(css).toContain(`:root[data-mode="${m}"] .modebtn .mi-${m} { display: block; }`);
-    expect(css).toContain(':root:not([data-mode]) .modebtn .mi-system { display: block; }');
+    expect(css).toContain(':root[data-theme="light"] .modebtn .mi-light { display: block; }');
+    expect(css).toContain(':root:not([data-theme="light"]) .modebtn .mi-dark { display: block; }');
     /* no transition or animation on the icon: hydration and first paint change nothing on screen */
     expect(css).not.toMatch(/\.modebtn[^{]*\{[^}]*(transition|animation)/);
   });

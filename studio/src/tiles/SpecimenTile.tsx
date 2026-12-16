@@ -1,17 +1,38 @@
-// The studio specimen tile: one tile language for every studio page, in the /widgets
-// anatomy. It reuses the package's .wgrid and .wtile parts (glass surface at --r-lg,
-// S/M/L/XL spans, header, skeleton, error); tiles.css adds only what a specimen needs
-// on top: a heading in the header, content-sized rows, and the code footer.
+// The studio specimen tile: one matte documentation card language for every studio page,
+// reusing the package's .wgrid and .wtile structure (S/M/L/XL spans, header, skeleton,
+// error) with matte --surface styling (Taste Call #1 Option A), optional recessed
+// .stile-stage preview well, multi-tab code inspection (HTML | CSS | React | Keys & ARIA |
+// States | AI Spec), sessionStorage tab memory, and Verified Agent Brief compilation.
 // Render-safe: nothing touches window, document or storage until a click.
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { isRtl } from '../../../react/inert';
 import './tiles.css';
 
 export type TileSize = 's' | 'm' | 'l' | 'xl';
-export type InspectTab = 'html' | 'react' | 'a11y' | 'states' | 'ai';
+export type InspectTab = 'html' | 'css' | 'react' | 'a11y' | 'states' | 'ai';
 
-/** Structured zero-prose inspect metadata shown behind Show code tabs (VD-22, A3). */
+const TAB_STORAGE_KEY = 'verseva-code-tab';
+const VALID_TABS: ReadonlySet<string> = new Set(['html', 'css', 'react', 'a11y', 'states', 'ai']);
+
+function readStoredTab(): InspectTab | null {
+  try {
+    const v = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(TAB_STORAGE_KEY) : null;
+    return v && VALID_TABS.has(v) ? (v as InspectTab) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredTab(tab: InspectTab) {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(TAB_STORAGE_KEY, tab);
+  } catch { /* storage blocked */ }
+}
+
+/** Structured zero-prose inspect metadata shown behind Show code tabs (VD-22, A3, V2). */
 export interface SpecimenInspect {
+  /** Compact CSS snippet (tokens, rules, keyframes, or @supports blocks). */
+  css?: string;
   /** Compact React usage snippet. */
   react?: string;
   /** Keyboard bindings as [key, action] pairs. */
@@ -22,6 +43,33 @@ export interface SpecimenInspect {
   states?: ReadonlyArray<string>;
   /** Compact machine-readable AI spec (CLI install, CSS classes, tokens, constraints). */
   aiSpec?: string;
+  /** Optional direct CLI install command, e.g. "npx verseva add button". */
+  cli?: string;
+}
+
+/** Deterministic Verified Agent Brief payload (Breakthrough #1) mirroring `npx verseva brief`. */
+export function compileAgentBrief(title: string, spec: SpecimenInspect | null, cli?: string): string {
+  const lines: string[] = [`# VERSEVA Design 2.0 Agent Brief: ${title}`];
+  const installLine = cli
+    ?? spec?.cli
+    ?? spec?.aiSpec?.split('\n').find((l) => l.startsWith('install:'))?.replace(/^install:\s*/, '').trim();
+  if (installLine) lines.push('', `## Install`, '```sh', installLine, '```');
+  if (spec?.aiSpec) lines.push('', '## Contract', '```yaml', spec.aiSpec.trim(), '```');
+  if (spec?.react) lines.push('', '## React', '```tsx', spec.react.trim(), '```');
+  if (spec?.css) lines.push('', '## CSS', '```css', spec.css.trim(), '```');
+  if (spec?.keys?.length || spec?.aria?.length) {
+    lines.push('', '## Keyboard & ARIA');
+    if (spec.keys?.length) lines.push(...spec.keys.map(([k, v]) => `- ${k}: ${v}`));
+    if (spec.aria?.length) lines.push(`- ARIA: ${spec.aria.join(', ')}`);
+  }
+  lines.push(
+    '',
+    '## Verify',
+    '```sh',
+    'npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src',
+    '```',
+  );
+  return lines.join('\n');
 }
 
 /** A tile that is not showing its specimen. One at a time; loading wins, then error, then empty. */
@@ -49,10 +97,16 @@ export interface SpecimenTileProps {
   size?: TileSize;
   /** The code sample behind Show code, shown exactly as given. A loader keeps large sample sets out of the
       page chunk: it starts on hover or focus of Show code, and the panel shows a skeleton, then the text or Retry.
-      Omit for no code footer. */
+      Omit for no code footer (unless inspect is supplied). */
   code?: string | (() => Promise<string>);
-  /** Optional structured inspect tabs (React, Keys & ARIA, States, AI Spec), loaded on first intent when passed as a loader. */
+  /** Optional structured inspect tabs (CSS, React, Keys & ARIA, States, AI Spec), loaded on first intent when passed as a loader. */
   inspect?: SpecimenInspect | (() => Promise<SpecimenInspect | undefined>);
+  /** Optional direct CLI install command shown as a Copy CLI pill in the footer. */
+  cli?: string;
+  /** Exposes a direct Copy AI brief pill in the footer (lazy-loads inspect on click). */
+  brief?: boolean;
+  /** Wraps the specimen body in a recessed --surface-sunken .stile-stage preview well. */
+  stage?: boolean;
   /** Extra footer controls before Show code, e.g. a Replay button. */
   actions?: ReactNode;
   status?: TileStatus;
@@ -74,11 +128,14 @@ export const LABELS = {
   copy: 'Copy',
   copied: 'Copied',
   copyFailed: 'Select + copy',
+  copyCli: 'Copy CLI',
+  copyBrief: 'Copy AI',
   retry: 'Retry',
   code: 'Code sample',
   codeError: 'Code did not load.',
   inspect: 'Inspect',
   html: 'HTML',
+  css: 'CSS',
   react: 'React',
   a11y: 'Keys & ARIA',
   states: 'States',
@@ -118,6 +175,27 @@ function Copy({ code, panel, labels }: { code: string; panel: RefObject<HTMLElem
   );
 }
 
+function QuickCopy({ label, getText, copiedLabel, className }: { label: string; getText: () => Promise<string | null> | string | null; copiedLabel: string; className?: string }) {
+  const [said, setSaid] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onClick = async () => {
+    try {
+      const text = await getText();
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      setSaid(copiedLabel);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setSaid(null), 1400);
+    } catch { /* clipboard unavailable */ }
+  };
+  return (
+    <button type="button" className={['btn btn-ghost sm', className].filter(Boolean).join(' ')} onClick={onClick}>
+      <span aria-live="polite">{said ?? label}</span>
+    </button>
+  );
+}
+
 /** A sample given as text, or loaded once on first intent; a failed load can be retried. */
 function useCode(code: SpecimenTileProps['code']) {
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -135,32 +213,39 @@ function useCode(code: SpecimenTileProps['code']) {
 /** Optional inspect data given inline or loaded once on first intent. */
 function useInspect(inspect: SpecimenTileProps['inspect']) {
   const [loaded, setLoaded] = useState<SpecimenInspect | null>(null);
-  const pending = useRef(false);
+  const pending = useRef<Promise<SpecimenInspect | null> | null>(null);
   const done = useRef(false);
-  const load = () => {
-    if (typeof inspect !== 'function' || done.current || pending.current) return;
-    pending.current = true;
-    inspect().then(
-      (d) => { done.current = true; setLoaded(d ?? null); },
-      () => { /* optional metadata failure never blocks HTML sample */ },
-    ).finally(() => { pending.current = false; });
+  const resolve = (): Promise<SpecimenInspect | null> => {
+    if (typeof inspect !== 'function') return Promise.resolve(inspect ?? null);
+    if (done.current) return Promise.resolve(loaded);
+    if (!pending.current) {
+      pending.current = inspect().then(
+        (d) => { done.current = true; const val = d ?? null; setLoaded(val); return val; },
+        () => null,
+      ).finally(() => { pending.current = null; });
+    }
+    return pending.current;
   };
-  return { data: typeof inspect === 'function' ? loaded : (inspect ?? null), load };
+  const load = () => { void resolve(); };
+  return { data: typeof inspect === 'function' ? loaded : (inspect ?? null), load, resolve };
 }
 
-function tabsFor(data: SpecimenInspect | null, L: typeof LABELS): ReadonlyArray<{ id: InspectTab; label: string }> {
+function tabsFor(data: SpecimenInspect | null, hasHtml: boolean, L: typeof LABELS): ReadonlyArray<{ id: InspectTab; label: string }> {
   if (!data) return [];
-  const out: Array<{ id: InspectTab; label: string }> = [{ id: 'html', label: L.html }];
+  const out: Array<{ id: InspectTab; label: string }> = [];
+  if (hasHtml) out.push({ id: 'html', label: L.html });
+  if (data.css) out.push({ id: 'css', label: L.css });
   if (data.react) out.push({ id: 'react', label: L.react });
   if (data.keys?.length || data.aria?.length) out.push({ id: 'a11y', label: L.a11y });
   if (data.states?.length) out.push({ id: 'states', label: L.states });
   if (data.aiSpec) out.push({ id: 'ai', label: L.aiSpec });
-  return out.length > 1 ? out : [];
+  return out.length > 1 ? out : (hasHtml ? [] : out);
 }
 
 function copyTextFor(tab: InspectTab, html: string | null, data: SpecimenInspect | null): string | null {
   if (tab === 'html') return html;
   if (!data) return html;
+  if (tab === 'css') return data.css ?? null;
   if (tab === 'react') return data.react ?? null;
   if (tab === 'ai') return data.aiSpec ?? null;
   if (tab === 'states') return data.states?.length ? data.states.join(', ') : null;
@@ -170,7 +255,7 @@ function copyTextFor(tab: InspectTab, html: string | null, data: SpecimenInspect
   return lines.length ? lines.join('\n') : null;
 }
 
-export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code, inspect, actions, status, focus = true, onRetry, labels, className, children }: SpecimenTileProps) {
+export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code, inspect, cli, brief = false, stage = false, actions, status, focus = true, onRetry, labels, className, children }: SpecimenTileProps) {
   const L = { ...LABELS, ...labels };
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<InspectTab>('html');
@@ -182,15 +267,27 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
   const H = level === 2 ? 'h2' : 'h3';
   const codeId = id ? `${id}-code` : undefined;
   const state = status?.loading ? 'loading' : status?.error ? 'error' : status?.empty ? 'empty' : null;
-  const tabs = tabsFor(spec.data, L);
-  const activeTab: InspectTab = tabs.some((t) => t.id === tab) ? tab : 'html';
+  const hasHtml = code != null;
+  const hasPanel = hasHtml || inspect != null;
+  const tabs = tabsFor(spec.data, hasHtml, L);
+  const fallbackTab: InspectTab = hasHtml ? 'html' : (tabs[0]?.id ?? 'css');
+  const activeTab: InspectTab = tabs.length === 0 ? fallbackTab : (tabs.some((t) => t.id === tab) ? tab : tabs[0].id);
   const copyText = copyTextFor(activeTab, sample.text, spec.data);
+  const titleText = typeof name === 'string' ? name : (id ?? 'Component');
+
+  const pickTab = (next: InspectTab) => {
+    setTab(next);
+    writeStoredTab(next);
+  };
 
   const warm = () => { sample.load(); spec.load(); };
   const toggleOpen = () => {
     warm();
     setOpen((o) => {
-      if (o) setTab('html');
+      if (!o) {
+        const stored = readStoredTab();
+        setTab(stored ?? fallbackTab);
+      }
       return !o;
     });
   };
@@ -201,11 +298,11 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
     if (next < 0) return;
     e.preventDefault();
-    setTab(tabs[next].id);
+    pickTab(tabs[next].id);
     tablist.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
 
-  let body: ReactNode = children;
+  let body: ReactNode = stage ? <div className="stile-stage">{children}</div> : children;
   if (state === 'loading') {
     body = (
       <div className="wtile-skel" aria-hidden="true">
@@ -225,8 +322,8 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
   }
 
   let inspectPanel: ReactNode = null;
-  if (code != null && open && !state) {
-    if (activeTab === 'html') {
+  if (hasPanel && open && !state) {
+    if (activeTab === 'html' && hasHtml) {
       inspectPanel = sample.text != null
         ? <pre ref={panel as RefObject<HTMLPreElement>} id={codeId} className="stile-code" tabIndex={0} role={tabs.length ? 'tabpanel' : undefined} aria-labelledby={tabs.length ? `${uid}-tab-html` : undefined} aria-label={tabs.length ? undefined : L.code}><code>{sample.text}</code></pre>
         : sample.failed
@@ -237,6 +334,8 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
             </div>
           )
           : <div id={codeId} className="stile-code stile-code-wait" aria-busy="true" aria-label={L.code}><span className="skel" /><span className="skel" /><span className="skel" /></div>;
+    } else if (activeTab === 'css' && spec.data?.css) {
+      inspectPanel = <pre ref={panel as RefObject<HTMLPreElement>} id={codeId} className="stile-code" tabIndex={0} role="tabpanel" aria-labelledby={`${uid}-tab-css`}><code>{spec.data.css}</code></pre>;
     } else if (activeTab === 'react' && spec.data?.react) {
       inspectPanel = <pre ref={panel as RefObject<HTMLPreElement>} id={codeId} className="stile-code" tabIndex={0} role="tabpanel" aria-labelledby={`${uid}-tab-react`}><code>{spec.data.react}</code></pre>;
     } else if (activeTab === 'ai' && spec.data?.aiSpec) {
@@ -275,6 +374,8 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
           </div>
         </div>
       );
+    } else if (!hasHtml) {
+      inspectPanel = <div id={codeId} className="stile-code stile-code-wait" aria-busy="true" aria-label={L.code}><span className="skel" /><span className="skel" /><span className="skel" /></div>;
     }
   }
 
@@ -289,10 +390,18 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
           {meta != null && <span className="wtile-meta">{meta}</span>}
         </div>
         <div className="stile-spec">{body}</div>
-        {(code != null || actions) && !state && (
+        {(hasPanel || actions || cli || brief) && !state && (
           <div className="wtile-foot stile-foot">
             {actions}
-            {code != null && (
+            {cli && <QuickCopy label={L.copyCli} getText={() => cli} copiedLabel={L.copied} className="stile-cli" />}
+            {brief && inspect != null && (
+              <QuickCopy
+                label={L.copyBrief}
+                copiedLabel={L.copied}
+                getText={async () => compileAgentBrief(titleText, await spec.resolve(), cli)}
+              />
+            )}
+            {hasPanel && (
               <button type="button" className="btn btn-ghost sm stile-toggle" aria-expanded={open} aria-controls={open ? codeId : undefined} onPointerEnter={warm} onFocus={warm} onClick={toggleOpen}>
                 {open ? L.hide : L.show}
               </button>
@@ -300,7 +409,7 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
             {open && copyText != null && <Copy code={copyText} panel={panel} labels={L} />}
           </div>
         )}
-        {code != null && open && !state && tabs.length > 0 && (
+        {hasPanel && open && !state && tabs.length > 0 && (
           <div ref={tablist} className="stile-tabs" role="tablist" aria-label={L.inspect}>
             {tabs.map((t, i) => (
               <button
@@ -313,7 +422,7 @@ export function SpecimenTile({ id, name, level = 2, icon, meta, size = 'm', code
                 aria-selected={activeTab === t.id}
                 aria-controls={codeId}
                 tabIndex={activeTab === t.id ? 0 : -1}
-                onClick={() => setTab(t.id)}
+                onClick={() => pickTab(t.id)}
                 onKeyDown={(e) => onTabKey(e, i)}
               >
                 {t.label}

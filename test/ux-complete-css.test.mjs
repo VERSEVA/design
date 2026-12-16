@@ -234,3 +234,99 @@ test('Stage B primitive CSS (VD-15, VD-16, VD-17): banner, netbar, bulkscope, st
   const rtTail = CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-transparency:reduce)'));
   assert.match(rtTail, /dialog\.drawer::backdrop\{background:var\(--scrim\)\}/);
 });
+
+test('Round 2 (2.0.0) polish: split-end action grammar, definite modal/sheet widths, .btn centering, gliding indicators, .skel lift, Taste Call 2 .snav, .reftag and sim hooks', () => {
+  // A2.1: --motion-scale token + raw ms durations preserved for Swift 6 emitter
+  assert.match(TOKENS, /--motion-scale:\s*1;/);
+  assert.match(TOKENS.slice(TOKENS.indexOf('@media (prefers-reduced-motion: reduce)')), /--motion-scale:\s*0;/);
+  for (const d of ['--dur-1: 120ms', '--dur-2: 200ms', '--dur-3: 320ms', '--dur-4: 480ms', '--dur-exit: 150ms', '--dur-fade: 120ms', '--stagger-step: 40ms', '--stagger-max: 240ms']) {
+    assert.ok(TOKENS.includes(`${d};`), `tokens.css keeps raw literal ${d}`);
+  }
+
+  // A3.2: .btn centering and link underline reset
+  const btnRule = CSS_CLEAN.match(/(?:^|\n)\.btn\{([^}]*)\}/);
+  assert.ok(btnRule, '.btn rule present');
+  assert.match(btnRule[1], /justify-content:center/);
+  assert.match(btnRule[1], /text-decoration:none/);
+
+  // A3.1 + A1.2: definite modal/sheet widths, container queries, headers and 44px close buttons
+  assert.match(CSS_CLEAN, /\.modal\{container-type:inline-size;width:420px;max-width:100%;/);
+  assert.doesNotMatch(CSS_CLEAN, /\.modal\{[^}]*width:min\(100%,420px\)/);
+  assert.match(CSS_CLEAN, /dialog\.modal\{width:min\(calc\(100vw - var\(--s-5\)\),420px\)\}/);
+  assert.match(CSS_CLEAN, /\.sheet\{container-type:inline-size;width:400px;max-width:100%;/);
+  assert.match(CSS_CLEAN, /dialog\.sheet\{width:min\(calc\(100vw - var\(--s-5\)\),400px\)\}/);
+  assert.match(CSS_CLEAN, /\.sheet \.hd\{/);
+  assert.match(CSS_CLEAN, /\.sheet \.hd \.btn\.icon\{[^}]*width:44px;[^}]*height:44px/);
+  assert.match(CSS_CLEAN, /\.drawer\{container-type:inline-size;/);
+  assert.match(CSS_CLEAN, /\.drawer-hd \.btn\.icon\{[^}]*width:44px;[^}]*height:44px/);
+  assert.match(CSS_CLEAN, /\.drawer-ft\{[^}]*border-top:1px solid var\(--hairline\)/);
+
+  // A1.1: Universal Split-End Action Footer Grammar (desktop split, explicit slots, opt-out, narrow stack, no 50/50 sheet stretch)
+  assert.doesNotMatch(CSS_CLEAN, /\.sheet \.ft \.btn\{flex:1/);
+  assert.match(CSS_CLEAN, /\.form-ft\{[^}]*display:flex;align-items:center;justify-content:flex-end;gap:var\(--s-2\)/);
+  assert.match(CSS_CLEAN, /:is\(\.card \.ft,\.modal \.ft,\.sheet \.ft,\.drawer-ft,\.popover-ft,\.form-ft\):not\(\.ft-cluster\)>:first-child:not\(:last-child\)\{margin-inline-end:auto\}/);
+  assert.match(CSS_CLEAN, /\.ft-start,\.ft-end\{display:inline-flex;align-items:center;gap:var\(--s-2\);flex-wrap:wrap\}/);
+  assert.match(CSS_CLEAN, /\.ft-start\{margin-inline-end:auto\}/);
+  assert.match(CSS_CLEAN, /\.ft-cluster\{justify-content:flex-end;flex-wrap:wrap\}/);
+  for (const mq of ['@container (max-width:360px)', '@media (max-width:559.98px)']) {
+    const start = CSS_CLEAN.lastIndexOf(mq);
+    assert.ok(start > 0, `${mq} split-end stack block present`);
+    const chunk = CSS_CLEAN.slice(start, start + 750);
+    assert.match(chunk, /flex-direction:column-reverse;align-items:stretch/);
+    assert.match(chunk, /margin-inline-end:0/);
+    assert.match(chunk, /width:100%;justify-content:center;min-height:44px/);
+  }
+  assert.match(CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (pointer:coarse)')), /\.drawer-ft,\.form-ft/);
+
+  // A2.1: .skel dark visibility lift + gliding .seg-indicator and .tabbar-indicator
+  assert.match(CSS_CLEAN, /\.skel\{[^}]*background:color-mix\(in srgb,var\(--text-1\) 8%,transparent\)/);
+  assert.match(CSS_CLEAN, /\.skel::after\{[^}]*color-mix\(in srgb,var\(--text-1\) 12%,transparent\)/);
+  assert.match(CSS_CLEAN, /\.seg\{position:relative;isolation:isolate;/);
+  assert.match(CSS_CLEAN, /\.seg button\[aria-pressed="true"\]\{background:var\(--surface\);color:var\(--text-1\);font-weight:600;box-shadow:var\(--e-1\)\}/);
+  assert.match(CSS_CLEAN, /\.seg-indicator\{position:absolute;inset-block:3px;inset-inline-start:0;[^}]*transform-origin:calc\(50% - 50% \* var\(--dir\)\) 50%/);
+  assert.match(CSS_CLEAN, /\.seg\[data-ready="true"\] \.seg-indicator\{opacity:1\}/);
+  assert.match(CSS_CLEAN, /\.seg\[data-ready="true"\] button\[aria-selected="true"\],\.seg\[data-ready="true"\] button\[aria-checked="true"\],\.seg\[data-ready="true"\] button\[aria-pressed="true"\]\{background:transparent;box-shadow:none\}/);
+  assert.match(CSS_CLEAN, /\.tabbar\{position:relative;/);
+  assert.match(CSS_CLEAN, /\.tabbar\[data-ready="true"\] \[aria-selected="true"\]\{box-shadow:none\}/);
+  assert.match(CSS_CLEAN, /\.tabbar-indicator\{position:absolute;bottom:0;inset-inline-start:0;width:1px;height:2px;background:var\(--accent\)/);
+  assert.match(CSS_CLEAN, /\.tabbar\[data-ready="true"\] \.tabbar-indicator\{opacity:1\}/);
+  const rmTail = CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-motion:reduce)'));
+  assert.match(rmTail, /\.seg-indicator/);
+  assert.match(rmTail, /\.tabbar-indicator/);
+  const fcTail = CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (forced-colors:active)'));
+  assert.match(fcTail, /\.seg button\[aria-pressed="true"\]/);
+  assert.match(fcTail, /\.seg\[data-ready="true"\] button\[aria-pressed="true"\]/);
+  assert.match(fcTail, /\.seg-indicator\{display:none\}/);
+  assert.match(fcTail, /\.tabbar-indicator\{background:Highlight;forced-color-adjust:none\}/);
+  assert.match(fcTail, /\.snav a\.active::before,\.snav a\[aria-current="page"\]::before\{background:HighlightText;forced-color-adjust:none\}/);
+
+  // A3.4: .ibtn[aria-pressed], Taste Call 2 .snav active rail + collapsed bloom, .reftag lift
+  assert.match(CSS_CLEAN, /\.ibtn\[aria-pressed="true"\]\{background:var\(--surface-2\);color:var\(--text-1\);box-shadow:inset 0 0 0 1px var\(--hairline-strong\)\}/);
+  assert.match(CSS_CLEAN, /\.snav a\.active,\.snav a\[aria-current="page"\]\{color:var\(--text-1\);background:var\(--selected-bg\);font-weight:600\}/);
+  assert.match(CSS_CLEAN, /\.snav a\.active::before,\.snav a\[aria-current="page"\]::before\{content:"";position:absolute;inset-inline-start:0;inset-block:6px;width:2px;border-radius:var\(--r-pill\);background:var\(--accent\)\}/);
+  assert.match(CSS_CLEAN, /\.cside\[data-collapsed\] \.snav a\.active,\.cside\[data-collapsed\] \.snav a\[aria-current="page"\]\{background:var\(--accent-bloom\);box-shadow:var\(--accent-active-glow\)\}/);
+  assert.match(CSS_CLEAN, /\.cside\[data-collapsed\] \.snav a\.active::before,\.cside\[data-collapsed\] \.snav a\[aria-current="page"\]::before\{display:none\}/);
+  assert.match(CSS_CLEAN, /\.reftag\{[^}]*transform:translateY\(calc\(-100% - 4px\)\);pointer-events:none;[^}]*background:color-mix\(in srgb,var\(--surface\) 92%,transparent\)/);
+
+  // Pillar 4 #2: assistive simulation hooks in components.css (never in tokens.css)
+  assert.doesNotMatch(TOKENS, /data-sim-transparency|data-sim-contrast/);
+  assert.match(CSS_CLEAN, /\[data-sim-transparency="reduce"\],\[data-sim-transparency="reduce"\] \[data-theme="light"\]\{[^}]*--glass-blur:0px[^}]*--glass-rim:none[^}]*--scrim:var\(--bg\)\}/);
+  assert.match(CSS_CLEAN, /\[data-sim-transparency="reduce"\] :is\([^)]*\.popover\.glass[^)]*\)[^{]*\{-webkit-backdrop-filter:none;backdrop-filter:none\}/);
+  const simDark = CSS_CLEAN.match(/(?:^|\n)\[data-sim-contrast="more"\]\{([^}]*)\}/)?.[1];
+  const simLight = CSS_CLEAN.match(/\[data-theme="light"\]\[data-sim-contrast="more"\][^{]*\{([^}]*)\}/)?.[1];
+  assert.ok(simDark && simLight, 'dark and light [data-sim-contrast="more"] hooks present');
+  const pick = (block, name) => block.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))?.[1];
+  for (const [label, block, bgs] of [
+    ['sim-dark', simDark, ['#0B0D10', '#111318', '#16181F', '#1C2029']],
+    ['sim-light', simLight, ['#F4F5F8', '#FFFFFF', '#F1F2F6']],
+  ]) {
+    for (const t of ['text-1', 'text-2', 'text-3']) {
+      const hex = pick(block, t);
+      assert.ok(hex, `${label} --${t}`);
+      for (const bg of bgs) assert.ok(contrast(hex, bg) >= 7.0, `${label} --${t} (${hex}) on ${bg} clears 7:1 AAA`);
+    }
+    const hl = pick(block, 'hairline');
+    assert.ok(hl, `${label} --hairline`);
+    for (const bg of bgs) assert.ok(contrast(hl, bg) >= 3.0, `${label} --hairline (${hl}) on ${bg} clears 3:1`);
+  }
+});

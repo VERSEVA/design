@@ -10,7 +10,10 @@ export interface DrawerProps {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  /** Footer actions; Cancel first, primary or destructive last. */
   footer?: React.ReactNode;
+  /** Optional inline-start footer slot (.ft-start) for 3-button, wizard, or danger+pair footers. */
+  footerStart?: React.ReactNode;
   /** Whisper-Glass option (.drawer.glass). Default false (matte surface-3). */
   glass?: boolean;
   /** Element focused when the drawer opens. */
@@ -50,7 +53,7 @@ function isNativeModal(d: HTMLDialogElement): boolean {
  * inert page, dirty close guard, explicit focus return, and 44px Close control.
  */
 export function Drawer({
-  open, onClose, title, children, footer, glass = false, initialFocusRef,
+  open, onClose, title, children, footer, footerStart, glass = false, initialFocusRef,
   closeLabel = OVERLAY_LABELS.close, headingLevel = 2, dirty = false, onBeforeClose, describedBy, className,
 }: DrawerProps) {
   const titleId = React.useId();
@@ -169,7 +172,12 @@ export function Drawer({
       <div className="drawer-bd" tabIndex={0}>
         {children}
       </div>
-      {footer && <div className="drawer-ft popover-ft">{footer}</div>}
+      {(footerStart || footer) && (
+        <div className="drawer-ft">
+          {footerStart && <div className="ft-start">{footerStart}</div>}
+          {footer && (footerStart ? <div className="ft-end">{footer}</div> : footer)}
+        </div>
+      )}
     </dialog>
   );
 }
