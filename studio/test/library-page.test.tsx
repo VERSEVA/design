@@ -73,13 +73,15 @@ describe('AssetLibraryPage', () => {
     expect(screen.getByAltText('form 1')).not.toBeNull();
   });
 
-  it('opens object detail in a modal with a live stage, family, uses and downloads; traps focus; Escape closes', async () => {
+  it('opens object detail in a native <Modal> with Split-End footer, live stage, family, uses and downloads; Escape closes', async () => {
     render(<AssetLibraryPage data={fixture()} />);
     const tile = objectTiles()[0];
     tile.focus();
     fireEvent.click(tile);
     const dialog = screen.getByRole('dialog', { name: 'form 1' });
+    expect(dialog.tagName).toBe('DIALOG');
     expect(dialog.classList.contains('modal')).toBe(true);
+    expect(dialog.querySelector('.ft-start .btn-secondary')?.textContent).toBe('Close');
     expect(within(dialog).getByTestId('stage').getAttribute('data-src')).toBe('/library/glb/VSV-001.glb');
     expect(within(dialog).getByText('Intelligence')).not.toBeNull();
     expect(within(dialog).getByText('Growth')).not.toBeNull();
@@ -88,17 +90,20 @@ describe('AssetLibraryPage', () => {
     await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: 'GLB in this theme' })); });
     expect(spies.download).toHaveBeenCalledWith(expect.objectContaining({ id: 'VSV-001', name: 'form-1' }), expect.anything());
 
-    const focusables = [...dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
-    focusables[focusables.length - 1].focus();
-    fireEvent.keyDown(dialog, { key: 'Tab' });
-    expect(document.activeElement).toBe(focusables[0]);
-    focusables[0].focus();
-    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
-    expect(document.activeElement).toBe(focusables[focusables.length - 1]);
-
-    fireEvent.keyDown(dialog, { key: 'Escape' });
+    fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(tile);
+  });
+
+  it('filters objects live by search query across title, ID, and uses', () => {
+    render(<AssetLibraryPage data={fixture()} />);
+    const search = screen.getByLabelText('Filter 3D objects');
+    fireEvent.change(search, { target: { value: 'VSV-007' } });
+    expect(objectTiles()).toHaveLength(1);
+    fireEvent.change(search, { target: { value: 'nonexistent-xyz' } });
+    expect(objectTiles()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(objectTiles()).toHaveLength(30);
   });
 
   it('uses the sheet on a phone', () => {

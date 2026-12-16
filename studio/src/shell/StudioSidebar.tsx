@@ -1,9 +1,10 @@
 // The sidebar: expanded (three collapsible groups) or the icon rail (one icon per Studio page
-// and per other group, a flyout for each group). Both render; <html data-rail> picks which
-// shows, set by the head script before first paint, so hydration moves nothing.
+// and per other group, a flyout for each group), plus MobileNavDrawer on VERSEVA's native
+// <Drawer> for viewports under 900px (reclaiming 61px above the fold).
 import { useEffect, useId, useRef, useState } from 'react';
+import { Drawer } from '../../../react/drawer';
 import { isRtl } from '../../../react/inert';
-import { NOT_FOUND, ROUTES, routeFor, topOf, GROUPS } from './routes';
+import { NOT_FOUND, routeFor } from './routes';
 import { navigate, onStudioLink } from './router';
 import { NAV, groupOf, navActive, readShut, setRail, writeShut, type GroupId, type NavGroup } from './nav';
 import { ChevronIcon, GROUP_ICONS, PAGE_ICONS, SidebarIcon } from './icons';
@@ -13,10 +14,15 @@ type Tip = { text: string; x: number; y: number } | null;
 
 const railX = (el: Element | null, r: DOMRect) => (isRtl(el) ? window.innerWidth - r.left + 8 : r.right + 8);
 
-function Item({ path, label, count, active, current }: { path: string; label: string; count: number | null; active: boolean; current: boolean }) {
+function Item({ path, label, count, active, current, onPick }: { path: string; label: string; count: number | null; active: boolean; current: boolean; onPick?: () => void }) {
   return (
     <div className="snav-page">
-      <a href={path} onClick={onStudioLink} className={active ? 'active' : undefined} aria-current={active ? (current ? 'page' : 'true') : undefined}>
+      <a
+        href={path}
+        onClick={(e) => { onStudioLink(e); onPick?.(); }}
+        className={active ? 'active' : undefined}
+        aria-current={active ? (current ? 'page' : 'true') : undefined}
+      >
         <span className="nl">{label}</span>
         {count !== null && <span className="cnt">{count}</span>}
       </a>
@@ -214,81 +220,49 @@ export function StudioSidebar({ path }: { path: string }) {
   );
 }
 
-const BROWSE_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']);
-
-export function StudioSelect({ path }: { path: string }) {
+export function MobileNavDrawer({ path, open, onClose }: { path: string; open: boolean; onClose: () => void }) {
+  const active = navActive(path);
   const route = routeFor(path);
-  const current = route === NOT_FOUND ? '' : topOf(path);
-  const [draft, setDraft] = useState(current);
-  const lastBrowseAt = useRef(0);
-  const id = useId();
-
-  useEffect(() => {
-    setDraft(current);
-    lastBrowseAt.current = 0;
-  }, [current]);
-
-  const commit = (v: string) => {
-    lastBrowseAt.current = 0;
-    if (v && v !== current) navigate(v);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLSelectElement>) => {
-    if (BROWSE_KEYS.has(e.key)) {
-      lastBrowseAt.current = Date.now();
-    } else if (e.key === 'Enter') {
-      if (draft && draft !== current) {
-        e.preventDefault();
-        commit(draft);
-      }
-    } else if (e.key === 'Escape') {
-      lastBrowseAt.current = 0;
-      setDraft(current);
-    }
-  };
-
-  const onChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const v = e.target.value;
-    setDraft(v);
-    /* Keyboard arrow browsing fires change immediately in Windows/Firefox: hold until Enter or Go. */
-    if (Date.now() - lastBrowseAt.current < 80) return;
-    commit(v);
-  };
-
-  const pending = Boolean(draft && draft !== current);
-
+  const sections = route !== NOT_FOUND && route.sections.length > 1 ? route.sections : [];
   return (
-    <form
-      className="studio-select field"
-      onSubmit={(e) => {
-        e.preventDefault();
-        commit(draft);
-      }}
-    >
-      <label className="sr-only" htmlFor={id}>Go to</label>
-      <div className="studio-select-row">
-        <select
-          id={id}
-          value={draft}
-          onPointerDown={() => { lastBrowseAt.current = 0; }}
-          onKeyDown={onKeyDown}
-          onChange={onChange}
-          aria-label="Go to"
-        >
-          {route === NOT_FOUND && <option value="" disabled hidden>Go to</option>}
-          {GROUPS.map((g) => (
-            <optgroup key={g} label={g}>
-              {ROUTES.filter((r) => r.group === g && !r.parent).map((r) => <option key={r.path} value={r.path}>{r.label}</option>)}
-            </optgroup>
-          ))}
-          {route.sections.length > 0 && (
-            <optgroup label={route.label}>
-              {route.sections.map((s) => <option key={s.id} value={`${route.path}#${s.id}`}>{s.label}</option>)}
-            </optgroup>
-          )}
-        </select>
-        {pending && <button type="submit" className="btn btn-secondary">Go</button>}
+    <Drawer open={open} onClose={onClose} title="Navigation" className="studio-navdrawer" closeLabel="Close navigation">
+      <div className="navdrawer-groups">
+        {NAV.map((g) => (
+          <nav key={g.id} aria-label={`${g.label} mobile`} className="sgroup">
+            <span className="grouplabel">{g.label}</span>
+            <div className="snav">
+              {g.items.map((i) => (
+                <Item key={i.path} {...i} active={i.path === active} current={i.path === path} onPick={onClose} />
+              ))}
+            </div>
+          </nav>
+        ))}
+        {sections.length > 0 && (
+          <nav aria-label="On this page mobile" className="sgroup">
+            <span className="grouplabel">On this page</span>
+            <div className="snav">
+              {sections.map((s) => {
+                const href = `${route.path}#${s.id}`;
+                return (
+                  <div className="snav-page" key={s.id}>
+                    <a
+                      href={href}
+                      onClick={(e) => {
+                        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        onClose();
+                        navigate(href);
+                      }}
+                    >
+                      <span className="nl">{s.label}</span>
+                    </a>
+                  </div>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
-    </form>
+    </Drawer>
   );
 }

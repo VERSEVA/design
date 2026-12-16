@@ -4,8 +4,20 @@
 [data-chapter="data-viz"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-start; }
 /* The line chart's parts each carry their own margin (the range control's is on an inline box, which
    does not collapse), so the specimen turns the shared seam off (chapters.css). */
-[data-chapter="data-viz"] #lines .specimen { --specimen-seam: 0; }
-[data-chapter="data-viz"] .vcard { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--e-1); min-width: 220px; }
+[data-chapter="data-viz"] #lines .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
+[data-chapter="data-viz"] #spark .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); --specimen-seam: 0; }
+[data-chapter="data-viz"] #bars .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="data-viz"] #bars .goal { width: 100%; max-width: 26rem; }
+[data-chapter="data-viz"] #bars .takeaway { max-width: none; }
+[data-chapter="data-viz"] #hbars .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="data-viz"] #gates .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="data-viz"] #suppressed .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="data-viz"] #gaps .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="data-viz"] #meaning .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--s-5); align-items: start; --specimen-seam: 0; }
+@media (max-width: 720px) {
+  [data-chapter="data-viz"] #meaning .specimen { grid-template-columns: minmax(0, 1fr); }
+}
+[data-chapter="data-viz"] .vcard { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--e-1); min-width: 0; width: 100%; }
 [data-chapter="data-viz"] .vcard .vh { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
 [data-chapter="data-viz"] .vcard .vh b { font-size: 13px; font-weight: 600; }
 [data-chapter="data-viz"] .vcard .src { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-3); letter-spacing: .04em; }
@@ -14,21 +26,22 @@
 [data-chapter="data-viz"] .goal { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--s-2); }
 /* The goal sits on the plot the fills are a share of (issue 214): the bars box less a label row and its gap
    at the head and the foot, read in the labels' own face and size, and the box's 1px baseline. */
-[data-chapter="data-viz"] .goal .goalplot { position: absolute; inset-inline: 0; top: calc(1lh + var(--s-1)); bottom: calc(1lh + var(--s-1) + 1px); font-family: var(--font-mono); font-size: 10px; }
+[data-chapter="data-viz"] .goal .goalplot { position: absolute; inset-inline: 0; inset-block-start: calc(1lh + var(--s-1)); inset-block-end: calc(1lh + var(--s-1) + 1px); font-family: var(--font-mono); font-size: 10px; }
 /* The tag has its own column beside the plot, on the same plot box, so no bar runs under it; the line crosses
    the gap to it. */
 [data-chapter="data-viz"] .goal .goaltag { grid-column: 2; grid-row: 1; padding-block: calc(1lh + var(--s-1)) calc(1lh + var(--s-1) + 1px); font-family: var(--font-mono); font-size: 10px; }
-[data-chapter="data-viz"] .goal .goaltag .reftag { position: relative; right: auto; display: block; }
+[data-chapter="data-viz"] .goal .goaltag .reftag { position: relative; inset-inline-end: auto; display: block; transform: translateY(-50%); }
 [data-chapter="data-viz"] .goal .bars { grid-column: 1; grid-row: 1; }
-[data-chapter="data-viz"] .goal .goalline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text-3); opacity: .7; }
+[data-chapter="data-viz"] .goal .goalline { position: absolute; inset-inline: 0; border-block-start: 1px dashed var(--text-3); opacity: .7; }
 [data-chapter="data-viz"] .stackcol { display: flex; flex-direction: column-reverse; width: 34px; height: 120px; gap: 2px; }
 [data-chapter="data-viz"] .stackrow { display: flex; gap: var(--s-4); align-items: flex-end; }
-[data-chapter="data-viz"] .stackrow .mlab { font-family: var(--font-mono); font-size: 9.5px; color: var(--chart-label); text-align: center; display: block; padding-top: 4px; }
-[data-chapter="data-viz"] .srcdot { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
-[data-chapter="data-viz"] .srcdot i { width: 7px; height: 7px; border-radius: 50%; background: var(--data-alt); }
+[data-chapter="data-viz"] .stackrow .mlab { font-family: var(--font-mono); font-size: 9.5px; color: var(--chart-label); text-align: center; display: block; padding-block-start: var(--s-1); }
+[data-chapter="data-viz"] .srcdot { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: 12px; color: var(--text-2); }
+[data-chapter="data-viz"] .srcdot i { width: 7px; height: 7px; border-radius: 50%; background: var(--data-alt); flex: none; }
 [data-chapter="data-viz"] .srcdot i.mom { background: var(--data-3); }
 [data-chapter="data-viz"] .vlegcol { flex-direction: column; align-items: flex-start; gap: 6px; }
-[data-chapter="data-viz"] .chips.tight { padding-top: 0; }
+[data-chapter="data-viz"] .chips.tight { padding-block-start: 0; }
+[data-chapter="data-viz"] #meaning .chips.tight { flex-direction: column; align-items: flex-start; gap: var(--s-3); padding-block-start: var(--s-2); }
 /* Stacked segments: categories take series identity in fixed order (series one, --data-alt, a
    neutral third on --text-2), never the magnitude ladder. Every segment clears 3:1 on the surface
    and every label 4.5:1 on its segment (test/served/chapters.test.mjs). */

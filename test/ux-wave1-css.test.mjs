@@ -62,7 +62,7 @@ test('D5 + VD-07 + VD-12 + VD-13: 5-rung canvas, scrim, disabled, matte buttons,
     'fs-display', 'fs-h1', 'fs-h2', 'fs-h3', 'fs-body', 'fs-sm', 'fs-caption', 'fs-label', 'fs-micro',
     'lh-display', 'lh-body', 'lh-ui', 'lh-label', 'ls-display', 'ls-h1',
     'ratio-video', 'ratio-wide', 'ratio-card', 'ratio-square',
-    'r-inner', 'dur-exit', 'dur-fade', 'motion-dist',
+    'r-inner', 'dur-exit', 'dur-fade', 'motion-dist', 'motion-scale',
   ];
   for (const name of mustExist) {
     assert.ok(dark[name], `dark missing --${name}`);
@@ -72,6 +72,7 @@ test('D5 + VD-07 + VD-12 + VD-13: 5-rung canvas, scrim, disabled, matte buttons,
   assert.equal(dark['dur-exit'].value, '150ms');
   assert.equal(dark['dur-fade'].value, '120ms');
   assert.equal(dark['motion-dist'].value, '1');
+  assert.equal(dark['motion-scale'].value, '1');
 });
 
 test('Tailwind v4 and v3 bridges map stacking, type scale, ratios, durations and all 6 easings', () => {
@@ -133,7 +134,7 @@ test('VD-01 + VD-02 + VD-03 + VD-04 + VD-06: overlays, toasts, focus rings, obsc
   for (const pattern of [
     /\.ovl\{[^}]*z-index:var\(--z-scrim\)[^}]*background:var\(--scrim\)/,
     /\.modal \.hd\{/,
-    /\.modal \.ft,\.sheet \.ft\{flex-direction:column-reverse\}/,
+    /\.modal \.ft:not\(\.ft-cluster\),\.sheet \.ft:not\(\.ft-cluster\),\.drawer-ft:not\(\.ft-cluster\),\.popover-ft:not\(\.ft-cluster\),\.form-ft:not\(\.ft-cluster\)\{flex-direction:column-reverse;align-items:stretch\}/,
     /\.toastwrap\{[^}]*z-index:var\(--z-toast\)/,
     /\.toast \.toast-act\{/,
     /\.skelstack\{/,

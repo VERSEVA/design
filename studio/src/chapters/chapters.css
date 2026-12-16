@@ -1,10 +1,18 @@
 /* Chapter fold: layout only. */
 .chapter-stage { position: relative; margin: 0 calc(var(--s-7) * -1); }
+.chapter-ai-bar { position: absolute; inset-block-start: var(--s-5); inset-inline-end: var(--s-7); z-index: var(--z-sticky); display: flex; align-items: center; }
+.chapter-ai-btn { gap: var(--s-2); }
 .chapter-frame { display: block; width: 100%; min-height: 100dvh; border: 0; background: transparent; }
 .chapter-markers { position: absolute; inset: 0; pointer-events: none; }
-.chapter-marker { position: absolute; left: 0; height: 1px; width: 1px; }
-@media (max-width: 1100px) { .chapter-stage { margin: 0 calc(var(--s-5) * -1); } }
-@media (max-width: 760px) { .chapter-stage { margin: 0 calc(var(--s-4) * -1); } }
+.chapter-marker { position: absolute; inset-inline-start: 0; height: 1px; width: 1px; }
+@media (max-width: 1100px) {
+  .chapter-stage { margin: 0 calc(var(--s-5) * -1); }
+  .chapter-ai-bar { inset-inline-end: var(--s-5); }
+}
+@media (max-width: 760px) {
+  .chapter-stage { margin: 0 calc(var(--s-4) * -1); }
+  .chapter-ai-bar { position: static; justify-content: flex-end; padding: var(--s-3) var(--s-4) 0; }
+}
 
 /* One layout rule for every specimen (the .specimen box a chapter puts in a tile). A part keeps its own
    display and its own margins; the rule adds only the seam that was missing. The selectors sit in
@@ -17,6 +25,8 @@
    parts the margins collapse instead of adding up. A specimen that lays out its own parts (a page
    grid, a flex row), or whose parts all carry their own margins, sets --specimen-seam: 0. */
 :where(.chap .stile-spec .specimen:has(> :not(button, a, span))) > * + :not(html) { margin-top: var(--specimen-seam, var(--s-3)); }
-/* Fluid parts (list rows, skeleton lines, the stat grid) have no width of their own: their specimen
-   takes the row, so nothing collapses to 0. */
-:where(.chap .stile-spec .specimen:has(> .lrows, > .statrow)) { flex: 1 1 100%; min-width: 0; }
+/* Fluid parts (list rows, skeleton lines, the stat grid, bars, date range, stepper) have no width
+   of their own: their specimen takes the row, so nothing collapses to 0. Overlays (.modal, .sheet)
+   get an explicit 420px flex basis so container-type: inline-size never collapses to 0. */
+:where(.chap .stile-spec .specimen:has(> .lrows, > .statrow, > .hbars, > .range-ctl, > .stepper)) { flex: 1 1 100%; min-width: 0; }
+:where(.chap .stile-spec .specimen:has(> .modal, > .sheet)) { flex: 0 1 420px; min-width: 0; max-width: 100%; }

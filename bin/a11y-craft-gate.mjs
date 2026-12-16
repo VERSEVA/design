@@ -9,6 +9,7 @@
  *  - em dashes (\u2014)
  *  - retired .stop accent full stop class (Law 3 amendment 2026-09-12)
  *  - generic confirmation prompts violating the Confirmation Modal standing rule
+ *  - action-footer-order: primary/destructive preceding Cancel/Close/Keep in .ft/.drawer-ft/.popover-ft/.form-ft, or overlay Cancel using .btn-ghost beside a primary/destructive CTA
  *
  * Usage:
  *   verseva-a11y-craft-gate [--tokens <tokens.css>]... [--allow <substr>]...
@@ -30,6 +31,9 @@ const MARKUP_EXT = new Set(['.html', '.jsx', '.tsx']);
 const WAIVER_RE = /craft-ok:[ \t]*[^\s>*/-]/;
 const LAZY_CONFIRM_RE = /\bare\s+you\s+sure\b\??/i;
 const EM_DASH = '\u2014';
+const FOOTER_CLASS_RE = /^(?:ft|drawer-ft|popover-ft|form-ft)$/;
+const OVERLAY_CLASS_RE = /^(?:modal|sheet|drawer)$/;
+const CANCEL_LABEL_RE = /^(?:cancel|close|keep\b|dismiss|back$|not\s+now|never\s*mind|stay\b|go\s+back)/i;
 
 function blankComments(text, isCss) {
   let out = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
@@ -257,6 +261,191 @@ function scanCssChunk(css, baseOffset, file, lineOf, rawLines, severity, { skipM
   return findings;
 }
 
+function findTagEnd(text, openIndex) {
+  let quote = null;
+  let braces = 0;
+  for (let i = openIndex + 1; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '{') { braces++; continue; }
+    if (ch === '}') { if (braces > 0) braces--; continue; }
+    if (ch === '>' && braces === 0) return i;
+  }
+  return -1;
+}
+
+function findMatchingClose(text, tagName, contentStart, maxLen = 6000) {
+  const limit = Math.min(text.length, contentStart + maxLen);
+  const tagRe = new RegExp(`<(/?)(${tagName})(?=[\\s/>])`, 'gi');
+  tagRe.lastIndex = contentStart;
+  let depth = 1;
+  let m;
+  while ((m = tagRe.exec(text)) && m.index < limit) {
+    const end = findTagEnd(text, m.index);
+    if (end === -1) return -1;
+    const isClose = m[1] === '/';
+    const selfClosing = !isClose && text[end - 1] === '/';
+    if (isClose) {
+      depth--;
+      if (depth === 0) return m.index;
+    } else if (!selfClosing) {
+      depth++;
+    }
+    tagRe.lastIndex = end + 1;
+  }
+  return -1;
+}
+
+function extractClasses(attrs) {
+  const classes = new Set();
+  for (const m of attrs.matchAll(/\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([\s\S]*?)\})/g)) {
+    const raw = m[1] ?? m[2];
+    if (raw !== undefined) {
+      for (const c of raw.split(/\s+/).filter(Boolean)) classes.add(c);
+    } else if (m[3]) {
+      for (const lit of m[3].matchAll(/['"`]([^'"`]*)['"`]/g)) {
+        for (const c of lit[1].split(/\s+/).filter(Boolean)) classes.add(c);
+      }
+    }
+  }
+  return classes;
+}
+
+function isInsideOverlay(clean, footerStart) {
+  const winStart = Math.max(0, footerStart - 2500);
+  const re = /<(div|dialog|section|form|Modal|Sheet|Drawer|ConfirmDialog|EraseDialog)(?=[\s/>])/g;
+  re.lastIndex = winStart;
+  let m;
+  while ((m = re.exec(clean)) && m.index < footerStart) {
+    const end = findTagEnd(clean, m.index);
+    if (end === -1 || end >= footerStart) continue;
+    if (clean[end - 1] === '/') continue;
+    const tag = m[1];
+    const attrs = clean.slice(m.index + 1 + tag.length, end);
+    const isOverlayTag = /^(?:dialog|Modal|Sheet|Drawer|ConfirmDialog|EraseDialog)$/.test(tag);
+    const hasOverlayClass = [...extractClasses(attrs)].some((c) => OVERLAY_CLASS_RE.test(c));
+    if (!isOverlayTag && !hasOverlayClass) continue;
+    const closeIdx = findMatchingClose(clean, tag, end + 1, 8000);
+    if (closeIdx === -1 || closeIdx > footerStart) return true;
+  }
+  return false;
+}
+
+function scanActionFooters(clean, file, lineOf, rawLines, severity) {
+  const findings = [];
+  const containerRe = /<(div|footer|section|form)(?=[\s/>])/gi;
+  let m;
+  while ((m = containerRe.exec(clean))) {
+    const tag = m[1];
+    const tagEnd = findTagEnd(clean, m.index);
+    if (tagEnd === -1) break;
+    if (clean[tagEnd - 1] === '/') continue;
+    const attrs = clean.slice(m.index + 1 + tag.length, tagEnd);
+    const classes = extractClasses(attrs);
+    const isFooter = [...classes].some((c) => FOOTER_CLASS_RE.test(c));
+    if (!isFooter || classes.has('ft-cluster')) continue;
+
+    const closeIdx = findMatchingClose(clean, tag, tagEnd + 1);
+    if (closeIdx === -1) continue;
+    const footerLine = lineOf(m.index);
+    const isOverlayFooter = classes.has('drawer-ft') || (classes.has('ft') && isInsideOverlay(clean, m.index));
+
+    /* Track explicit .ft-start / .ft-end slot ranges so 3-button danger+pair footers group accurately. */
+    const slots = [];
+    const slotRe = /<(div|span)(?=[\s/>])/gi;
+    slotRe.lastIndex = tagEnd + 1;
+    let sm;
+    while ((sm = slotRe.exec(clean)) && sm.index < closeIdx) {
+      const sEnd = findTagEnd(clean, sm.index);
+      if (sEnd === -1 || sEnd >= closeIdx) break;
+      if (clean[sEnd - 1] === '/') continue;
+      const sClasses = extractClasses(clean.slice(sm.index + 1 + sm[1].length, sEnd));
+      const kind = sClasses.has('ft-start') ? 'start' : sClasses.has('ft-end') ? 'end' : null;
+      if (!kind) continue;
+      const sClose = findMatchingClose(clean, sm[1], sEnd + 1, closeIdx - sEnd);
+      if (sClose !== -1 && sClose <= closeIdx) slots.push({ kind, start: sEnd + 1, end: sClose });
+    }
+
+    const buttons = [];
+    const btnRe = /<(button|Button|a)(?=[\s/>])/g;
+    btnRe.lastIndex = tagEnd + 1;
+    let bm;
+    while ((bm = btnRe.exec(clean)) && bm.index < closeIdx) {
+      const bTag = bm[1];
+      const bEnd = findTagEnd(clean, bm.index);
+      if (bEnd === -1 || bEnd >= closeIdx) break;
+      const bAttrs = clean.slice(bm.index + 1 + bTag.length, bEnd);
+      const bClasses = extractClasses(bAttrs);
+      const variant = bAttrs.match(/\bvariant\s*=\s*["']([^"']+)["']/)?.[1] ?? '';
+      if (bTag === 'a' && !bClasses.has('btn') && ![...bClasses].some((c) => c.startsWith('btn-'))) continue;
+
+      let inner = '';
+      if (clean[bEnd - 1] !== '/') {
+        const bClose = findMatchingClose(clean, bTag, bEnd + 1, closeIdx - bEnd);
+        if (bClose !== -1 && bClose <= closeIdx) inner = clean.slice(bEnd + 1, bClose);
+      }
+      const label = (inner.replace(/<[^>]*>/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/\s+/g, ' ').trim()
+        || bAttrs.match(/\baria-label\s*=\s*["']([^"']+)["']/)?.[1]?.trim()
+        || '');
+
+      const isMain = bClasses.has('btn-primary') || bClasses.has('btn-destructive') || variant === 'primary' || variant === 'destructive';
+      const isGhost = bClasses.has('btn-ghost') || variant === 'ghost';
+      const isCancel = !isMain && CANCEL_LABEL_RE.test(label);
+      const slot = slots.find((s) => bm.index >= s.start && bm.index < s.end)?.kind ?? 'root';
+      buttons.push({ offset: bm.index, isMain, isGhost, isCancel, slot });
+    }
+
+    /* 8a. Primary/destructive action must not precede a Cancel/Close/Keep button in the same slot group. */
+    for (const slotKind of ['root', 'start', 'end']) {
+      const group = buttons.filter((b) => b.slot === slotKind);
+      const firstMainIdx = group.findIndex((b) => b.isMain);
+      if (firstMainIdx !== -1) {
+        const trailingCancel = group.slice(firstMainIdx + 1).find((b) => b.isCancel);
+        if (trailingCancel) {
+          const line = lineOf(group[firstMainIdx].offset);
+          if (!isWaived(rawLines, line) && !isWaived(rawLines, footerLine)) {
+            findings.push({
+              gate: 'a11y-craft',
+              severity,
+              file,
+              line,
+              rule: 'action-footer-order',
+              message: 'primary or destructive action precedes Cancel/Close/Keep button in action footer DOM order',
+              fixHint: 'Place Cancel (.btn-secondary) first and primary/destructive last in DOM order so Split-End footers push Cancel to inline-start and primary to inline-end (or top on mobile).',
+            });
+          }
+        }
+      }
+    }
+
+    /* 8b. Modal/sheet/drawer Cancel beside a primary/destructive CTA must use .btn-secondary, not .btn-ghost (Law 8). */
+    if (isOverlayFooter && buttons.some((b) => b.isMain)) {
+      for (const b of buttons) {
+        if (b.isCancel && b.isGhost) {
+          const line = lineOf(b.offset);
+          if (!isWaived(rawLines, line) && !isWaived(rawLines, footerLine)) {
+            findings.push({
+              gate: 'a11y-craft',
+              severity,
+              file,
+              line,
+              rule: 'action-footer-order',
+              message: 'overlay Cancel button uses .btn-ghost beside a primary/destructive CTA instead of .btn-secondary',
+              fixHint: 'Use .btn.btn-secondary for Cancel in modals, sheets, and drawers (Law 8 equal-size bordered secondary); reserve .btn-ghost for inline micro-actions.',
+            });
+          }
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 export function scanA11yCraftText(text, file, {
   definedTokens = collectDefinedTokens(),
   extraDefinedTokens = null,
@@ -336,6 +525,8 @@ export function scanA11yCraftText(text, file, {
         }
       }
     }
+    /* 8. Split-End action footer order & overlay Cancel variant */
+    findings.push(...scanActionFooters(clean, file, lineOf, rawLines, severity));
   }
 
   /* 5. Em dashes (\u2014) and 7. generic confirmation copy */

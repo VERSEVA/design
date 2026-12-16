@@ -10,7 +10,7 @@ export function useStickyOffset() {
     const select = document.querySelector<HTMLElement>('.studio-select');
     const write = () => {
       if (head) root.style.setProperty('--studio-head-h', `${Math.ceil(head.getBoundingClientRect().height)}px`);
-      if (select) root.style.setProperty('--studio-select-h', `${Math.ceil(select.getBoundingClientRect().height)}px`);
+      root.style.setProperty('--studio-select-h', select ? `${Math.ceil(select.getBoundingClientRect().height)}px` : '0px');
     };
     write();
     if (typeof ResizeObserver === 'undefined') return;

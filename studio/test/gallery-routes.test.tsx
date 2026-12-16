@@ -88,7 +88,7 @@ describe('gallery links stay in the shell', () => {
     const side = container.querySelector('.studio-side .side-full')!;
     expect([...side.querySelectorAll('a.active')].map((a) => a.getAttribute('href'))).toEqual(['/gallery/store']);
     expect([...side.querySelectorAll('.snav-page > a')].some((a) => a.getAttribute('href')!.endsWith('/code'))).toBe(false);
-    expect((container.querySelector('.studio-select select') as HTMLSelectElement).value).toBe('/gallery');
+    expect(container.querySelector('.studio-head button.menubtn')).not.toBeNull();
   });
 
   it('routes the links inside an example frame to the shell', async () => {

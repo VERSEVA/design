@@ -61,22 +61,21 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
   on(skelrow, 'click', showSkeleton);
   showSkeleton();
 
-  /* The legacy page appended its toast host to <body>; so does the port, and takes it away on cleanup. */
+  /* Mount toast host on package .toastwrap (--z-toast) and remove on cleanup. */
   onCleanup(() => document.getElementById('toastwrap')?.remove());
   on($('toastdemo'), 'click', () => {
     let wrap = document.getElementById('toastwrap');
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.id = 'toastwrap';
+      wrap.className = 'toastwrap';
+      wrap.setAttribute('role', 'status');
+      wrap.setAttribute('aria-live', 'polite');
       document.body.append(wrap);
     }
     wrap.replaceChildren();
     const t = document.createElement('div');
     t.className = 'toast ok';
-    t.style.position = 'fixed';
-    t.style.right = 'var(--s-5)';
-    t.style.bottom = 'var(--s-5)';
-    t.style.zIndex = '9';
     t.innerHTML = '<span class="dot"></span>Saved';
     wrap.append(t);
     later(() => t.remove(), 2200);

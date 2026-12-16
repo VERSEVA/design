@@ -1,22 +1,32 @@
 // What each gallery example shows on its tile: its bento size, the filter tags it
-// answers to, and the tags its header carries as neutral badges. Keyed by slug.
+// answers to, and the capability tags its header carries as neutral badges. Keyed by slug.
+// Static 'dark'/'light' mode words stay in filters (so mode filtering works) and are omitted
+// from header tags so badges never contradict a live theme toggle.
 import type { TileSize } from '../tiles/SpecimenTile';
 
 export interface ExampleMeta { size: TileSize; filters: ReadonlyArray<string>; tags: ReadonlyArray<string> }
 
 export const META: Readonly<Record<string, ExampleMeta>> = {
-  'three-hero': { size: 'xl', filters: ['dark', '3d'], tags: ['three.js', 'dark', 'tokens at runtime'] },
-  pulse: { size: 'm', filters: ['dark', 'data', 'console'], tags: ['viz kit', 'crosshair hover', 'dark'] },
+  'three-hero': { size: 'xl', filters: ['dark', '3d'], tags: ['three.js', 'tokens at runtime'] },
+  pulse: { size: 'm', filters: ['dark', 'data', 'console'], tags: ['viz kit', 'crosshair hover'] },
   launch: { size: 'm', filters: ['dark', 'motion', 'landing'], tags: ['line reveal', 'theme wipe', 'rolling stats'] },
-  console: { size: 'm', filters: ['dark', 'console'], tags: ['org switcher', 'rail', 'dark'] },
-  'quote-tool': { size: 's', filters: ['dark', 'tool'], tags: ['live recompute', 'state machine', 'dark'] },
-  store: { size: 's', filters: ['light', 'commerce'], tags: ['generated asset', 'working cart', 'light'] },
-  studio: { size: 'm', filters: ['dark', 'portfolio'], tags: ['generated covers', 'tag filter', 'dark'] },
-  landing: { size: 'm', filters: ['light', 'landing'], tags: ['working modal', 'validation', 'light'] },
-  pricing: { size: 'm', filters: ['light', 'commerce'], tags: ['billing toggle', 'three tiers', 'light'] },
-  'crud-detail': { size: 's', filters: ['dark', 'console'], tags: ['sortable table', 'detail drawer', 'dark'] },
-  'system-states': { size: 's', filters: ['light', 'tool'], tags: ['404 to 503', 'recovery actions', 'light'] },
+  console: { size: 'm', filters: ['dark', 'console'], tags: ['org switcher', 'rail'] },
+  'quote-tool': { size: 's', filters: ['dark', 'tool'], tags: ['live recompute', 'state machine'] },
+  store: { size: 's', filters: ['light', 'commerce'], tags: ['generated asset', 'working cart'] },
+  studio: { size: 'm', filters: ['dark', 'portfolio'], tags: ['generated covers', 'tag filter'] },
+  landing: { size: 'm', filters: ['light', 'landing'], tags: ['working modal', 'validation'] },
+  pricing: { size: 'm', filters: ['light', 'commerce'], tags: ['billing toggle', 'three tiers'] },
+  'crud-detail': { size: 's', filters: ['dark', 'console'], tags: ['sortable table', 'detail drawer'] },
+  'system-states': { size: 's', filters: ['light', 'tool'], tags: ['404 to 503', 'recovery actions'] },
 };
+
+/** Examples whose image assets live in the repo rather than the npm CLI block bundle. */
+export const REPO_ONLY: ReadonlySet<string> = new Set(['store', 'studio']);
+
+/** Copyable install command (or repo path for asset-backed examples). */
+export function blockInstallCmd(slug: string): string {
+  return REPO_ONLY.has(slug) ? `site/examples/${slug}.html` : `npx verseva block add ${slug}`;
+}
 
 /** The filter chips after All, in order: [tag, label]. */
 export const FILTERS: ReadonlyArray<readonly [string, string]> = [

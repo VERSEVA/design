@@ -150,10 +150,11 @@ One canonical 11-step stacking scale replaces all raw `z-index` literals:
 
 Durations: `--dur-1` (`120ms`), `--dur-2` (`200ms`), `--dur-3` (`320ms`), `--dur-4` (`480ms`),
 `--dur-exit` (`150ms` accelerating exit), `--dur-fade` (`120ms` calm reduced-motion crossfade),
-`--stagger-step` (`40ms`), `--stagger-max` (`240ms`), and `--motion-dist` (`1`, collapsed to `0`
-under reduced motion). Eight named easings: `--ease-standard`, `--ease-emph`, `--ease-spring`,
-`--ease-spring-snappy`, `--ease-spring-gentle`, `--ease-entrance`, `--ease-exit`, and
-`--ease-back`.
+`--stagger-step` (`40ms`), `--stagger-max` (`240ms`), `--motion-scale` (`1`, simulation multiplier
+keeping raw `ms` literals on `--dur-*`/`--stagger-*` in `:root` for Swift 6 emitter parity), and
+`--motion-dist` (`1`, collapsed to `0` under reduced motion). Eight named easings: `--ease-standard`,
+`--ease-emph`, `--ease-spring`, `--ease-spring-snappy`, `--ease-spring-gentle`, `--ease-entrance`,
+`--ease-exit`, and `--ease-back`.
 
 - **Precision springs (`@supports (transition-timing-function: linear(0, 1))`):**
   `--ease-spring-snappy` (fast critically damped zero-overshoot settle for tactile controls and
@@ -200,17 +201,18 @@ Richness comes from material, light, edge, and curve, NOT decorative gradients.
 bans the material (opaque brands) must NULL these tokens, not just skip them: values agreeing
 while materials disagree is the recorded failure mode.
 
-- **Reduced transparency (`@media (prefers-reduced-transparency: reduce)`):** `tokens.css` nulls
+- **Reduced transparency (`@media (prefers-reduced-transparency: reduce)` & `[data-sim-transparency="reduce"]`):** `tokens.css` nulls
   translucent material tokens to solid ladder values (`--glass-fill-3: var(--surface)`,
   `--glass-border: var(--hairline-strong)`, `--glass-blur: 0px`, `--glass-sat: 1`,
   `--glass-glow: none`, `--glass-inset: none`, `--glass-rim: none`, `--surface-body: none`,
   `--nav-frame: var(--surface-2)`, `--nav-main: var(--surface)`, `--nav-pill-inset: none`,
   `--scrim: var(--bg)`), and `components.css` removes `backdrop-filter` from fixed chrome
   (`.navshell`, `.bulkbar`).
-- **Higher contrast (`@media (prefers-contrast: more)`):** `tokens.css` supplies dark and light
+- **Higher contrast (`@media (prefers-contrast: more)` & `[data-sim-contrast="more"]`):** `tokens.css` supplies dark and light
   AAA blocks lifting `--text-1..3` past 7:1 (`#FFFFFF` / `#D6DBE3` / `#B4BCC9` dark; `#0B0D12` /
   `#282D38` / `#454C59` light) and strengthening `--hairline` / `--hairline-strong` to >= 3:1
-  non-text contrast (gated by `verseva-contrast-gate`).
+  non-text contrast (gated by `verseva-contrast-gate`). The `data-sim-*` attributes allow live
+  in-page stress testing without toggling OS settings.
 - **Forced colors (`@media (forced-colors: active)`):** `components.css` restores `1px solid CanvasText`
   boundaries on surfaces and controls, `Highlight` / `HighlightText` on active, checked and selected
   states, `CanvasText` on dots, thumbs and chart fills, `GrayText` at `opacity: 1` on disabled

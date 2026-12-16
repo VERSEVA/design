@@ -1,6 +1,6 @@
-// The home route (1.7.0) in headless Chrome over out/ (chrome.mjs): the law 3 accent budget,
+// The home route (2.0.0) in headless Chrome over out/ (chrome.mjs): the law 3 accent budget,
 // the hero's motion (running, then stopped by Pause motion and by reduced motion, and only ever
-// transform or opacity), Get started (copy, Copied, the install section), and the 375px fold.
+// transform or opacity), Get started -> /distribute, .cta-cmd clipboard copy, and the 375px fold.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { start } from './chrome.mjs';
@@ -98,34 +98,66 @@ test('reduced motion: the hero starts and stays still', { timeout: 60000 }, asyn
   assert.equal(r.moved, false, 'the demo job ticked under reduced motion');
 });
 
-const CTA = (deny = false) => `(async () => {
+const GO = `(async () => {
+  ${sleep}
+  await sleep(800);
+  const go = [...document.querySelectorAll('.studio-main a')].find((a) => a.textContent.trim() === 'Get started');
+  const href = go?.getAttribute('href') ?? null;
+  go.click();
+  await sleep(300);
+  return JSON.stringify({ href, landed: location.pathname, h1: document.querySelector('h1')?.textContent?.trim() ?? '' });
+})()`;
+
+const COPY_CMD = (deny = false) => `(async () => {
   ${sleep}
   await sleep(800);
   let copied = null;
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { copied = t; return ${deny} ? Promise.reject(new DOMException('denied', 'NotAllowedError')) : Promise.resolve(); } }, configurable: true });
-  const go = [...document.querySelectorAll('.studio-main a')].find((a) => a.textContent.trim() === 'Get started');
-  go.click();
-  await sleep(50);
-  const label = go.textContent.trim();
-  const stayed = location.pathname;
-  await sleep(1400);
-  return JSON.stringify({ copied, label, stayed, landed: location.pathname + location.hash, install: !!document.getElementById('install'), focused: document.activeElement?.id ?? '', h1: document.querySelector('h1')?.textContent });
+  const pill = document.querySelector('.cta-cmd');
+  const btns = pill ? [...pill.querySelectorAll('button')] : [];
+  const target = pill?.matches('button')
+    ? pill
+    : (btns.find((b) => /copy/i.test((b.getAttribute('aria-label') ?? '') + ' ' + b.textContent))
+      ?? btns.find((b) => /npm i|verseva/i.test(b.textContent))
+      ?? btns[0]
+      ?? pill);
+  target?.click();
+  await sleep(120);
+  const stateText = pill?.querySelector('.cta-cmd-state')?.textContent?.trim() ?? '';
+  const liveText = pill?.closest('.cta-cmd-row')?.querySelector('[aria-live]')?.textContent?.trim() ?? '';
+  return JSON.stringify({
+    found: !!target,
+    copied,
+    saidCopied: stateText === 'Copied' || liveText === 'Copied',
+    stayed: location.pathname,
+  });
 })()`;
 
-test('Get started copies the install line, says Copied, then lands on /components#install', { timeout: 60000 }, async () => {
+test('Get started navigates cleanly to /distribute', { timeout: 60000 }, async () => {
   const page = await run.page({ width: 1440, height: 900 });
   await page.goto('/');
-  const r = JSON.parse(await page.evaluate(CTA()));
+  const r = JSON.parse(await page.evaluate(GO));
   await page.close();
-  assert.deepEqual(r, { copied: 'npm i @verseva/design', label: 'Copied', stayed: '/', landed: '/components#install', install: true, focused: 'install', h1: 'Components' });
+  assert.deepEqual(r, { href: '/distribute', landed: '/distribute', h1: 'Distribute' });
 });
 
-test('clipboard denied: Get started says Command below, never Copied, and still lands focused on #install', { timeout: 60000 }, async () => {
-  const page = await run.page({ width: 1440, height: 900 });
-  await page.goto('/');
-  const r = JSON.parse(await page.evaluate(CTA(true)));
-  await page.close();
-  assert.deepEqual(r, { copied: 'npm i @verseva/design', label: 'Command below', stayed: '/', landed: '/components#install', install: true, focused: 'install', h1: 'Components' });
+test('.cta-cmd copies the install command and shows Copied feedback (and never says Copied when clipboard is denied)', { timeout: 60000 }, async () => {
+  const pageOk = await run.page({ width: 1440, height: 900 });
+  await pageOk.goto('/');
+  const ok = JSON.parse(await pageOk.evaluate(COPY_CMD(false)));
+  await pageOk.close();
+  assert.equal(ok.found, true, 'missing clickable .cta-cmd control');
+  assert.match(ok.copied ?? '', /@verseva\/design|verseva/);
+  assert.equal(ok.saidCopied, true, 'expected Copied feedback after clicking .cta-cmd');
+  assert.equal(ok.stayed, '/');
+
+  const pageDeny = await run.page({ width: 1440, height: 900 });
+  await pageDeny.goto('/');
+  const denied = JSON.parse(await pageDeny.evaluate(COPY_CMD(true)));
+  await pageDeny.close();
+  assert.equal(denied.found, true);
+  assert.equal(denied.saidCopied, false, 'must never show Copied when clipboard is denied');
+  assert.equal(denied.stayed, '/');
 });
 
 const FOLD = `(async () => {

@@ -20,11 +20,17 @@ describe('/widgets', () => {
     return r;
   }
 
-  it('is in the sidebar and renders the four sections', async () => {
+  it('is in the sidebar and renders the four sections with recessed matte console and Show code', async () => {
     const { container } = await open();
     expect(container.querySelector('.studio-side a[href="/widgets"]')?.getAttribute('aria-current')).toBe('page');
     expect(container.querySelector('h1')?.textContent).toBe('Widgets');
-    expect([...container.querySelectorAll('.studio-main h2')].map((h) => h.firstChild?.textContent?.trim())).toEqual(['Home', 'Sizes', 'Container', 'States']);
+    expect([...container.querySelectorAll('.studio-main h2')].map((h) => h.firstChild?.textContent?.trim())).toEqual(['Interactive console', 'Sizes', 'Container', 'States']);
+    expect(container.querySelector('.wx-console')?.classList.contains('glass')).toBe(false);
+    const codeBtn = container.querySelector<HTMLButtonElement>('.wx-code-btn')!;
+    expect(codeBtn.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(codeBtn);
+    expect(codeBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(container.querySelector('.wx-code code')?.textContent).toContain('WidgetGrid');
   });
 
   it('home: six widgets, one focus widget (the only one allowed the accent), the stack, the capsule slot beside the bell', async () => {

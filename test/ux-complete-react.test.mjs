@@ -177,9 +177,20 @@ describe('VD-16 & VD-17: 10 new React primitives', () => {
     assert.match(pop, /releaseInert\(\);\s*if \(refocusPending\.current\)/);
     assert.match(pop, /const setTriggerRef = React\.useCallback/);
     assert.match(pop, /data-align=\{align === 'end' \? 'end' : undefined\}/);
+    assert.match(pop, /footerStart\?: React\.ReactNode/);
+    assert.match(pop, /className="ft-start"/);
+    assert.match(pop, /className="ft-end"/);
 
     const drawerSrc = read('react/drawer.tsx');
     assert.doesNotMatch(drawerSrc, /margin:\s*0/, 'dialog.drawer layout lives in components.css, not inline margin:0');
+    assert.match(drawerSrc, /className="drawer-ft"/);
+    assert.doesNotMatch(drawerSrc, /drawer-ft popover-ft/, 'Drawer drops popover-ft class');
+    assert.match(drawerSrc, /footerStart\?: React\.ReactNode/);
+
+    const sheetSrc = read('react/sheet.tsx');
+    assert.match(sheetSrc, /<div className="hd">/);
+    assert.doesNotMatch(sheetSrc, /display:\s*'flex',\s*alignItems:\s*'center',\s*justifyContent:\s*'space-between'/, 'Sheet uses semantic .hd instead of inline flex');
+    assert.match(sheetSrc, /footerStart\?: React\.ReactNode/);
 
     for (const [file, cls] of [['react/drawer.tsx', 'drawer'], ['react/sheet.tsx', 'sheet']]) {
       const src = read(file);
@@ -191,6 +202,8 @@ describe('VD-16 & VD-17: 10 new React primitives', () => {
       assert.match(src, /onBeforeClose/);
       assert.match(src, /returnTo\.current/);
       assert.match(src, /className="btn btn-ghost icon"/);
+      assert.match(src, /className="ft-start"/);
+      assert.match(src, /className="ft-end"/);
     }
   });
 
@@ -278,9 +291,14 @@ describe('VD-14, VD-15, VD-21, VD-25: Form, Switch, CommandBar, ConsoleShell, Co
     assert.equal(CONSOLE_TOPBAR_LABELS.mobileSwitcher, 'Workspace and account');
 
     const motion = read('react/motion.tsx');
+    assert.match(motion, /40ms apart \(--stagger-step\), capped at --stagger-max \(240ms\)/);
+    assert.doesNotMatch(motion, /60ms apart/);
+    assert.match(motion, /export interface ViewTransitionStartOptions/);
+    assert.match(motion, /durationMs\?: number/);
     assert.match(motion, /export function useViewTransition\b/);
     assert.match(motion, /startViewTransition/);
     assert.match(motion, /if \(typeof document === 'undefined' \|\| reduced\(\)\)/);
+    assert.match(motion, /--vsv-vt-dur/);
     assert.match(motion, /let ran = false/);
     assert.match(motion, /if \(!ran\) await update\(\)/);
   });
