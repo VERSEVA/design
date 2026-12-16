@@ -64,6 +64,9 @@ module.exports = {
         'div-low': 'var(--div-low)',
         'div-mid': 'var(--div-mid)',
         'div-high': 'var(--div-high)',
+        'glass-well': 'var(--glass-well)',
+        'glass-z1-border': 'var(--glass-z1-border)',
+        'glass-z2-border': 'var(--glass-z2-border)',
       },
       fontFamily: {
         sans: 'var(--font-sans)',
@@ -106,6 +109,7 @@ module.exports = {
       borderRadius: {
         sm: 'var(--r-sm)',
         md: 'var(--r-md)',
+        bento: 'var(--r-bento)',
         lg: 'var(--r-lg)',
         pill: 'var(--r-pill)',
         btn: 'var(--r-btn)',
@@ -121,6 +125,9 @@ module.exports = {
         1: 'var(--e-1)',
         2: 'var(--e-2)',
         3: 'var(--e-3)',
+        'glass-z1': 'var(--glass-z1-shadow)',
+        'glass-z2': 'var(--glass-z2-shadow)',
+        'glass-pill': 'var(--glass-pill-shadow)',
       },
       zIndex: {
         base: 'var(--z-base)',

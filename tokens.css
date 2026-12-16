@@ -1,5 +1,5 @@
 /* ============================================================================
-   @verseva/design · tokens.css
+   @verseva/design · tokens.css (3.0.0 · VERSEVA Spatial Glass)
    THE VERSEVA SIGNATURE. Dark default; [data-theme="light"] is the one flip
    block. Brand themes override values via [data-brand="<slug>"] blocks in
    their own theme.css (living with the brand), never by editing this file.
@@ -7,39 +7,45 @@
    Two strata in one file:
    · CRAFT  : roles, scales, states-bearing tokens. Brand-agnostic skeleton.
                Every surface, owned or partner, inherits these.
-   · SIGNATURE: the soft-glass material values (glass fills, catch-light,
-               navshell tiers, accent bloom). VERSEVA's own language; the
-               default clothing for owned surfaces. Partner themes may
-               re-value or null these (white-label: craft yes, credit no).
+   · SIGNATURE: Monochrome Volumetric Glass (VERSEVA Spatial Glass). Three
+               physically separated achromatic Z-planes (Z0 studio light field,
+               Z1 20px medium optical frost platters, Z2 30px heavy spatial
+               chrome and 12px clear capsules), double-edge optical meniscus,
+               static 120px sandblast grain, and live --gx/--gy gaze optics.
+               Partner themes may re-value or null these (white-label: craft
+               yes, credit no).
 
    Laws in force (full text: docs/laws.md): TYPE LAW (mono-is-for-machines),
-   SEAM LAW (sections-must-breathe), matte-is-not-flat, hierarchy-from-fill,
-   nav-tier-brightness (mode-specific), hairlines-are-decoration (contract
-   boundaries come from the text ladder), one accent per view, contrast
-   floors 4.5:1 body / 3:1 large + UI parts.
+   SEAM LAW (sections-must-breathe), Monochrome Volumetric Glass (Law 1,
+   amended 2026-12-17: glass on Z1/Z2 platters and chrome, recessed wells for
+   prose/forms/dense tables, strictly achromatic neutrals delta <= 6),
+   hierarchy-from-fill, nav-tier-brightness (mode-specific), hairlines-are-
+   decoration, one accent per view (#D92B24 Dark / #C42B21 Light), contrast
+   floors 4.5:1 body / 3:1 large + UI parts (verified over peak Z0 + gaze).
 
    Provenance: extracted 2026-08-22 from design-core token-architecture.md +
-   the design board (ratified VERSEVA Design architecture, 2026-08-22).
-   Wave 1 calibration (D1..D5, VD-03..VD-13): APCA + WCAG dark text and CTA
-   ladder, 5-rung canvas ladder, stacking scale, type ramp, assistive media.
+   the design board. Wave 1 calibration (D1..D5, VD-03..VD-13): APCA + WCAG
+   text/CTA ladders, 5-rung canvas, stacking scale, type ramp, assistive media.
+   3.0.0 upgrade (2026-12-17): VERSEVA Spatial Glass achromatic Z-plane
+   calibration, 3-tier constant frost strata, double-edge meniscus, gaze optics.
    ========================================================================= */
 
 :root {
   color-scheme: dark;
 
-  /* ---- CRAFT · color roles (5-rung canvas / hairline / text ladders) ---- */
-  --surface-sunken: #080A0D;
-  --bg: #0B0D10;
-  --surface: #111318;
-  --surface-2: #16181F;
-  --surface-3: #1C2029;
-  --scrim: rgba(7, 9, 12, .56);
+  /* ---- CRAFT · color roles (strictly achromatic 5-rung canvas / hairline / text, delta <= 5) ---- */
+  --surface-sunken: #050607;
+  --bg: #070809;
+  --surface: #111214;
+  --surface-2: #17181B;
+  --surface-3: #1E1F23;
+  --scrim: rgba(7, 8, 9, .58);
   --hairline-soft: rgba(255, 255, 255, .06);
   --hairline: rgba(255, 255, 255, .08);
   --hairline-strong: rgba(255, 255, 255, .16);
-  --text-1: #E8EBF0;
-  --text-2: #ADB4C0;
-  --text-3: #8D95A3;
+  --text-1: #F4F5F7;
+  --text-2: #C6C7CA;
+  --text-3: #A0A2A5;
 
   /* ---- CRAFT · accent roles (one accent per brand; themes re-value) ---- */
   --accent: #D92B24;
@@ -54,8 +60,8 @@
   --wash-hover: color-mix(in srgb, var(--text-1) 6%, transparent);
   --wash-active: color-mix(in srgb, var(--text-1) 10%, transparent);
   --selected-bg: color-mix(in srgb, var(--accent) 10%, transparent);
-  --disabled-bg: #171A21;
-  --disabled-ink: #646B78;
+  --disabled-bg: #16171A;
+  --disabled-ink: #6A6B6E;
   --disabled-border: rgba(255, 255, 255, .07);
   --disabled-opacity: 0.48;
   --accent-fill: linear-gradient(180deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 90%, black) 100%);
@@ -120,9 +126,10 @@
   --container-content: 72rem;
   --container-wide: 80rem;
 
-  /* ---- CRAFT · radius & aspect ratios (posture: soft-large; concentric nested corners) ---- */
+  /* ---- CRAFT · radius & aspect ratios (posture: soft-large + concentric Bento scaling) ---- */
   --r-sm: 10px;
   --r-md: 14px;
+  --r-bento: 20px;
   --r-lg: 22px;
   --r-pill: 999px;
   --r-btn: var(--r-md);
@@ -185,28 +192,53 @@
   --cat-4: #3FA87E;
   --cat-5: #A87CE8;
   --div-low: #3B82C4;
-  --div-mid: #8D95A3;
+  --div-mid: #A0A2A5;
   --div-high: #D99B38;
   --chart-grid: var(--hairline);
   --chart-label: var(--text-3);
 
-  /* ---- SIGNATURE · sculpted whisper-glass material (one overhead light source) ---- */
-  --glass-fill-3: rgba(15, 17, 22, .72);
-  --glass-border: rgba(255, 255, 255, .11);
-  --glass-blur: 26px;
-  --glass-sat: 1.5;
-  --glass-shadow: 0 1px 2px -1px rgba(0, 0, 0, .5), 0 6px 16px -8px rgba(0, 0, 0, .6), 0 24px 60px -26px rgba(0, 0, 0, .8);
+  /* ---- SIGNATURE · VERSEVA Spatial Glass (3.0 Monochrome Volumetric Glass, 30px / 20px / 12px) ---- */
+  --z0-field: radial-gradient(ellipse 76% 48% at 50% -6%, rgba(255, 255, 255, 0.135) 0%, rgba(226, 228, 231, 0.05) 44%, transparent 74%), linear-gradient(126deg, transparent 16%, rgba(255, 255, 255, 0.025) 26%, rgba(255, 255, 255, 0.095) 36%, rgba(230, 231, 234, 0.03) 45%, transparent 56%, rgba(255, 255, 255, 0.075) 72%, transparent 84%), radial-gradient(ellipse 52% 34% at 84% 82%, rgba(236, 237, 240, 0.075) 0%, transparent 66%), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 64px);
+  --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 30%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.03) 100%), linear-gradient(164deg, rgba(24, 25, 28, 0.68) 0%, rgba(15, 16, 19, 0.64) 56%, rgba(19, 20, 23, 0.68) 100%);
+  --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(103%);
+  --glass-z1-border: rgba(255, 255, 255, 0.18);
+  --glass-z1-border-hover: rgba(255, 255, 255, 0.28);
+  --glass-z1-shadow: 0 0 0 1px rgba(0, 0, 0, 0.78), 0 2px 6px -1px rgba(0, 0, 0, 0.54), 0 18px 44px -14px rgba(0, 0, 0, 0.82), inset 0 1px 0 0 rgba(255, 255, 255, 0.44), inset 1px 0 0 0 rgba(255, 255, 255, 0.16), inset -1px 0 0 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 0 rgba(255, 255, 255, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.045), inset 0 14px 28px -20px rgba(255, 255, 255, 0.18);
+  --glass-z1-shadow-hover: 0 0 0 1px rgba(0, 0, 0, 0.82), 0 6px 14px -3px rgba(0, 0, 0, 0.62), 0 24px 54px -14px rgba(0, 0, 0, 0.86), inset 0 1px 0 0 rgba(255, 255, 255, 0.54), inset 1px 0 0 0 rgba(255, 255, 255, 0.20), inset -1px 0 0 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 0 rgba(255, 255, 255, 0.20), inset 0 0 0 2px rgba(255, 255, 255, 0.06), inset 0 14px 28px -20px rgba(255, 255, 255, 0.22);
+  --glass-z1-solid: #131417;
+  --glass-z2-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 32%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.04) 100%), linear-gradient(164deg, rgba(28, 29, 33, 0.78) 0%, rgba(18, 19, 22, 0.75) 58%, rgba(22, 23, 27, 0.78) 100%);
+  --glass-z2-blur: blur(calc(var(--glass-blur) * 1.5)) saturate(110%) contrast(104%);
+  --glass-z2-border: rgba(255, 255, 255, 0.26);
+  --glass-z2-shadow: 0 0 0 1px rgba(0, 0, 0, 0.84), 0 10px 24px -8px rgba(0, 0, 0, 0.68), 0 32px 76px -16px rgba(0, 0, 0, 0.90), inset 0 1.5px 0 0 rgba(255, 255, 255, 0.62), inset 1px 0 0 0 rgba(255, 255, 255, 0.22), inset -1px 0 0 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 0 rgba(255, 255, 255, 0.24), inset 0 0 0 2px rgba(255, 255, 255, 0.075), inset 0 16px 34px -20px rgba(255, 255, 255, 0.22);
+  --glass-z2-solid: #1A1B1F;
+  --glass-pill-fill: linear-gradient(164deg, rgba(28, 29, 33, 0.68) 0%, rgba(16, 17, 20, 0.66) 100%);
+  --glass-pill-blur: blur(calc(var(--glass-blur) * 0.6)) saturate(112%) brightness(1.04);
+  --glass-pill-border: rgba(255, 255, 255, 0.24);
+  --glass-pill-shadow: 0 0 0 1px rgba(0, 0, 0, 0.76), 0 12px 30px -12px rgba(0, 0, 0, 0.80), inset 0 1px 0 0 rgba(255, 255, 255, 0.54), inset 0 -1px 0 0 rgba(255, 255, 255, 0.18);
+  --glass-gaze-glow: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 38%, transparent 68%);
+  --glass-fresnel-ring: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 38%, rgba(255, 255, 255, 0.04) 72%);
+  --glass-well: rgba(6, 7, 9, 0.68);
+  --glass-well-border: rgba(255, 255, 255, 0.09);
+  --glass-well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.54), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --glass-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.04'/%3E%3C/svg%3E");
+
+  /* ---- SIGNATURE · backward-compatible 2.x glass aliases (calibrated for 3.0 achromatic parity) ---- */
+  --glass-fill-3: rgba(22, 23, 27, .76);
+  --glass-border: rgba(255, 255, 255, .18);
+  --glass-blur: 20px;
+  --glass-sat: 1.08;
+  --glass-shadow: 0 1px 2px -1px rgba(0, 0, 0, .54), 0 6px 16px -8px rgba(0, 0, 0, .64), 0 24px 60px -26px rgba(0, 0, 0, .82);
   --glass-glow: 0 0 0 1px rgba(255, 255, 255, .055), 0 8px 40px -18px rgba(255, 255, 255, .11);
-  --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, .34), inset 1px 0 0 0 rgba(255, 255, 255, .10), inset -1px 0 0 0 rgba(0, 0, 0, .18), inset 0 -1px 0 0 rgba(0, 0, 0, .30);
-  --glass-inset: inset 0 10px 26px -16px rgba(255, 255, 255, .20);
-  --surface-body: linear-gradient(168deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .022) 26%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, .06) 100%);
+  --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, .44), inset 1px 0 0 0 rgba(255, 255, 255, .16), inset -1px 0 0 0 rgba(255, 255, 255, .08), inset 0 -1px 0 0 rgba(255, 255, 255, .16);
+  --glass-inset: inset 0 14px 28px -20px rgba(255, 255, 255, .18);
+  --surface-body: linear-gradient(132deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, .015) 30%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .03) 100%);
 
   /* ---- SIGNATURE · navshell tiers (nav-tier-brightness law, dark = inverted:
           frame a shade LIGHTER, main pill DARKER, recessed-in) ---- */
   --nav-gap: 6px;
   --nav-frame: rgba(255, 255, 255, .11);
-  --nav-main: rgba(8, 10, 13, .62);
-  --nav-pill-inset: inset 0 1px 0 0 rgba(255, 255, 255, .10), inset 0 -1px 0 0 rgba(0, 0, 0, .35), 0 2px 8px -3px rgba(0, 0, 0, .5);
+  --nav-main: rgba(8, 9, 11, .68);
+  --nav-pill-inset: inset 0 1px 0 0 rgba(255, 255, 255, .12), inset 0 -1px 0 0 rgba(0, 0, 0, .35), 0 2px 8px -3px rgba(0, 0, 0, .54);
 
   /* ---- SIGNATURE · accent bloom (generic derivations; themes may supply
           verbatim brand values) ---- */
@@ -219,34 +251,34 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --surface-sunken: #ECEEF3;
-  --bg: #F4F5F8;
+  --surface-sunken: #DCDDE1;
+  --bg: #E6E7EA;
   --surface: #FFFFFF;
-  --surface-2: #F1F2F6;
+  --surface-2: #F0F1F3;
   --surface-3: #FFFFFF;
-  --scrim: rgba(14, 17, 22, .38);
-  --hairline-soft: rgba(15, 18, 30, .07);
-  --hairline: rgba(15, 18, 30, .10);
-  --hairline-strong: rgba(15, 18, 30, .20);
-  --text-1: #0E1116;
-  --text-2: #5E6573;
-  --text-3: #686F7D;
+  --scrim: rgba(12, 13, 15, .38);
+  --hairline-soft: rgba(15, 16, 19, .08);
+  --hairline: rgba(15, 16, 19, .12);
+  --hairline-strong: rgba(15, 16, 19, .22);
+  --text-1: #0C0D0F;
+  --text-2: #434548;
+  --text-3: #5B5D60;
 
   --accent: #C42B21;
   --accent-hover: #A62119;
   --accent-ink: #FFFFFF;
   --focus: #C42B21;
 
-  --disabled-bg: #EBEDF2;
-  --disabled-ink: #78808E;
-  --disabled-border: rgba(15, 18, 30, .09);
-  --btn-inset: inset 0 1px 0 0 rgba(255, 255, 255, .24), inset 0 -1px 0 0 rgba(15, 18, 30, .14);
-  --btn-shadow: 0 1px 2px rgba(15, 18, 30, .12);
+  --disabled-bg: #E1E2E6;
+  --disabled-ink: #737477;
+  --disabled-border: rgba(15, 16, 19, .10);
+  --btn-inset: inset 0 1px 0 0 rgba(255, 255, 255, .24), inset 0 -1px 0 0 rgba(15, 16, 19, .14);
+  --btn-shadow: 0 1px 2px rgba(15, 16, 19, .12);
   --sec-fill: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
   --sec-border: color-mix(in srgb, var(--text-3) 80%, transparent);
 
   --success: #2C6E4B; --success-bg: rgba(44, 110, 75, .10); --success-border: color-mix(in srgb, var(--success) 30%, transparent);
-  --warn: #8A6512;    --warn-bg: rgba(138, 101, 18, .10);  --warn-border: color-mix(in srgb, var(--warn) 30%, transparent);
+  --warn: #7A570C;    --warn-bg: rgba(122, 87, 12, .10);   --warn-border: color-mix(in srgb, var(--warn) 30%, transparent);
   --danger: #9B1C42;  --danger-bg: rgba(155, 28, 66, .10); --danger-border: color-mix(in srgb, var(--danger) 30%, transparent);
   --danger-solid: #9B1C42; --danger-ink: #FFFFFF;
   --info: #1E5AA8;    --info-bg: rgba(30, 90, 168, .10);   --info-border: color-mix(in srgb, var(--info) 30%, transparent);
@@ -255,28 +287,52 @@
   --e-2: 0 6px 20px -6px rgba(0, 0, 0, .14);
   --e-3: 0 20px 48px -12px rgba(0, 0, 0, .20);
 
-  /* SIGNATURE · sculpted whisper-glass, light: white translucency + soft neutral-grey shadow,
-     no color in shadows */
-  --glass-fill-3: rgba(255, 255, 255, .74);
-  --glass-border: rgba(15, 18, 30, .09);
-  --glass-shadow: 0 2px 5px -3px rgba(40, 46, 70, .18), 0 7px 16px -11px rgba(40, 46, 70, .28);
-  --glass-glow: 0 0 0 1px rgba(15, 18, 30, .03);
-  --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, .96), inset 1px 0 0 0 rgba(255, 255, 255, .45), inset -1px 0 0 0 rgba(15, 18, 30, .04), inset 0 -1px 0 0 rgba(15, 18, 30, .06);
-  --glass-inset: inset 0 10px 24px -16px rgba(255, 255, 255, .72);
-  --surface-body: linear-gradient(168deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .16) 30%, rgba(255, 255, 255, 0) 60%);
+  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over mineral alabaster, strictly neutral shadows */
+  --z0-field: radial-gradient(ellipse 80% 48% at 50% -8%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.36) 44%, transparent 74%), linear-gradient(126deg, rgba(15, 16, 19, 0.055) 10%, rgba(255, 255, 255, 0.84) 28%, rgba(255, 255, 255, 0.94) 36%, rgba(15, 16, 19, 0.075) 50%, rgba(15, 16, 19, 0.095) 60%, rgba(255, 255, 255, 0.72) 74%, rgba(15, 16, 19, 0.04) 88%), radial-gradient(ellipse 52% 36% at 86% 80%, rgba(15, 16, 19, 0.085) 0%, transparent 66%), repeating-linear-gradient(90deg, rgba(15, 16, 19, 0.036) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(15, 16, 19, 0.036) 0 1px, transparent 1px 64px);
+  --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.84) 0%, rgba(251, 252, 253, 0.62) 48%, rgba(246, 247, 249, 0.66) 76%, rgba(255, 255, 255, 0.78) 100%);
+  --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(102%) brightness(1.02);
+  --glass-z1-border: rgba(255, 255, 255, 0.88);
+  --glass-z1-border-hover: rgba(255, 255, 255, 0.96);
+  --glass-z1-shadow: 0 0 0 1px rgba(15, 16, 19, 0.12), 0 4px 10px -2px rgba(15, 16, 19, 0.07), 0 16px 38px -12px rgba(15, 16, 19, 0.15), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, 0.84), inset -1px 0 0 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 0 rgba(255, 255, 255, 0.76), inset 0 0 0 2px rgba(255, 255, 255, 0.36), inset 0 -10px 20px -16px rgba(15, 16, 19, 0.09);
+  --glass-z1-shadow-hover: 0 0 0 1px rgba(15, 16, 19, 0.17), 0 6px 14px -3px rgba(15, 16, 19, 0.10), 0 22px 48px -12px rgba(15, 16, 19, 0.19), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, 0.92), inset -1px 0 0 0 rgba(255, 255, 255, 0.68), inset 0 -1px 0 0 rgba(255, 255, 255, 0.84), inset 0 0 0 2px rgba(255, 255, 255, 0.48);
+  --glass-z1-solid: #F8F9FA;
+  --glass-z2-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.93) 0%, rgba(252, 253, 254, 0.76) 50%, rgba(248, 249, 251, 0.80) 78%, rgba(255, 255, 255, 0.88) 100%);
+  --glass-z2-blur: blur(calc(var(--glass-blur) * 1.5)) saturate(110%) contrast(103%) brightness(1.02);
+  --glass-z2-border: rgba(255, 255, 255, 0.95);
+  --glass-z2-shadow: 0 0 0 1px rgba(15, 16, 19, 0.15), 0 10px 24px -6px rgba(15, 16, 19, 0.10), 0 26px 60px -14px rgba(15, 16, 19, 0.20), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1.5px 0 0 0 rgba(255, 255, 255, 0.92), inset -1px 0 0 0 rgba(255, 255, 255, 0.68), inset 0 -1.5px 0 0 rgba(255, 255, 255, 0.86), inset 0 0 0 2px rgba(255, 255, 255, 0.50), inset 0 -12px 24px -16px rgba(15, 16, 19, 0.11);
+  --glass-z2-solid: #FFFFFF;
+  --glass-pill-fill: linear-gradient(164deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 249, 251, 0.78) 100%);
+  --glass-pill-blur: blur(calc(var(--glass-blur) * 0.6)) saturate(108%) brightness(1.02);
+  --glass-pill-border: rgba(255, 255, 255, 0.94);
+  --glass-pill-shadow: 0 0 0 1px rgba(15, 16, 19, 0.14), 0 8px 22px -8px rgba(15, 16, 19, 0.16), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 0 -1px 0 0 rgba(255, 255, 255, 0.78);
+  --glass-gaze-glow: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.26) 38%, transparent 68%);
+  --glass-fresnel-ring: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.65) 40%, rgba(15, 16, 19, 0.14) 76%);
+  --glass-well: rgba(15, 16, 19, 0.065);
+  --glass-well-border: rgba(15, 16, 19, 0.10);
+  --glass-well-shadow: inset 0 1px 2px rgba(15, 16, 19, 0.08), 0 1px 0 rgba(255, 255, 255, 0.86);
+  --glass-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.028'/%3E%3C/svg%3E");
 
-  /* SIGNATURE · navshell, light: main pill BRIGHT on recessed grey frame
+  /* SIGNATURE · backward-compatible 2.x glass aliases, light: pure neutral shadows */
+  --glass-fill-3: rgba(255, 255, 255, .84);
+  --glass-border: rgba(15, 16, 19, .12);
+  --glass-shadow: 0 0 0 1px rgba(15, 16, 19, .12), 0 4px 10px -2px rgba(15, 16, 19, .07), 0 16px 38px -12px rgba(15, 16, 19, .15);
+  --glass-glow: 0 0 0 1px rgba(15, 16, 19, .04);
+  --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, .84), inset -1px 0 0 0 rgba(255, 255, 255, .56), inset 0 -1px 0 0 rgba(255, 255, 255, .76);
+  --glass-inset: inset 0 -10px 20px -16px rgba(15, 16, 19, .09);
+  --surface-body: linear-gradient(132deg, rgba(255, 255, 255, .52) 0%, rgba(255, 255, 255, .18) 32%, rgba(255, 255, 255, 0) 64%);
+
+  /* SIGNATURE · navshell, light: main pill BRIGHT on recessed neutral frame
      (main leads) */
-  --nav-frame: rgba(26, 32, 52, .10);
+  --nav-frame: rgba(15, 16, 19, .10);
   --nav-main: rgba(255, 255, 255, .92);
-  --nav-pill-inset: inset 0 1px 0 0 rgba(255, 255, 255, .9), inset 0 -1px 0 0 rgba(15, 18, 30, .06), 0 3px 8px -3px rgba(40, 46, 70, .16);
+  --nav-pill-inset: inset 0 1px 0 0 rgba(255, 255, 255, .92), inset 0 -1px 0 0 rgba(15, 16, 19, .06), 0 3px 8px -3px rgba(15, 16, 19, .14);
 
   --data-alt: #1D6FD8;
   --cat-3: #B4690E;
   --cat-4: #157A57;
   --cat-5: #7246B8;
   --div-low: #1D6FD8;
-  --div-mid: #686F7D;
+  --div-mid: #5B5D60;
   --div-high: #B4690E;
 
   --accent-on: var(--accent-hover);
@@ -284,7 +340,7 @@
   --accent-active-glow: none;
 }
 
-/* ============ RUNTIME MODIFIERS · compact density & RTL direction ============ */
+/* ============ RUNTIME MODIFIERS · density, RTL, transparency & gaze ============ */
 [data-density="compact"] {
   --pad-card: var(--s-4);
   --pad-cell-y: var(--s-2);
@@ -295,6 +351,44 @@
 
 :dir(rtl), [dir="rtl"] {
   --dir: -1;
+}
+
+[data-reduced-transparency="true"] {
+  --z0-field: none;
+  --glass-z1-fill: var(--glass-z1-solid);
+  --glass-z1-blur: none;
+  --glass-z1-border: var(--hairline-strong);
+  --glass-z1-border-hover: var(--hairline-strong);
+  --glass-z1-shadow: var(--e-1);
+  --glass-z1-shadow-hover: var(--e-2);
+  --glass-z2-fill: var(--glass-z2-solid);
+  --glass-z2-blur: none;
+  --glass-z2-border: var(--hairline-strong);
+  --glass-z2-shadow: var(--e-2);
+  --glass-pill-fill: var(--glass-z2-solid);
+  --glass-pill-blur: none;
+  --glass-pill-border: var(--hairline-strong);
+  --glass-pill-shadow: var(--e-1);
+  --glass-gaze-glow: none;
+  --glass-fresnel-ring: none;
+  --glass-grain: none;
+  --glass-fill-3: var(--surface);
+  --glass-border: var(--hairline-strong);
+  --glass-blur: 0px;
+  --glass-sat: 1;
+  --glass-glow: none;
+  --glass-rim: none;
+  --glass-inset: none;
+  --surface-body: none;
+  --nav-frame: var(--surface-2);
+  --nav-main: var(--surface);
+  --nav-pill-inset: none;
+  --scrim: var(--bg);
+}
+
+[data-gaze="off"] {
+  --glass-gaze-glow: none;
+  --glass-fresnel-ring: none;
 }
 
 /* ============ PROGRESSIVE SPRING PHYSICS · critically damped linear() ============ */
@@ -308,6 +402,24 @@
 /* ============ ASSISTIVE PREFERENCES · token-level overrides ============ */
 @media (prefers-reduced-transparency: reduce) {
   :root:root {
+    --z0-field: none;
+    --glass-z1-fill: var(--glass-z1-solid);
+    --glass-z1-blur: none;
+    --glass-z1-border: var(--hairline-strong);
+    --glass-z1-border-hover: var(--hairline-strong);
+    --glass-z1-shadow: var(--e-1);
+    --glass-z1-shadow-hover: var(--e-2);
+    --glass-z2-fill: var(--glass-z2-solid);
+    --glass-z2-blur: none;
+    --glass-z2-border: var(--hairline-strong);
+    --glass-z2-shadow: var(--e-2);
+    --glass-pill-fill: var(--glass-z2-solid);
+    --glass-pill-blur: none;
+    --glass-pill-border: var(--hairline-strong);
+    --glass-pill-shadow: var(--e-1);
+    --glass-gaze-glow: none;
+    --glass-fresnel-ring: none;
+    --glass-grain: none;
     --glass-fill-3: var(--surface);
     --glass-border: var(--hairline-strong);
     --glass-blur: 0px;
@@ -340,13 +452,13 @@
 @media (prefers-contrast: more) {
   :root {
     --text-1: #FFFFFF;
-    --text-2: #DFE4EC;
-    --text-3: #C2C9D6;
-    --hairline-soft: #6C7484;
-    --hairline: #6C7484;
-    --hairline-strong: #9AA3B2;
-    --sec-border: #9AA3B2;
-    --glass-border: #6C7484;
+    --text-2: #E2E3E6;
+    --text-3: #C4C5C8;
+    --hairline-soft: #727477;
+    --hairline: #727477;
+    --hairline-strong: #9EA0A3;
+    --sec-border: #9EA0A3;
+    --glass-border: #727477;
     --focus: #FF5952;
     --success: #B8F0CE;
     --warn: #F7D88A;
@@ -355,13 +467,13 @@
   }
   [data-theme="light"] {
     --text-1: #000000;
-    --text-2: #252932;
-    --text-3: #3A404D;
-    --hairline-soft: #767D8C;
-    --hairline: #767D8C;
-    --hairline-strong: #49505E;
-    --sec-border: #49505E;
-    --glass-border: #767D8C;
+    --text-2: #27282A;
+    --text-3: #3C3D40;
+    --hairline-soft: #6B6C6F;
+    --hairline: #6B6C6F;
+    --hairline-strong: #4A4B4E;
+    --sec-border: #4A4B4E;
+    --glass-border: #6B6C6F;
     --accent: #991A13;
     --accent-hover: #7A140F;
     --focus: #991A13;

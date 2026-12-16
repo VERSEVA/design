@@ -146,3 +146,85 @@ test('oklch(), color-mix(), prefers-contrast:more, and --json diagnostics work t
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('3.0 Spatial Glass composited peak-field + gaze contrast passes on shipped tokens and fails on excessive Z0 fields or gaze washout', () => {
+  const cleanJson = run(['--tokens', shipped, '--json']);
+  assert.equal(cleanJson.code, 0, cleanJson.out);
+  const clean = JSON.parse(cleanJson.out);
+  assert.equal(clean.ok, true);
+  assert.ok(clean.spatialGlassMeasured >= 19, `expected spatialGlassMeasured >= 19, got ${clean.spatialGlassMeasured}`);
+  assert.deepEqual(clean.findings, []);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verseva-contrast-glass-'));
+  try {
+    const baseTokens = fs.readFileSync(shipped, 'utf8');
+
+    /* 1. Excessive Dark Z0 peak stop alpha (> 0.19) fails z0-field-ceiling */
+    const brightZ0 = path.join(dir, 'bright-z0.css');
+    fs.writeFileSync(brightZ0, `[data-brand="bright"] {
+      --z0-field: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 70%);
+    }\n`);
+    const rBright = run(['--tokens', shipped, '--tokens', brightZ0, '--json']);
+    assert.equal(rBright.code, 1, rBright.out);
+    const jBright = JSON.parse(rBright.out);
+    assert.ok(jBright.findings.some((f) => f.rule === 'z0-field-ceiling' && f.message.includes('bright·dark')));
+
+    /* 2. Stacked dual Dark Z0 layers exceeding combined 0.25 ceiling (e.g. 0.18 + 0.16) fails */
+    const dualZ0 = path.join(dir, 'dual-z0.css');
+    fs.writeFileSync(dualZ0, `[data-brand="dual"] {
+      --z0-field: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 70%), linear-gradient(126deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%);
+    }\n`);
+    const rDual = run(['--tokens', shipped, '--tokens', dualZ0, '--json']);
+    assert.equal(rDual.code, 1, rDual.out);
+    const jDual = JSON.parse(rDual.out);
+    assert.ok(jDual.findings.some((f) => f.rule === 'z0-field-ceiling' && f.message.includes('dual·dark')));
+
+    /* 3. Over-bright gaze glow washing out dark text-2/text-3 over Z1 fails spatial-glass-contrast */
+    const glareGaze = path.join(dir, 'glare-gaze.css');
+    fs.writeFileSync(glareGaze, `[data-brand="glare"] {
+      --glass-gaze-glow: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.55) 0%, transparent 70%);
+    }\n`);
+    const rGlare = run(['--tokens', shipped, '--tokens', glareGaze, '--json']);
+    assert.equal(rGlare.code, 1, rGlare.out);
+    const jGlare = JSON.parse(rGlare.out);
+    assert.ok(jGlare.findings.some((f) => f.rule === 'spatial-glass-contrast' && f.message.includes('glare·dark') && f.message.includes('text-2 on glass-z1+z0+gaze')));
+    assert.ok(jGlare.findings.some((f) => f.rule === 'spatial-glass-contrast' && f.message.includes('glare·dark') && f.message.includes('text-3 on glass-z1+z0+gaze')));
+
+    /* 4. Light mode overly dark Z0 + weak Z1 frost washes out dark text-3 */
+    const muddyLight = path.join(dir, 'muddy-light.css');
+    fs.writeFileSync(muddyLight, `[data-brand="muddy"][data-theme="light"] {
+      --z0-field: linear-gradient(126deg, rgba(15, 16, 19, 0.58) 0%, rgba(15, 16, 19, 0.45) 100%);
+      --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.10) 100%);
+    }\n`);
+    const rMuddy = run(['--tokens', shipped, '--tokens', muddyLight, '--json']);
+    assert.equal(rMuddy.code, 1, rMuddy.out);
+    const jMuddy = JSON.parse(rMuddy.out);
+    assert.ok(jMuddy.findings.some((f) => f.rule === 'spatial-glass-contrast' && f.message.includes('muddy·light') && f.message.includes('glass-z1+z0+gaze')));
+
+    /* 5. Nested color-mix(..., rgba(...)) inside a gradient uses balanced-paren scanning and catches ceiling violations */
+    const nestedMix = path.join(dir, 'nested-mix.css');
+    fs.writeFileSync(nestedMix, `[data-brand="nested"] {
+      --z0-field: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, rgba(255, 255, 255, 0.8) 50%, transparent) 0%, transparent 70%);
+    }\n`);
+    const rNested = run(['--tokens', shipped, '--tokens', nestedMix, '--json']);
+    assert.equal(rNested.code, 1, rNested.out);
+    const jNested = JSON.parse(rNested.out);
+    assert.ok(jNested.findings.some((f) => f.rule === 'z0-field-ceiling' && f.message.includes('nested·dark')));
+
+    /* 6. Malformed contrast(.) / brightness(.) in blur filter degrades safely to 1 without NaN */
+    const badFilter = path.join(dir, 'bad-filter.css');
+    fs.writeFileSync(badFilter, `[data-brand="oddfilter"] {
+      --glass-z1-blur: blur(var(--glass-blur)) contrast(.) brightness(.);
+    }\n`);
+    const rOdd = run(['--tokens', shipped, '--tokens', badFilter, '--json']);
+    assert.equal(rOdd.code, 0, rOdd.out);
+    const jOdd = JSON.parse(rOdd.out);
+    assert.equal(jOdd.ok, true);
+    assert.deepEqual(jOdd.findings, []);
+
+    /* Sanity: baseTokens itself untouched */
+    assert.ok(baseTokens.includes('--glass-z1-fill'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

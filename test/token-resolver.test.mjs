@@ -314,17 +314,33 @@ test('the shipped values land where a browser puts them', () => {
   assert.deepEqual(t.signature.dark['data-1'], color(217, 43, 36, 0.36));
   assert.deepEqual(t.cobalt.dark['data-1'], color(77, 159, 255, 0.36));
   assert.deepEqual(t.cobalt.light['data-3'], color(29, 78, 216));
-  assert.deepEqual(t.signature.dark['data-0'], color(232, 235, 240, 0.08));
-  assert.deepEqual(t.signature.light['data-0'], color(14, 17, 22, 0.08));
+  assert.deepEqual(t.signature.dark['data-0'], color(244, 245, 247, 0.08));
+  assert.deepEqual(t.signature.light['data-0'], color(12, 13, 15, 0.08));
   // accent-on: a white mix in dark, var(--accent-hover) in light (the light flip redefines it)
   assert.deepEqual(t.signature.dark['accent-on'], color(234, 138, 135));
   assert.deepEqual(t.signature.light['accent-on'], color(166, 33, 25));
   assert.deepEqual(t.cobalt.light['accent-on'], color(26, 63, 176));
   // untouched by the brand: inherited from the signature for that mode
-  assert.deepEqual(t.cobalt.light.bg, color(244, 245, 248));
+  assert.deepEqual(t.cobalt.light.bg, color(230, 231, 234));
   assert.deepEqual(t.cobalt.dark.hairline, color(255, 255, 255, 0.08));
   assert.deepEqual(t.cobalt.dark['chart-grid'], color(255, 255, 255, 0.08));
   assert.deepEqual(t.signature.dark['r-btn'], string('14px'));
+  assert.deepEqual(t.signature.dark['r-bento'], string('20px'));
+  assert.deepEqual(t.signature.dark['glass-z1-solid'], color(19, 20, 23));
+  assert.deepEqual(t.signature.light['glass-z1-solid'], color(248, 249, 250));
+  assert.deepEqual(t.signature.dark['glass-well'], color(6, 7, 9, 0.68));
+  assert.deepEqual(t.signature.light['glass-well'], color(15, 16, 19, 0.065));
+  assert.match(t.signature.dark['glass-grain'].value, /^url\("data:image\/svg\+xml,/);
+  assert.match(t.signature.dark['glass-gaze-glow'].value, /50% 0%/);
+  assert.match(t.signature.dark['glass-z1-blur'].value, /^blur\(20px\)/);
+  assert.match(t.signature.dark['glass-z2-blur'].value, /^blur\(calc\(20px \* 1\.5\)\)/);
+  assert.match(t.signature.dark['glass-pill-blur'].value, /^blur\(calc\(20px \* 0\.6\)\)/);
+  // glass-banning partner theme setting --glass-blur: 0px zeroes all 3 frost tiers via late binding
+  const banned = resolveTokens([read('tokens.css'), '[data-brand="matte"] { --glass-blur: 0px; }']).themes.matte;
+  assert.match(banned.dark['glass-z1-blur'].value, /^blur\(0px\)/);
+  assert.match(banned.dark['glass-z2-blur'].value, /^blur\(calc\(0px \* 1\.5\)\)/);
+  assert.match(banned.dark['glass-pill-blur'].value, /^blur\(calc\(0px \* 0\.6\)\)/);
+  assert.match(banned.light['glass-z1-blur'].value, /^blur\(0px\)/);
   assert.match(t.cobalt.light['accent-bloom'].value, /^radial-gradient\(.*color-mix\(in srgb, #1D4ED8 30%, transparent\) 0%/);
 });
 
@@ -442,18 +458,25 @@ test('oklch() and hsl()/hsla() resolve accurately to sRGB channels with alpha', 
   assert.deepEqual(t['o-mix'], color(128, 128, 128));
 });
 
-test('runtime modifier selectors ([data-density="compact"], :dir(rtl), [dir="rtl"]) validate non-color overrides without altering default cascade', () => {
+test('runtime modifier selectors ([data-density="compact"], [data-reduced-transparency="true"], [data-gaze="off"], :dir(rtl), [dir="rtl"]) validate non-color overrides without altering default cascade', () => {
   const css = `
-    :root { --pad-card: 24px; --dir: 1; --text-1: #E8EBF0; }
+    :root { --pad-card: 24px; --dir: 1; --text-1: #F4F5F7; --glass-z1-blur: blur(20px); --glass-gaze-glow: radial-gradient(circle, rgba(255,255,255,.11), transparent); }
     [data-density="compact"] { --pad-card: 16px; }
+    [data-reduced-transparency="true"] { --glass-z1-blur: none; }
+    [data-gaze="off"] { --glass-gaze-glow: none; }
     :dir(rtl), [dir="rtl"] { --dir: -1; }
   `;
   const out = resolveTokens([css]);
   assert.deepEqual(out.unresolved, []);
   assert.deepEqual(out.themes.signature.dark['pad-card'], string('24px'));
   assert.deepEqual(out.themes.signature.dark.dir, string('1'));
+  assert.deepEqual(out.themes.signature.dark['glass-z1-blur'], string('blur(20px)'));
   assert.throws(
-    () => resolveTokens([':root { --text-1: #E8EBF0; } [data-density="compact"] { --text-1: #000000; }']),
+    () => resolveTokens([':root { --text-1: #F4F5F7; } [data-density="compact"] { --text-1: #000000; }']),
+    /contrast-gated/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --bg: #070809; } [data-reduced-transparency="true"] { --bg: #000000; }']),
     /contrast-gated/,
   );
   assert.throws(
@@ -462,6 +485,14 @@ test('runtime modifier selectors ([data-density="compact"], :dir(rtl), [dir="rtl
   );
   assert.throws(
     () => resolveTokens([':root { --pad: 8px; } [data-density="spacious"] { --pad: 32px; }']),
+    /unsupported selector/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --glass-gaze-glow: none; } [data-gaze="on"] { --glass-gaze-glow: none; }']),
+    /unsupported selector/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --glass-z1-blur: none; } [data-reduced-transparency="false"] { --glass-z1-blur: none; }']),
     /unsupported selector/,
   );
 });

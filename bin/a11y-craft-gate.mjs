@@ -10,6 +10,8 @@
  *  - retired .stop accent full stop class (Law 3 amendment 2026-09-12)
  *  - generic confirmation prompts violating the Confirmation Modal standing rule
  *  - action-footer-order: primary/destructive preceding Cancel/Close/Keep in .ft/.drawer-ft/.popover-ft/.form-ft, or overlay Cancel using .btn-ghost beside a primary/destructive CTA
+ *  - achromatic-neutrality: non-accent neutral surface/glass/shadow tokens with RGB channel spread > 6 (Law 1 & Law 2)
+ *  - hover-blur-jank: backdrop-filter blur() inside :hover/:focus/:focus-within/:active rules (Law 8 60fps lock)
  *
  * Usage:
  *   verseva-a11y-craft-gate [--tokens <tokens.css>]... [--allow <substr>]...
@@ -22,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walk } from './gate-walk.mjs';
+import { parseColor } from './token-resolver.mjs';
 
 const NAME = 'verseva-a11y-craft-gate';
 const pkgRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,6 +37,11 @@ const EM_DASH = '\u2014';
 const FOOTER_CLASS_RE = /^(?:ft|drawer-ft|popover-ft|form-ft)$/;
 const OVERLAY_CLASS_RE = /^(?:modal|sheet|drawer)$/;
 const CANCEL_LABEL_RE = /^(?:cancel|close|keep\b|dismiss|back$|not\s+now|never\s*mind|stay\b|go\s+back)/i;
+const ACHROMATIC_DELTA_MAX = 6;
+const NEUTRAL_TOKEN_RE = /^(?:bg|surface(?:-sunken|-2|-3|-body|-reading)?|scrim|hairline(?:-[\w-]+)?|text-[123]|disabled-(?:bg|ink|border)|btn-(?:inset|shadow)|glass(?:-[\w-]+)?|z0(?:-[\w-]+)?|nav-(?:frame|main|pill-inset)|e-[123])$/;
+const BRAND_PRESET_SELECTOR_RE = /\[data-brand=(["']?)(?:cobalt|forest|violet|slate)\1\]/i;
+const INTERACTIVE_BLUR_STATE_RE = /:(?:hover|focus(?:-within)?|active)(?![\w-])/i;
+const LITERAL_COLOR_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|oklch)\(\s*(?:\d|\.\d)[^)]*\)/gi;
 
 function blankComments(text, isCss) {
   let out = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
@@ -106,6 +114,57 @@ function resolveNestedSelector(parentSel, rawSel) {
       .join(', ');
   }
   return `${parentSel} ${rawSel}`;
+}
+
+function splitDeclsWithOffsets(text) {
+  const out = [];
+  let start = 0;
+  let depth = 0;
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (ch === ';' && depth === 0) {
+      out.push({ text: text.slice(start, i), offset: start });
+      start = i + 1;
+    }
+  }
+  if (start < text.length) out.push({ text: text.slice(start), offset: start });
+  return out;
+}
+
+function blankUrls(text) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    if ((text[i] === 'u' || text[i] === 'U') && /^url\(/i.test(text.slice(i, i + 4)) && !/[\w-]/.test(text[i - 1] ?? '')) {
+      let j = i + 4;
+      let quote = null;
+      for (; j < text.length; j++) {
+        const ch = text[j];
+        if (quote) {
+          if (ch === '\\') { j++; continue; }
+          if (ch === quote) quote = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'") { quote = ch; continue; }
+        if (ch === ')') break;
+      }
+      const end = Math.min(text.length, j + 1);
+      out += text.slice(i, end).replace(/[^\n]/g, ' ');
+      i = end;
+      continue;
+    }
+    out += text[i++];
+  }
+  return out;
 }
 
 function scanCssChunk(css, baseOffset, file, lineOf, rawLines, severity, { skipMediaGuards = false } = {}) {
@@ -215,6 +274,65 @@ function scanCssChunk(css, baseOffset, file, lineOf, rawLines, severity, { skipM
           message: 'retired .stop accent full stop selector (Law 3 amendment 2026-09-12)',
           fixHint: 'Remove the retired .stop device; use plain terminal punctuation or structure.',
         });
+      }
+    }
+
+    /* 9. achromatic-neutrality: non-accent neutral tokens must stay within RGB channel spread <= 6. */
+    if (!BRAND_PRESET_SELECTOR_RE.test(r.sel)) {
+      for (const part of r.ownParts) {
+        for (const decl of splitDeclsWithOffsets(part.text)) {
+          const dm = decl.text.match(/^(\s*--([\w-]+)\s*:)([\s\S]*)$/);
+          if (!dm) continue;
+          const tokenName = dm[2];
+          if (!NEUTRAL_TOKEN_RE.test(tokenName)) continue;
+          const valOffset = decl.offset + dm[1].length;
+          const scanVal = blankUrls(dm[3]);
+          for (const cm of scanVal.matchAll(LITERAL_COLOR_RE)) {
+            const c = parseColor(cm[0]);
+            if (!c || c.a === 0) continue;
+            const rCh = Math.round(c.r);
+            const gCh = Math.round(c.g);
+            const bCh = Math.round(c.b);
+            const delta = Math.max(rCh, gCh, bCh) - Math.min(rCh, gCh, bCh);
+            if (delta <= ACHROMATIC_DELTA_MAX) continue;
+            const line = lineOf(baseOffset + part.offset + valOffset + cm.index);
+            if (isWaived(rawLines, line)) continue;
+            findings.push({
+              gate: 'a11y-craft',
+              severity,
+              file,
+              line,
+              rule: 'achromatic-neutrality',
+              message: `neutral token --${tokenName} uses tinted color ${cm[0]} (RGB channel delta ${delta} > ${ACHROMATIC_DELTA_MAX})`,
+              fixHint: `Keep neutral surface, text, hairline, glass, and shadow tokens strictly achromatic (max(R,G,B) - min(R,G,B) <= ${ACHROMATIC_DELTA_MAX}), or add /* craft-ok: <reason> */.`,
+            });
+          }
+        }
+      }
+    }
+
+    /* 10. hover-blur-jank: forbid backdrop-filter blur() in interactive pseudo-state rules. */
+    const stateMatch = r.sel.match(INTERACTIVE_BLUR_STATE_RE);
+    if (stateMatch) {
+      const flaggedLines = new Set();
+      for (const part of r.ownParts) {
+        for (const bm of part.text.matchAll(/(?:^|[;\s])(?:-webkit-)?backdrop-filter\s*:\s*([^;{}]+)/gi)) {
+          const val = bm[1].trim();
+          if (!/(?:\bblur\s*\(|var\(\s*--glass-[\w-]*blur\b)/i.test(val)) continue;
+          const propRel = bm[0].search(/(?:-webkit-)?backdrop-filter/i);
+          const line = lineOf(baseOffset + part.offset + bm.index + Math.max(0, propRel));
+          if (flaggedLines.has(line) || isWaived(rawLines, line)) continue;
+          flaggedLines.add(line);
+          findings.push({
+            gate: 'a11y-craft',
+            severity,
+            file,
+            line,
+            rule: 'hover-blur-jank',
+            message: `backdrop-filter blur inside ${stateMatch[0]} rule triggers per-frame GPU backdrop re-rasterization`,
+            fixHint: 'Keep backdrop-filter blur constant per Z-tier (30px Z2 / 20px Z1 / 12px pill) and animate only transform, opacity, or border-color on interaction, or add /* craft-ok: <reason> */.',
+          });
+        }
       }
     }
   }
