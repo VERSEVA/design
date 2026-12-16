@@ -8,6 +8,7 @@ import type { WidgetDefinition } from '../../../react/widget-grid';
 import type { LayoutItem } from '../../../react/widget-state';
 import { LiveActivity } from '../../../react/live-activity';
 import type { Activity } from '../../../react/live-activity';
+import { useSpatialGaze } from '../../../react/spatial-glass';
 import { DEFINITIONS } from '../widgets/WidgetsPage';
 import { onStudioLink } from '../shell/router';
 import { BookIcon, FramesIcon, GridIcon, SwatchIcon } from '../shell/icons';
@@ -178,8 +179,9 @@ export function FrontDoorPage() {
   const hydrated = useHydrated();
   const still = usePauseMotion();
   const live = hydrated && !still;
+  const gazeRef = useSpatialGaze<HTMLDivElement>();
   return (
-    <div className="page front">
+    <div className="page front" ref={gazeRef}>
       <section className="hero" data-live={live ? '' : undefined}>
         <div className="aurora" aria-hidden="true"><i /><i /></div>
         <div className="hero-copy">
@@ -196,7 +198,7 @@ export function FrontDoorPage() {
       </section>
       <nav className="entry wgrid" aria-label="Sections">
         {ENTRIES.map((e) => (
-          <a key={e.href} className="wtile" data-size="s" href={e.href} onClick={onStudioLink}>
+          <a key={e.href} className="wtile" data-size="s" data-gaze-target="" href={e.href} onClick={onStudioLink}>
             <div className="wtile-body">
               <div className="wtile-hd">{e.icon()}{e.label}</div>
               <span className="entry-tag">{e.tag}</span>

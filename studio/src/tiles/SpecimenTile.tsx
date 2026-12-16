@@ -49,7 +49,7 @@ export interface SpecimenInspect {
 
 /** Deterministic Verified Agent Brief payload (Breakthrough #1) mirroring `npx verseva brief`. */
 export function compileAgentBrief(title: string, spec: SpecimenInspect | null, cli?: string): string {
-  const lines: string[] = [`# VERSEVA Design 2.0 Agent Brief: ${title}`];
+  const lines: string[] = [`# VERSEVA Design 3.0 Agent Brief: ${title}`];
   const installLine = cli
     ?? spec?.cli
     ?? spec?.aiSpec?.split('\n').find((l) => l.startsWith('install:'))?.replace(/^install:\s*/, '').trim();

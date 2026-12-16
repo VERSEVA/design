@@ -286,7 +286,7 @@ export default function ColorPanel({ id, onClose }: { id: string; onClose: () =>
 
   const onReset = () => {
     applyTheme({ brand: '', mode: 'dark' });
-    applySurfacePrefs({ density: 'default', reducedTransparency: false, highContrast: false });
+    applySurfacePrefs({ density: 'default', reducedTransparency: false, highContrast: false, gazeOff: false });
     setNotice('Reset');
   };
 
@@ -393,7 +393,7 @@ export default function ColorPanel({ id, onClose }: { id: string; onClose: () =>
               className={!prefs.reducedTransparency ? 'on' : undefined}
               onClick={() => applySurfacePrefs({ ...prefs, reducedTransparency: false })}
             >
-              Whisper-Glass
+              Spatial Glass
             </button>
             <button
               type="button"
@@ -404,6 +404,28 @@ export default function ColorPanel({ id, onClose }: { id: string; onClose: () =>
               Reduced
             </button>
           </div>
+        </div>
+      </div>
+
+      <div className="cpop-group">
+        <span className="grouplabel">Gaze optics</span>
+        <div className="seg cpop-seg" role="group" aria-label="Gaze optics">
+          <button
+            type="button"
+            aria-pressed={!prefs.gazeOff}
+            className={!prefs.gazeOff ? 'on' : undefined}
+            onClick={() => applySurfacePrefs({ ...prefs, gazeOff: false })}
+          >
+            On
+          </button>
+          <button
+            type="button"
+            aria-pressed={!!prefs.gazeOff}
+            className={prefs.gazeOff ? 'on' : undefined}
+            onClick={() => applySurfacePrefs({ ...prefs, gazeOff: true })}
+          >
+            Off
+          </button>
         </div>
       </div>
 

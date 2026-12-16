@@ -1,4 +1,4 @@
-// Interactive Motion Lab (/motion, v2.0): sticky Whisper-Glass playback control bar
+// Interactive Motion Lab (/motion, v3.0): sticky Spatial Glass playback control bar
 // (1x / 0.25x Slow-Mo / Reduced Motion) cascading --motion-scale, --dur-*, --stagger-*,
 // and --motion-dist across CSS and JS demos inside a hole-free 10-tile bento grid.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
@@ -676,12 +676,12 @@ function OverlaysLab() {
   const titles: Record<'Modal' | 'Drawer' | 'Sheet', { title: string; body: string; cta: string }> = {
     Modal: {
       title: 'Archive release?',
-      body: 'Moves v2.0.0-rc1 out of active tags.',
+      body: 'Moves v3.0.0-rc1 out of active tags.',
       cta: 'Archive release',
     },
     Drawer: {
       title: 'Edit deployment',
-      body: 'Whisper-Glass drawer from inline-end.',
+      body: 'Spatial Glass drawer from inline-end.',
       cta: 'Save changes',
     },
     Sheet: {
@@ -783,7 +783,7 @@ function OverlaysLab() {
           </button>
         }
       >
-        <p>Moves v2.0.0-rc1 to the release archive. Existing production deployments stay intact.</p>
+        <p>Moves v3.0.0-rc1 to the release archive. Existing production deployments stay intact.</p>
       </Modal>
     </SpecimenTile>
   );
@@ -1400,7 +1400,7 @@ function NumbersLab() {
             onClick={() => setSwapped((v) => !v)}
           >
             <span className={swapped ? 'xswap on' : 'xswap'}>
-              <span className="xa">v2.0.0 · stable</span>
+              <span className="xa">v3.0.0 · stable</span>
               <span className="xb" aria-hidden="true">494a5f5 · signed</span>
             </span>
           </button>

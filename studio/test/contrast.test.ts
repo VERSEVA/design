@@ -51,13 +51,13 @@ describe('live pairs, Signature dark (pinned to verseva-contrast-gate output)', 
     const rows = evaluatePairs(document.documentElement);
     expect(rows).toHaveLength(33);
     const find = (fg: string, bg: string) => rows.find((r) => r.fg === fg && r.bg === bg)!;
-    expect(find('text-1', 'bg').ratio.toFixed(2)).toBe('16.28');
+    expect(find('text-1', 'bg').ratio.toFixed(2)).toBe('18.37');
     expect(find('accent-ink', 'accent').ratio.toFixed(2)).toBe('4.86');
     expect(find('accent-ink', 'accent').lc).toBeCloseTo(-77.4, 1);
-    expect(find('success', 'success-bg+surface').ratio.toFixed(2)).toBe('8.61');
-    expect(find('text-1', 'accent*0.14+surface').ratio.toFixed(2)).toBe('14.13');
-    expect(find('data-alt', 'bg').ratio.toFixed(2)).toBe('4.80');
-    expect(find('text-3', 'surface-2').ratio.toFixed(2)).toBe('5.88');
+    expect(find('success', 'success-bg+surface').ratio.toFixed(2)).toBe('8.71');
+    expect(find('text-1', 'accent*0.14+surface').ratio.toFixed(2)).toBe('15.60');
+    expect(find('data-alt', 'bg').ratio.toFixed(2)).toBe('4.94');
+    expect(find('text-3', 'surface-2').ratio.toFixed(2)).toBe('6.94');
     expect(rows.every((r) => r.pass)).toBe(true);
   });
 

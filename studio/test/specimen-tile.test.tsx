@@ -288,7 +288,7 @@ describe('SpecimenTile states', () => {
   });
 
   it('hover and focus-visible: the package tile states, a keyboard landing on a deep link, and a visible ring on the code scroller', () => {
-    expect(PACKAGE_CSS).toContain('.wtile:hover{border-color:var(--hairline-strong)}');
+    expect(PACKAGE_CSS).toContain('.wtile:hover{border-color:var(--glass-z1-border-hover);box-shadow:var(--glass-z1-shadow-hover)}');
     expect(PACKAGE_CSS).toContain('.wtile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}');
     expect(TILES_CSS).toMatch(/\.stile-code:focus-visible \{ outline: 2px solid var\(--focus\);/);
     const { container } = render(<SpecimenTile id="t" name="T">x</SpecimenTile>);
@@ -371,7 +371,7 @@ describe('Foundations as tiles', () => {
   it('puts every token family in a tile under its section, with a count and its declarations as code', () => {
     const { container } = render(<FoundationsPage />);
     const names = [...container.querySelectorAll('section.section > .wgrid.sgrid > section.stile h3.stile-name')].map((h) => h.textContent);
-    expect(names).toEqual(['Canvas and text', 'Accent', 'Status', 'Data', 'Material and elevation', 'Radius', 'Spacing', 'Layout', 'Concentric corners', 'Type scale', 'Families and metrics', 'Duration', 'Motion curves', 'Pairs']);
+    expect(names).toEqual(['Canvas and text', 'Accent', 'Status', 'Data', 'Spatial Z-planes', 'Material and elevation', 'Radius', 'Spacing', 'Layout', 'Concentric corners', 'Type scale', 'Families and metrics', 'Duration', 'Motion curves', 'Pairs']);
     const canvas = [...container.querySelectorAll<HTMLElement>('section.stile')][0];
     expect(canvas.querySelector('.wtile-meta')!.textContent).toBe(`${tokensOf('canvas').length} tokens`);
     fireEvent.click(toggle(canvas));

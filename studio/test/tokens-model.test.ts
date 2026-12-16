@@ -13,9 +13,9 @@ describe('token model', () => {
     expect(() => buildTokens(css, {})).toThrow('unsectioned token --zz-unknown');
   });
 
-  it('models the real tokens.css as 174 tokens, each in exactly one family', () => {
+  it('models the real tokens.css as 198 tokens, each in exactly one family', () => {
     const model = buildTokens(read('tokens.css'), themes);
-    expect(model).toHaveLength(174);
+    expect(model).toHaveLength(198);
     const ids = FAMILIES.map((f: { id: string }) => f.id);
     for (const t of model) {
       expect(ids).toContain(t.family);
@@ -24,8 +24,8 @@ describe('token model', () => {
     }
     const size = (id: string) => model.filter((t: { family: string }) => t.family === id).length;
     expect(Object.fromEntries(ids.map((id: string) => [id, size(id)]))).toEqual({
-      canvas: 21, accent: 12, status: 14, data: 15, material: 14,
-      radius: 9, spacing: 15, type: 33, motion: 18, layout: 23,
+      canvas: 21, accent: 12, status: 14, data: 15, material: 37,
+      radius: 10, spacing: 15, type: 33, motion: 18, layout: 23,
     });
   });
 
@@ -34,8 +34,8 @@ describe('token model', () => {
     const get = (n: string) => model.find((t: { name: string }) => t.name === n)!;
     const bg = get('--bg');
     expect(bg.family).toBe('canvas');
-    expect(bg.dark).toBe('#0B0D10');
-    expect(bg.light).toBe('#F4F5F8');
+    expect(bg.dark).toBe('#070809');
+    expect(bg.light).toBe('#E6E7EA');
     expect(bg.brands).toEqual({});
     const accent = get('--accent');
     expect(accent.brands.cobalt).toEqual({ dark: '#4D9FFF', light: '#1D4ED8' });

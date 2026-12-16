@@ -1,4 +1,4 @@
-// Components: interactive 2.0 component workbench with live category filter, search,
+// Components: interactive 3.0 component workbench with live category filter, search,
 // Worst-State Stress Switch (Breakthrough #2), live playgrounds, and full Stage-B
 // primitive coverage in a hole-free 4/2-column bento grid.
 import type React from 'react';
@@ -105,7 +105,7 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
   /* Data (12): [m, m, xl, xl, xl, xl, xl, xl, m, m, xl, xl] */
   { id: 'card', label: 'Card', category: 'Data', size: 'm', keywords: 'matte surface header body footer' },
   { id: 'rows', label: 'List rows + identity', category: 'Data', size: 'm', keywords: 'lrow avatar avc avstack metaline' },
-  { id: 'glass', label: 'Glass panel', category: 'Data', size: 'xl', keywords: 'whisper glass requests translucent' },
+  { id: 'glass', label: 'Glass panel', category: 'Data', size: 'xl', keywords: 'spatial glass volumetric frost requests translucent' },
   { id: 'table', label: 'Table', category: 'Data', size: 'xl', keywords: 'data-table grid rows numeric ident' },
   { id: 'table-pin', label: 'Pinned table header', category: 'Data', size: 'xl', keywords: 'sticky thead scroll box' },
   { id: 'bounded', label: 'Bounded section', category: 'Data', size: 'xl', keywords: 'cap 5 rows show all overflow' },
@@ -1541,14 +1541,14 @@ export function Page() {
                       </Popover>
                       <Popover
                         trigger="Glass popover"
-                        title="Whisper-Glass"
+                        title="Spatial Glass"
                         glass
                         open={glassPopoverOpen}
                         onOpenChange={setGlassPopoverOpen}
                         footerStart={<Button variant="secondary" size="sm" onClick={() => setGlassPopoverOpen(false)}>Close</Button>}
                         footer={<Button variant="primary" size="sm" onClick={() => setGlassPopoverOpen(false)}>Done</Button>}
                       >
-                        <p className="live-note">Translucent surface-3 chrome with reduced-transparency fallback.</p>
+                        <p className="live-note">Z2 volumetric chrome with reduced-transparency solid fallback.</p>
                       </Popover>
                     </div>
                   </div>
@@ -2904,7 +2904,7 @@ export function Page() {
                               <span className="dot" aria-hidden="true"></span>
                             </button>
                             <div className="menu-list" id="tb-guides" role="menu" aria-label="Guides" hidden>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v2.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
+                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v3.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
                               <div className="menu-sep" role="separator"></div>
                               <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5a2.5 2.5 0 0 0 0 5H20"></path></svg>Guides</button>
                               {' '}
@@ -2965,7 +2965,7 @@ export function Page() {
                               <span className="dot" aria-hidden="true"></span>
                             </button>
                             <div className="menu-list" id="nt-guides" role="menu" aria-label="Guides" hidden>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v2.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
+                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v3.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
                               <div className="menu-sep" role="separator"></div>
                               <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5a2.5 2.5 0 0 0 0 5H20"></path></svg>Guides</button>
                               {' '}
@@ -2993,15 +2993,15 @@ export function Page() {
                       <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="wn-spec-title">
                         <div className="drawer-hd">
                           <h4 id="wn-spec-title">What&apos;s new</h4>
-                          <span className="vchip">v2.0.0</span>
+                          <span className="vchip">v3.0.0</span>
                           <button type="button" className="ibtn" aria-label="Close">
                             <svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg>
                           </button>
                         </div>
                         <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
-                          <section className="rel" aria-label="v2.0.0">
+                          <section className="rel" aria-label="v3.0.0">
                             <div className="relhead">
-                              <h5>v2.0.0</h5>
+                              <h5>v3.0.0</h5>
                               <time dateTime="2026-10-23">Oct 23, 2026</time>
                             </div>
                             <ul className="chgs">
@@ -3094,7 +3094,7 @@ export function Page() {
                       <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-load-title">
                         <div className="drawer-hd">
                           <h4 id="ds-load-title">What&apos;s new</h4>
-                          <span className="vchip">v2.0.0</span>
+                          <span className="vchip">v3.0.0</span>
                           <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
                         </div>
                         <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
@@ -3113,7 +3113,7 @@ export function Page() {
                       <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-empty-title">
                         <div className="drawer-hd">
                           <h4 id="ds-empty-title">What&apos;s new</h4>
-                          <span className="vchip">v2.0.0</span>
+                          <span className="vchip">v3.0.0</span>
                           <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
                         </div>
                         <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
@@ -3127,7 +3127,7 @@ export function Page() {
                       <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-error-title">
                         <div className="drawer-hd">
                           <h4 id="ds-error-title">What&apos;s new</h4>
-                          <span className="vchip">v2.0.0</span>
+                          <span className="vchip">v3.0.0</span>
                           <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
                         </div>
                         <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
@@ -3380,7 +3380,7 @@ export function Page() {
           <div><dt>Client</dt><dd>Northline Foods</dd></div>
           <div><dt>Rate card</dt><dd>v18 · Verified</dd></div>
           <div><dt>Total</dt><dd>48,220.00</dd></div>
-          <div><dt>Material</dt><dd>{drawerGlass ? 'Whisper-Glass' : 'Matte surface-3'}</dd></div>
+          <div><dt>Material</dt><dd>{drawerGlass ? 'Spatial Glass' : 'Matte surface-3'}</dd></div>
         </dl>
       </Drawer>
 

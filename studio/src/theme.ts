@@ -71,6 +71,7 @@ export function initTheme() {
     density: read(DENSITY_KEY) === 'compact' ? 'compact' : 'default',
     reducedTransparency: read(TRANSP_KEY) === 'reduce',
     highContrast: read(CONTRAST_KEY) === 'more',
+    gazeOff: read(GAZE_KEY) === 'off',
   };
   setSurfaceAttrs(document.documentElement, prefs);
   const mq = window.matchMedia('(prefers-color-scheme: light)');
@@ -116,18 +117,26 @@ export function wipe(e: { clientX?: number; clientY?: number } | null, fn: () =>
 /* Studio-wide surface preferences: density (compact) and assistive simulation overrides
    (reduced transparency, high contrast) wired to tokens.css hooks. */
 export type Density = 'default' | 'compact';
-export interface SurfacePrefs { density: Density; reducedTransparency: boolean; highContrast: boolean }
+export interface SurfacePrefs { density: Density; reducedTransparency: boolean; highContrast: boolean; gazeOff?: boolean }
 const DENSITY_KEY = 'verseva-density';
 const TRANSP_KEY = 'verseva-sim-transparency';
 const CONTRAST_KEY = 'verseva-sim-contrast';
-let prefs: SurfacePrefs = { density: 'default', reducedTransparency: false, highContrast: false };
+const GAZE_KEY = 'verseva-gaze';
+let prefs: SurfacePrefs = { density: 'default', reducedTransparency: false, highContrast: false, gazeOff: false };
 const prefListeners = new Set<() => void>();
-const SERVER_PREFS: SurfacePrefs = { density: 'default', reducedTransparency: false, highContrast: false };
+const SERVER_PREFS: SurfacePrefs = { density: 'default', reducedTransparency: false, highContrast: false, gazeOff: false };
 
 export function setSurfaceAttrs(el: HTMLElement, next: SurfacePrefs = prefs) {
   if (next.density === 'compact') el.dataset.density = 'compact'; else delete el.dataset.density;
-  if (next.reducedTransparency) el.dataset.simTransparency = 'reduce'; else delete el.dataset.simTransparency;
+  if (next.reducedTransparency) {
+    el.dataset.simTransparency = 'reduce';
+    el.dataset.reducedTransparency = 'true';
+  } else {
+    delete el.dataset.simTransparency;
+    delete el.dataset.reducedTransparency;
+  }
   if (next.highContrast) el.dataset.simContrast = 'more'; else delete el.dataset.simContrast;
+  if (next.gazeOff) el.dataset.gaze = 'off'; else delete el.dataset.gaze;
 }
 
 export function getSurfacePrefs(): SurfacePrefs { return prefs; }
@@ -138,6 +147,7 @@ export function applySurfacePrefs(patch: Partial<SurfacePrefs>) {
   write(DENSITY_KEY, prefs.density === 'compact' ? 'compact' : '');
   write(TRANSP_KEY, prefs.reducedTransparency ? 'reduce' : '');
   write(CONTRAST_KEY, prefs.highContrast ? 'more' : '');
+  write(GAZE_KEY, prefs.gazeOff ? 'off' : '');
   prefListeners.forEach((l) => l());
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('vsv-theme'));
 }

@@ -77,7 +77,7 @@ describe('foundations page', () => {
   it('reads token values live and re-reads on vsv-theme', async () => {
     const { container } = render(<FoundationsPage />);
     const bg = () => container.querySelector('[data-token="--bg"]')!.textContent;
-    expect(bg()).toContain('#0B0D10');
+    expect(bg()).toContain('#070809');
     document.documentElement.style.setProperty('--bg', 'rgb(1, 2, 3)');
     await flipTheme();
     expect(bg()).toContain('rgb(1, 2, 3)');
@@ -88,7 +88,7 @@ describe('foundations page', () => {
     const rows = container.querySelectorAll('#contrast tbody tr');
     expect(rows).toHaveLength(PAIRS.length);
     const first = rows[0].textContent!;
-    expect(first).toContain('16.28');
+    expect(first).toContain('18.37');
     expect(first).toMatch(/Lc [+-]?\d+\.\d/);
     expect(first).toContain('4.5');
     expect(container.querySelectorAll('#contrast .badge.ok')).toHaveLength(PAIRS.length);
@@ -96,6 +96,23 @@ describe('foundations page', () => {
     document.documentElement.style.setProperty('--text-3', 'var(--bg)');
     await flipTheme();
     expect(container.querySelectorAll('#contrast .badge.err').length).toBeGreaterThan(0);
+  });
+
+  it('renders the interactive Spatial Z-Plane Specimen with all 4 strata and live reduced-transparency + gaze toggles', () => {
+    const { container } = render(<FoundationsPage />);
+    const stage = container.querySelector<HTMLElement>('#material [data-zstage]')!;
+    expect(stage).not.toBeNull();
+    for (const s of ['z1', 'z2', 'pill', 'well']) {
+      expect(stage.querySelector(`[data-stratum="${s}"]`), s).not.toBeNull();
+    }
+    const rtBtn = container.querySelector<HTMLButtonElement>('#material [data-zctrl="reduced-transparency"]')!;
+    const gazeBtn = container.querySelector<HTMLButtonElement>('#material [data-zctrl="gaze"]')!;
+    expect(stage.dataset.reducedTransparency).toBeUndefined();
+    expect(stage.dataset.gaze).toBeUndefined();
+    fireEvent.click(rtBtn);
+    expect(stage.dataset.reducedTransparency).toBe('true');
+    fireEvent.click(gazeBtn);
+    expect(stage.dataset.gaze).toBe('off');
   });
 
   it('carries no explanatory prose and no em dash', () => {

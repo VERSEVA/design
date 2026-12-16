@@ -1,7 +1,8 @@
-/* Specimen tiles: matte documentation cards (Taste Call #1 Option A; Whisper-Glass stays on
+/* Specimen tiles: matte documentation cards (Taste Call #1 Option A; Spatial Glass stays on
    floating chrome and dashboard .wtile widgets). Only what a specimen adds is here; every value is a token. */
 
 .stile { background: var(--surface); background-image: none; border: 1px solid var(--hairline); box-shadow: var(--e-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.stile::before, .stile::after { display: none; }
 .stile-stage { padding: var(--s-4); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); background: var(--surface-sunken); border: 1px solid var(--hairline-soft); }
 
 /* Rows hug their specimens: a tile's height is its content, never a fixed 180px.

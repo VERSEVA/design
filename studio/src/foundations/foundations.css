@@ -27,6 +27,34 @@
 .fd-opacity-chip { display: inline-flex; align-items: center; justify-content: center; padding: var(--s-1) var(--s-3); border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--hairline-strong); color: var(--text-1); font-family: var(--font-mono); font-size: .75rem; opacity: var(--disabled-opacity); }
 .fd-glass-demo { position: relative; display: grid; place-items: center; background-image: repeating-linear-gradient(135deg, var(--surface) 0 8px, var(--hairline-strong) 8px 16px); }
 .fd-glass-pane { width: 72%; height: 34px; border-radius: var(--r-sm); background: var(--glass-fill-3); border: 1px solid var(--glass-border); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
+.fd-glass-pane[data-tier="z1"] { background: var(--glass-z1-fill); border-color: var(--glass-z1-border); -webkit-backdrop-filter: var(--glass-z1-blur); backdrop-filter: var(--glass-z1-blur); }
+.fd-glass-pane[data-tier="z2"] { background: var(--glass-z2-fill); border-color: var(--glass-z2-border); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); }
+.fd-glass-pane[data-tier="pill"] { background: var(--glass-pill-fill); border-color: var(--glass-pill-border); -webkit-backdrop-filter: var(--glass-pill-blur); backdrop-filter: var(--glass-pill-blur); }
+
+/* Interactive Spatial Z-Plane Specimen (3.0 Material Workbench). */
+.fd-zplane { display: grid; gap: var(--s-4); }
+.fd-zctrl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.fd-zctrl-meta { margin-inline-start: auto; }
+.fd-zstage { position: relative; display: grid; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-bento); border: 1px solid var(--hairline); background-color: var(--bg); background-image: var(--z0-field); overflow: hidden; }
+.fd-zhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.fd-zlabel { font-size: .8125rem; font-weight: 600; color: var(--text-1); }
+.fd-zhead .badge { margin-inline-start: auto; }
+.fd-zgrid { display: grid; gap: var(--s-4); grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.fd-zitem { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; padding: var(--s-4); border-radius: var(--r-md); }
+.fd-zitem-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.fd-zitem-title { font-size: .8125rem; font-weight: 600; color: var(--text-1); }
+.fd-zitem-ft { align-self: stretch; margin-block-start: auto; padding-block-start: var(--s-2); display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.fd-zitem-pill { align-items: flex-start; border: 1px dashed var(--hairline-strong); background: transparent; }
+.fd-zpill { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 36px; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); }
+.fd-zwell { border-radius: var(--r-md); }
+@media (max-width: 960px) {
+  .fd-zgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .fd-zstage { padding: var(--s-4); }
+  .fd-zgrid { grid-template-columns: minmax(0, 1fr); }
+  .fd-zctrl-meta { margin-inline-start: 0; }
+}
 
 .fd-bar { display: block; height: var(--s-2); max-width: 100%; margin: var(--s-4) 0 var(--s-2); border-radius: var(--r-pill); background: var(--text-2); }
 .fd-glyph { display: block; font-size: 2rem; line-height: 56px; height: 56px; margin-bottom: var(--s-2); }
@@ -79,6 +107,18 @@
 @media (prefers-reduced-motion: reduce) {
   .fd-run, .fd-spec, .fd-ladder-row { transition: none; }
 }
+[data-reduced-transparency="true"] .fd-glass-pane,
+[data-sim-transparency="reduce"] .fd-glass-pane {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--surface);
+}
+[data-reduced-transparency="true"] .fd-zstage,
+[data-sim-transparency="reduce"] .fd-zstage,
+.fd-zstage[data-reduced-transparency="true"] {
+  background-image: none;
+}
 @media (prefers-reduced-transparency: reduce) {
   .fd-glass-pane { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
+  .fd-zstage { background-image: none; }
 }

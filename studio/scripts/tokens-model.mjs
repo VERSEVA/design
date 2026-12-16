@@ -11,7 +11,7 @@ export const FAMILIES = [
   { id: 'accent', label: 'Accent', match: /^(accent(-[\w-]+)?|focus|highlight)$/ },
   { id: 'status', label: 'Status', match: /^(success|warn|danger|info)(-(bg|border|solid|ink))?$/ },
   { id: 'data', label: 'Data', match: /^(data|chart|cat|div)-[\w-]+$/ },
-  { id: 'material', label: 'Material and elevation', match: /^(glass-[\w-]+|surface-body|e-\d+|btn-(inset|shadow))$/ },
+  { id: 'material', label: 'Material and elevation', match: /^(z0-[\w-]+|glass-[\w-]+|surface-body|e-\d+|btn-(inset|shadow))$/ },
   { id: 'radius', label: 'Radius', match: /^(r-[\w-]+|bw-outer|pad-outer)$/ },
   { id: 'spacing', label: 'Spacing', match: /^(s-\d+|pad-(card|cell-[xy])|(row|control)-h)$/ },
   { id: 'type', label: 'Type', match: /^(font-[\w-]+|(display|heading|btn)-weight|(fs|lh|ls)-[\w-]+)$/ },
@@ -66,7 +66,7 @@ export function buildTokens(tokensCss, themes) {
   const base = {};
   const light = {};
   for (const { selector, props } of blocksOf(tokensCss)) {
-    if (selector.startsWith('@') || /\[data-density|:dir\(|\[dir=/.test(selector)) continue;
+    if (selector.startsWith('@') || /\[data-(density|reduced-transparency|gaze)|:dir\(|\[dir=/.test(selector)) continue;
     if (/\[data-theme="light"\]/.test(selector)) Object.assign(light, props);
     else if (selector.includes(':root')) Object.assign(base, props);
   }

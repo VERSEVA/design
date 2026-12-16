@@ -517,7 +517,7 @@ function buildFixPrompt(code: string, findings: ReadonlyArray<SandboxFinding>): 
   return [
     '# Fix VERSEVA Design Gate Violations',
     '',
-    'Update the snippet below to comply with `@verseva/design` 2.0.0 tokens, contract classes, and Split-End action footers:',
+    'Update the snippet below to comply with `@verseva/design` 3.0.0 tokens, contract classes, and Split-End action footers:',
     '',
     '## Findings',
     list || '- No violations found.',
