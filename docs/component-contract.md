@@ -23,10 +23,11 @@ shipped as CSS in `components.css`.
   viewports hold without clipping or horizontal page scroll.
 - **Contrast:** labels >= 4.5:1, large text and non-text meaningful parts >= 3:1.
 - **Never color-alone:** state changes pair color with text, icon, or shape.
-- **Assistive media:** `@media (prefers-reduced-transparency: reduce)` nulls glass translucency and
-  `backdrop-filter` to solid ladder fills; `@media (forced-colors: active)` restores `CanvasText`
-  borders and indicators, `Highlight`/`HighlightText` selection states, `GrayText` disabled states
-  at `opacity: 1`, and transparent outlines on shadow-ring focus controls.
+- **Assistive media:** `@media (prefers-reduced-transparency: reduce)` and
+  `[data-reduced-transparency="true"]` null glass translucency and `backdrop-filter` to solid
+  ladder fills (`--glass-z1-solid`, `--glass-z2-solid`, `--surface`); `@media (forced-colors: active)`
+  restores `CanvasText` borders and indicators, `Highlight`/`HighlightText` selection states,
+  `GrayText` disabled states at `opacity: 1`, and transparent outlines on shadow-ring focus controls.
 - **Motion:** `--dur-1`/`--dur-2` + `--ease-standard` (enter on `--ease-entrance`, exit on
   `--dur-exit`/`--ease-exit`), transform/opacity (+ color) only; `prefers-reduced-motion: reduce`
   collapses travel and loops while keeping `--dur-fade: 120ms` opacity crossfades.
@@ -1053,6 +1054,9 @@ at `--r-md`. NO blur: panels scroll, and blur is reserved for fixed chrome.
   `--text-2`. `.glass` also dresses a `.stat` or `.chartcard` on the same element.
 - `overflow` stays visible so row menus escape the panel; the last row rounds its own corners.
 - One material per surface region: panels are glass or `.card`, never mixed in one column.
+- **3.0 note:** `.glass` stays supported for legacy unblurred scrolling containers; new volumetric
+  Bento workspaces, floating docks, command capsules, and recessed reading wells follow the
+  **Spatial glass** contract below.
 
 ## Row menu: `.menu.inline` + checkable `.menu-item`
 
@@ -1523,6 +1527,74 @@ Linear progress indicator (`npx verseva add progress`) on `--surface-sunken` tra
   `> 10s` tasks under Law 10 Perceived Speed). Indeterminate bars set `data-indeterminate` and omit
   `aria-valuenow`; `@media (prefers-reduced-motion: reduce)` replaces sweeping motion with a calm
   static or opacity pulse.
+
+## Spatial glass: `.z0-stage`, `.bento-grid`, `.bento-tile`, `.glass-z1`, `.glass-z2`, `.cmd-pill`, `.glass-well`
+
+Three-plane Monochrome Volumetric Glass surfaces and modular Bento primitives (3.0.0, Law 1,
+Law 2, Law 7, Law 8, Law 13). React source: `@verseva/design/react/spatial-glass`
+(`npx verseva add spatial-glass`).
+
+### Surface classes and constant frost strata
+
+| Class / Primitive | Plane | Frost & geometry | Role |
+|---|---|---|---|
+| `.z0-stage` (`SpatialStage`) | Z0 Studio Field | `--bg` + `--z0-field` (Dark `#070809` peak `<= 0.19` / Light `#E6E7EA` Mineral Alabaster) | Viewport or workspace ground giving `backdrop-filter` real achromatic studio light geometry to refract |
+| `.bento-grid` (`BentoGrid`) | Layout | Sparse CSS Grid (`grid-auto-flow: row`, `--s-4` gap) | Modular Bento workspace holding Z1 platters in canonical DOM and keyboard focus order |
+| `.glass-z1` / `.bento-tile` (`BentoTile`) | Z1 Platter | Constant `20px` Medium Optical Frost (`--glass-z1-blur`), `--r-bento` (`20px`) outer / concentric `--r-inner` (`12px`) inner, double-edge meniscus (`--glass-z1-shadow`), static 120px `--glass-grain` | Volumetric Bento tiles, KPI cards, featured summaries, and interactive module platters |
+| `.glass-z2` / `.spatial-dock` / `.modal-sheet` (`SpatialDock`) | Z2 Floating Chrome | Constant `30px` Heavy Spatial Frost (`--glass-z2-blur`), amplified meniscus and levitation shadow (`--glass-z2-shadow`) | Elevated navigation rails, persistent floating docks, Split-End modal sheets, and `.navshell` chrome |
+| `.cmd-pill` / `.glass-pill` (`CommandPill`) | Tier 3 Clear Crystal | Constant `12px` Clear Crystal (`--glass-pill-blur`), `--r-pill` (`999px`), `[data-frost-tier="clear"]` | Floating command capsules, live status pills, and compact floating controls |
+| `.glass-well` / `.inset-well` (`GlassWell`) | Recessed Well | `--glass-well` + `--glass-well-border` + `--glass-well-shadow`, `--r-inner` (`12px`) | Mandatory calm recessed container for long-form editorial prose (`> 65ch`), dense multi-column data tables, charts, and multi-field forms |
+
+### Gaze physics, focus, and 60fps locks
+
+- **Pointer and keyboard gaze (`--gx`, `--gy`):** Z1 platters and Z2 chrome carry two composited
+  optical pseudo-layers: a contrast-capped 360px radial specular glow (`--glass-gaze-glow`) plus
+  static 120px sandblast micro-grain (`--glass-grain`), and a masked 1.25px Fresnel perimeter ring
+  (`--glass-fresnel-ring`). Coordinates default to `50% 0%` overhead so static and SSR renders hold
+  calibrated rim craft. On pointer hover, keyboard `:focus-within`, or `[data-gaze-active="true"]`,
+  the Fresnel border awakens (`0.34 -> 1.0` Dark; `0.40 -> 1.0` Light) and focal Bento platters
+  execute a zero-overshoot `linear()` spring lift (`translateY(-1.5px)`).
+- **Press & KPI legibility:** interactive `.bento-tile` elements compress to `scale(0.985)` on press;
+  `.cmd-pill` / `.glass-pill` compress to `scale(0.96)`. Metric figures carry `font-variant-numeric:
+  tabular-nums` (`.kpi-value` / `[data-tabular]`). Split-End Action Grammar (`.ft`) remains unchanged
+  inside `.bento-tile` and `.modal-sheet`.
+- **Hard bans (enforced statically):**
+  - Never mutate `backdrop-filter` blur radius inside `:hover`, `:focus`, `:focus-within`, or
+    `:active` rules (causes per-frame GPU re-rasterization jank; enforced by `hover-blur-jank` in
+    `verseva-a11y-craft-gate`).
+  - Never dim sibling Bento tiles via `:has()` opacity rules (degrades side-by-side KPI comparison).
+  - Never introduce non-achromatic color drift (`max(R,G,B) - min(R,G,B) > 6`) into non-accent
+    glass, backdrop, or shadow tokens (`achromatic-neutrality` in `verseva-a11y-craft-gate`).
+  - Never place long-form prose (`> 65ch`), dense tables, or multi-field forms directly on
+    translucent Z1 glass without wrapping them in `.glass-well`.
+
+### Assistive media and runtime toggles
+
+- **Reduced transparency:** `@media (prefers-reduced-transparency: reduce)`,
+  `[data-reduced-transparency="true"]`, and `[data-sim-transparency="reduce"]` clear
+  `backdrop-filter` to `none` and swap Z1/Z2 surfaces to opaque `--glass-z1-solid` (`#131417` Dark
+  / `#F8F9FA` Light) and `--glass-z2-solid` (`#1A1B1F` Dark / `#FFFFFF` Light).
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` locks `transform` lift/press to
+  `none` while preserving full Fresnel border illumination on `:focus-within` and `:focus-visible`.
+- **Gaze opt-out:** `[data-gaze="off"]` disables live specular `--glass-gaze-glow` while preserving
+  static `--glass-grain` and calm meniscus edges.
+
+### React API (`@verseva/design/react/spatial-glass`)
+
+- **`SpatialStage`:** renders `.z0-stage` ground wrapping a Spatial Glass workspace; supports
+  optional `reducedTransparency` (`data-reduced-transparency`) and `gaze` (`data-gaze="off"`) flags.
+- **`BentoGrid`:** renders `.bento-grid` sparse modular grid for Z1 platters.
+- **`BentoTile`:** renders `.bento-tile.glass-z1` with optional `span` (`1 | 2 | 3 | 'full'`),
+  `interactive` focus/lift states, and live `useSpatialGaze` tracking (`gazeTarget` default `true`).
+- **`SpatialDock`:** renders `.spatial-dock.glass-z2` floating Z2 spatial navigation or command rail
+  with landmark semantics.
+- **`CommandPill`:** renders a `<button>` (`.cmd-pill.glass-pill`, `data-frost-tier="clear"`,
+  optional `active` toggle setting `aria-pressed`) Tier 3 Clear Crystal floating capsule with a
+  `44px` coarse-pointer target floor.
+- **`GlassWell`:** renders `.glass-well` recessed optical well for prose, tables, charts, and forms.
+- **`useSpatialGaze`:** lightweight client hook binding pointer-move and keyboard focus handlers
+  that write `--gx`, `--gy`, and `data-gaze-active` directly to the target DOM node (zero React
+  state re-renders per frame; bails out cleanly on `prefers-reduced-motion` and coarse pointers).
 
 ## UX writing and microcopy
 

@@ -1,11 +1,12 @@
 # The VERSEVA signature: laws
 
-The signature is the soft-glass language, first proven at production scale across an
-institutional console (~20 shipped waves) and a 53-screen consumer app. Dated laws, written
-into the tokens; they bind every surface built on this package. Themes may deviate from the
-MATERIAL with a stated, recorded reason; the craft laws (type, seams, contrast, states) are
-not deviable. Law 14 is a posture law (commercial carriage): the one law the pipeline cannot
-enforce, binding by engagement contract rather than by gate.
+The signature is the soft-glass language, evolved in 3.0 to Monochrome Volumetric Glass
+(VERSEVA Spatial Glass) after first being proven at production scale across an institutional
+console (~20 shipped waves) and a 53-screen consumer app. Dated laws, written into the tokens;
+they bind every surface built on this package. Themes may deviate from the MATERIAL with a stated,
+recorded reason; the craft laws (type, seams, contrast, states) are not deviable. Law 14 is a
+posture law (commercial carriage): the one law the pipeline cannot enforce, binding by engagement
+contract rather than by gate.
 
 1. **Material: soft-glass.** Soft (tangible: rounded, pressable, soft-shadowed) converged with
    glass (light, translucency, air), lit by ONE overhead light source: bright catch-light
@@ -20,8 +21,31 @@ enforce, binding by engagement contract rather than by gate.
    `--glass-inset`, while content cards `.card` stay razor-clean matte surfaces on `--surface` so
    chrome depth never competes with data legibility; `@media (prefers-reduced-transparency: reduce)`
    and banned-glass themes null `--glass-rim: none` alongside `--glass-blur` and `--glass-inset`.)
+   (Amended 2026-12-17, VERSEVA Spatial Glass: Monochrome Volumetric Glass: revises the
+   2026-12-16 matte-content clause into a two-class surface contract. (a) Z0 grounds viewports in
+   a strictly achromatic studio light field (`--z0-field` on `#070809` Dark / `#E6E7EA` Mineral
+   Alabaster Light, with Dark combined peak luminance alpha capped `<= 0.19` so refraction never
+   erodes contrast). Z1 Bento and metric platters (`.glass-z1` / `.bento-tile`) float on constant
+   `20px` Medium Optical Frost (`--glass-z1-blur`) with a double-edge optical meniscus (bright top
+   entry rim, 2px concentric inner crystal wall, luminous bottom refractive exit bounce) and static
+   cached 120px monochrome sandblast micro-grain (`--glass-grain`); Z2 floating chrome (`.glass-z2`
+   / `.spatial-dock` / `.modal-sheet` / `.navshell`) floats on constant `30px` Heavy Spatial Frost
+   (`--glass-z2-blur`); Tier 3 Clear Crystal Capsules (`.cmd-pill` / `.glass-pill`) float on
+   constant `12px` Clear Crystal (`--glass-pill-blur`). (b) Long-form editorial prose (`> 65ch`),
+   dense multi-column data tables, and multi-field forms sit inside calm recessed optical wells
+   (`.glass-well` / `--glass-well`) so sustained reading and data entry remain ultra-legible. All
+   non-accent tokens and shadows obey a strict achromatic neutrality ceiling:
+   `max(R,G,B) - min(R,G,B) <= 6`. Mandatory `@media (prefers-reduced-transparency: reduce)` and
+   `[data-reduced-transparency="true"]` solid fallbacks replace translucent fills with
+   `--glass-z1-solid` / `--glass-z2-solid` and null `--z0-field`, `--glass-*-blur`,
+   `--glass-gaze-glow`, and `--glass-grain` to `none`.)
 2. **Color is a ladder system.** Canvas, hairline, and text ladders; roles, never ad-hoc grays.
-   A surface needing a step between two ladder values is a design smell.
+   A surface needing a step between two ladder values is a design smell. (Amended 2026-12-17,
+   Achromatic Optical Z-Plane Calibration: locks Dark Z0 to `#070809` and Light Z0 to `#E6E7EA`
+   Mineral Alabaster so luminous frosted-white quartz Z1/Z2 platters separate cleanly without
+   muddy gray fog; calibrates all non-accent canvas, glass, hairline, shadow, and text ladder
+   tokens to neutral RGB channel delta `<= 5` with zero blue-slate shadows; preserves VERSEVA
+   crimson unchanged at `#D92B24` Dark and `#C42B21` Light.)
 3. **One accent, matte.** A single accent; its saturation is the brand's choice, its
    treatment is not. Accent-filled controls sit MATTE: flat low-contrast gradient body,
    whisper-thin top catch-light, NO colored outer glow, label held at AA. Named accent
@@ -59,6 +83,9 @@ enforce, binding by engagement contract rather than by gate.
    **Concentric Nested Corners**, ratified 2026-12-06: nested radii follow
    `inner = outer - border - padding` with a floor at `outer / 2`, easing back toward the
    element's natural radius as padding reaches `2 * outer`; tokenized via `--r-inner: max(calc(var(--r-outer) / 2), calc(var(--r-outer) - var(--bw-outer) - var(--pad-outer)))`.)
+   (Amended 2026-12-17, Volumetric Bento Scaling: adds `--r-bento: 20px` paired with concentric
+   nested `--r-inner: 12px` for volumetric Bento tiles while retaining `--r-md` (14px) for compact
+   utility cards, `--r-lg` (22px) for modals, and `--r-pill` (999px) for floating capsules.)
 8. **Hierarchy comes from FILL, not size.** Primary/secondary pairs sit equal-sized;
    accent-filled vs surface-filled. Press feedback at `--dur-1`/`--ease-standard`: `.btn` and
    full-width bar controls sit down (`translateY(1px)`); navshell tabs and icon-only controls
@@ -80,6 +107,13 @@ enforce, binding by engagement contract rather than by gate.
    transitions use physics-derived zero-overshoot `linear()` spring curves (`--ease-spring-snappy`
    for tactile controls and reveals, `--ease-spring-gentle` for large overlays and drawers, backed
    by `@supports` cubic-bezier fallbacks) with `--stagger-step: 40ms` capped at `--stagger-max: 240ms`.)
+   (Amended 2026-12-17, Gaze-Awakened Fresnel Physics: focal Bento platters and floating spatial
+   chrome couple pointer hover and keyboard `:focus-within` (plus `[data-gaze-active="true"]`) to
+   live `--gx`/`--gy` Fresnel border awakening (`0.34` resting to `1.0` active in Dark; `0.40` to
+   `1.0` in Light) and subtle `translateY(-1.5px)` zero-overshoot `linear()` spring lift;
+   animating `backdrop-filter` blur radius on hover, focus, or active states (60fps GPU lock) and
+   `:has()` sibling opacity dimming are explicitly forbidden; Split-End Action Grammar,
+   Confirmation Modal rules, and `prefers-reduced-motion` transform locks remain intact.)
 9. **Themes are one flip block; accent is a separate axis.** Light and dark re-value the SAME
    tokens in one scoped block; nothing per-screen. Consumer surfaces boot LIGHT by default;
    consoles carry both. Appearance and accent are independent axes.
@@ -120,7 +154,14 @@ enforce, binding by engagement contract rather than by gate.
     rules) are platform-invariant across Web and Apple platforms (`bin/emit-swift-tokens.mjs`
     emits Swift 6 tokens from `bin/token-resolver.mjs`), while web CSS material mechanics
     (`--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay web-only so native Apple
-    surfaces inherit system Liquid Glass chrome.)
+    surfaces inherit system Liquid Glass chrome.) (Amended 2026-12-17, Spatial Glass Gates & D12:
+    `verseva-contrast-gate` expands to verify worst-case composited WCAG AA contrast across peak
+    Z0 `--z0-field` studio light, Z1/Z2 glass fills, live `--glass-gaze-glow`, and recessed
+    `--glass-well` floors; `verseva-a11y-craft-gate` adds `achromatic-neutrality` (non-accent
+    neutral RGB channel spread `<= 6`) and `hover-blur-jank` (forbidding `backdrop-filter` blur
+    mutation on `:hover`, `:focus`, `:focus-within`, or `:active`); under D12, `--z0-*` and
+    `--glass-*` remain web-only so Apple platforms inherit native system Liquid Glass while
+    `--r-bento` is emitted to Swift 6 `VersevaRadius`.)
 14. **Signature carriage.** Named engagements carry the credit line ("Built on VERSEVA
     Design.") by default; white-label surfaces carry the craft only, no credit, unless the
     contract says otherwise. Public naming of any client engagement still requires that
