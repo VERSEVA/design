@@ -107,11 +107,11 @@ describe('ported chapters', () => {
     }
   });
 
-  it('opens /widgets from the Components hero without leaving the shell', async () => {
+  it('keeps the Components workbench toolbar install bar and routes in-shell links without reloading', async () => {
     const { container } = render(<App />);
     await act(async () => { navigate('/components'); });
-    const link = container.querySelector<HTMLAnchorElement>('[data-chapter="components"] .hero a[href="/widgets"]')!;
-    expect(link.textContent).toBe('Widgets');
+    expect(container.querySelector('[data-chapter="components"] #install')).not.toBeNull();
+    const link = container.querySelector<HTMLAnchorElement>('.studio-side a[href="/widgets"]')!;
     await act(async () => { fireEvent.click(link); });
     expect(window.location.pathname).toBe('/widgets');
     expect(container.querySelector('.studio-main h1')).not.toBeNull();

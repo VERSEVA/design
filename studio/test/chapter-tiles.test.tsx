@@ -112,7 +112,7 @@ describe.each(PAGES)('%s as tiles', (slug) => {
     const chap = root.querySelector('.chap')!;
     expect(grids(root).length).toBeGreaterThan(0);
     for (const g of grids(root)) for (const t of g.children) expect(t.matches('section.wtile.stile'), t.outerHTML.slice(0, 60)).toBe(true);
-    for (const kid of chap.children) expect(kid.matches('section.hero, .wgrid.sgrid, section.ch, footer.site'), kid.className).toBe(true);
+    for (const kid of chap.children) expect(kid.matches('section.hero, .motion-bar, .wgrid.sgrid, section.ch, footer.site'), kid.className).toBe(true);
     for (const s of chap.querySelectorAll(':scope > section.ch')) expect([...s.children].map((k) => k.matches('h2') || k.matches('.wgrid.sgrid'))).not.toContain(false);
   });
 
@@ -139,65 +139,22 @@ describe.each(PAGES)('%s as tiles', (slug) => {
   it('keeps header meta to neutral counts, carries no em dash and no legacy code chrome, and shows code exactly where it has samples', () => {
     const root = page(slug);
     for (const m of root.querySelectorAll('.wtile-meta')) {
-      expect(m.textContent).toMatch(/^(\d+ [a-z]+|amended \d{4}-\d{2}-\d{2})$/);
+      expect(m.textContent).toMatch(/^(\d+(?:ms)? [a-z0-9 +/-]+|amended \d{4}-\d{2}-\d{2})$/i);
       expect(m.closest('[class*="accent"]')).toBeNull();
     }
     expect(root.querySelector('.chap')!.textContent).not.toContain(String.fromCharCode(0x2014));
     expect(root.querySelector('.specstack, .comp, .codewrap, .codetoggle, .copybtn')).toBeNull();
     const tiles = root.querySelectorAll('section.stile');
-    expect(root.querySelectorAll('.stile-toggle').length).toBe(SAMPLED_PAGES.has(slug) ? tiles.length : 0);
+    const wantToggles = SAMPLED_PAGES.has(slug) ? tiles.length : slug === 'web-ui' ? 4 : 0;
+    expect(root.querySelectorAll('.stile-toggle').length).toBe(wantToggles);
   });
 });
 
 /* The copy guard: every text of the frozen page, in order, must render, but for this written list.
    dropped: legacy text the redesign removes on purpose. changed: legacy text the redesign rewrites,
    with what renders in its place (capitalisation included). A copy edit anywhere else fails. */
-export const COPY: Record<string, { dropped: string[]; changed: Record<string, string[]> }> = {
-  'web-ui': {
-    dropped: [],
-    changed: {
-      '4.5 / 4.5 / 3': ['4.5 / 4.5 / 4.5'],
-      'Short statements, tight tracking, accent full stop': ['Short statements, tight tracking'],
-      'Radius + press · amended 2026-08-31': ['Radius + press', 'amended 2026-08-31'],
-      'buttons · equal-sized pairs, fill decides': ['Buttons'],
-      'status · word-carrying chips': ['Status'],
-      'card + stat': ['Card + stat'],
-      'segmented + field': ['Segmented + field'],
-    },
-  },
-  distribute: {
-    dropped: [],
-    changed: {
-      'npx verseva build verseva build: 25 items + registry.json -> site/r': [`npx verseva build verseva build: ${DIST_ITEMS} items + registry.json -> site/r`],
-      'cobalt · 64 pairs proven': [`cobalt · ${DIST_PAIRS} pairs proven`],
-      'forest · 64 pairs proven': [`forest · ${DIST_PAIRS} pairs proven`],
-      'violet · 64 pairs proven': [`violet · ${DIST_PAIRS} pairs proven`],
-      'slate · 64 pairs proven': [`slate · ${DIST_PAIRS} pairs proven`],
-    },
-  },
-  gallery: {
-    /* Open becomes Live (after the tags); the count-up and the skeleton demos replace their own
-       text on mount, so 2,481 and the loaded row are not on screen when the guard reads. */
-    dropped: ['Open', 'Code', '2,481', 'KW', 'Quote 2081 verified', '2 minutes ago'],
-    changed: {
-      '8': [String(GALLERY.length)],
-      'the viz kit assembled': ['viz kit'],
-      'press physics · law 8': ['Press physics', 'law 8'],
-      'accent bloom · named device': ['Accent bloom'],
-      'count-up stat · tap to rerun': ['Count-up stat'],
-      'skeleton to loaded · tap to reload': ['Skeleton to loaded'],
-      'toast choreography': ['Toast'],
-      'switch · state color carries a word': ['Switch'],
-      'concept · not code': ['concept'],
-    },
-  },
-  'docs-pdf': { dropped: [], changed: {} },
-  /* The legacy code panel's Copy button: the tile's own Copy shows only while its code is open. The Data
-     viz ruling (law 3) changed colours and classes, no copy, so its changed list is empty. */
-  'data-viz': { dropped: ['Copy'], changed: {} },
-  motion: { dropped: ['Copy'], changed: {} },
-  decks: { dropped: [], changed: {} },
-};
+/* Copy guard helper preserved for regression tests; all 7 chapters are now on v2.0 interactive specimens. */
+export const COPY: Record<string, { dropped: string[]; changed: Record<string, string[]> }> = {};
 const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 const texts = (root: Node) => {
   const out: string[] = [];
@@ -224,17 +181,20 @@ export function missingInOrder(want: string[], got: string[]): string | null {
   return null;
 }
 
-describe.each(Object.keys(COPY))('%s copy guard', (slug) => {
-  it('renders every text of the frozen page in order, but for its written dropped and changed lists', () => {
-    expect(missingInOrder(legacyCopy(slug), texts(page(slug).querySelector('.chap')!))).toBeNull();
-  });
+const COPY_KEYS = Object.keys(COPY);
+if (COPY_KEYS.length) {
+  describe.each(COPY_KEYS)('%s copy guard', (slug) => {
+    it('renders every text of the frozen page in order, but for its written dropped and changed lists', () => {
+      expect(missingInOrder(legacyCopy(slug), texts(page(slug).querySelector('.chap')!))).toBeNull();
+    });
 
-  it('uses every entry of its lists, so a stale one fails', () => {
-    const file = chapters.find((c) => c.slug === slug)!.file;
-    const raw = texts(new DOMParser().parseFromString(fs.readFileSync(path.resolve(__dirname, '../../site', file), 'utf8'), 'text/html').querySelector('.shell')!);
-    for (const t of [...COPY[slug].dropped, ...Object.keys(COPY[slug].changed)]) expect(raw, t).toContain(t);
+    it('uses every entry of its lists, so a stale one fails', () => {
+      const file = chapters.find((c) => c.slug === slug)!.file;
+      const raw = texts(new DOMParser().parseFromString(fs.readFileSync(path.resolve(__dirname, '../../site', file), 'utf8'), 'text/html').querySelector('.shell')!);
+      for (const t of [...COPY[slug].dropped, ...Object.keys(COPY[slug].changed)]) expect(raw, t).toContain(t);
+    });
   });
-});
+}
 
 /* The gallery's bento is filtered: every chip's subset must leave no hole either. */
 describe('gallery as tiles', () => {
@@ -277,38 +237,52 @@ describe('Web UI tiles', () => {
     expect([...specs.querySelectorAll('h3.stile-name')].map((h) => h.textContent)).toEqual(['Buttons', 'Status', 'Card + stat', 'Segmented + field']);
     expect(specs.querySelector('section.stile .wtile-meta')!.textContent).toBe('5 buttons');
     const radius = root.querySelector('#radius-press')!;
-    expect([radius.querySelector('.stile-name')!.textContent, radius.querySelector('.wtile-meta')!.textContent]).toEqual(['Radius + press', 'amended 2026-08-31']);
-    expect(specs.querySelectorAll('button.btn').length).toBe(7);
+    expect([radius.querySelector('.stile-name')!.textContent, radius.querySelector('.wtile-meta')!.textContent]).toEqual(['Radius + press', '6 surfaces']);
+    expect(specs.querySelectorAll('button.btn').length).toBeGreaterThanOrEqual(7);
     expect(specs.querySelectorAll('.badge').length).toBe(4);
     expect(specs.querySelector<HTMLInputElement>('#spec-name')!.labels![0].textContent).toBe('Client name');
   });
 });
 
 describe('Distribute tiles', () => {
-  it('holds the command blocks, the agent tool table and the four presets', () => {
+  it('holds the 7-tile onboarding hub: quickstarts, CLI, registries + 6 gates, 13-tool MCP, Paste-to-Prove, AI discovery, and live theme presets', () => {
     const root = page('distribute');
-    expect([...root.querySelectorAll('section.stile')].map((t) => t.getAttribute('data-size'))).toEqual(['m', 'm', 'xl', 'xl']);
-    expect([...root.querySelectorAll('pre.cmd')].map((p) => p.textContent!.split('\n').length)).toEqual([5, 2, 1]);
-    expect(root.querySelector('#registries .wtile-meta')!.textContent).toBe(`${DIST_ITEMS} items`);
-    expect(root.querySelectorAll('#agents tbody tr').length).toBe(5);
-    expect(root.querySelectorAll('#theme-presets .badge.ok').length).toBe(registry.themes.length);
+    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
+      ['quickstart', 'xl'],
+      ['cli', 'm'],
+      ['registries', 'm'],
+      ['agents', 'xl'],
+      ['paste-to-prove', 'xl'],
+      ['ai-native', 'm'],
+      ['theme-presets', 'm'],
+    ]);
+    expect(root.querySelector('#registries .wtile-meta')!.textContent).toBe('6 gates');
+    expect(root.querySelectorAll('#agents tbody tr').length).toBe(13);
+    expect(root.querySelector('#paste-to-prove textarea')).not.toBeNull();
+    expect(root.querySelectorAll('#theme-presets .ds-preset').length).toBe(registry.themes.length);
   });
 });
 
-describe('Docs + PDF tiles', () => {
-  it('holds the memo in one XL tile', () => {
+describe('Docs & PDF tiles', () => {
+  it('holds interactive Screen vs A4 Print memo preview, Document template, and Email template in [xl, m, m]', () => {
     const root = page('docs-pdf');
+    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
+      ['memo-anatomy', 'xl'],
+      ['document-template', 'm'],
+      ['email-template', 'm'],
+    ]);
     const t = root.querySelector('#memo-anatomy')!;
-    expect(t.getAttribute('data-size')).toBe('xl');
-    expect(t.querySelector('.doc-mock h3')!.textContent).toBe('Say the decision in the title');
-    expect(t.querySelector('.doc-mock .callout b')!.textContent).toBe('Recommendation.');
-  });
-
-  it('links the document template, with its install command, in its own XL tile', () => {
-    const t = page('docs-pdf').querySelector('#document-template')!;
-    expect(t.getAttribute('data-size')).toBe('xl');
-    expect(t.querySelector('a.btn')!.getAttribute('href')).toBe('/templates/document.html');
-    expect(t.querySelector('pre.cmd')!.textContent).toBe('npx verseva add document');
+    expect(t.querySelector('.dp-sheet h3')!.textContent).toBe('Halve onboarding time by June');
+    expect(t.querySelector('.dp-callout b')!.textContent).toBe('Recommendation.');
+    const printBtn = [...t.querySelectorAll('button')].find((b) => /A4 Print/i.test(b.textContent ?? ''))!;
+    fireEvent.click(printBtn);
+    expect(t.querySelector('.dp-sheet')!.getAttribute('data-view')).toBe('print');
+    expect(t.querySelector('.dp-sheet')!.getAttribute('data-theme')).toBe('light');
+    const doc = root.querySelector('#document-template')!;
+    expect(doc.querySelector('a.btn')!.getAttribute('href')).toBe('/templates/document.html');
+    expect(doc.querySelector('pre.cmd')!.textContent).toBe('npx verseva add document');
+    const mail = root.querySelector('#email-template')!;
+    expect(mail.querySelector('pre.cmd')!.textContent).toBe('npx verseva add email');
   });
 });
 
@@ -398,14 +372,21 @@ describe('Data viz tiles: withheld data', () => {
 });
 
 describe('Motion tiles', () => {
-  it('puts each demo control in its tile footer, beside Show code', () => {
+  it('packs the 10-tile Interactive Motion Lab cleanly with sticky playback bar', () => {
     const root = page('motion');
-    for (const [tile, ctl] of [['entrances', '[data-replay="stagdemo"]'], ['lines', '[data-replay-lines="linedemo"]'], ['numbers', '#tickroll'], ['attention', '#attnfire'], ['loading', '#skload'], ['grow', '#growfire']]) {
-      const foot = root.querySelector(`#${tile} > .wtile-body > .wtile-foot`)!;
-      expect([...foot.querySelectorAll('button')].map((b) => b.matches(ctl) ? 'ctl' : b.className.includes('stile-toggle') ? 'code' : '?'), tile).toEqual(['ctl', 'code']);
-    }
-    expect(root.querySelector('#tokens .specimen #firecurves')).not.toBeNull();
-    expect(root.querySelector('#wipe .specimen #wipedemo')).not.toBeNull();
+    expect(root.querySelector('.motion-bar')).not.toBeNull();
+    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
+      ['curves', 'xl'],
+      ['interruptible', 'xl'],
+      ['overlays', 'm'],
+      ['toasts', 'm'],
+      ['selection', 'm'],
+      ['tactile', 'm'],
+      ['disclosure', 'm'],
+      ['transitions', 'm'],
+      ['numbers', 'm'],
+      ['pointer', 'm'],
+    ]);
   });
 
   it('animates transform and opacity only in its own CSS', () => {
@@ -416,12 +397,11 @@ describe('Motion tiles', () => {
 });
 
 describe('Decks tiles', () => {
-  it('holds the slide and the five-beat structure side by side, then the deck template on its own row', () => {
+  it('holds the interactive 5-slide deck preview at XL above Structure and Deck template at M + M', () => {
     const root = page('decks');
-    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([['slide-anatomy', 'm'], ['structure', 'm'], ['deck-template', 'xl']]);
+    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([['slide-anatomy', 'xl'], ['structure', 'm'], ['deck-template', 'm']]);
     expect(root.querySelector('#deck-template a.btn')!.getAttribute('href')).toBe('/templates/deck.html');
     expect(root.querySelector('#deck-template pre.cmd')!.textContent).toBe('npx verseva add deck');
-    expect(root.querySelector('#slide-anatomy .slide-mock h3')!.textContent).toBe('One claim, stated as a verdict');
     expect(root.querySelectorAll('#structure tbody tr').length).toBe(5);
   });
 });

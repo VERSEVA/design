@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { App } from '../src/App';
@@ -25,14 +27,17 @@ describe('studio shell', () => {
     expect(side.querySelector('a[href^="/assets#"]')).toBeNull();
   });
 
-  it('offers a select navigator carrying pages and chapters', () => {
+  it('offers a mobile navigation drawer carrying pages, chapters, and current page sections', async () => {
     render(<App />);
-    const sel = screen.getByLabelText('Go to') as HTMLSelectElement;
-    const values = [...sel.options].map((o) => o.value);
-    expect(values).toContain('/foundations');
-    expect(values).toContain('/assets');
-    expect(values).toContain('/components');
-    expect(values).toContain('/gallery');
+    const btn = screen.getByRole('button', { name: 'Open navigation' });
+    await act(async () => { btn.click(); });
+    const dlg = document.querySelector('dialog.studio-navdrawer')!;
+    expect(dlg).not.toBeNull();
+    const hrefs = [...dlg.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/foundations');
+    expect(hrefs).toContain('/assets');
+    expect(hrefs).toContain('/components');
+    expect(hrefs).toContain('/gallery');
   });
 
   it('focuses the page heading and sets the title after navigating', async () => {
@@ -44,4 +49,13 @@ describe('studio shell', () => {
     expect(document.title).toBe('Foundations: color, type, radius and motion tokens');
   });
 
+  it('contains the topbar lockup on narrow viewports so the wordmark never overlaps the search trigger', () => {
+    render(<App />);
+    const home = screen.getByRole('link', { name: 'VERSEVA Design home' });
+    expect(home.classList.contains('lockup')).toBe(true);
+    const css = fs.readFileSync(path.resolve(__dirname, '../src/studio.css'), 'utf8');
+    expect(css).toMatch(/\.tbar-start\s*\{[^}]*overflow:\s*hidden/);
+    expect(css).toMatch(/\.lockup\s*\{[^}]*overflow:\s*hidden/);
+    expect(css).toMatch(/@media\s*\(max-width:\s*440px\)\s*\{[^}]*\.lockup b\s*\{\s*display:\s*none;?\s*\}/);
+  });
 });

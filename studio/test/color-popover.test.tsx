@@ -131,10 +131,9 @@ describe('color popover', () => {
     await openPop();
     await act(async () => { fireEvent.click([...pop()!.querySelectorAll<HTMLElement>('[role="radio"]')].at(-1)!); });
     expect(pop()!.getAttribute('aria-modal')).toBe('true');
-    /* the swatches rove: only the checked one is in the tab order */
     const tabbable = () => [...pop()!.querySelectorAll<HTMLElement>('button,input')].filter((el) => el.tabIndex >= 0);
     const first = tabbable()[0];
-    expect(first.getAttribute('aria-checked')).toBe('true');
+    expect(first.getAttribute('aria-label')).toBe('Close');
     const last = tabbable().at(-1)!;
     last.focus();
     await act(async () => { fireEvent.keyDown(last, { key: 'Tab' }); });
@@ -145,6 +144,33 @@ describe('color popover', () => {
     await act(async () => { fireEvent.keyDown(last, { key: 'Escape' }); });
     expect(pop()).toBeNull();
     expect(document.activeElement).toBe(dot());
+  });
+
+  it('v2 controls: Mode selector, Density/Material toggles, always-visible preset proof, Reset, and CSS/Tailwind v4/Swift 6 export (Breakthrough #4)', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await openPop();
+    /* Preset proof is visible without entering Custom */
+    expect(pop()!.querySelectorAll('[data-preset-proof]').length).toBe(2);
+    expect(pop()!.querySelector('[data-preset-proof="dark"]')!.textContent).toMatch(/Lc \d+/);
+    /* Density & Material controls mutate <html> simulation attributes */
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Compact')!); });
+    expect(root.dataset.density).toBe('compact');
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Reduced')!); });
+    expect(root.dataset.simTransparency).toBe('reduce');
+    /* Switch exporter to Tailwind v4 and Swift 6 (D12 notice) */
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Tailwind v4')!); });
+    expect(pop()!.querySelector('.cpop-code')!.textContent).toContain('@theme');
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Swift 6')!); });
+    expect(pop()!.querySelector('.cpop-code')!.textContent).toContain('VersevaThemeTokens');
+    expect(pop()!.textContent).toContain('D12');
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Copy theme')!); });
+    expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('VersevaThemeTokens'));
+    /* Reset restores defaults */
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Reset')!); });
+    expect(root.dataset.density).toBeUndefined();
+    expect(root.dataset.simTransparency).toBeUndefined();
   });
 
   it('hue control: 20 steps right then 20 left returns the original pick', async () => {

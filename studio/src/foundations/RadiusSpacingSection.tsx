@@ -1,10 +1,11 @@
 import { useId, useState, type CSSProperties } from 'react';
 import { SpecimenTile } from '../tiles/SpecimenTile';
-import { FAMILY_ICON, Group, Section, tokensOf } from './Specimen';
+import { FAMILY_ICON, Group, Section, Specimen, tokensOf, useLive, type Token } from './Specimen';
 
 const BORDER = 1;
 
-function ConcentricCornerDemo() {
+function ConcentricCornerDemo({ companion }: { companion: Token[] }) {
+  const live = useLive();
   const [outer, setOuter] = useState(22);
   const [pad, setPad] = useState(16);
   const outerId = useId();
@@ -57,17 +58,25 @@ function ConcentricCornerDemo() {
           </dl>
         </div>
       </div>
+      {companion.length > 0 && (
+        <div className="fd-conc-tokens">
+          {companion.map((t) => <Specimen key={t.name} t={t} value={live(t.name)} />)}
+        </div>
+      )}
     </SpecimenTile>
   );
 }
 
 export function RadiusSpacingSection() {
+  const allRadius = tokensOf('radius');
+  const radii = allRadius.filter((t) => t.name.startsWith('--r-'));
+  const companion = allRadius.filter((t) => !t.name.startsWith('--r-'));
   return (
     <Section id="radius" title="Radius and spacing" count={tokensOf('radius', 'spacing', 'layout').length}>
-      <Group family="radius" />
+      <Group family="radius" items={radii} />
       <Group family="spacing" />
       <Group family="layout" />
-      <ConcentricCornerDemo />
+      <ConcentricCornerDemo companion={companion} />
     </Section>
   );
 }

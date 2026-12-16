@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import tokens from '../data/tokens.json';
 import { useHydrated, useThemeTick } from '../theme';
 import { SpecimenGrid, SpecimenTile, tileIcon, type TileSize } from '../tiles/SpecimenTile';
@@ -60,49 +60,107 @@ export function useLive(): (name: string) => string {
   }, [tick, live]);
 }
 
-type Kind = 'color' | 'image' | 'shadow' | 'radius' | 'space' | 'font' | 'weight' | 'value';
+type Kind = 'color' | 'image' | 'shadow' | 'radius' | 'space' | 'font' | 'weight' | 'opacity' | 'glass-filter' | 'value';
 
 function kindOf(t: Token): Kind {
   const n = t.name;
+  if (n === '--disabled-opacity') return 'opacity';
+  if (n === '--glass-blur' || n === '--glass-sat') return 'glass-filter';
   if (/^--(e-\d+|glass-(shadow|glow|inset|rim)|nav-pill-inset|accent-active-glow|btn-(inset|shadow))$/.test(n)) return 'shadow';
   if (/^--(surface-body|accent-bloom|accent-fill(-hover)?|sec-fill)$/.test(n)) return 'image';
   if (/^--r-/.test(n)) return 'radius';
   if (t.family === 'spacing' || n === '--nav-gap' || n === '--pad-outer' || n === '--bw-outer') return 'space';
   if (/^--font-/.test(n)) return 'font';
   if (/-weight$/.test(n)) return 'weight';
-  if (/^--(glass-(blur|sat)|container-|dur-|ease-|motion-|stagger-|z-|ratio-|fs-|lh-|ls-|disabled-opacity|dir$)/.test(n)) return 'value';
+  if (/^--(container-|dur-|ease-|motion-|stagger-|z-|ratio-|fs-|lh-|ls-|dir$)/.test(n)) return 'value';
   return 'color';
 }
 
-function Visual({ t }: { t: Token }) {
+const isTranslucent = (value: string) => /^(rgba|hsla|color-mix)\(/i.test(value) || /^#[0-9a-f]{8}$/i.test(value) || value === 'transparent';
+
+function Visual({ t, value }: { t: Token; value: string }) {
   const v = `var(${t.name})`;
   switch (kindOf(t)) {
-    case 'color': return <span className="fd-swatch" style={{ background: v }} aria-hidden="true" />;
-    case 'image': return <span className="fd-swatch" style={{ backgroundImage: v }} aria-hidden="true" />;
+    case 'color': {
+      const alpha = isTranslucent(value);
+      return (
+        <span className={`fd-swatch${alpha ? ' fd-alpha' : ''}`} aria-hidden="true">
+          <i className="fd-swatch-fill" style={{ background: v }} />
+        </span>
+      );
+    }
+    case 'image':
+      return (
+        <span className="fd-swatch fd-alpha" aria-hidden="true">
+          <i className="fd-swatch-fill" style={{ backgroundImage: v }} />
+        </span>
+      );
     case 'shadow': return <span className="fd-box" style={{ boxShadow: v }} aria-hidden="true" />;
     case 'radius': return <span className="fd-box" style={{ borderRadius: v }} aria-hidden="true" />;
     case 'space': return <span className="fd-bar" style={{ width: v }} aria-hidden="true" />;
     case 'font': return <span className="fd-glyph" style={{ fontFamily: v }} aria-hidden="true">Aa</span>;
     case 'weight': return <span className="fd-glyph" style={{ fontWeight: v }} aria-hidden="true">Aa</span>;
+    case 'opacity':
+      return (
+        <span className="fd-box fd-opacity-demo" aria-hidden="true">
+          <span className="fd-opacity-chip">48%</span>
+        </span>
+      );
+    case 'glass-filter':
+      return (
+        <span className="fd-box fd-glass-demo" aria-hidden="true">
+          <span className="fd-glass-pane" />
+        </span>
+      );
     default: return null;
   }
 }
 
+export function copyTokenVar(name: string): Promise<boolean> {
+  const text = `var(${name})`;
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true, () => false);
+  }
+  return Promise.resolve(false);
+}
+
 export function Specimen({ t, value, children }: { t: Token; value: string; children?: ReactNode }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const onCopy = () => {
+    void copyTokenVar(t.name).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1400);
+    });
+  };
   return (
-    <div className="fd-spec" data-token={t.name}>
-      {children ?? <Visual t={t} />}
-      <span className="mono fd-name">{t.name}</span>
-      <span className="mono muted fd-value">{value}</span>
-    </div>
+    <button
+      // recipe-ok: click-to-copy token specimen card
+      type="button"
+      className="fd-spec"
+      data-token={t.name}
+      aria-label={`Copy var(${t.name})`}
+      title={`Copy var(${t.name})`}
+      onClick={onCopy}
+    >
+      {children ?? <Visual t={t} value={value} />}
+      <span className="fd-spec-head">
+        <span className="mono fd-name">{t.name}</span>
+        {copied && <span className="fd-copied">Copied</span>}
+      </span>
+      <span className="mono muted fd-value" title={value}>{value}</span>
+    </button>
   );
 }
 
-export function Group({ family, size, children }: { family: string; size?: TileSize; children?: ReactNode }) {
+export function Group({ family, size, items, title, children }: { family: string; size?: TileSize; items?: Token[]; title?: string; children?: ReactNode }) {
   const live = useLive();
-  const list = tokensOf(family);
+  const list = items ?? tokensOf(family);
   return (
-    <SpecimenTile name={FAMILY_LABEL[family]} level={3} icon={FAMILY_ICON[family]} meta={`${list.length} tokens`} size={size ?? FAMILY_SIZE[family] ?? 'xl'} code={tokenCss(list)}>
+    <SpecimenTile name={title ?? FAMILY_LABEL[family]} level={3} icon={FAMILY_ICON[family]} meta={`${list.length} tokens`} size={size ?? FAMILY_SIZE[family] ?? 'xl'} code={tokenCss(list)}>
       <div className="fd-cells">
         {children ?? list.map((t) => <Specimen key={t.name} t={t} value={live(t.name)} />)}
       </div>

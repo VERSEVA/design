@@ -6,8 +6,8 @@
 <title>VERSEVA Design · Example: CRUD console and detail drawer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..700&family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
-<link rel="stylesheet" href="../../tokens.css?v=1p3">
-<link rel="stylesheet" href="../../components.css?v=1p3">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../components.css">
 <style>
   * { margin: 0; box-sizing: border-box; }
   body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
@@ -37,7 +37,6 @@
   .drawer-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
   .drawer-sec-hd h3 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 15px; letter-spacing: -0.01em; }
   .edit-grid { display: grid; gap: var(--s-3); }
-  .edit-acts { display: flex; justify-content: flex-end; gap: var(--s-2); padding-top: var(--s-2); }
 
   .cside-tools { display: grid; gap: var(--s-2); }
   .cside-tool-btn { width: 100%; justify-content: flex-start; }
@@ -204,8 +203,8 @@
           <label for="ed-value">Declared value (USD)</label>
           <input id="ed-value" type="number" min="0" step="10">
         </div>
-        <div class="edit-acts">
-          <button type="button" class="btn btn-ghost sm" id="edit-cancel">Cancel</button>
+        <div class="form-ft">
+          <button type="button" class="btn btn-secondary sm" id="edit-cancel">Cancel</button>
           <button type="submit" class="btn btn-primary sm">Save changes</button>
         </div>
       </form>
@@ -222,7 +221,7 @@
 
 <dialog class="modal" id="dirty-modal" role="alertdialog" aria-labelledby="dirty-title" aria-describedby="dirty-desc">
   <div class="hd">
-    <h2 id="dirty-title">Discard unsaved edits</h2>
+    <h2 id="dirty-title">Discard unsaved edits?</h2>
     <button class="btn btn-ghost icon" type="button" id="dirty-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="bd">

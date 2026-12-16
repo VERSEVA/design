@@ -62,7 +62,6 @@ export function SecretField({ label, isSet, onSave, labels, name, id, className 
   /* Whether the input has anything in it: a boolean, never the value. */
   const [filled, setFilled] = React.useState(false);
   const [said, setSaid] = React.useState('');
-  const [lock, setLock] = React.useState<number | undefined>(undefined);
   if (seen !== isSet) {
     setSeen(isSet);
     setSaved(false);
@@ -128,7 +127,6 @@ export function SecretField({ label, isSet, onSave, labels, name, id, className 
     abort();
     if (inputRef.current) inputRef.current.value = '';
     setBusy(false);
-    setLock(undefined);
     setFilled(false);
     setError(null);
     setSaid('');
@@ -144,8 +142,7 @@ export function SecretField({ label, isSet, onSave, labels, name, id, className 
       return;
     }
     const mine = (run.current += 1);
-    /* Width locked on the label it had; focus moves to Save before the input is disabled. */
-    setLock(saveRef.current?.offsetWidth || undefined);
+    /* Focus moves to Save before the input is disabled; button width stays locked via CSS grid. */
     saveRef.current?.focus();
     /* Edit mode is held for the whole save, whatever the host does to isSet meanwhile. */
     setReplacing(true);
@@ -169,7 +166,6 @@ export function SecretField({ label, isSet, onSave, labels, name, id, className 
         if (run.current !== mine || !mounted.current) return;
         pending.current = null;
         setBusy(false);
-        setLock(undefined);
         setSaid('');
         /* A message that repeats the typed value is not shown. */
         setError(input.value && L.error.includes(input.value) ? SECRET_FIELD_LABELS.error : L.error);
@@ -223,10 +219,18 @@ export function SecretField({ label, isSet, onSave, labels, name, id, className 
       )}
       {editing && error !== null && <p className="help" id={errorId} role="alert">{error}</p>}
       {editing ? (
-        <div className="chiprow">
+        <div className="form-ft">
           {(stored || busy) && <Button variant="ghost" size="sm" aria-describedby={labelId} onClick={leaveEdit}>{L.cancel}</Button>}
-          <Button ref={saveRef} size="sm" disabled={!busy && !filled} aria-busy={busy || undefined} aria-describedby={labelId} style={busy && lock ? { width: lock } : undefined} onClick={save}>
-            {busy ? <><span className="spinner" aria-hidden="true" /><span className="sr-only">{L.saving}</span></> : withNoun(L.save)}
+          <Button ref={saveRef} size="sm" disabled={!busy && !filled} aria-busy={busy || undefined} aria-describedby={labelId} onClick={save}>
+            {busy ? (
+              <span style={{ display: 'inline-grid', placeItems: 'center' }}>
+                <span style={{ gridArea: '1 / 1', visibility: 'hidden' }} aria-hidden="true">
+                  {withNoun(L.save)}
+                </span>
+                <span className="spinner" style={{ gridArea: '1 / 1' }} aria-hidden="true" />
+                <span className="sr-only">{L.saving}</span>
+              </span>
+            ) : withNoun(L.save)}
           </Button>
         </div>
       ) : (

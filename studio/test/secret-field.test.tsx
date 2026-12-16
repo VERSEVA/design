@@ -526,7 +526,7 @@ describe('SecretField: states', () => {
     fireEvent.click(button('Replace'));
     expect(input(container)!.value).toBe('');
     expect(container.querySelector('.badge')!.textContent).toBe('Set');
-    const row = [...container.querySelectorAll('.field > .chiprow:last-of-type button')];
+    const row = [...container.querySelectorAll('.field > .form-ft button')];
     expect(row.map((b) => b.textContent)).toEqual(['Cancel', 'Save']);
     expect(row[0].className).toBe('btn btn-ghost sm');
     expect((row[1] as HTMLButtonElement).disabled).toBe(true);

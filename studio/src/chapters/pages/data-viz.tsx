@@ -5,21 +5,24 @@
 // --data ladder by data-l, never inline colour; categories take series identity, never the ladder.
 // The legacy inline script runs as the chapter script for the drawing (sparklines, the line
 // plot and its range): scoped to the chapter root, listeners on the abort signal, and whatever
-// it adds to the DOM removed on cleanup. Code panels are the tiles' own.
+// it adds to the DOM removed on cleanup. Code panels and structured inspect tabs load lazily.
 // Withheld data (1.8.0), after the rail's sections: Suppressed values and Gaps render the kit's own
 // parts (react/viz), so no value of a suppressed item reaches the page and the gap hover is live.
 // Their useId gradient ids are named in order in the samples (specimenCode stableIds).
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
-import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
+import { SpecimenGrid, SpecimenTile, tileIcon, type SpecimenInspect } from '../../tiles/SpecimenTile';
 import { Bars, HBars, LineChart, Sparkline } from '../../../../react/viz';
 import { Funnel, type FunnelStep } from '../../../../react/funnel';
 import './data-viz.css';
+
 /* The sections with a specimen, in page order: sample i of data-viz.code.json is the sample of
    SAMPLED[i], generated from these specimens as drawn (studio/test/chapter-code.test.ts holds it
-   byte for byte; VSV_WRITE_CODE=1 rewrites it). The samples load on first intent. */
+   byte for byte; VSV_WRITE_CODE=1 rewrites it). Both samples and inspect metadata load on first intent. */
 export const SAMPLED = ['stat', 'spark', 'lines', 'bars', 'stacked', 'hbars', 'heat', 'rings', 'gates', 'meaning', 'suppressed', 'gaps', 'fold', 'funnel'];
 let samples: Promise<string[]> | undefined;
 const sample = (id: string) => () => (samples ??= import('./data-viz.code.json').then((m) => m.default, (e) => { samples = undefined; throw e; })).then((c) => c[SAMPLED.indexOf(id)]);
+let inspects: Promise<Record<string, SpecimenInspect>> | undefined;
+const inspectOf = (id: string) => () => (inspects ??= import('./data-viz.inspect').then((m) => m.DATA_VIZ_INSPECT, (e) => { inspects = undefined; throw e; })).then((m) => m[id]);
 
 /* One header icon for the chapter. */
 const ICON = tileIcon(<><path d="M4 19h16" /><path d="M7 16v-5M12 16V7M17 16v-8" /></>);
@@ -162,7 +165,7 @@ export function Page() {
         <h1>Data viz</h1>
       </section>
       <SpecimenGrid>
-        <SpecimenTile id="stat" name="Stat tiles" icon={ICON} size="xl" meta="3 stats" code={sample('stat')} focus={false}>
+        <SpecimenTile id="stat" name="Stat tiles" icon={ICON} size="xl" meta="3 stats" code={sample('stat')} inspect={inspectOf('stat')} cli="npx verseva add stat viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <div className="statrow">
@@ -177,21 +180,21 @@ export function Page() {
                   <div className="num">4.4<i>ms</i></div>
                   <div className="lbl">p95 after the sweep</div>
                   <div className="delta">
-                    <span className="trend good">↓ −1,709 ms</span>
+                    <span className="trend good">↓ 1,709 ms</span>
                   </div>
                 </div>
                 <div className="stat">
                   <div className="num">23:18</div>
                   <div className="lbl">5K best · set yesterday</div>
                   <div className="delta">
-                    <span className="trend good">↓ −52 s</span>
+                    <span className="trend good">↓ 52 s</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="spark" name="Sparklines" icon={ICON} size="m" meta="2 cards" code={sample('spark')} focus={false}>
+        <SpecimenTile id="spark" name="Sparklines" icon={ICON} size="m" meta="2 cards" code={sample('spark')} inspect={inspectOf('spark')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <div className="vcard">
@@ -201,7 +204,7 @@ export function Page() {
                 </div>
                 <div className="vh mt-2">
                   <span className="bignum">{"112 "}<small>/ wk</small></span>
-                  <span className="trend good">↑ +8</span>
+                  <span className="trend good">↑ 8</span>
                 </div>
                 <span className="spark mt-2" style={{ display: "block" }}>
                   <svg viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true" data-spark="62,70,66,74,82,78,88,95,90,98,104,112"></svg>
@@ -214,7 +217,7 @@ export function Page() {
                 </div>
                 <div className="vh mt-2">
                   <span className="bignum">6<small>%</small></span>
-                  <span className="trend bad">↑ +2%</span>
+                  <span className="trend bad">↑ 2%</span>
                 </div>
                 <span className="spark mt-2" style={{ display: "block" }}>
                   <svg viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true" data-spark="2,3,2,4,3,5,4,4,6,5,6,6"></svg>
@@ -223,14 +226,14 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="lines" name="Line + area" icon={ICON} size="m" code={sample('lines')} focus={true}>
+        <SpecimenTile id="lines" name="Line + area" icon={ICON} size="m" meta="2 series" code={sample('lines')} inspect={inspectOf('lines')} cli="npx verseva add viz" brief focus={true}>
           <div className="demo">
-            <div className="specimen" style={{ flex: "1", minWidth: "280px" }}>
+            <div className="specimen">
               <div className="seg mb-4" id="vrange" role="tablist" aria-label="Range">
                 <button type="button" role="tab" aria-selected="true">12 weeks</button>
                 <button type="button" role="tab" aria-selected="false">30 days</button>
               </div>
-              <div className="vizplot" id="vseries" style={{ height: "150px" }} data-labels-a="W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12" data-a1="62,70,66,74,82,78,88,95,90,98,104,112" data-a2="41,44,40,52,58,55,61,72,66,74,79,84" data-refa="76|YOUR AVG · 12 WK" data-labels-b="D1,D5,D10,D15,D20,D25,D30" data-b1="88,95,90,98,104,112,118" data-b2="61,72,66,74,79,84,90" data-refb="94|YOUR AVG · 30 D" data-names="Priced,Won">
+              <div className="vizplot" id="vseries" style={{ height: "150px" }} data-labels-a="W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12" data-a1="62,70,66,74,82,78,88,95,90,98,104,112" data-a2="41,44,40,52,58,55,61,72,66,74,79,84" data-refa="76|Avg 76" data-labels-b="D1,D5,D10,D15,D20,D25,D30" data-b1="88,95,90,98,104,112,118" data-b2="61,72,66,74,79,84,90" data-refb="94|Avg 94" data-names="Priced,Won">
                 <svg preserveAspectRatio="none" role="img" aria-label="Priced vs won"></svg>
               </div>
               <div className="xlabels mt-2" id="vxlab"></div>
@@ -242,10 +245,10 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="bars" name="Bars" icon={ICON} size="m" meta="5 bars" code={sample('bars')} focus={false}>
+        <SpecimenTile id="bars" name="Bars" icon={ICON} size="m" meta="5 bars" code={sample('bars')} inspect={inspectOf('bars')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
-              <div className="goal" style={{ width: "280px" }}>
+              <div className="goal">
                 <div className="goalplot">
                   <div className="goalline" style={{ top: "28%" }}></div>
                 </div>
@@ -280,11 +283,11 @@ export function Page() {
                   </div>
                 </div>
               </div>
-              <div className="takeaway" style={{ maxWidth: "220px" }}>Friday cleared the goal; Wednesday's dip was the machine-12 changeover.</div>
+              <div className="takeaway">Friday cleared the goal; Wednesday's dip was the machine-12 changeover.</div>
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="stacked" name="Stacked segments" icon={ICON} size="m" meta="3 weeks" code={sample('stacked')} focus={false}>
+        <SpecimenTile id="stacked" name="Stacked segments" icon={ICON} size="m" meta="3 weeks" code={sample('stacked')} inspect={inspectOf('stacked')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <div className="stackrow">
@@ -324,9 +327,9 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="hbars" name="Horizontal bars" icon={ICON} size="m" meta="4 bars" code={sample('hbars')} focus={false}>
+        <SpecimenTile id="hbars" name="Horizontal bars" icon={ICON} size="m" meta="4 bars" code={sample('hbars')} inspect={inspectOf('hbars')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
-            <div className="specimen" style={{ minWidth: "300px", flex: "1" }}>
+            <div className="specimen">
               <div className="hbars">
                 <div className="hbar">
                   <span className="hlabel">Bottling</span>
@@ -361,7 +364,7 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="heat" name="Intensity + calendar" icon={ICON} size="m" code={sample('heat')} focus={false}>
+        <SpecimenTile id="heat" name="Intensity + calendar" icon={ICON} size="m" meta="2 views" code={sample('heat')} inspect={inspectOf('heat')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <div>
@@ -435,7 +438,7 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="rings" name="Rings" icon={ICON} size="m" meta="3 rings" code={sample('rings')} focus={false}>
+        <SpecimenTile id="rings" name="Rings" icon={ICON} size="m" meta="3 rings" code={sample('rings')} inspect={inspectOf('rings')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <span className="ring" role="img" aria-label="Readiness 72 of 100">
@@ -482,10 +485,10 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="gates" name="State strips" icon={ICON} size="m" meta="2 rows" code={sample('gates')} focus={false}>
+        <SpecimenTile id="gates" name="State strips" icon={ICON} size="m" meta="2 rows" code={sample('gates')} inspect={inspectOf('gates')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
-              <div className="lrows" style={{ minWidth: "300px" }}>
+              <div className="lrows">
                 <div className="lrow">
                   <span className="tx">
                     <b>Q-2081 · Northline</b>
@@ -524,43 +527,43 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="meaning" name="Meaning + provenance" icon={ICON} size="xl" meta="3 rows" code={sample('meaning')} focus={false}>
+        <SpecimenTile id="meaning" name="Meaning + provenance" icon={ICON} size="xl" meta="3 rows" code={sample('meaning')} inspect={inspectOf('meaning')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
-              <div className="lrows" style={{ minWidth: "300px" }}>
+              <div className="lrows">
                 <div className="lrow">
                   <span className="tx">
                     <b>5K time</b>
                     <span className="metaline">was 24:10</span>
                   </span>
-                  <span className="trend good">↓ −52 s</span>
+                  <span className="trend good">↓ 52 s</span>
                 </div>
                 <div className="lrow">
                   <span className="tx">
                     <b>Bench press</b>
                     <span className="metaline">was 80 kg</span>
                   </span>
-                  <span className="trend good">↑ +4 kg</span>
+                  <span className="trend good">↑ 4 kg</span>
                 </div>
                 <div className="lrow">
                   <span className="tx">
                     <b>Verify kill rate</b>
                     <span className="metaline">was 4%</span>
                   </span>
-                  <span className="trend bad">↑ +2%</span>
+                  <span className="trend bad">↑ 2%</span>
                 </div>
               </div>
               <div className="chips tight">
-                <span className="srcdot"><i className="mom"></i>{" DESK"}</span>
-                <span className="srcdot"><i></i>{" CSV IMPORT"}</span>
-                <span className="srcdot"><i className="neu"></i>{" WEARABLE"}</span>
+                <span className="srcdot"><i className="mom"></i>{" Desk"}</span>
+                <span className="srcdot"><i></i>{" CSV import"}</span>
+                <span className="srcdot"><i className="neu"></i>{" Wearable"}</span>
               </div>
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="suppressed" name="Suppressed values" icon={ICON} size="m" meta="2 withheld" code={sample('suppressed')} focus={false}>
+        <SpecimenTile id="suppressed" name="Suppressed values" icon={ICON} size="m" meta="2 withheld" code={sample('suppressed')} inspect={inspectOf('suppressed')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
-            <div className="specimen" style={{ minWidth: "300px", flex: "1" }}>
+            <div className="specimen">
               <Bars
                 label="Visits by day"
                 height={110}
@@ -585,9 +588,9 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="gaps" name="Gaps" icon={ICON} size="m" meta="4 gaps" code={sample('gaps')} focus={false}>
+        <SpecimenTile id="gaps" name="Gaps" icon={ICON} size="m" meta="4 gaps" code={sample('gaps')} inspect={inspectOf('gaps')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
-            <div className="specimen" style={{ flex: "1", minWidth: "280px" }}>
+            <div className="specimen">
               <LineChart
                 label="Visits and booked by week"
                 height={130}
@@ -605,7 +608,7 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="fold" name="Other and window" icon={ICON} size="xl" meta="3 capped" code={sample('fold')} focus={false}>
+        <SpecimenTile id="fold" name="Other and window" icon={ICON} size="xl" meta="3 capped" code={sample('fold')} inspect={inspectOf('fold')} cli="npx verseva add viz" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <HBars
@@ -644,7 +647,7 @@ export function Page() {
             </div>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="funnel" name="Step funnel" icon={ICON} size="xl" meta="5 states" code={sample('funnel')} focus={false}>
+        <SpecimenTile id="funnel" name="Step funnel" icon={ICON} size="xl" meta="5 states" code={sample('funnel')} inspect={inspectOf('funnel')} cli="npx verseva add funnel" brief focus={false}>
           <div className="demo">
             <div className="specimen">
               <div className="fpanels">
@@ -657,13 +660,13 @@ export function Page() {
                 ))}
               </div>
               <div className="wgrid mt-5">
-                  <FunnelTile size="m" state="normal" />
-                  <FunnelTile size="m" state="withheld" />
-                  <FunnelTile size="l" state="normal" />
-                  <FunnelTile size="l" state="withheld" />
-                  <FunnelTile size="m" state="single" />
-                  <FunnelTile size="m" state="empty" />
-                  <FunnelTile size="m" state="loading" />
+                <FunnelTile size="m" state="normal" />
+                <FunnelTile size="m" state="withheld" />
+                <FunnelTile size="l" state="normal" />
+                <FunnelTile size="l" state="withheld" />
+                <FunnelTile size="m" state="single" />
+                <FunnelTile size="m" state="empty" />
+                <FunnelTile size="m" state="loading" />
               </div>
             </div>
           </div>

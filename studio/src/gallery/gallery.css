@@ -1,21 +1,29 @@
 /* Gallery tiles, thumbnails and the example and code routes: layout only, values from the tokens. */
 
-/* Example tile header: the name, then its tags as a row of neutral badges, left-aligned. */
+/* Example tile header: the name, then its tags as a row of neutral badges, start-aligned. */
 .gtile > .wtile-body > .wtile-hd, .gex-tile > .wtile-body > .wtile-hd, .gsrc-tile > .wtile-body > .wtile-hd { flex-wrap: wrap; row-gap: var(--s-2); }
-.gtile .wtile-meta, .gex-tile .wtile-meta, .gsrc-tile .wtile-meta { flex-basis: 100%; margin-left: 0; white-space: normal; }
+.gtile .wtile-meta, .gex-tile .wtile-meta, .gsrc-tile .wtile-meta { flex-basis: 100%; margin-inline-start: 0; white-space: normal; }
 .gtags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .gtile .stile-foot, .gex-tile .stile-foot, .gsrc-tile .stile-foot { justify-content: flex-start; }
-.stile-foot a.btn { text-decoration: none; }
+.gtile .stile-spec { position: relative; }
+.gtile .gcli-btn { margin-inline-start: auto; }
+
+/* Sibling overlay link making the live thumbnail directly clickable while .gthumb stays inert. */
+.gthumb-link { position: absolute; inset-block: 0; inset-inline: calc(var(--s-4) * -1); z-index: 1; display: block; text-decoration: none; border-radius: 0; }
+.gthumb-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .gtile:has(.gthumb-link:hover) .gthumb { border-color: var(--hairline-strong); }
+}
 
 /* The thumbnail: a reserved box at the tile's aspect, flush to the tile edges, inert. It grows
    into a row a taller neighbour sets, so the tile has no void above its footer. A thumbnail that
    did not load keeps the same box for its error and Retry, so nothing moves when one fails. */
-.gthumb, .gthumb-err { --g-ar: 16 / 10; flex: 1 0 auto; position: relative; aspect-ratio: var(--g-ar); margin-inline: calc(var(--s-4) * -1); overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--hairline-soft); }
+.gthumb, .gthumb-err { --g-ar: 16 / 10; flex: 1 0 auto; position: relative; aspect-ratio: var(--g-ar); margin-inline: calc(var(--s-4) * -1); overflow: hidden; background: var(--surface-2); border-block: 1px solid var(--hairline-soft); transition: border-color var(--dur-1) var(--ease-standard); }
 .gthumb { display: block; pointer-events: none; user-select: none; }
 .gthumb-err { display: flex; padding-inline: var(--s-4); }
 .gtile[data-size="xl"] :is(.gthumb, .gthumb-err) { --g-ar: 21 / 9; }
 .gtile[data-size="s"] :is(.gthumb, .gthumb-err) { --g-ar: 4 / 3; }
-.gthumb iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; }
+.gthumb iframe { position: absolute; inset-inline-start: 0; inset-block-start: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; }
 .gthumb iframe[data-loaded] { opacity: 1; }
 /* The skeleton: the example's page as blocks, on the page's own grid (1280 by 1536, past the
    tallest box an S tile stretched to its row gets), so it scales with the box exactly as the
@@ -23,7 +31,7 @@
    from the served file at 1280 wide. The blocks are the package's .skel: its shimmer, stilled by
    reduced motion and Pause motion. They shimmer only while a frame is on its way; once the page
    is in, the skeleton is hidden under it (after the fade), and nothing in the box is laid out again. */
-.gthumb-ph { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 5 / 6; }
+.gthumb-ph { position: absolute; inset-inline-start: 0; inset-block-start: 0; width: 100%; aspect-ratio: 5 / 6; }
 .gthumb-ph > .skel { position: absolute; left: calc(var(--x) * 100% / 1280); top: calc(var(--y) * 100% / 1536); width: calc(var(--w) * 100% / 1280); height: calc(var(--h) * 100% / 1536); background: color-mix(in srgb, var(--text-1) 8%, transparent); }
 /* The bar every example opens with: the trail on the left, Code on the right. */
 .gthumb-ph > :nth-child(1) { --x: 24; --y: 20; --w: 300; --h: 18; }
@@ -155,19 +163,175 @@
 }
 @media (max-width: 559.98px) {
   .gthumb, .gthumb-err { margin-inline: calc(var(--s-3) * -1); }
+  .gthumb-link { inset-inline: calc(var(--s-3) * -1); }
   .gthumb-err { padding-inline: var(--s-3); }
   .gtile[data-size] :is(.gthumb, .gthumb-err) { --g-ar: 16 / 10; }
 }
 
-/* A gallery example in the shell: the frame flush in its tile, as tall as its document. */
-.gex-head { display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; padding-bottom: var(--s-5); }
+/* A gallery example in the shell: Whisper-Glass preview toolbar + centered resizable stage. */
+.gex-head { display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; padding-block-end: var(--s-5); }
 .gex-head h1 { flex: 1; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.02em; }
-.gex-stage { margin-inline: calc(var(--s-4) * -1); border-block: 1px solid var(--hairline-soft); }
+
+.gex-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  margin-block-end: var(--s-3);
+  border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4)));
+  background-color: var(--glass-fill-3);
+  background-image: var(--surface-body);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inset), var(--glass-rim);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+.gex-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.gex-acts {
+  margin-inline-start: auto;
+}
+.gex-px {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  padding-inline: var(--s-2);
+  padding-block: var(--s-1);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+.gex-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+.gex-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
+.gex-swatch i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.gex-swatch[aria-checked="true"] {
+  border-color: var(--text-1);
+  background: var(--surface);
+}
+.gex-swatch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.gex-swatch:active {
+  transform: scale(0.94);
+}
+@media (pointer: coarse) {
+  .gex-swatch { width: 32px; height: 32px; }
+}
+
+.gex-stage {
+  margin-inline: calc(var(--s-4) * -1);
+  padding-block: 0;
+  padding-inline: 0;
+  background: var(--surface-sunken);
+  border-block: 1px solid var(--hairline-soft);
+  overflow-x: auto;
+}
+.gex-stage[data-dragging="true"] {
+  user-select: none;
+  cursor: ew-resize;
+}
+.gex-stage[data-dragging="true"] .gex-frame {
+  pointer-events: none;
+}
+.gex-frame-box {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  background: var(--surface);
+}
+.gex-frame-box[data-constrained="true"] {
+  border-inline: 1px solid var(--hairline-strong);
+  box-shadow: var(--e-2);
+}
 .gex-frame { display: block; width: 100%; height: calc(100dvh - 240px); border: 0; background: var(--surface); }
+
+.gex-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--s-2) * -1);
+  width: var(--s-4);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.gex-frame-box:not([data-constrained="true"]) .gex-handle {
+  inset-inline-end: 0;
+}
+.gex-grip {
+  width: 4px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--hairline-strong);
+  transition: background var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
+.gex-handle:hover .gex-grip,
+.gex-stage[data-dragging="true"] .gex-grip {
+  background: var(--text-1);
+  transform: scaleY(1.15);
+}
+.gex-handle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--r-sm);
+}
+
 /* Phones: the tile runs edge to edge, so the example gets the width it had on its own. */
 @media (max-width: 760px) {
   .gex-tile { margin-inline: calc(var(--s-4) * -1); border-radius: 0; border-inline-width: 0; }
 }
 @media (max-width: 559.98px) {
   .gex-stage { margin-inline: calc(var(--s-3) * -1); }
+  .gex-handle { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gthumb, .gthumb-err, .gex-swatch, .gex-grip { transition: none; }
+  .gex-swatch:active, .gex-handle:hover .gex-grip { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gex-bar {
+    background-color: var(--surface);
+    background-image: none;
+    border-color: var(--hairline-strong);
+    box-shadow: var(--e-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

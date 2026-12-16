@@ -49,6 +49,11 @@
       "permanent": true
     },
     {
+      "source": "/library",
+      "destination": "/assets",
+      "permanent": true
+    },
+    {
       "source": "/board/:path*",
       "destination": "/foundations",
       "permanent": true

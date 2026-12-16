@@ -1,484 +1,1619 @@
-// Motion: every specimen as a studio tile (1.7.0 redesign), in the /widgets language.
-// The specimens are the frozen site/motion.html markup; the tiles around them are new, and a
-// demo's Replay, Roll or Open control sits in its tile's footer. The legacy inline script runs
-// as the chapter script for the demos: scoped to the chapter root, listeners on the abort
-// signal, frames and timers cancelled, and every change it makes to the DOM undone on cleanup.
-// Code panels are the tiles' own.
-import { NativeChapter, type ChapterScript } from '../NativeChapter';
-import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
+// Interactive Motion Lab (/motion, v2.0): sticky Whisper-Glass playback control bar
+// (1x / 0.25x Slow-Mo / Reduced Motion) cascading --motion-scale, --dur-*, --stagger-*,
+// and --motion-dist across CSS and JS demos inside a hole-free 10-tile bento grid.
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Magnetic, NumberRoll, Reveal, Spotlight, Stagger, useViewTransition } from '../../../../react/motion';
+import { Modal } from '../../../../react/modal';
+import { Segmented } from '../../../../react/segmented';
+import { Tabs, type TabItem } from '../../../../react/tabs';
+import { isRtl } from '../../../../react/inert';
+import { NativeChapter } from '../NativeChapter';
 import { chapterThemeWipe } from '../themeWipe';
+import { usePauseMotion } from '../../theme';
+import { SpecimenGrid, SpecimenTile as BaseSpecimenTile, tileIcon, type SpecimenInspect, type SpecimenTileProps } from '../../tiles/SpecimenTile';
 import './motion.css';
-/* The sections with a specimen, in page order: sample i of motion.code.json (built by
-   studio/scripts/chapter-code.mjs from the frozen page) is the sample of SAMPLED[i]. The samples
-   load on first intent, so they stay out of the main chunk. */
-export const SAMPLED = ['tokens', 'press', 'entrances', 'lines', 'spotlight', 'magnetic', 'numbers', 'swap', 'attention', 'loading', 'grow', 'ambient', 'wipe'];
-let samples: Promise<string[]> | undefined;
-const sample = (id: string) => () => (samples ??= import('./motion.code.json').then((m) => m.default, (e) => { samples = undefined; throw e; })).then((c) => c[SAMPLED.indexOf(id)]);
 
-/* One header icon for the chapter. */
+export const SAMPLED = [
+  'curves',
+  'interruptible',
+  'overlays',
+  'toasts',
+  'selection',
+  'tactile',
+  'disclosure',
+  'transitions',
+  'numbers',
+  'pointer',
+] as const;
+
+let inspectCache: Promise<Record<string, SpecimenInspect>> | undefined;
+const inspectFor = (id: string) => () =>
+  (inspectCache ??= import('./motion.inspect').then(
+    (m) => m.MOTION_INSPECT,
+    (err) => { inspectCache = undefined; throw err; },
+  )).then((all) => all[id]);
+
+const SpecimenTile = (props: SpecimenTileProps) => (
+  <BaseSpecimenTile inspect={props.id ? inspectFor(props.id) : undefined} brief {...props} />
+);
+
 const ICON = tileIcon(<path d="M4 19c6 0 6-14 16-14" />);
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-type Wipe = (e: { clientX?: number; clientY?: number } | null) => void;
-declare global { interface Window { versevaThemeWipe?: Wipe } }
+/* ---- Motion simulation context (shared across all 10 lab tiles) ---- */
+type SimMode = 'normal' | 'slow' | 'reduced';
+interface MotionSimState {
+  mode: SimMode;
+  scale: number;
+  reduced: boolean;
+}
 
-export const script: ChapterScript = (root, signal, onCleanup) => {
-  const on = <K extends keyof HTMLElementEventMap>(el: Element, type: K, fn: (e: HTMLElementEventMap[K]) => void) =>
-    el.addEventListener(type, fn as EventListener, { signal });
-  const $ = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector<T>(`[id="${id}"]`);
-  const frames = new Set<number>();
-  const raf = (fn: () => void) => { const id = requestAnimationFrame(() => { frames.delete(id); fn(); }); frames.add(id); return id; };
-  const timers = new Set<ReturnType<typeof setTimeout>>();
-  onCleanup(() => { frames.forEach(cancelAnimationFrame); timers.forEach(clearTimeout); });
-  /* Children the script replaces (the ticker, the resolved skeleton) come back on cleanup. */
-  const keep = (el: Element) => { const kids = [...el.childNodes]; onCleanup(() => el.replaceChildren(...kids)); };
-  /* Inline styles the demos write (magnet transform and transition, spotlight --mx/--my,
-     the replay's emptied animation, the curves' --trav) go back to what was rendered. */
-  const styles = [...root.querySelectorAll('*')].map((el) => [el, el.getAttribute('style')] as const);
-  onCleanup(() => styles.forEach(([el, v]) => { if (v === null) el.removeAttribute('style'); else el.setAttribute('style', v); }));
+const MotionSimContext = createContext<MotionSimState>({ mode: 'normal', scale: 1, reduced: false });
+const useMotionSim = () => useContext(MotionSimContext);
 
-  /* theme.js exposed the wipe sitewide; the studio provides it while this chapter is mounted. */
-  const prevWipe = window.versevaThemeWipe;
-  window.versevaThemeWipe = chapterThemeWipe;
-  onCleanup(() => { if (window.versevaThemeWipe === chapterThemeWipe) window.versevaThemeWipe = prevWipe; });
-  const wipeBtn = $('wipedemo');
-  if (wipeBtn) on(wipeBtn, 'click', (e) => window.versevaThemeWipe!(e));
-
-  // The curves race: same distance, same 600ms, five different personalities.
-  const rows = [...root.querySelectorAll<HTMLElement>('#curves .curve')];
-  onCleanup(() => rows.forEach((c) => c.classList.remove('go')));
-  const fireCurves = () => {
-    rows.forEach((c) => {
-      const track = c.querySelector<HTMLElement>('.track')!;
-      c.style.setProperty('--trav', (track.clientWidth - 20) + 'px');
-      c.classList.remove('go');
-    });
-    raf(() => raf(() => rows.forEach((c) => c.classList.add('go'))));
-  };
-  const fire = $('firecurves');
-  if (fire) on(fire, 'click', fireCurves);
-
-  // Replay a staggered entrance by re-minting the children's animations.
-  root.querySelectorAll<HTMLElement>('[data-replay]').forEach((btn) => {
-    on(btn, 'click', () => {
-      const host = $(btn.dataset.replay!);
-      host?.querySelectorAll<HTMLElement>(':scope > *').forEach((el) => {
-        el.style.animation = 'none';
-        void el.offsetWidth;
-        el.style.animation = '';
-      });
-    });
-  });
-
-  // Line reveal: arm after two frames so the closed state paints first.
-  const armLines = (host: HTMLElement) => {
-    host.classList.remove('in');
-    void host.offsetWidth;
-    raf(() => raf(() => host.classList.add('in')));
-  };
-  const lineDemo = $('linedemo');
-  if (lineDemo) { armLines(lineDemo); onCleanup(() => lineDemo.classList.remove('in')); }
-  root.querySelectorAll<HTMLElement>('[data-replay-lines]').forEach((btn) => {
-    on(btn, 'click', () => { const host = $(btn.dataset.replayLines!); if (host) armLines(host); });
-  });
-
-  // Spotlight group: one handler, numbers only; CSS owns the light.
-  // Rect reads coalesce to one batch per frame.
-  root.querySelectorAll<HTMLElement>('[data-spot]').forEach((group) => {
-    let frame = 0;
-    let last = { x: 0, y: 0 };
-    on(group, 'pointermove', (e) => {
-      last = { x: e.clientX, y: e.clientY };
-      if (frame) return;
-      frame = raf(() => {
-        frame = 0;
-        group.querySelectorAll<HTMLElement>('.spot').forEach((card) => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', (last.x - r.left) + 'px');
-          card.style.setProperty('--my', (last.y - r.top) + 'px');
-        });
-      });
-    });
-  });
-
-  // Magnetic: follow at strength, settle on --ease-back. The home rect is
-  // cached at pointerenter (the element is unmoved then), never re-measured
-  // mid-follow: a transformed box measuring itself converges wrong and wobbles.
-  root.querySelectorAll<HTMLElement>('[data-magnet]').forEach((el) => {
-    let home: { cx: number; cy: number } | null = null;
-    on(el, 'pointerenter', () => {
-      const r = el.getBoundingClientRect();
-      home = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
-    });
-    on(el, 'pointermove', (e) => {
-      if (!home || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      el.style.transition = 'none';
-      el.style.transform = `translate(${((e.clientX - home.cx) * 0.3).toFixed(1)}px, ${((e.clientY - home.cy) * 0.3).toFixed(1)}px)`;
-    });
-    on(el, 'pointerleave', () => {
-      home = null;
-      el.style.transition = 'transform var(--dur-4) var(--ease-back)';
-      el.style.transform = 'translate(0,0)';
-    });
-  });
-
-  // Rolling number: build digit columns once, then just move --d.
-  const tick = $('tickdemo');
-  const buildTicker = (host: HTMLElement, str: string) => {
-    host.textContent = '';
-    for (const ch of str) {
-      if (/\d/.test(ch)) {
-        const col = document.createElement('span');
-        col.className = 'td';
-        col.setAttribute('aria-hidden', 'true');
-        for (let d = 0; d <= 9; d++) { const i = document.createElement('i'); i.textContent = String(d); col.append(i); }
-        col.style.setProperty('--d', ch);
-        host.append(col);
-      } else {
-        const s = document.createElement('span');
-        s.textContent = ch;
-        host.append(s);
-      }
-    }
-    const sr = document.createElement('span');
-    sr.className = 'sr-only';
-    sr.textContent = str;
-    host.append(sr);
-  };
-  if (tick) {
-    keep(tick);
-    const tickVals = ['112', '148', '093', '127'];
-    let tickAt = 0;
-    buildTicker(tick, tickVals[0]);
-    const roll = $('tickroll');
-    if (roll) on(roll, 'click', () => {
-      tickAt = (tickAt + 1) % tickVals.length;
-      const next = tickVals[tickAt];
-      const cols = tick.querySelectorAll<HTMLElement>('.td');
-      const digits = next.replace(/\D/g, '');
-      if (cols.length === digits.length) {
-        cols.forEach((col, i) => col.style.setProperty('--d', digits[i]));
-        tick.querySelector('.sr-only')!.textContent = next;
-      } else {
-        buildTicker(tick, next);
-      }
-    });
-  }
-
-  // Attention: re-mint the finite choreography.
-  const attn = $('attndemo');
-  const attnFire = $('attnfire');
-  if (attn && attnFire) {
-    onCleanup(() => attn.classList.remove('attn'));
-    on(attnFire, 'click', () => {
-      attn.classList.remove('attn');
-      void attn.offsetWidth;
-      attn.classList.add('attn');
-    });
-  }
-
-  // Grow: a transition flipped by class; open and close both animate.
-  const growBtn = $('growfire');
-  const grow = $('growdemo');
-  if (growBtn && grow) {
-    const label = growBtn.textContent;
-    onCleanup(() => { grow.classList.remove('open'); growBtn.setAttribute('aria-expanded', 'false'); growBtn.textContent = label; });
-    on(growBtn, 'click', () => {
-      const open = grow.classList.toggle('open');
-      growBtn.setAttribute('aria-expanded', String(open));
-      growBtn.textContent = open ? 'Close it' : 'Open it';
-    });
-  }
-
-  // Loading: skeletons resolve once into content with one rise beat.
-  const skHost = $('skdemo');
-  const skLoad = $<HTMLButtonElement>('skload');
-  if (skHost && skLoad) {
-    keep(skHost);
-    onCleanup(() => { skLoad.disabled = false; });
-    on(skLoad, 'click', () => {
-      skHost.innerHTML = '<div class="mcard mo-rise"><b>Q-2081 · Northline</b><span class="mnote">resolved in one beat, no flicker back</span></div>';
-      skLoad.disabled = true;
-    });
-  }
+const SIM_OPTIONS = ['1x', '0.25x Slow-Mo', 'Reduced Motion'];
+const LABEL_TO_MODE: Record<string, SimMode> = {
+  '1x': 'normal',
+  '0.25x Slow-Mo': 'slow',
+  'Reduced Motion': 'reduced',
+};
+const MODE_TO_LABEL: Record<SimMode, string> = {
+  normal: '1x',
+  slow: '0.25x Slow-Mo',
+  reduced: 'Reduced Motion',
 };
 
-export function Page() {
+const SIM_VARS_SLOW: ReadonlyArray<readonly [string, string]> = [
+  ['--motion-scale', '4'],
+  ['--dur-1', '480ms'],
+  ['--dur-2', '800ms'],
+  ['--dur-3', '1280ms'],
+  ['--dur-4', '1920ms'],
+  ['--dur-exit', '600ms'],
+  ['--dur-fade', '480ms'],
+  ['--stagger-step', '160ms'],
+  ['--stagger-max', '960ms'],
+  ['--motion-dist', '1'],
+];
+
+const SIM_VARS_REDUCED: ReadonlyArray<readonly [string, string]> = [
+  ['--motion-scale', '0'],
+  ['--motion-dist', '0'],
+  ['--dur-1', '0ms'],
+  ['--dur-2', '0ms'],
+  ['--dur-3', '0ms'],
+  ['--dur-4', '0ms'],
+  ['--dur-exit', '0ms'],
+  ['--dur-fade', '0ms'],
+  ['--stagger-step', '0ms'],
+  ['--stagger-max', '0ms'],
+];
+
+const SIM_PROP_NAMES = SIM_VARS_SLOW.map(([k]) => k);
+
+function formatMs(ms: number): string {
+  const n = Math.round(ms);
+  return `${n.toLocaleString('en-US')}ms`;
+}
+
+/* ---- Curve definitions & mathematical evaluators (exact tokens.css parity) ---- */
+interface CurveDef {
+  token: string;
+  feel: string;
+  core: boolean;
+  kind: 'bezier' | 'linear';
+  bezier?: readonly [number, number, number, number];
+  stops?: ReadonlyArray<readonly [number, number]>;
+  cssValue: string;
+  fallback?: string;
+}
+
+const CURVES: ReadonlyArray<CurveDef> = [
+  {
+    token: '--ease-standard',
+    feel: 'Default',
+    core: true,
+    kind: 'bezier',
+    bezier: [0.2, 0, 0, 1],
+    cssValue: 'cubic-bezier(.2, 0, 0, 1)',
+  },
+  {
+    token: '--ease-entrance',
+    feel: 'Decelerate',
+    core: true,
+    kind: 'bezier',
+    bezier: [0.16, 1, 0.3, 1],
+    cssValue: 'cubic-bezier(.16, 1, .3, 1)',
+  },
+  {
+    token: '--ease-exit',
+    feel: 'Accelerate',
+    core: true,
+    kind: 'bezier',
+    bezier: [0.3, 0, 1, 1],
+    cssValue: 'cubic-bezier(.3, 0, 1, 1)',
+  },
+  {
+    token: '--ease-spring-snappy',
+    feel: 'Zero overshoot',
+    core: true,
+    kind: 'linear',
+    stops: [
+      [0, 0], [0.075, 0.246], [0.165, 0.525], [0.26, 0.728], [0.36, 0.858],
+      [0.47, 0.934], [0.59, 0.973], [0.72, 0.991], [0.86, 0.998], [1, 1],
+    ],
+    cssValue: 'linear(0, 0.246 7.5%, 0.525 16.5%, 0.728 26%, 0.858 36%, 0.934 47%, 0.973 59%, 0.991 72%, 0.998 86%, 1)',
+    fallback: 'cubic-bezier(.22, 1, .36, 1)',
+  },
+  {
+    token: '--ease-spring-gentle',
+    feel: 'Soft settle',
+    core: true,
+    kind: 'linear',
+    stops: [
+      [0, 0], [0.08, 0.165], [0.175, 0.398], [0.275, 0.608], [0.38, 0.765],
+      [0.49, 0.871], [0.605, 0.936], [0.725, 0.972], [0.85, 0.99], [1, 1],
+    ],
+    cssValue: 'linear(0, 0.165 8%, 0.398 17.5%, 0.608 27.5%, 0.765 38%, 0.871 49%, 0.936 60.5%, 0.972 72.5%, 0.99 85%, 1)',
+    fallback: 'cubic-bezier(.16, 1, .3, 1)',
+  },
+  {
+    token: '--ease-emph',
+    feel: 'Emphasis',
+    core: false,
+    kind: 'bezier',
+    bezier: [0.3, 0, 0.1, 1],
+    cssValue: 'cubic-bezier(.3, 0, .1, 1)',
+  },
+  {
+    token: '--ease-spring',
+    feel: 'Playful',
+    core: false,
+    kind: 'bezier',
+    bezier: [0.22, 1, 0.36, 1],
+    cssValue: 'cubic-bezier(.22, 1, .36, 1)',
+  },
+  {
+    token: '--ease-back',
+    feel: 'Snap-back',
+    core: false,
+    kind: 'bezier',
+    bezier: [0.34, 1.56, 0.64, 1],
+    cssValue: 'cubic-bezier(.34, 1.56, .64, 1)',
+  },
+];
+
+interface LedgerToken {
+  name: string;
+  baseMs?: number;
+  dist?: boolean;
+  value?: string;
+  job: string;
+}
+
+const LEDGER_TOKENS: ReadonlyArray<LedgerToken> = [
+  { name: '--dur-1', baseMs: 120, job: 'Press, hover, color shifts' },
+  { name: '--dur-2', baseMs: 200, job: 'Toggles, indicators, toasts' },
+  { name: '--dur-3', baseMs: 320, job: 'Entrances, overlays, disclosure' },
+  { name: '--dur-4', baseMs: 480, job: 'Orchestrated reveals, theme wipe' },
+  { name: '--dur-exit', baseMs: 150, job: 'Asymmetric overlay and toast exit' },
+  { name: '--dur-fade', baseMs: 120, job: 'Reduced-motion opacity crossfade' },
+  { name: '--stagger-step', baseMs: 40, job: 'Delay between staggered siblings' },
+  { name: '--stagger-max', baseMs: 240, job: 'Upper bound on list stagger delay' },
+  { name: '--motion-dist', dist: true, job: 'Travel scalar (1 active, 0 reduced)' },
+  { name: '--ease-standard', value: 'cubic-bezier(.2, 0, 0, 1)', job: 'Default press and state transitions' },
+  { name: '--ease-emph', value: 'cubic-bezier(.3, 0, .1, 1)', job: 'Rolling numbers and modal emphasis' },
+  { name: '--ease-spring', value: 'cubic-bezier(.22, 1, .36, 1)', job: 'Sparing cubic-bezier spring settle' },
+  { name: '--ease-spring-snappy', value: 'linear(0, 0.246 7.5%, ... 1)', job: 'Critically damped snappy spring' },
+  { name: '--ease-spring-gentle', value: 'linear(0, 0.165 8%, ... 1)', job: 'Critically damped gentle spring' },
+  { name: '--ease-entrance', value: 'cubic-bezier(.16, 1, .3, 1)', job: 'Elements arriving into view' },
+  { name: '--ease-exit', value: 'cubic-bezier(.3, 0, 1, 1)', job: 'Elements leaving for good' },
+  { name: '--ease-back', value: 'cubic-bezier(.34, 1.56, .64, 1)', job: 'Magnetic snap-back overshoot' },
+];
+
+function evalBezier(x1: number, y1: number, x2: number, y2: number, t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
+  const sampleX = (u: number) => ((ax * u + bx) * u + cx) * u;
+  const sampleDx = (u: number) => (3 * ax * u + 2 * bx) * u + cx;
+  const sampleY = (u: number) => ((ay * u + by) * u + cy) * u;
+
+  let u = t;
+  for (let i = 0; i < 8; i++) {
+    const err = sampleX(u) - t;
+    if (Math.abs(err) < 1e-5) break;
+    const dx = sampleDx(u);
+    if (Math.abs(dx) < 1e-6) break;
+    u = Math.min(1, Math.max(0, u - err / dx));
+  }
+  return sampleY(u);
+}
+
+function evalCurve(curve: CurveDef, t: number): number {
+  const clamped = Math.min(1, Math.max(0, t));
+  if (curve.kind === 'bezier' && curve.bezier) {
+    const [x1, y1, x2, y2] = curve.bezier;
+    return evalBezier(x1, y1, x2, y2, clamped);
+  }
+  const stops = curve.stops ?? [[0, 0], [1, 1]];
+  if (clamped <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) {
+    const [x0, y0] = stops[i - 1];
+    const [x1, y1] = stops[i];
+    if (clamped <= x1) {
+      const span = x1 - x0 || 1;
+      return y0 + ((clamped - x0) / span) * (y1 - y0);
+    }
+  }
+  return stops[stops.length - 1][1];
+}
+
+function curveSvgPath(curve: CurveDef): string {
+  const pt = (x: number, y: number) => `${+(x * 100).toFixed(2)} ${+(100 - y * 100).toFixed(2)}`;
+  if (curve.kind === 'bezier' && curve.bezier) {
+    const [x1, y1, x2, y2] = curve.bezier;
+    return `M${pt(0, 0)} C${pt(x1, y1)} ${pt(x2, y2)} ${pt(1, 1)}`;
+  }
+  const stops = curve.stops ?? [[0, 0], [1, 1]];
+  return stops.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${pt(x, y)}`).join(' ');
+}
+
+const DURATION_CHIPS = [120, 200, 320, 480] as const;
+
+/* ---- Tile 1: Spring & curve lab (#curves) ---- */
+function SpringCurveLab() {
+  const { scale, reduced, mode } = useMotionSim();
+  const [filter, setFilter] = useState<'core' | 'all'>('core');
+  const [baseDur, setBaseDur] = useState<number>(320);
+  const [focused, setFocused] = useState<string>('--ease-spring-snappy');
+  const [progress, setProgress] = useState<number>(0);
+  const [scrubbing, setScrubbing] = useState<boolean>(false);
+  const [raceGen, setRaceGen] = useState<number>(0);
+  const [raceActive, setRaceActive] = useState<boolean>(false);
+  const [trackTravel, setTrackTravel] = useState<number>(180);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+  const rafNestedRef = useRef<number>(0);
+
+  const visibleCurves = filter === 'core' ? CURVES.filter((c) => c.core) : CURVES;
+  const selectedCurve = CURVES.find((c) => c.token === focused) ?? CURVES[3];
+  const effectiveMs = reduced ? 0 : baseDur * scale;
+
+  useEffect(() => {
+    const host = gridRef.current;
+    if (!host) return;
+    const measure = () => {
+      const track = host.querySelector<HTMLElement>('.mo-rtrack');
+      if (track && track.clientWidth > 20) setTrackTravel(Math.max(24, track.clientWidth - 18));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, [filter]);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(rafRef.current);
+    cancelAnimationFrame(rafNestedRef.current);
+  }, []);
+
+  const playRace = useCallback((overrideToken?: string) => {
+    if (overrideToken) setFocused(overrideToken);
+    cancelAnimationFrame(rafRef.current);
+    cancelAnimationFrame(rafNestedRef.current);
+    setScrubbing(false);
+    setRaceActive(false);
+    setRaceGen((g) => g + 1);
+    if (reduced || effectiveMs <= 0) {
+      setProgress(1);
+      setRaceActive(true);
+      return;
+    }
+    setProgress(0);
+    const dur = effectiveMs;
+    /* Double-rAF guarantees the remounted 0px frame paints before CSS transition and SVG playhead start together. */
+    rafRef.current = requestAnimationFrame(() => {
+      rafNestedRef.current = requestAnimationFrame(() => {
+        setRaceActive(true);
+        const startAt = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - startAt) / dur);
+          setProgress(p);
+          if (p < 1) rafRef.current = requestAnimationFrame(tick);
+        };
+        rafRef.current = requestAnimationFrame(tick);
+      });
+    });
+  }, [reduced, effectiveMs]);
+
+  const onScrub = (pct: number) => {
+    cancelAnimationFrame(rafRef.current);
+    cancelAnimationFrame(rafNestedRef.current);
+    setScrubbing(true);
+    setRaceActive(false);
+    setProgress(pct / 100);
+  };
+
   return (
-    <NativeChapter slug="motion" script={script}>
-      <section className="hero">
-        <h1>Motion</h1>
-      </section>
-      <SpecimenGrid>
-        <SpecimenTile id="tokens" name="Tokens" icon={ICON} size="xl" meta="10 tokens" code={sample('tokens')}>
-          <div className="demo">
-            <div className="specimen curverow" id="curves">
-              <div className="curve c-standard">
-                <span className="cl">--ease-standard</span>
-                <span className="track">
-                  <span className="ball"></span>
-                </span>
-              </div>
-              <div className="curve c-entrance">
-                <span className="cl">--ease-entrance</span>
-                <span className="track">
-                  <span className="ball"></span>
-                </span>
-              </div>
-              <div className="curve c-emph">
-                <span className="cl">--ease-emph</span>
-                <span className="track">
-                  <span className="ball"></span>
-                </span>
-              </div>
-              <div className="curve c-exit">
-                <span className="cl">--ease-exit</span>
-                <span className="track">
-                  <span className="ball"></span>
-                </span>
-              </div>
-              <div className="curve c-back">
-                <span className="cl">--ease-back</span>
-                <span className="track">
-                  <span className="ball"></span>
-                </span>
-              </div>
-              <div className="replaybar">
-                <button className="btn btn-secondary sm" id="firecurves" type="button">Run the curves</button>
-              </div>
-              <div className="tscroll">
-                <table className="ttable">
-                  <thead>
-                    <tr>
-                      <th>Token</th>
-                      <th>Value</th>
-                      <th>Job</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>--dur-1</td>
-                      <td>120ms</td>
-                      <td>Press, hover, color shifts</td>
-                    </tr>
-                    <tr>
-                      <td>--dur-2</td>
-                      <td>200ms</td>
-                      <td>Toggles, switches, chips</td>
-                    </tr>
-                    <tr>
-                      <td>--dur-3</td>
-                      <td>320ms</td>
-                      <td>Entrances, sheets, disclosure</td>
-                    </tr>
-                    <tr>
-                      <td>--dur-4</td>
-                      <td>480ms</td>
-                      <td>Orchestrated moments, rare</td>
-                    </tr>
-                    <tr>
-                      <td>--ease-standard</td>
-                      <td>cubic-bezier(.2, 0, 0, 1)</td>
-                      <td>The default; press and state</td>
-                    </tr>
-                    <tr>
-                      <td>--ease-entrance</td>
-                      <td>cubic-bezier(.16, 1, .3, 1)</td>
-                      <td>Things arriving</td>
-                    </tr>
-                    <tr>
-                      <td>--ease-emph</td>
-                      <td>cubic-bezier(.3, 0, .1, 1)</td>
-                      <td>Emphasis, attention</td>
-                    </tr>
-                    <tr>
-                      <td>--ease-exit</td>
-                      <td>cubic-bezier(.3, 0, 1, 1)</td>
-                      <td>Leaving for good</td>
-                    </tr>
-                    <tr>
-                      <td>--ease-back</td>
-                      <td>cubic-bezier(.34, 1.56, .64, 1)</td>
-                      <td>Snap-back settle after a drag or magnet</td>
-                    </tr>
-                    <tr>
-                      <td>--ease-spring</td>
-                      <td>cubic-bezier(.22, 1, .36, 1)</td>
-                      <td>Playful settle, sparing</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+    <SpecimenTile
+      id="curves"
+      name="Spring & curve lab"
+      icon={ICON}
+      size="xl"
+      meta="17 tokens"
+      cli="npx verseva add motion"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-curve-bar">
+          <div className="mo-curve-groups">
+            <button type="button" className="btn btn-primary sm" onClick={() => playRace()}>
+              Play race
+            </button>
+            <div className="chiprow" role="group" aria-label="Curve set">
+              <button
+                type="button"
+                className="fchip"
+                aria-pressed={filter === 'core'}
+                onClick={() => setFilter('core')}
+              >
+                Core 5
+              </button>
+              <button
+                type="button"
+                className="fchip"
+                aria-pressed={filter === 'all'}
+                onClick={() => setFilter('all')}
+              >
+                All 8
+              </button>
+            </div>
+            <div className="chiprow" role="group" aria-label="Race duration">
+              {DURATION_CHIPS.map((ms) => (
+                <button
+                  key={ms}
+                  type="button"
+                  className="fchip"
+                  aria-pressed={baseDur === ms}
+                  onClick={() => setBaseDur(ms)}
+                >
+                  {formatMs(reduced ? 0 : ms * scale)}
+                </button>
+              ))}
             </div>
           </div>
-        </SpecimenTile>
-        <SpecimenTile id="press" name="Press" icon={ICON} size="m" meta="3 buttons" code={sample('press')}>
-          <div className="demo">
-            <div className="specimen">
-              <button className="btn btn-primary" type="button">Sits down 1px</button>
-              {' '}
-              <button className="btn btn-secondary" type="button">Same idiom</button>
-              {' '}
-              <button className="btn btn-primary" type="button" disabled>Disabled: still</button>
-            </div>
-          </div>
-        </SpecimenTile>
-        <SpecimenTile id="entrances" name="Entrances" icon={ICON} size="m" meta="4 cards" code={sample('entrances')} actions={<button className="btn btn-secondary sm" data-replay="stagdemo" type="button">Replay</button>}>
-          <div className="demo">
-            <div className="specimen mo-st" id="stagdemo">
-              <div className="mcard">
-                <b>First</b>
-                <span className="mnote">0ms</span>
-              </div>
-              <div className="mcard">
-                <b>Second</b>
-                <span className="mnote">+60ms</span>
-              </div>
-              <div className="mcard">
-                <b>Third</b>
-                <span className="mnote">+120ms</span>
-              </div>
-              <div className="mcard">
-                <b>Fourth</b>
-                <span className="mnote">+180ms</span>
-              </div>
-            </div>
-          </div>
-        </SpecimenTile>
-        <SpecimenTile id="lines" name="Line reveal" icon={ICON} size="m" code={sample('lines')} actions={<button className="btn btn-secondary sm" data-replay-lines="linedemo" type="button">Replay</button>}>
-          <div className="demo">
-            <div className="specimen">
-              <span className="mo-lines heroline" id="linedemo">
-                <span>
-                  <span>Design is the</span>
+          <span className="badge neutral">0 kB JS runtime</span>
+        </div>
+
+        <div className="field mo-scrub">
+          <label htmlFor="mo-curve-scrubber">Scrub t</label>
+          <input
+            id="mo-curve-scrubber"
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={Math.round(progress * 100)}
+            onChange={(e) => onScrub(Number(e.target.value))}
+          />
+          <span className="mo-scrub-val">
+            {Math.round(progress * 100)}% · {formatMs(progress * effectiveMs)}
+          </span>
+        </div>
+
+        <div ref={gridRef} className="mo-curve-grid">
+          {visibleCurves.map((c) => {
+            const y = evalCurve(c, progress);
+            const headX = +(progress * 100).toFixed(2);
+            const headY = +(100 - y * 100).toFixed(2);
+            const isSelected = c.token === selectedCurve.token;
+            const puckPx = scrubbing
+              ? +(Math.max(0, Math.min(1.18, y)) * trackTravel).toFixed(1)
+              : raceActive
+                ? trackTravel
+                : 0;
+            const puckStyle: CSSProperties = {
+              transform: `translateX(calc(${puckPx}px * var(--dir, 1)))`,
+              transitionDuration: scrubbing || reduced ? '0ms' : `${effectiveMs}ms`,
+              transitionTimingFunction: `var(${c.token})`,
+            };
+            return (
+              // recipe-ok: interactive curve visualizer card button
+              <button
+                key={c.token}
+                type="button"
+                className="mo-ccard"
+                aria-pressed={isSelected}
+                onClick={() => playRace(c.token)}
+              >
+                <span className="mo-ccard-hd">
+                  <span className="mo-ccard-tok">{c.token}</span>
+                  <span className="mo-ccard-feel">{c.feel}</span>
                 </span>
-                {' '}
-                <span>
-                  <span>signature</span>
+                <svg className="mo-svg" viewBox="-8 -52 116 164" aria-hidden="true">
+                  <line className="mo-svg-axis" x1="0" y1="100" x2="100" y2="100" />
+                  <line className="mo-svg-axis" x1="0" y1="0" x2="100" y2="0" />
+                  <path className="mo-svg-guide" d="M0 100 L100 0" />
+                  <path className="mo-svg-path" d={curveSvgPath(c)} />
+                  <line className="mo-svg-head-line" x1={headX} y1="-44" x2={headX} y2="106" />
+                  <circle className="mo-svg-dot" cx={headX} cy={headY} r="4.2" />
+                </svg>
+                <span className="mo-rtrack" aria-hidden="true">
+                  <span key={`${c.token}-${raceGen}`} className="mo-rpuck" style={puckStyle} />
                 </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mo-formula">
+          <code>{selectedCurve.token}: {selectedCurve.cssValue};</code>
+          <span className="mo-caption">
+            {selectedCurve.fallback
+              ? `@supports (transition-timing-function: linear(0, 1)) fallback: ${selectedCurve.fallback}`
+              : 'Native CSS timing function'}
+          </span>
+        </div>
+
+        <details className="mo-ledger" open>
+          <summary>
+            <span>All 17 motion tokens</span>
+            <span className="badge neutral">{MODE_TO_LABEL[mode]}</span>
+          </summary>
+          <div className="mo-ledger-list">
+            {LEDGER_TOKENS.map((t) => {
+              const liveVal = t.baseMs != null
+                ? formatMs(reduced ? 0 : t.baseMs * scale)
+                : t.dist
+                  ? (reduced ? '0' : '1')
+                  : (t.value ?? '');
+              return (
+                <div className="mo-ledger-row" key={t.name}>
+                  <span className="mo-ledger-name">{t.name}</span>
+                  <span className="mo-ledger-val">{liveVal}</span>
+                  <span className="mo-ledger-job">{t.job}</span>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 2: Mid-Flight Interruptible Stress Tester (#interruptible) ---- */
+type Waypoint = 'a' | 'b' | 'c';
+const WAYPOINTS: ReadonlyArray<{ id: Waypoint; label: string; ratio: number }> = [
+  { id: 'a', label: 'Position A', ratio: 0 },
+  { id: 'b', label: 'Position B', ratio: 0.5 },
+  { id: 'c', label: 'Position C', ratio: 1 },
+];
+
+function InterruptibleLab() {
+  const { scale, reduced } = useMotionSim();
+  const [target, setTarget] = useState<Waypoint>('a');
+  const [pingPong, setPingPong] = useState<boolean>(false);
+  const [reversals, setReversals] = useState<number>(0);
+  const [travel, setTravel] = useState<number>(400);
+  const railRef = useRef<HTMLDivElement>(null);
+  const kfPuckRef = useRef<HTMLSpanElement>(null);
+  const kfAnimRef = useRef<Animation | null>(null);
+  const flightUntilRef = useRef<number>(0);
+  const targetRef = useRef<Waypoint>('a');
+
+  const moveMs = reduced ? 0 : 520 * scale;
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const measure = () => {
+      if (rail.clientWidth > 40) setTravel(Math.max(40, rail.clientWidth - 36));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(rail);
+    return () => ro.disconnect();
+  }, []);
+
+  const ratioFor = (w: Waypoint) => (w === 'a' ? 0 : w === 'b' ? 0.5 : 1);
+
+  const goTo = useCallback((next: Waypoint) => {
+    const now = performance.now();
+    if (!reduced && next !== targetRef.current && now < flightUntilRef.current) {
+      setReversals((n) => n + 1);
+    }
+    targetRef.current = next;
+    setTarget(next);
+    flightUntilRef.current = reduced ? 0 : now + moveMs;
+
+    const kfEl = kfPuckRef.current;
+    const rail = railRef.current;
+    if (!kfEl) return;
+    kfAnimRef.current?.cancel();
+    kfAnimRef.current = null;
+    const px = +(ratioFor(next) * travel).toFixed(1);
+    const signed = rail && isRtl(rail) ? -px : px;
+    if (reduced || moveMs <= 0 || typeof kfEl.animate !== 'function') {
+      kfEl.style.transform = `translateX(${signed}px)`;
+      return;
+    }
+    /* Anti-pattern contrast: re-triggering @keyframes starts from origin (0px), discarding current velocity. */
+    kfAnimRef.current = kfEl.animate(
+      [
+        { transform: 'translateX(0px)' },
+        { transform: `translateX(${signed}px)` },
+      ],
+      { duration: moveMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+    );
+  }, [reduced, moveMs, travel]);
+
+  useEffect(() => {
+    if (!pingPong || reduced) return;
+    const seq: Waypoint[] = ['c', 'a', 'b', 'c', 'a'];
+    let idx = 0;
+    const stepMs = Math.max(180, Math.round(250 * scale));
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % seq.length;
+      goTo(seq[idx]);
+    }, stepMs);
+    return () => window.clearInterval(timer);
+  }, [pingPong, reduced, scale, goTo]);
+
+  useEffect(() => {
+    if (reduced && pingPong) setPingPong(false);
+  }, [reduced, pingPong]);
+
+  useEffect(() => () => { kfAnimRef.current?.cancel(); }, []);
+
+  const targetPx = +(ratioFor(target) * travel).toFixed(1);
+
+  return (
+    <SpecimenTile
+      id="interruptible"
+      name="Interruptible motion"
+      icon={ICON}
+      size="xl"
+      meta="2 tracks"
+      cli="npx verseva add motion"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-row-between">
+          <div className="mo-row">
+            {WAYPOINTS.map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                className="fchip"
+                aria-pressed={target === w.id}
+                onClick={() => goTo(w.id)}
+              >
+                {w.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              aria-pressed={pingPong}
+              disabled={reduced}
+              onClick={() => setPingPong((v) => !v)}
+            >
+              {pingPong ? 'Stop ping-pong' : 'Ping-pong'}
+            </button>
+          </div>
+          <span className="badge neutral" aria-live="polite">
+            Mid-flight reversals: {reversals}
+          </span>
+        </div>
+
+        <div className="mo-lanes">
+          <div className="mo-lane">
+            <div className="mo-lane-hd">
+              <span className="mo-lane-title">
+                <span>CSS transition</span>
+                <span className="badge ok">Interruptible</span>
               </span>
+              <span className="mo-caption">Retargets from current velocity</span>
+            </div>
+            <div ref={railRef} className="mo-rail" aria-hidden="true">
+              <div className="mo-rail-ticks">
+                <span>A</span>
+                <span>B</span>
+                <span>C</span>
+              </div>
+              <span
+                className="mo-puck mo-puck-trans"
+                style={{
+                  transform: `translateX(calc(${targetPx}px * var(--dir, 1)))`,
+                  transitionDuration: `${moveMs}ms`,
+                }}
+              />
             </div>
           </div>
-        </SpecimenTile>
-        <SpecimenTile id="spotlight" name="Spotlight" icon={ICON} size="m" meta="3 cards" code={sample('spotlight')}>
-          <div className="demo">
-            <div className="specimen sprow gap-5" data-spot="">
-              <div className="mcard spot">
-                <b>Move across these</b>
-                <span className="mnote">the halo tracks the pointer</span>
-              </div>
-              <div className="mcard spot">
-                <b>Neighbors warm early</b>
-                <span className="mnote">tracking is on the group</span>
-              </div>
-              <div className="mcard spot">
-                <b>Accent at 10%</b>
-                <span className="mnote">never a new color</span>
-              </div>
-            </div>
-          </div>
-        </SpecimenTile>
-        <SpecimenTile id="magnetic" name="Magnetic" icon={ICON} size="m" code={sample('magnetic')}>
-          <div className="demo">
-            <div className="specimen">
-              <span className="magnet" data-magnet="">
-                <button className="btn btn-primary" type="button">Come closer</button>
+
+          <div className="mo-lane">
+            <div className="mo-lane-hd">
+              <span className="mo-lane-title">
+                <span>CSS @keyframes</span>
+                <span className="badge err">Snaps to origin</span>
               </span>
+              <span className="mo-caption">Restarts from 0% on retarget</span>
             </div>
-          </div>
-        </SpecimenTile>
-        <SpecimenTile id="numbers" name="Numbers" icon={ICON} size="m" code={sample('numbers')} actions={<button className="btn btn-secondary sm" id="tickroll" type="button">Roll it</button>}>
-          <div className="demo">
-            <div className="specimen">
-              <span className="statline">
-                <span className="ticker" id="tickdemo"></span>
-                <span className="unit">/wk</span>
-              </span>
-            </div>
-          </div>
-        </SpecimenTile>
-        <SpecimenTile id="swap" name="Text swap" icon={ICON} size="m" code={sample('swap')}>
-          <div className="demo">
-            <div className="specimen">
-              <span className="swver xswap">
-                <span className="xa">v1.0.0 · stable</span>
-                <span className="xb" aria-hidden="true">8243358 · signed</span>
-              </span>
-            </div>
-          </div>
-        </SpecimenTile>
-        <SpecimenTile id="attention" name="Attention" icon={ICON} size="m" code={sample('attention')} actions={<button className="btn btn-secondary sm" id="attnfire" type="button">Point at it</button>}>
-          <div className="demo">
-            <div className="specimen">
-              <div className="mcard" id="attndemo">
-                <b>Batch size</b>
-                <span className="mnote">the field the error points at</span>
+            <div className="mo-rail" aria-hidden="true">
+              <div className="mo-rail-ticks">
+                <span>A</span>
+                <span>B</span>
+                <span>C</span>
               </div>
+              <span ref={kfPuckRef} className="mo-puck mo-puck-kf" />
             </div>
           </div>
-        </SpecimenTile>
-        <SpecimenTile id="loading" name="Loading" icon={ICON} size="m" code={sample('loading')} actions={<button className="btn btn-secondary sm" id="skload" type="button">Resolve it</button>}>
-          <div className="demo">
-            <div className="specimen skdemo" id="skdemo">
-              <span className="skel" style={{ width: "60%" }}></span>
-              {' '}
-              <span className="skel"></span>
-              {' '}
-              <span className="skel" style={{ width: "82%" }}></span>
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 3: Overlays & sheets (#overlays) ---- */
+function OverlaysLab() {
+  const { scale, reduced } = useMotionSim();
+  const [kind, setKind] = useState<'Modal' | 'Drawer' | 'Sheet'>('Modal');
+  const [previewOpen, setPreviewOpen] = useState<boolean>(true);
+  const [liveOpen, setLiveOpen] = useState<boolean>(false);
+
+  const enterMs = reduced ? 0 : 320 * scale;
+  const exitMs = reduced ? 0 : 150 * scale;
+
+  const titles: Record<'Modal' | 'Drawer' | 'Sheet', { title: string; body: string; cta: string }> = {
+    Modal: {
+      title: 'Archive release?',
+      body: 'Moves v2.0.0-rc1 out of active tags.',
+      cta: 'Archive release',
+    },
+    Drawer: {
+      title: 'Edit deployment',
+      body: 'Whisper-Glass drawer from inline-end.',
+      cta: 'Save changes',
+    },
+    Sheet: {
+      title: 'Filter runs',
+      body: 'Bottom sheet with grab handle.',
+      cta: 'Apply filters',
+    },
+  };
+  const copy = titles[kind];
+  const panelClass = kind === 'Modal' ? 'mo-ovl-modal' : kind === 'Drawer' ? 'mo-ovl-drawer' : 'mo-ovl-sheet';
+
+  return (
+    <SpecimenTile
+      id="overlays"
+      name="Overlays & sheets"
+      icon={ICON}
+      size="m"
+      meta="3 overlays"
+      cli="npx verseva add modal drawer sheet"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-row-between">
+          <Segmented
+            options={['Modal', 'Drawer', 'Sheet']}
+            value={kind}
+            onChange={(v) => { setKind(v as 'Modal' | 'Drawer' | 'Sheet'); setPreviewOpen(true); }}
+            aria-label="Overlay choreography type"
+          />
+          <div className="mo-row">
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              aria-pressed={previewOpen}
+              onClick={() => setPreviewOpen((v) => !v)}
+            >
+              {previewOpen ? 'Hide' : 'Show'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary sm"
+              onClick={() => setLiveOpen(true)}
+            >
+              Live dialog
+            </button>
+          </div>
+        </div>
+
+        <div className="mo-ovl-stage" data-open={previewOpen ? 'true' : 'false'}>
+          <div className="mo-ovl-bg" aria-hidden="true">
+            <span className="mo-ovl-bar mo-ovl-bar-short" />
+            <span className="mo-ovl-bar" />
+            <span className="mo-ovl-bar mo-ovl-bar-mid" />
+          </div>
+          <div className="mo-ovl-scrim" aria-hidden="true" />
+          <div className={`mo-ovl-panel ${panelClass}`}>
+            {kind === 'Sheet' && <div className="mo-mini-grab" aria-hidden="true" />}
+            <div className="mo-mini-hd">
+              <b>{copy.title}</b>
+              <button
+                type="button"
+                className="btn btn-ghost sm icon"
+                aria-label="Close preview"
+                onClick={() => setPreviewOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="mo-mini-bd">{copy.body}</div>
+            <div className="mo-mini-ft">
+              <button type="button" className="btn btn-secondary sm" onClick={() => setPreviewOpen(false)}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-primary sm" onClick={() => setPreviewOpen(false)}>
+                {copy.cta}
+              </button>
             </div>
           </div>
-        </SpecimenTile>
-        <SpecimenTile id="grow" name="Height + width" icon={ICON} size="m" code={sample('grow')} actions={<button className="btn btn-secondary sm" id="growfire" type="button" aria-expanded="false" aria-controls="growdemo">Open it</button>}>
-          <div className="demo">
-            <div className="specimen growdemo">
-              <div className="grow-y" id="growdemo">
-                <div>
-                  <div className="inner">
-                    <div className="pad">Auto height, travelling. The wrapper animates grid-template-rows; the child clips. No measured pixels, no max-height guesses.</div>
-                  </div>
+        </div>
+
+        <div className="mo-row">
+          <span className="badge neutral">Enter: {formatMs(enterMs)} spring-gentle</span>
+          <span className="badge neutral">Exit: {formatMs(exitMs)} ease-exit</span>
+        </div>
+      </div>
+
+      <Modal
+        open={liveOpen}
+        onClose={() => setLiveOpen(false)}
+        title="Archive release?"
+        footerStart={
+          <button type="button" className="btn btn-secondary" onClick={() => setLiveOpen(false)}>
+            Cancel
+          </button>
+        }
+        footer={
+          <button type="button" className="btn btn-primary" onClick={() => setLiveOpen(false)}>
+            Archive release
+          </button>
+        }
+      >
+        <p>Moves v2.0.0-rc1 to the release archive. Existing production deployments stay intact.</p>
+      </Modal>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 4: Toast stack (#toasts) ---- */
+interface DemoToast {
+  id: number;
+  tone: 'ok' | 'info' | 'err';
+  text: string;
+  durationMs: number;
+  remainingMs: number;
+  paused: boolean;
+  undo?: boolean;
+}
+
+const INITIAL_TOASTS: DemoToast[] = [
+  { id: 1, tone: 'ok', text: 'Release published', durationMs: 5000, remainingMs: 5000, paused: false },
+  { id: 2, tone: 'info', text: 'Draft archived', durationMs: 7000, remainingMs: 7000, paused: false, undo: true },
+];
+
+function ToastsLab() {
+  const { scale, reduced } = useMotionSim();
+  const [toasts, setToasts] = useState<DemoToast[]>(INITIAL_TOASTS);
+  const nextId = useRef<number>(3);
+  const scaleRef = useRef<number>(scale);
+  scaleRef.current = scale;
+
+  const pushToast = useCallback((tone: 'ok' | 'info' | 'err', customText?: string) => {
+    const id = nextId.current++;
+    const item: DemoToast = tone === 'ok'
+      ? { id, tone, text: customText ?? 'Release published', durationMs: 5000, remainingMs: 5000, paused: false }
+      : tone === 'info'
+        ? { id, tone, text: customText ?? 'Draft archived', durationMs: 7000, remainingMs: 7000, paused: false, undo: true }
+        : { id, tone, text: customText ?? 'Webhook delivery failed', durationMs: Number.POSITIVE_INFINITY, remainingMs: Number.POSITIVE_INFINITY, paused: false };
+    setToasts((prev) => [...prev.slice(-2), item]);
+  }, []);
+
+  const dismiss = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const setPaused = useCallback((id: number, paused: boolean) => {
+    setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, paused } : t)));
+  }, []);
+
+  useEffect(() => {
+    if (toasts.length === 0) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(100, now - last);
+      last = now;
+      const factor = scaleRef.current === 0 ? 1 : scaleRef.current;
+      const step = dt / factor;
+      setToasts((prev) => {
+        let changed = false;
+        const next: DemoToast[] = [];
+        for (const t of prev) {
+          if (!Number.isFinite(t.durationMs) || t.paused) {
+            next.push(t);
+            continue;
+          }
+          const rem = t.remainingMs - step;
+          changed = true;
+          if (rem > 0) next.push({ ...t, remainingMs: rem });
+        }
+        return changed ? next : prev;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [toasts.length > 0]);
+
+  return (
+    <SpecimenTile
+      id="toasts"
+      name="Toast stack"
+      icon={ICON}
+      size="m"
+      meta="3 tones"
+      cli="npx verseva add toast"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-row">
+          <button type="button" className="btn btn-secondary sm" onClick={() => pushToast('ok')}>
+            Success
+          </button>
+          <button type="button" className="btn btn-secondary sm" onClick={() => pushToast('info')}>
+            With Undo
+          </button>
+          <button type="button" className="btn btn-secondary sm" onClick={() => pushToast('err')}>
+            Error
+          </button>
+        </div>
+
+        <div
+          className="mo-toast-stage"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && toasts.length > 0) {
+              e.stopPropagation();
+              dismiss(toasts[toasts.length - 1].id);
+            }
+          }}
+        >
+          {toasts.length === 0 ? (
+            <div className="mo-toast-empty">
+              <span>No active toasts.</span>
+              <button
+                type="button"
+                className="btn btn-secondary sm"
+                onClick={() => { pushToast('ok'); pushToast('info'); }}
+              >
+                Refill
+              </button>
+            </div>
+          ) : (
+            toasts.map((t) => {
+              const timed = Number.isFinite(t.durationMs);
+              const pct = timed ? Math.max(0, Math.min(1, t.remainingMs / t.durationMs)) : 1;
+              return (
+                <div
+                  key={t.id}
+                  className={`toast ${t.tone} mo-toast-item`}
+                  role={t.tone === 'err' ? 'alert' : 'status'}
+                  onPointerEnter={() => setPaused(t.id, true)}
+                  onPointerLeave={() => setPaused(t.id, false)}
+                  onFocus={() => setPaused(t.id, true)}
+                  onBlur={(e) => {
+                    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                    setPaused(t.id, false);
+                  }}
+                >
+                  <span className="dot" aria-hidden="true" />
+                  <span>{t.text}</span>
+                  {t.paused && timed && <span className="badge neutral">Paused</span>}
+                  {!timed && <span className="badge err">Persistent</span>}
+                  {t.undo && (
+                    <button
+                      type="button"
+                      className="toast-act"
+                      onClick={() => {
+                        dismiss(t.id);
+                        pushToast('ok', 'Draft restored');
+                      }}
+                    >
+                      Undo
+                    </button>
+                  )}
+                  <button type="button" aria-label={`Dismiss ${t.text}`} onClick={() => dismiss(t.id)}>
+                    ×
+                  </button>
+                  {timed && !reduced && (
+                    <span
+                      className="mo-toast-bar"
+                      aria-hidden="true"
+                      style={{ transform: `scaleX(${pct.toFixed(4)})` }}
+                    />
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 5: Gliding selection (#selection) ---- */
+const SEL_WINDOWS = ['Day', 'Week', 'Month', 'Year'];
+const SEL_WINDOW_META: Record<string, string> = {
+  Day: '24 hourly buckets',
+  Week: '7 daily buckets',
+  Month: '30 daily buckets',
+  Year: '12 monthly buckets',
+};
+const SEL_TABS: TabItem[] = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'tokens', label: 'Tokens' },
+  { value: 'specs', label: 'Specs' },
+  { value: 'history', label: 'History' },
+];
+const SEL_TAB_COPY: Record<string, string> = {
+  overview: 'GPU transform-only indicator via ResizeObserver and useLayoutEffect.',
+  tokens: 'Glides on var(--dur-2) var(--ease-spring-snappy) with zero JS spring loop.',
+  specs: 'Supports RTL mirroring via --dir and snaps instantaneously under reduced motion.',
+  history: 'Falls back cleanly to static CSS active fill before client hydration.',
+};
+
+function SelectionLab() {
+  const [win, setWin] = useState<string>('Week');
+  const [tab, setTab] = useState<string>('overview');
+
+  return (
+    <SpecimenTile
+      id="selection"
+      name="Gliding selection"
+      icon={ICON}
+      size="m"
+      meta="2 controls"
+      cli="npx verseva add segmented tabs"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-sel-group">
+          <div className="mo-row-between">
+            <span className="mo-caption">Segmented (.seg-indicator)</span>
+            <span className="mo-meta">{SEL_WINDOW_META[win]}</span>
+          </div>
+          <Segmented
+            options={SEL_WINDOWS}
+            value={win}
+            onChange={setWin}
+            aria-label="Reporting window"
+          />
+        </div>
+
+        <div className="mo-sel-group">
+          <span className="mo-caption">Tabs (.tabbar-indicator)</span>
+          <Tabs
+            items={SEL_TABS}
+            value={tab}
+            onChange={setTab}
+            panelId="mo-sel"
+            aria-label="Motion specification tabs"
+          />
+          <div
+            id={`mo-sel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`mo-sel-${tab}-tab`}
+            className="mo-sel-panel"
+          >
+            {SEL_TAB_COPY[tab]}
+          </div>
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 6: Stateful button & tactile press (#tactile) ---- */
+type SavePhase = 'idle' | 'saving' | 'saved' | 'error';
+
+function TactileLab() {
+  const { scale, reduced } = useMotionSim();
+  const [phase, setPhase] = useState<SavePhase>('idle');
+  const [simulateError, setSimulateError] = useState<boolean>(false);
+  const [pressNote, setPressNote] = useState<string>('Press any control below');
+  const t1 = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const t2 = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => { clearTimeout(t1.current); clearTimeout(t2.current); }, []);
+
+  const triggerSave = () => {
+    if (phase === 'saving') return;
+    clearTimeout(t1.current);
+    clearTimeout(t2.current);
+    setPhase('saving');
+    const waitMs = reduced ? 280 : Math.round(900 * scale);
+    const holdMs = reduced ? 700 : Math.round(1300 * scale);
+    t1.current = setTimeout(() => {
+      if (simulateError) {
+        setPhase('error');
+        return;
+      }
+      setPhase('saved');
+      t2.current = setTimeout(() => setPhase('idle'), holdMs);
+    }, waitMs);
+  };
+
+  const pressMs = formatMs(reduced ? 0 : 120 * scale);
+  const btnClass = phase === 'error' ? 'btn btn-destructive' : 'btn btn-primary';
+
+  return (
+    <SpecimenTile
+      id="tactile"
+      name="Stateful button & press"
+      icon={ICON}
+      size="m"
+      meta="4 states"
+      cli="npx verseva add button"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-card mo-stack">
+          <div className="mo-row-between">
+            <button
+              type="button"
+              className={btnClass}
+              aria-busy={phase === 'saving' || undefined}
+              onClick={triggerSave}
+            >
+              <span className="mo-lock-grid">
+                <span className="mo-lock-slot mo-lock-ghost" aria-hidden="true">Save changes</span>
+                {phase === 'idle' && <span className="mo-lock-slot">Save changes</span>}
+                {phase === 'saving' && (
+                  <span className="mo-lock-slot">
+                    <span className="spinner" aria-hidden="true" />
+                    <span className="sr-only">Saving changes</span>
+                  </span>
+                )}
+                {phase === 'saved' && (
+                  <span className="mo-lock-slot">
+                    <svg className="mo-check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>Saved</span>
+                  </span>
+                )}
+                {phase === 'error' && <span className="mo-lock-slot">Retry</span>}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="fchip"
+              aria-pressed={simulateError}
+              onClick={() => {
+                setSimulateError((v) => !v);
+                if (phase === 'error') setPhase('idle');
+              }}
+            >
+              Error rollback
+            </button>
+          </div>
+          <span className="mo-caption" aria-live="polite">
+            {phase === 'idle' && 'Width-locked inline-grid prevents button jitter across states.'}
+            {phase === 'saving' && 'Syncing changes (aria-busy="true", fixed width).'}
+            {phase === 'saved' && 'Saved cleanly with spring check.'}
+            {phase === 'error' && 'Optimistic save rolled back; retry ready.'}
+          </span>
+        </div>
+
+        <div className="mo-row">
+          <button
+            type="button"
+            className="btn btn-primary sm"
+            onPointerDown={() => setPressNote(`Primary: translateY(${reduced ? '0px' : '1px'}) · ${pressMs}`)}
+            onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setPressNote(`Primary: translateY(${reduced ? '0px' : '1px'}) · ${pressMs}`); }}
+          >
+            Primary
+          </button>
+          <button
+            type="button"
+            className="ibtn mo-press-icon"
+            aria-label="Pin item"
+            onPointerDown={() => setPressNote(`Icon: scale(${reduced ? '1' : '0.94'}) · ${pressMs}`)}
+            onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setPressNote(`Icon: scale(${reduced ? '1' : '0.94'}) · ${pressMs}`); }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 1 1-1h1V3H7v2h1a1 1 0 0 1 1 1z" />
+            </svg>
+          </button>
+          <button type="button" className="btn btn-primary sm" disabled>
+            Disabled
+          </button>
+        </div>
+
+        <div className="mo-press-readout" aria-live="polite">
+          <span>{pressNote}</span>
+          <span>Disabled: 0px</span>
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 7: Disclosure & stagger (#disclosure) ---- */
+const STAGGER_ITEMS = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel'];
+
+function DisclosureLab() {
+  const { scale, reduced } = useMotionSim();
+  const [open, setOpen] = useState<boolean>(true);
+  const [count, setCount] = useState<4 | 6 | 8>(6);
+  const [stagGen, setStagGen] = useState<number>(0);
+
+  const visible = STAGGER_ITEMS.slice(0, count);
+
+  return (
+    <SpecimenTile
+      id="disclosure"
+      name="Disclosure & stagger"
+      icon={ICON}
+      size="m"
+      meta="40ms step"
+      cli="npx verseva add motion"
+      stage
+    >
+      <div className="mo-stack">
+        <div>
+          <div className="mo-row-between">
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              aria-expanded={open}
+              aria-controls="mo-grow-body"
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span>Release notes · 3 items</span>
+              <svg
+                className={open ? 'mo-chev mo-chev-open' : 'mo-chev'}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
+            <span className="mo-meta">grid-template-rows: {open ? '1fr' : '0fr'}</span>
+          </div>
+
+          <div id="mo-grow-body" className={open ? 'grow-y open' : 'grow-y'}>
+            <div>
+              <div className="mo-grow-inner">
+                <div className="mo-grow-row">
+                  <b>Precision linear() springs</b>
+                  <span className="mo-meta">0 kB JS</span>
+                </div>
+                <div className="mo-grow-row">
+                  <b>Split-End action footers</b>
+                  <span className="mo-meta">LTR + RTL</span>
+                </div>
+                <div className="mo-grow-row">
+                  <b>Gliding selection indicators</b>
+                  <span className="mo-meta">GPU transform</span>
                 </div>
               </div>
             </div>
           </div>
-        </SpecimenTile>
-        <SpecimenTile id="ambient" name="Ambient" icon={ICON} size="m" code={sample('ambient')}>
-          <div className="demo">
-            <div className="specimen ambcol gap-5">
-              <div className="mcard beam beamcard">
-                <b>Border beam</b>
-                <span className="mnote">conic accent on a ring mask · 4s</span>
+        </div>
+
+        <div className="mo-row-between">
+          <div className="chiprow" role="group" aria-label="Stagger item count">
+            {([4, 6, 8] as const).map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="fchip"
+                aria-pressed={count === n}
+                onClick={() => { setCount(n); setStagGen((g) => g + 1); }}
+              >
+                {n} items
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn btn-secondary sm" onClick={() => setStagGen((g) => g + 1)}>
+            Replay
+          </button>
+        </div>
+
+        <Stagger key={`${count}-${stagGen}`} className="mo-st-grid">
+          {visible.map((label, i) => {
+            const rawMs = Math.min(i * 40, 240);
+            const effMs = reduced ? 0 : rawMs * scale;
+            const capped = i >= 6 && !reduced;
+            return (
+              <div className="mo-st-item" key={label}>
+                <b>{label}</b>
+                <span className="mo-st-delay">
+                  {effMs === 0 ? '0ms' : capped ? `${effMs}ms cap` : `+${effMs}ms`}
+                </span>
               </div>
-              <div className="marq" aria-hidden="true">
-                <div className="mrow">
-                  <span className="marqitem">Web app UI</span>
-                  <span className="marqitem">Decks</span>
-                  <span className="marqitem">Docs + PDF</span>
-                  <span className="marqitem">Data viz</span>
-                  <span className="marqitem">Motion</span>
-                </div>
-                <div className="mrow">
-                  <span className="marqitem">Web app UI</span>
-                  <span className="marqitem">Decks</span>
-                  <span className="marqitem">Docs + PDF</span>
-                  <span className="marqitem">Data viz</span>
-                  <span className="marqitem">Motion</span>
-                </div>
+            );
+          })}
+        </Stagger>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 8: View transitions (#transitions) ---- */
+function TransitionsLab() {
+  const { scale, reduced } = useMotionSim();
+  const vt = useViewTransition();
+  const [expanded, setExpanded] = useState<boolean>(false);
+  const [origin, setOrigin] = useState<string>('Click anywhere to wipe theme');
+
+  const wipeMs = reduced ? 0 : 480 * scale;
+  const morphMs = reduced ? 0 : 320 * scale;
+
+  const onWipe = (e: MouseEvent<HTMLButtonElement>) => {
+    const x = Math.round(e.clientX);
+    const y = Math.round(e.clientY);
+    setOrigin(x || y ? `Origin (${x}, ${y}) · ${formatMs(wipeMs)}` : `Keyboard origin · ${formatMs(wipeMs)}`);
+    chapterThemeWipe(e, wipeMs);
+  };
+
+  const toggleMorph = () => {
+    void vt.start(() => setExpanded((v) => !v), { durationMs: morphMs });
+  };
+
+  const vtActive = vt.supported && !reduced;
+
+  return (
+    <SpecimenTile
+      id="transitions"
+      name="View transitions"
+      icon={ICON}
+      size="m"
+      meta="2 demos"
+      cli="npx verseva add motion"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-row-between">
+          <span className={vtActive ? 'badge ok' : 'badge neutral'}>
+            {vtActive ? 'View Transitions API' : 'Instant fallback'}
+          </span>
+          <span className="mo-meta">wipe {formatMs(wipeMs)}</span>
+        </div>
+
+        <button type="button" className="btn btn-secondary mo-wipe-pad" onClick={onWipe}>
+          <span>Radial theme wipe</span>
+          <span className="mo-meta">{origin}</span>
+        </button>
+
+        <div
+          className="mo-vt-card"
+          style={vtActive ? ({ viewTransitionName: 'vsv-mo-card' } as CSSProperties) : undefined}
+        >
+          <div className="mo-row-between">
+            <div>
+              <b>Edge latency</b>
+              <div className="mo-meta">42ms p50</div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              aria-expanded={expanded}
+              onClick={toggleMorph}
+            >
+              {expanded ? 'Collapse card' : 'Expand card'}
+            </button>
+          </div>
+          {expanded && (
+            <div className="mo-vt-metrics">
+              <div className="mo-vt-metric">
+                <span>p50</span>
+                <b>42ms</b>
+              </div>
+              <div className="mo-vt-metric">
+                <span>p95</span>
+                <b>118ms</b>
+              </div>
+              <div className="mo-vt-metric">
+                <span>p99</span>
+                <b>194ms</b>
               </div>
             </div>
+          )}
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 9: Numbers & text swap (#numbers) ---- */
+const ROLL_PRESETS = [112, 148, 93, 127];
+
+function NumbersLab() {
+  const [val, setVal] = useState<number>(112);
+  const [presetIdx, setPresetIdx] = useState<number>(0);
+  const [swapped, setSwapped] = useState<boolean>(false);
+  const [lineGen, setLineGen] = useState<number>(0);
+
+  const stepBy = (delta: number) => setVal((v) => Math.max(0, Math.min(999, v + delta)));
+  const rollNext = () => {
+    const next = (presetIdx + 1) % ROLL_PRESETS.length;
+    setPresetIdx(next);
+    setVal(ROLL_PRESETS[next]);
+  };
+
+  return (
+    <SpecimenTile
+      id="numbers"
+      name="Numbers & text swap"
+      icon={ICON}
+      size="m"
+      meta="3 primitives"
+      cli="npx verseva add motion"
+      stage
+    >
+      <div className="mo-stack">
+        <div className="mo-card mo-row-between">
+          <span className="mo-statline">
+            <NumberRoll value={String(val).padStart(3, '0')} />
+            <span className="mo-statunit">/wk</span>
+          </span>
+          <div className="mo-row">
+            <button type="button" className="btn btn-secondary sm" onClick={() => stepBy(-10)}>
+              -10
+            </button>
+            <button type="button" className="btn btn-secondary sm" onClick={() => stepBy(10)}>
+              +10
+            </button>
+            <button type="button" className="btn btn-secondary sm" onClick={rollNext}>
+              Roll
+            </button>
           </div>
-        </SpecimenTile>
-        <SpecimenTile id="wipe" name="Theme wipe" icon={ICON} size="m" code={sample('wipe')}>
-          <div className="demo">
-            <div className="specimen">
-              <button className="btn btn-primary" id="wipedemo" type="button">Flip the theme</button>
-            </div>
+        </div>
+
+        <div className="mo-card mo-row-between">
+          <button
+            type="button"
+            className="btn btn-secondary sm mo-swap-btn"
+            aria-pressed={swapped}
+            onClick={() => setSwapped((v) => !v)}
+          >
+            <span className={swapped ? 'xswap on' : 'xswap'}>
+              <span className="xa">v2.0.0 · stable</span>
+              <span className="xb" aria-hidden="true">494a5f5 · signed</span>
+            </span>
+          </button>
+          <span className="mo-caption">Hover or tap to swap</span>
+        </div>
+
+        <div className="mo-card mo-row-between">
+          <Reveal
+            key={lineGen}
+            className="mo-heroline"
+            lines={['Motion explains,', 'never performs.']}
+            onView={false}
+          />
+          <button type="button" className="btn btn-secondary sm" onClick={() => setLineGen((g) => g + 1)}>
+            Replay
+          </button>
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Tile 10: Pointer & loading (#pointer) ---- */
+function PointerLab() {
+  const { reduced } = useMotionSim();
+  const [vec, setVec] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const [resolved, setResolved] = useState<boolean>(false);
+  const magHome = useRef<{ cx: number; cy: number } | null>(null);
+
+  return (
+    <SpecimenTile
+      id="pointer"
+      name="Pointer & loading"
+      icon={ICON}
+      size="m"
+      meta="4 primitives"
+      cli="npx verseva add motion skeleton"
+      stage
+    >
+      <div className="mo-quad">
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Spotlight</b>
+            <span className="mo-meta">{reduced ? 'Off' : '10%'}</span>
           </div>
-        </SpecimenTile>
-      </SpecimenGrid>
-      <footer className="site">
-        <span>VERSEVA · open source · MIT</span>
-        {' '}
-        <span className="badge-line">Built on VERSEVA Design</span>
-      </footer>
+          <Spotlight className="mo-spot-pair">
+            <div className="mo-spot-cell spot">Card A</div>
+            <div className="mo-spot-cell spot">Card B</div>
+          </Spotlight>
+        </div>
+
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Magnetic</b>
+            <span className="mo-meta">
+              ({vec.dx.toFixed(1)}, {vec.dy.toFixed(1)})
+            </span>
+          </div>
+          <div className="mo-mag-stage">
+            <Magnetic
+              strength={reduced ? 0 : 0.3}
+              onPointerEnter={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                magHome.current = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+              }}
+              onPointerMove={(e) => {
+                if (reduced || !magHome.current) return;
+                setVec({
+                  dx: +((e.clientX - magHome.current.cx) * 0.3).toFixed(1),
+                  dy: +((e.clientY - magHome.current.cy) * 0.3).toFixed(1),
+                });
+              }}
+              onPointerLeave={() => {
+                magHome.current = null;
+                setVec({ dx: 0, dy: 0 });
+              }}
+            >
+              <button type="button" className="btn btn-primary sm">
+                Come closer
+              </button>
+            </Magnetic>
+          </div>
+        </div>
+
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Skeleton</b>
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              onClick={() => setResolved((v) => !v)}
+            >
+              {resolved ? 'Reload' : 'Resolve'}
+            </button>
+          </div>
+          <div className="mo-skel-box" aria-busy={!resolved || undefined}>
+            {resolved ? (
+              <div className="mo-rise mo-resolved-row">
+                <b>Q-2081 · Northline</b>
+                <span className="mo-caption">Resolved without layout shift</span>
+              </div>
+            ) : (
+              <>
+                <span className="skel mo-skel-w60" aria-hidden="true" />
+                <span className="skel" aria-hidden="true" />
+                <span className="skel mo-skel-w84" aria-hidden="true" />
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Ambient</b>
+            <span className={reduced ? 'badge neutral' : 'badge ok'}>
+              {reduced ? 'Paused' : 'Running'}
+            </span>
+          </div>
+          <div className="mo-beam-pad beam">
+            <b>Border beam</b>
+            <span className="mo-meta">{reduced ? 'Static under reduced' : 'Conic mask · 4s'}</span>
+          </div>
+        </div>
+      </div>
+    </SpecimenTile>
+  );
+}
+
+/* ---- Chapter Page ---- */
+export function Page() {
+  const shellPaused = usePauseMotion();
+  const [userMode, setUserMode] = useState<SimMode>('normal');
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const effectiveMode: SimMode = shellPaused ? 'reduced' : userMode;
+  const scale = effectiveMode === 'slow' ? 4 : effectiveMode === 'reduced' ? 0 : 1;
+  const reduced = effectiveMode === 'reduced';
+
+  useIsoLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const chapter = bar.closest<HTMLElement>('[data-chapter="motion"]');
+    const chap = bar.closest<HTMLElement>('.chap');
+    if (chapter) {
+      chapter.dataset.motionSim = effectiveMode;
+      if (effectiveMode === 'slow') {
+        for (const [k, v] of SIM_VARS_SLOW) chapter.style.setProperty(k, v);
+      } else if (effectiveMode === 'reduced') {
+        for (const [k, v] of SIM_VARS_REDUCED) chapter.style.setProperty(k, v);
+      } else {
+        for (const k of SIM_PROP_NAMES) chapter.style.removeProperty(k);
+        chapter.style.setProperty('--motion-scale', '1');
+      }
+    }
+    if (chap) chap.dataset.motionSim = effectiveMode;
+    return () => {
+      if (chapter) {
+        delete chapter.dataset.motionSim;
+        for (const k of SIM_PROP_NAMES) chapter.style.removeProperty(k);
+      }
+      if (chap) delete chap.dataset.motionSim;
+    };
+  }, [effectiveMode]);
+
+  const dur2Text = reduced ? '0ms' : effectiveMode === 'slow' ? '800ms' : '200ms';
+  const staggerText = reduced ? '0ms' : effectiveMode === 'slow' ? '160ms' : '40ms';
+  const distText = reduced ? '0px' : '8px';
+
+  return (
+    <NativeChapter slug="motion">
+      <MotionSimContext.Provider value={{ mode: effectiveMode, scale, reduced }}>
+        <section className="hero">
+          <h1>Motion</h1>
+        </section>
+
+        <div ref={barRef} className="motion-bar" role="region" aria-label="Motion lab playback controls">
+          <div className="motion-bar-ctl">
+            <Segmented
+              options={SIM_OPTIONS}
+              value={MODE_TO_LABEL[effectiveMode]}
+              onChange={(label) => {
+                const next = LABEL_TO_MODE[label] ?? 'normal';
+                setUserMode(next);
+              }}
+              aria-label="Motion playback speed"
+            />
+          </div>
+          <div className="motion-telemetry" aria-live="polite">
+            <span className="mo-readout">dur-2 <b>{dur2Text}</b></span>
+            <span className="mo-readout">stagger <b>{staggerText}</b></span>
+            <span className="mo-readout">dist <b>{distText}</b></span>
+          </div>
+        </div>
+
+        <SpecimenGrid>
+          <SpringCurveLab />
+          <InterruptibleLab />
+          <OverlaysLab />
+          <ToastsLab />
+          <SelectionLab />
+          <TactileLab />
+          <DisclosureLab />
+          <TransitionsLab />
+          <NumbersLab />
+          <PointerLab />
+        </SpecimenGrid>
+
+        <footer className="site">
+          <span>VERSEVA · open source · MIT</span>
+          {' '}
+          <span className="badge-line">Built on VERSEVA Design</span>
+        </footer>
+      </MotionSimContext.Provider>
     </NativeChapter>
   );
 }

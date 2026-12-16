@@ -1,26 +1,75 @@
-/* The Components chapter, scoped to its page. The tiles come from tiles/tiles.css; these
-   rules lay out the specimens inside them (from site/components.html's <style>, minus the
-   spec box and code panel the tiles replace). */
+/* The Components chapter, scoped to its page. Every selector starts with [data-chapter="components"]
+   and uses logical CSS properties and tokens.css variables exclusively. */
+
+/* ---- Workbench toolbar (install pill, category filter + search, Worst-State Stress Switch) ---- */
+[data-chapter="components"] .hero { padding-block: var(--s-7) var(--s-5); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-bar { margin-block-start: var(--s-5); padding: var(--s-4); border: 1px solid var(--hairline); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--e-1); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-top { justify-content: space-between; }
+[data-chapter="components"] .cwb-install { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); padding-block: var(--s-1); padding-inline: var(--s-2) var(--s-1); border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-sunken); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-install:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-chapter="components"] .cwb-install .seg,
+[data-chapter="components"] .cwb-stress-head .seg,
+[data-chapter="components"] .btn-play-ctls .seg,
+[data-chapter="components"] .stateview-ctl .seg,
+[data-chapter="components"] #seg .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+[data-chapter="components"] .cwb-install .seg button,
+[data-chapter="components"] .cwb-stress-head .seg button,
+[data-chapter="components"] .btn-play-ctls .seg button,
+[data-chapter="components"] .stateview-ctl .seg button,
+[data-chapter="components"] #seg .seg button { flex: none; white-space: nowrap; }
+[data-chapter="components"] .cwb-cmd { font-family: var(--font-mono); font-size: .8125rem; color: var(--text-1); padding-inline: var(--s-2); white-space: nowrap; overflow-x: auto; min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-search { flex: 1 1 14rem; max-width: 22rem; min-width: 0; }
+[data-chapter="components"] .cwb-search .searchbox { max-width: none; width: 100%; }
+[data-chapter="components"] .cwb-cats { flex: 1 1 100%; min-width: 0; max-width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+[data-chapter="components"] .cwb-cats .fchip { flex: none; }
+@media (min-width: 900px) {
+  [data-chapter="components"] .cwb-cats { flex-wrap: wrap; overflow-x: visible; mask-image: none; -webkit-mask-image: none; }
+}
+[data-chapter="components"] .cwb-stress { padding-block-start: var(--s-3); border-block-start: 1px solid var(--hairline-soft); justify-content: space-between; }
+[data-chapter="components"] .cwb-stress-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-label { font-size: .75rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+[data-chapter="components"] .cwb-axes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-count { font-family: var(--font-mono); font-size: .75rem; color: var(--text-2); margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-chapter="components"] .cwb-stage { min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-empty { margin-block-start: var(--s-4); }
+
+/* ---- Breakthrough #2: Worst-State Stress Simulation Hooks (base [data-sim-*] tokens live in components.css) ---- */
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .stile { border-color: var(--hairline-strong); }
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .stile-stage { border-color: var(--hairline-strong); }
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .card { border-color: var(--hairline-strong); }
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .modal { border-color: var(--hairline-strong); }
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .sheet { border-color: var(--hairline-strong); }
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .drawer { border-color: var(--hairline-strong); }
+
+/* ---- Specimen layout rules ---- */
 [data-chapter="components"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: flex-start; }
 [data-chapter="components"] .phoneframe { position: relative; width: 320px; max-width: 100%; height: 300px; background: var(--bg); border: 1px solid var(--hairline-strong); border-radius: 26px; overflow: hidden; }
 [data-chapter="components"] .phoneframe .navshell { display: flex; position: absolute; }
-/* Row menu: each specimen is as wide as the 180px menu it drops and its seam, and the first, which
-   shows its menu open, holds the room the menu drops into, so the menu covers nothing at any width.
-   The tile takes the M span where the grid has four columns (its XL is a third full); under 1100px
-   XL already spans what M does. */
-/* Where the tile is too narrow for both, the two stack with the open one below (wrap-reverse; its
-   flex-end is the top of a line), so a menu the reader opens on the other drops into the room the
-   open one holds, inside the tile, never over the footer or the next tile. */
+
+/* Button interactive playground strip */
+[data-chapter="components"] .btn-play { margin-block-start: var(--s-4); padding-block-start: var(--s-3); border-block-start: 1px solid var(--hairline-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); width: 100%; min-width: 0; max-width: 100%; }
+[data-chapter="components"] .btn-play-ctls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .btn-play-stage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--hairline); background: var(--surface); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .btn-play-note { font-family: var(--font-mono); font-size: .75rem; color: var(--text-2); margin-inline-start: auto; }
+
+/* Spacing caliper indicator */
+[data-chapter="components"] .spacing-caliper { display: inline-flex; align-items: center; gap: var(--s-2); margin-block-start: var(--s-2); font-family: var(--font-mono); font-size: .75rem; color: var(--text-2); }
+[data-chapter="components"] .spacing-rule { display: inline-block; width: var(--s-4); height: 2px; border-radius: var(--r-pill); background: var(--hairline-strong); }
+
+/* Row menu: preserve exact safe drop-room geometry for specimen-rhythm.test.mjs */
 [data-chapter="components"] .rowmenu-demo { flex-wrap: wrap-reverse; align-items: flex-end; }
 [data-chapter="components"] .rowmenu-demo .specimen { min-width: calc(var(--s-9) * 2); }
 [data-chapter="components"] .rowmenu-demo .specimen:first-child { min-height: calc(var(--s-9) * 3); }
 @media (min-width: 1100px) { [data-chapter="components"] #rowmenu { grid-column: span 2; } }
-/* Permission picking is one list: the group head and the rows carry their own rules and touch. */
-[data-chapter="components"] #permission-picking .specimen { --specimen-seam: 0; }
+
+/* Composed & fluid specimen overrides */
+[data-chapter="components"] #permission-picking .specimen { --specimen-seam: 0; flex: 1 1 100%; max-width: 620px; }
 [data-chapter="components"] .bulk-demo .bulkbar { position: static; margin-block: var(--s-4); }
 [data-chapter="components"] .bulk-demo td { white-space: nowrap; }
 [data-chapter="components"] #glass .specimen, [data-chapter="components"] #kv .specimen { flex: 1 1 280px; }
-[data-chapter="components"] #erase .specimen { flex: 0 1 420px; }
+[data-chapter="components"] #modal .specimen, [data-chapter="components"] #erase .specimen { flex: 0 1 420px; min-width: 0; max-width: 100%; }
+[data-chapter="components"] #field .specimen, [data-chapter="components"] #select .specimen, [data-chapter="components"] #combobox .specimen, [data-chapter="components"] #form-error-summary .specimen, [data-chapter="components"] #banner .specimen, [data-chapter="components"] #stepper .specimen, [data-chapter="components"] #state-view .specimen, [data-chapter="components"] #progressdoc .specimen, [data-chapter="components"] #calloutdoc .specimen, [data-chapter="components"] #emptydoc .specimen, [data-chapter="components"] #accdoc .specimen, [data-chapter="components"] #topnav .specimen, [data-chapter="components"] #chart .specimen, [data-chapter="components"] #card .specimen { flex: 1 1 100%; min-width: 0; }
 [data-chapter="components"] #secret .demo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s-5); align-items: start; }
 [data-chapter="components"] #secret .secret-state { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
 [data-chapter="components"] #secret .secret-state > .grouplabel { margin: 0; }
@@ -34,21 +83,36 @@
 [data-chapter="components"] .range-state { display: grid; gap: var(--s-2); min-width: 0; }
 [data-chapter="components"] .range-state-name { font-size: .75rem; font-weight: 600; color: var(--text-2); }
 [data-chapter="components"] .range-demo .specimen { min-width: 0; }
-@media (max-width: 600px) { [data-chapter="components"] .bulk-demo .client { display: none;} [data-chapter="components"] .bulk-demo .table th, [data-chapter="components"] .bulk-demo .table td { padding-inline: var(--s-3);} }
 
-/* Standing-rule Do / Don't visual comparison pairs (VD-22). */
-[data-chapter="components"] .dodont-sec { margin-top: var(--s-8); display: grid; gap: var(--s-5); }
+/* Stage-B static preview containers */
+[data-chapter="components"] .drawer-preview { width: 100%; max-width: 380px; }
+[data-chapter="components"] .drawer-preview .drawer { position: static; inset: auto; width: 100%; max-width: 100%; height: auto; box-shadow: var(--e-2); }
+[data-chapter="components"] .sheet-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-block: var(--s-2) 0; padding-inline: var(--s-5) var(--s-3); }
+[data-chapter="components"] .popover-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+[data-chapter="components"] .popover-opts { display: grid; gap: var(--s-2); }
+[data-chapter="components"] .stateview-ctl { margin-block-end: var(--s-3); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .lact-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+[data-chapter="components"] .cmdk-preview { display: grid; gap: var(--s-3); width: 100%; min-width: 0; }
+[data-chapter="components"] .cmdk-preview .cmdk { width: 100%; max-height: none; box-shadow: var(--e-1); }
+[data-chapter="components"] .cmdk-preview .cmdk-trigger { max-width: 100%; width: 100%; }
+[data-chapter="components"] .toast-empty { font-size: .8125rem; color: var(--text-2); }
+[data-chapter="components"] .table-pin-box { max-height: 240px; }
+[data-chapter="components"] .live-note { font-size: .8125rem; color: var(--text-2); }
+
+/* Standing-rule Do / Don't visual comparison pairs (VD-22) */
+[data-chapter="components"] .dodont-sec { margin-block-start: var(--s-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); min-width: 0; max-width: 100%; }
 [data-chapter="components"] .dodont-title { margin: 0; font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 1.25rem; letter-spacing: -.015em; color: var(--text-1); }
-[data-chapter="components"] .dodont-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-chapter="components"] .dodont-card { padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
+[data-chapter="components"] .dodont-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .dodont-card { padding: var(--s-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); align-content: start; min-width: 0; max-width: 100%; }
 [data-chapter="components"] .dodont-name { margin: 0; font-size: .875rem; font-weight: 600; color: var(--text-1); }
-[data-chapter="components"] .dodont-pair { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-chapter="components"] .dodont-col { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
-[data-chapter="components"] .dodont-box { padding: var(--s-3); border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface-2); display: grid; gap: var(--s-2); min-height: 112px; align-content: space-between; }
+[data-chapter="components"] .dodont-pair { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .dodont-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); align-content: start; min-width: 0; }
+[data-chapter="components"] .dodont-box { padding: var(--s-3); border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface-2); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-height: 112px; align-content: space-between; min-width: 0; }
 [data-chapter="components"] .dodont-box.is-bad { border-color: var(--danger-border); }
 [data-chapter="components"] .dodont-box.is-good { border-color: var(--success-border); }
 [data-chapter="components"] .dodont-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: .8125rem; font-weight: 600; color: var(--text-1); }
-[data-chapter="components"] .dodont-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-2); flex-wrap: wrap; }
+[data-chapter="components"] .dodont-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; }
+[data-chapter="components"] .dodont-box.is-bad .dodont-foot { justify-content: center; }
 [data-chapter="components"] .dodont-center { display: grid; place-items: center; text-align: center; gap: var(--s-2); }
 [data-chapter="components"] .dodont-meta { font-size: .75rem; color: var(--text-2); }
 [data-chapter="components"] .dodont-av { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--hairline-strong); display: grid; place-items: center; font-size: .75rem; font-weight: 600; color: var(--text-1); flex: none; }
@@ -59,5 +123,19 @@
 [data-chapter="components"] .dodont-frame { padding: var(--s-4); border: 1px solid var(--hairline-strong); background: var(--surface); border-radius: var(--r-lg); }
 [data-chapter="components"] .dodont-inset-good { min-height: 52px; display: grid; place-items: center; background: var(--surface-sunken); border: 1px solid var(--hairline-strong); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); font-family: var(--font-mono); font-size: .75rem; color: var(--text-1); }
 [data-chapter="components"] .dodont-inset-bad { min-height: 52px; display: grid; place-items: center; background: var(--surface-sunken); border: 1px solid var(--hairline-strong); border-radius: var(--r-lg); font-family: var(--font-mono); font-size: .75rem; color: var(--text-2); }
-@media (max-width: 960px) { [data-chapter="components"] .dodont-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 559.98px) { [data-chapter="components"] .dodont-pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  [data-chapter="components"] .dodont-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  [data-chapter="components"] .bulk-demo .client { display: none; }
+  [data-chapter="components"] .bulk-demo .table th, [data-chapter="components"] .bulk-demo .table td { padding-inline: var(--s-3); }
+}
+@media (max-width: 559.98px) {
+  [data-chapter="components"] .cwb-bar { padding: var(--s-3); }
+  [data-chapter="components"] .cwb-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  [data-chapter="components"] .cwb-cats .fchip { flex: none; }
+  [data-chapter="components"] .cwb-search { flex: 1 1 100%; max-width: none; }
+  [data-chapter="components"] .dodont-pair { grid-template-columns: minmax(0, 1fr); }
+}

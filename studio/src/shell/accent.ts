@@ -4,13 +4,13 @@
 // chroma held (chroma clamped to the sRGB gamut), to the nearest value that passes.
 // Every value is computed at runtime from the pick and the canvas tokens: no literals.
 import tokens from '../data/tokens.json';
-import { parseColor, ratio, composite, type RGB } from '../contrast';
+import { apcaContrast, parseColor, ratio, composite, type RGB } from '../contrast';
 import { declsOf, type Roles } from './accent-store';
 
 export { CUSTOM_KEY, styleText, readCustom, type Roles } from './accent-store';
 
 export type Mode = 'dark' | 'light';
-export interface Check { id: string; label: string; ratio: number; floor: number; pass: boolean }
+export interface Check { id: string; label: string; ratio: number; apca: number; floor: number; pass: boolean }
 export interface ModeResult extends Roles { focus: string; adjusted: boolean; checks: Check[]; pickChecks: Check[] }
 export interface Derived { pick: string; dark: ModeResult; light: ModeResult }
 
@@ -135,17 +135,33 @@ function checksFor(mode: Mode, r: Roles): Check[] {
   const cv = CANVAS[mode];
   const [a, h, k] = [rgbOf(r.accent), rgbOf(r.hover), rgbOf(r.ink)];
   /* text-1 over the 14% accent tint on surface and on bg: the weaker of the two */
-  const tint = Math.min(ratio(cv.text1, composite(a, cv.surface, 0.14)), ratio(cv.text1, composite(a, cv.bg, 0.14)));
-  const rows: Array<[string, string, number, number]> = [
-    ['ink-accent', 'Ink on accent', ratio(k, a), 4.5],
-    ['ink-hover', 'Ink on hover', ratio(k, h), 4.5],
-    ['accent-bg', 'Accent on bg', ratio(a, cv.bg), 3],
-    ['hover-bg', 'Hover on bg', ratio(h, cv.bg), 3],
-    ['accent-surface', 'Accent on surface', ratio(a, cv.surface), 3],
-    ['accent-surface-2', 'Accent on surface 2', ratio(a, cv.surface2), 3],
-    ['text-tint', 'Text on tint', tint, 4.5],
+  const tintSurf = composite(a, cv.surface, 0.14);
+  const tintBg = composite(a, cv.bg, 0.14);
+  const rSurf = ratio(cv.text1, tintSurf);
+  const rBg = ratio(cv.text1, tintBg);
+  const tintBgUse = rSurf <= rBg ? tintSurf : tintBg;
+  const rows: Array<[string, string, RGB, RGB, number, number]> = [
+    ['ink-accent', 'Ink on accent', k, a, ratio(k, a), 4.5],
+    ['ink-hover', 'Ink on hover', k, h, ratio(k, h), 4.5],
+    ['accent-bg', 'Accent on bg', a, cv.bg, ratio(a, cv.bg), 3],
+    ['hover-bg', 'Hover on bg', h, cv.bg, ratio(h, cv.bg), 3],
+    ['accent-surface', 'Accent on surface', a, cv.surface, ratio(a, cv.surface), 3],
+    ['accent-surface-2', 'Accent on surface 2', a, cv.surface2, ratio(a, cv.surface2), 3],
+    ['text-tint', 'Text on tint', cv.text1, tintBgUse, Math.min(rSurf, rBg), 4.5],
   ];
-  return rows.map(([id, label, v, floor]) => ({ id, label, ratio: v, floor, pass: v >= floor }));
+  return rows.map(([id, label, fg, bg, v, floor]) => ({
+    id,
+    label,
+    ratio: v,
+    apca: Math.abs(apcaContrast(fg, bg)),
+    floor,
+    pass: v >= floor,
+  }));
+}
+
+/** Contrast checks for a known preset theme's dark or light roles (never adjusts preset values). */
+export function evaluateRoles(mode: Mode, r: Roles): Check[] {
+  return checksFor(mode, r);
 }
 
 /** Hover and ink for an accent: the ink that clears both fills best. */
@@ -199,6 +215,80 @@ export function themeCss(d: Derived): string {
     '   verseva-contrast-gate --tokens tokens.css --tokens themes/custom.css */',
     blk('[data-brand="custom"]', d.dark),
     blk('[data-brand="custom"][data-theme="light"]', d.light),
+    '',
+  ].join('\n');
+}
+
+/** Ready CSS block for any named preset (or custom accent). */
+export function presetCss(slug: string, dark: Roles, light: Roles): string {
+  const sel = slug ? `[data-brand="${slug}"]` : ':root';
+  const lightSel = slug ? `[data-brand="${slug}"][data-theme="light"]` : '[data-theme="light"]';
+  const blk = (s: string, r: Roles) => `${s} {\n${declsOf(r).map(([k, x]) => `  ${k}: ${x};`).join('\n')}\n}`;
+  return [
+    `/* @verseva/design theme: ${slug || 'signature'}. Contrast-gate proven. */`,
+    blk(sel, dark),
+    blk(lightSel, light),
+    '',
+  ].join('\n');
+}
+
+/** Tailwind v4 @theme block mapped from one accent resolver (Breakthrough #4). */
+export function tailwindThemeCss(slug: string, dark: Roles, light: Roles): string {
+  const name = slug || 'signature';
+  const sel = slug ? `[data-brand="${slug}"][data-theme="light"]` : '[data-theme="light"]';
+  return [
+    `/* @verseva/design Tailwind v4 theme: ${name} */`,
+    '@import "@verseva/design/tailwind.css";',
+    '',
+    '@theme {',
+    `  --color-accent: ${dark.accent};`,
+    `  --color-accent-hover: ${dark.hover};`,
+    `  --color-accent-ink: ${dark.ink};`,
+    `  --color-focus: ${dark.accent};`,
+    ...(dark.dataAlt ? [`  --color-data-alt: ${dark.dataAlt};`] : []),
+    '}',
+    '',
+    `${sel} {`,
+    `  --accent: ${light.accent};`,
+    `  --accent-hover: ${light.hover};`,
+    `  --accent-ink: ${light.ink};`,
+    `  --focus: ${light.accent};`,
+    ...(light.dataAlt ? [`  --data-alt: ${light.dataAlt};`] : []),
+    '}',
+    '',
+  ].join('\n');
+}
+
+const swiftRgb = (hex: string) => {
+  const [r, g, b] = rgbOf(hex);
+  const f = (n: number) => (n / 255).toFixed(4);
+  return `Color(red: ${f(r)}, green: ${f(g)}, blue: ${f(b)})`;
+};
+
+/** Swift 6 Sendable token export omitting web-only --glass-* tokens per D12 (Breakthrough #4). */
+export function swiftThemeTokens(slug: string, dark: Roles, light: Roles): string {
+  const name = slug || 'signature';
+  return [
+    `// @verseva/design Swift 6 theme tokens: ${name}`,
+    '// D12: Web glass tokens (--glass-*) omitted; Apple apps inherit native Liquid Glass.',
+    'import SwiftUI',
+    '',
+    'public enum VersevaThemeTokens: Sendable {',
+    '  public enum Dark: Sendable {',
+    `    public static let accent = ${swiftRgb(dark.accent)}`,
+    `    public static let accentHover = ${swiftRgb(dark.hover)}`,
+    `    public static let accentInk = ${swiftRgb(dark.ink)}`,
+    `    public static let focus = ${swiftRgb(dark.accent)}`,
+    ...(dark.dataAlt ? [`    public static let dataAlt = ${swiftRgb(dark.dataAlt)}`] : []),
+    '  }',
+    '  public enum Light: Sendable {',
+    `    public static let accent = ${swiftRgb(light.accent)}`,
+    `    public static let accentHover = ${swiftRgb(light.hover)}`,
+    `    public static let accentInk = ${swiftRgb(light.ink)}`,
+    `    public static let focus = ${swiftRgb(light.accent)}`,
+    ...(light.dataAlt ? [`    public static let dataAlt = ${swiftRgb(light.dataAlt)}`] : []),
+    '  }',
+    '}',
     '',
   ].join('\n');
 }

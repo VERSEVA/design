@@ -64,10 +64,10 @@
   },
   {
     "path": "/docs-pdf",
-    "label": "Docs and PDF",
+    "label": "Docs & PDF",
     "group": "Chapters",
-    "title": "Docs and PDF: memo anatomy",
-    "description": "Memo and document anatomy for docs and PDFs on the VERSEVA signature."
+    "title": "Docs & PDF: memo anatomy",
+    "description": "Memo, print and email document anatomy on the VERSEVA signature."
   },
   {
     "path": "/distribute",

@@ -141,3 +141,71 @@ test('walks nested CSS rules inside @media/@layer and CSS nesting for outline-no
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('action-footer-order flags primary/destructive before Cancel and overlay .btn-ghost Cancel while allowing Split-End, .ft-start/.ft-end, .ft-cluster, and inline .form-ft', () => {
+  const dir = tmp();
+  try {
+    const html = path.join(dir, 'footers.html');
+    fs.writeFileSync(html, [
+      '<div class="modal">',
+      '  <div class="ft">',
+      '    <button class="btn btn-destructive" type="button">Delete project</button>',
+      '    <button class="btn btn-secondary" type="button">Cancel</button>',
+      '  </div>',
+      '</div>',
+      '<div class="modal">',
+      '  <div class="ft">',
+      '    <button class="btn btn-ghost" type="button">Cancel</button>',
+      '    <button class="btn btn-primary" type="button">Create workspace</button>',
+      '  </div>',
+      '</div>',
+      '<div class="drawer">',
+      '  <div class="drawer-ft">',
+      '    <button class="btn btn-primary" type="button">Save</button>',
+      '    <button class="btn btn-ghost" type="button">Keep editing</button>',
+      '  </div>',
+      '</div>',
+      '<div class="modal">',
+      '  <div class="ft">',
+      '    <button class="btn btn-secondary" type="button">Cancel</button>',
+      '    <button class="btn btn-destructive" type="button">Delete project</button>',
+      '  </div>',
+      '</div>',
+      '<div class="modal">',
+      '  <div class="ft">',
+      '    <div class="ft-start"><button class="btn btn-destructive" type="button">Delete</button></div>',
+      '    <div class="ft-end">',
+      '      <button class="btn btn-secondary" type="button">Cancel</button>',
+      '      <button class="btn btn-primary" type="button">Save</button>',
+      '    </div>',
+      '  </div>',
+      '</div>',
+      '<div class="modal">',
+      '  <div class="ft ft-cluster">',
+      '    <button class="btn btn-primary" type="button">Download</button>',
+      '    <button class="btn btn-ghost" type="button">Close</button>',
+      '  </div>',
+      '</div>',
+      '<div class="form-ft">',
+      '  <button class="btn btn-ghost" type="button">Cancel</button>',
+      '  <button class="btn btn-primary" type="button">Save key</button>',
+      '</div>',
+      '<div class="modal">',
+      '  <!-- craft-ok: intentional negative demo -->',
+      '  <div class="ft">',
+      '    <button class="btn btn-primary" type="button">Confirm</button>',
+      '    <button class="btn btn-secondary" type="button">Cancel</button>',
+      '  </div>',
+      '</div>',
+    ].join('\n'));
+    const r = run(['--tokens', tokens, '--json', dir], dir);
+    assert.equal(r.code, 0, r.out);
+    const j = JSON.parse(r.stdout);
+    const orderHits = j.findings.filter((f) => f.rule === 'action-footer-order');
+    /* Line 3: destructive before Cancel; Line 9: ghost Cancel in modal; Line 15: primary before Keep; Line 16: ghost Keep in drawer. */
+    assert.deepEqual(orderHits.map((f) => f.line), [3, 9, 15, 16], JSON.stringify(orderHits));
+    assert.ok(orderHits.every((f) => f.fixHint && f.fixHint.length > 10));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

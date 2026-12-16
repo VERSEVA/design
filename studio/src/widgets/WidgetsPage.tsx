@@ -17,8 +17,9 @@ import { usePauseMotion } from '../theme';
 import './widgets.css';
 
 export const SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
-  { id: 'home', label: 'Home' },
+  { id: 'home', label: 'Interactive console' },
   { id: 'sizes', label: 'Sizes' },
+  { id: 'container', label: 'Container' },
   { id: 'states', label: 'States' },
 ];
 
@@ -110,13 +111,13 @@ export const DEFINITIONS: WidgetDefinition[] = [
   {
     kind: 'runway', name: 'Runway', icon: I.runway, sizes: ['s', 'm'],
     render: (size) => size === 's'
-      ? <><Hd i={I.runway} label="Runway" /><Ring value={62} center="9.2" sub="months" size={66} /></>
+      ? <><Hd i={I.runway} label="Runway" /><div className="wx-s-center"><Ring value={62} center="9.2" sub="months" size={66} /></div></>
       : <><Hd i={I.runway} label="Runway" meta="Burn ₱410k/mo" /><div className="wx-split"><Ring value={62} center="9.2" sub="months" size={66} /><Bars data={[['Jun', 380], ['Jul', 420], ['Aug', 395], ['Sep', 450], ['Oct', 430], ['Nov', 410]].map(([label, value]) => ({ label: String(label), value: Number(value) }))} showValues={false} height={64} /></div></>,
   },
   {
     kind: 'tasks', name: 'Tasks', icon: I.tasks, sizes: ['s', 'm', 'l'],
     render: (size) => size === 's'
-      ? <><Hd i={I.tasks} label="Due" /><div className="wtile-num">7</div><div className="wtile-sub">2 overdue</div></>
+      ? <><Hd i={I.tasks} label="Due" /><div className="wx-s-metric"><div className="wtile-num">7</div><div className="wtile-sub">2 overdue</div></div></>
       : <><Hd i={I.tasks} label="Due" meta="7" /><Rows rows={TASKS.slice(0, size === 'm' ? 3 : 6).map(([t, d]) => [<b key="t">{t}</b>, d])} /></>,
   },
   {
@@ -237,10 +238,24 @@ const NOTES: NotificationItem[] = [
   { id: 'n-2', text: <><b>Kestrel Co</b> paid INV-311</>, at: '1 hour ago', unread: false },
 ];
 
+const WIDGET_CODE = `import { WidgetGrid, ConsoleTopbar, LiveActivity } from '@verseva/design/react';
+
+<WidgetGrid
+  definitions={definitions}
+  layout={layout}
+  onLayoutChange={setLayout}
+  editing={editing}
+  onEditingChange={setEditing}
+  focus="revenue"
+  labels={{ region: 'Home widgets' }}
+/>`;
+
 function HomeSpecimen() {
   const [layout, setLayout] = React.useState<LayoutItem[]>(HOME);
   const [editing, setEditing] = React.useState(false);
   const [barOpen, setBarOpen] = React.useState(false);
+  const [showCode, setShowCode] = React.useState(false);
+  const [copiedCode, setCopiedCode] = React.useState(false);
   const [notes, setNotes] = React.useState<NotificationItem[]>(NOTES);
   const editRef = React.useRef<HTMLButtonElement>(null);
   const jobs = useJobs((a) => setNotes((l) => [{ id: `n-${a.id}`, text: <><b>{a.name}</b> done</>, at: 'Just now', unread: true }, ...l]));
@@ -255,6 +270,12 @@ function HomeSpecimen() {
   ];
 
   const pin = () => setLayout((l) => move(addWidget(l, 'revenue', 'm'), l.length, 0));
+  const copyCode = () => {
+    void navigator.clipboard?.writeText(WIDGET_CODE).then(() => {
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 1600);
+    }, () => {});
+  };
 
   return (
     <>
@@ -262,8 +283,20 @@ function HomeSpecimen() {
         <button type="button" className="btn btn-secondary sm" onClick={jobs.start}>{I.play}Start job</button>
         <button type="button" className="btn btn-secondary sm" onClick={jobs.fail} disabled={!jobs.anyRunning}>{I.alert}Fail job</button>
         <button type="button" className="btn btn-secondary sm" onClick={() => setLayout(HOME)}>{I.reset}Reset</button>
+        <button type="button" className="btn btn-ghost sm wx-code-btn" aria-expanded={showCode} onClick={() => setShowCode((v) => !v)}>
+          {showCode ? 'Hide code' : 'Show code'}
+        </button>
       </div>
-      <div className="wx-console glass">
+      {showCode && (
+        <div className="wx-code">
+          <div className="wx-code-hd">
+            <span className="mono muted">WidgetGrid · React</span>
+            <button type="button" className="btn btn-ghost sm" onClick={copyCode}>{copiedCode ? 'Copied' : 'Copy'}</button>
+          </div>
+          <pre><code>{WIDGET_CODE}</code></pre>
+        </div>
+      )}
+      <div className="wx-console">
         <ConsoleTopbar
           crumbs={[{ label: 'Operate' }, { label: 'Home' }]}
           search={<CommandBarTrigger onOpen={() => setBarOpen(true)} />}
@@ -409,7 +442,7 @@ export function WidgetsPage() {
     <div className="page">
       <h1 className="display">Widgets</h1>
       <section className="section" id="home">
-        <h2>Home</h2>
+        <h2>Interactive console</h2>
         <HomeSpecimen />
       </section>
       <section className="section" id="sizes">

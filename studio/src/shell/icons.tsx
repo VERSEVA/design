@@ -16,6 +16,9 @@ export const GridIcon = () => <I><rect x="4" y="4" width="7" height="7" rx="1.5"
 export const BookIcon = () => <I><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13Z" /></I>;
 export const FramesIcon = () => <I><rect x="3" y="6" width="14" height="12" rx="2" /><path d="M7 3h12a2 2 0 0 1 2 2v10M3 15l4-4 4 4 2-2 4 4" /></I>;
 export const SidebarIcon = () => <I><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M15 10l-2 2 2 2" /></I>;
+export const MenuIcon = () => <I><path d="M4 7h16M4 12h16M4 17h16" /></I>;
+export const CloseIcon = () => <I><path d="M18 6 6 18M6 6l12 12" /></I>;
+export const SparkIcon = () => <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" /></svg>;
 export const ChevronIcon = () => <svg className="sgroup-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
 
 export const PAGE_ICONS: Readonly<Record<string, () => ReactNode>> = {

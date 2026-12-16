@@ -90,7 +90,7 @@ describe('VD-01 + VD-14: native dialog Modal, ConfirmDialog, EraseDialog, inert 
     assert.match(src, /\[aria-modal="true"\]:not\(\[hidden\]\)/);
   });
 
-  test('react/modal.tsx uses native <dialog>, :modal upgrade, native onClose sync, alertdialog, 44px Close, dirty/onBeforeClose without window.confirm, headingLevel', () => {
+  test('react/modal.tsx uses native <dialog>, :modal upgrade, native onClose sync, alertdialog, 44px Close, footerStart slot, dirty/onBeforeClose without window.confirm, headingLevel', () => {
     const src = read('react/modal.tsx');
     assert.ok(src.startsWith("'use client';\n"));
     assert.match(src, /<dialog\b/);
@@ -102,6 +102,9 @@ describe('VD-01 + VD-14: native dialog Modal, ConfirmDialog, EraseDialog, inert 
     assert.match(src, /initialFocusRef/);
     assert.match(src, /returnTo\.current/);
     assert.match(src, /className="btn btn-ghost icon"/);
+    assert.match(src, /footerStart\?: React\.ReactNode/);
+    assert.match(src, /className="ft-start"/);
+    assert.match(src, /className="ft-end"/);
     assert.match(src, /onBeforeClose/);
     assert.match(src, /data-dirty=\{dirty \? '' : undefined\}/);
     assert.doesNotMatch(src, /window\.confirm/);
@@ -110,12 +113,14 @@ describe('VD-01 + VD-14: native dialog Modal, ConfirmDialog, EraseDialog, inert 
     assert.doesNotMatch(src, /ovl open/);
   });
 
-  test('react/confirm-dialog.tsx exports ConfirmDialog and EraseDialog with destructive Cancel focus and phrase arming', () => {
+  test('react/confirm-dialog.tsx exports ConfirmDialog and EraseDialog with split-end Cancel-first secondary button, destructive Cancel focus, and phrase arming', () => {
     const src = read('react/confirm-dialog.tsx');
     assert.ok(src.startsWith("'use client';\n"));
     assert.match(src, /export function ConfirmDialog\b/);
     assert.match(src, /export function EraseDialog\b/);
     assert.match(src, /initialFocusRef=\{destructive \? cancelRef : undefined\}/);
+    assert.match(src, /<Button ref=\{cancelRef\} variant="secondary"/);
+    assert.ok(src.indexOf('{cancelLabel}') < src.indexOf('{confirmLabel}'), 'Cancel precedes Confirm in DOM order');
     assert.match(src, /cx\('erase', className\)/);
     assert.match(src, /confirmPhrase/);
     assert.match(src, /className="phrase"/);
@@ -178,7 +183,7 @@ describe('VD-06: Switch, Segmented, Menu, Tabs, Tooltip APG compliance', () => {
     assert.match(src, /type="checkbox" role="switch"/);
   });
 
-  test('Segmented supports radiogroup/tablist, roving tabindex, and arrow/Home/End navigation', () => {
+  test('Segmented supports radiogroup/tablist, roving tabindex, arrow/Home/End navigation, and SSR/RTL-safe gliding .seg-indicator', () => {
     const src = read('react/segmented.tsx');
     assert.match(src, /role\?: 'radiogroup' \| 'tablist'/);
     assert.match(src, /panelId \? 'tablist' : 'radiogroup'/);
@@ -187,6 +192,12 @@ describe('VD-06: Switch, Segmented, Menu, Tabs, Tooltip APG compliance', () => {
     assert.match(src, /ArrowLeft/);
     assert.match(src, /Home/);
     assert.match(src, /End/);
+    assert.match(src, /const useIsoLayoutEffect = typeof window !== 'undefined' \? React\.useLayoutEffect : React\.useEffect/);
+    assert.match(src, /data-ready=\{indicator \? 'true' : undefined\}/);
+    assert.match(src, /className="seg-indicator"/);
+    assert.match(src, /translate3d\(\$\{indicator\.offset\}px, 0, 0\)/);
+    assert.match(src, /typeof ResizeObserver !== 'undefined'/);
+    assert.ok(src.indexOf('className="seg-indicator"') < src.indexOf('{options.map('), '.seg-indicator renders as first child for zero-z-index stacking');
   });
 
   test('Menu tracks openAt, adds 500ms typeahead, aria-labelledby fallback, role/busy, and grouped entries', () => {
@@ -201,11 +212,17 @@ describe('VD-06: Switch, Segmented, Menu, Tabs, Tooltip APG compliance', () => {
     assert.match(src, /if \(matched \|\| e\.key === ' '\) e\.preventDefault\(\)/);
   });
 
-  test('Tabs fixes unmatched value fallback and supports automatic/manual activation', () => {
+  test('Tabs fixes unmatched value fallback, supports automatic/manual activation, and renders SSR/RTL-safe gliding .tabbar-indicator', () => {
     const src = read('react/tabs.tsx');
     assert.match(src, /const tabStop = activeIndex >= 0 \? activeIndex : 0/);
     assert.match(src, /tabIndex=\{i === tabStop \? 0 : -1\}/);
     assert.match(src, /activation\?: 'automatic' \| 'manual'/);
+    assert.match(src, /const useIsoLayoutEffect = typeof window !== 'undefined' \? React\.useLayoutEffect : React\.useEffect/);
+    assert.match(src, /data-ready=\{indicator \? 'true' : undefined\}/);
+    assert.match(src, /className="tabbar-indicator"/);
+    assert.match(src, /translate3d\(\$\{indicator\.offset\}px, 0, 0\) scaleX\(\$\{indicator\.width\}\)/);
+    assert.match(src, /typeof ResizeObserver !== 'undefined'/);
+    assert.ok(src.indexOf('className="tabbar-indicator"') < src.indexOf('{items.map('), '.tabbar-indicator renders as first child for zero-z-index stacking');
   });
 
   test('Tooltip binds document Escape while visible and merges existing aria-describedby', () => {
@@ -243,6 +260,10 @@ describe('VD-08, VD-09, VD-10, VD-14: Stat, Button, WidgetGrid, Motion, Field, S
     const sf = read('react/secret-field.tsx');
     assert.match(sf, /editing\s*\?\s*<label htmlFor=\{inputId\} id=\{labelId\}>/);
     assert.match(sf, /:\s*<span id=\{labelId\}/);
+    assert.match(sf, /<div className="form-ft">/);
+    assert.match(sf, /display: 'inline-grid', placeItems: 'center'/);
+    assert.match(sf, /disabled=\{!busy && !filled\}/);
+    assert.doesNotMatch(sf, /offsetWidth/);
 
     const nav = read('react/console-nav.tsx');
     assert.match(nav, /const baseId = React\.useId\(\)/);

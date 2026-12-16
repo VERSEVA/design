@@ -160,6 +160,7 @@
   --stagger-step: 40ms;
   --stagger-max: 240ms;
   --motion-dist: 1;
+  --motion-scale: 1;
   --ease-standard: cubic-bezier(.2, 0, 0, 1);
   --ease-emph: cubic-bezier(.3, 0, .1, 1);
   --ease-spring: cubic-bezier(.22, 1, .36, 1);
@@ -325,6 +326,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root:root {
     --motion-dist: 0;
+    --motion-scale: 0;
     --dur-1: 0ms;
     --dur-2: 0ms;
     --dur-3: 0ms;

@@ -1,11 +1,19 @@
 /* /widgets specimens: layout only. Values come from tokens.css + components.css. */
-.wx-controls { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-4); }
+.wx-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-4); }
 .wx-controls .btn svg { width: 16px; height: 16px; }
-.wx-console { border-radius: var(--r-lg); }
+.wx-code-btn { margin-inline-start: auto; }
+.wx-code { margin-bottom: var(--s-4); border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface); overflow: hidden; }
+.wx-code-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-block-end: 1px solid var(--hairline); }
+.wx-code pre { margin: 0; padding: var(--s-3) var(--s-4); overflow-x: auto; font-family: var(--font-mono); font-size: .78125rem; line-height: 1.55; color: var(--text-1); }
+
+/* Recessed matte console well: eliminates glass-on-glass borders around .wtile cards inside. */
+.wx-console { border-radius: var(--r-lg); background: var(--surface-sunken); border: 1px solid var(--hairline-strong); }
 .wx-console > .tbar, .wx-tbar { position: relative; top: auto; border-radius: var(--r-lg) var(--r-lg) 0 0; background: transparent; }
 .wx-body { padding: var(--s-5); }
 .wx-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); font-family: var(--font-display); font-size: 1.25rem; }
 .wx-head .btn svg { width: 16px; height: 16px; }
+.wx-s-center { flex: 1; display: grid; place-items: center; }
+.wx-s-metric { margin-block-start: auto; display: grid; gap: 2px; }
 .wx-split { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--s-4); flex: 1; min-height: 0; }
 .wx-xl { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-6); flex: 1; min-height: 0; }
 .wx-col { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
@@ -18,7 +26,7 @@
 .wx-bars .tbar { border: 1px solid var(--hairline); border-radius: var(--r-md); }
 /* The console specimen's phone nav: the .navshell recipe, held inside the specimen (sticky, not
    fixed) and shown below 900px, where a console hides its sidebar. */
-.wx-console > .navshell { position: sticky; left: auto; right: auto; bottom: var(--s-4); margin: 0 var(--s-3) var(--s-3); }
+.wx-console > .navshell { position: sticky; inset-inline: auto; bottom: var(--s-4); margin: 0 var(--s-3) var(--s-3); }
 :where(.wx-console > .navshell) button.tab { border: 0; font: inherit; }
 :where(.wx-console > .navshell) button.tab:not(.on) { background: none; }
 @media (min-width: 768px) and (max-width: 899.98px) { .wx-console > .navshell { display: flex; } }

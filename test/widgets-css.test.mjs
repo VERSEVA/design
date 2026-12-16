@@ -232,3 +232,14 @@ test('accent budget: every accent-bearing chart mark is neutralised outside the 
     assert.match(n, new RegExp(`${attr}:var\\(--text-1\\)`), attr);
   }
 });
+
+test('2.0.0 mobile auto-rows and fine-pointer SmartStack breathing room', () => {
+  assert.match(bodyOf('.wgrid', '@media(max-width:559.98px)'), /grid-auto-rows:auto/);
+  assert.match(bodyOf('.wgrid', '@containerwgrid(max-width:559.98px)'), /grid-auto-rows:auto/);
+  assert.match(bodyOf('.wstack-page'), /padding-inline:var\(--s-4\) var\(--s-3\)/);
+  const fine = '@media(hover:hover)and(pointer:fine)';
+  assert.match(bodyOf('.wstack-nav', fine), /width:32px;gap:var\(--s-1\)/);
+  for (const s of ['.wstack-dot', '.wstack-pause', '.wstack-step']) {
+    assert.match(bodyOf(s, fine), /width:28px;height:28px/, `${s} compacts cleanly on fine pointers`);
+  }
+});

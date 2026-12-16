@@ -40,6 +40,7 @@ export function readStored(): ThemeState {
 
 export function resolveMode(mode: Mode): 'light' | 'dark' {
   if (mode !== 'system') return mode;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'dark';
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
@@ -66,6 +67,12 @@ export function getTheme() { return current; }
 export function initTheme() {
   current = readStored();
   setAttrs(document.documentElement, current);
+  prefs = {
+    density: read(DENSITY_KEY) === 'compact' ? 'compact' : 'default',
+    reducedTransparency: read(TRANSP_KEY) === 'reduce',
+    highContrast: read(CONTRAST_KEY) === 'more',
+  };
+  setSurfaceAttrs(document.documentElement, prefs);
   const mq = window.matchMedia('(prefers-color-scheme: light)');
   mq.addEventListener?.('change', () => { if (current.mode === 'system') applyTheme(current); });
   const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,9 +98,9 @@ export function useHydrated(): boolean {
 }
 
 /* The View Transition circle wipe (site/theme.js, ratified 09-01); reduced motion flips instantly. */
-export function wipe(e: { clientX?: number; clientY?: number } | null, fn: () => void) {
+export function wipe(e: { clientX?: number; clientY?: number } | null, fn: () => void, durationMs = 480) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-  if (!doc.startViewTransition || isMotionPaused()) { fn(); return; }
+  if (!doc.startViewTransition || isMotionPaused() || durationMs <= 0) { fn(); return; }
   const x = e?.clientX || innerWidth / 2;
   const y = e?.clientY || 40;
   const t = doc.startViewTransition(fn);
@@ -101,9 +108,46 @@ export function wipe(e: { clientX?: number; clientY?: number } | null, fn: () =>
     const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     document.documentElement.animate(
       { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-      { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' },
+      { duration: durationMs, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' },
     );
   }).catch(() => {});
+}
+
+/* Studio-wide surface preferences: density (compact) and assistive simulation overrides
+   (reduced transparency, high contrast) wired to tokens.css hooks. */
+export type Density = 'default' | 'compact';
+export interface SurfacePrefs { density: Density; reducedTransparency: boolean; highContrast: boolean }
+const DENSITY_KEY = 'verseva-density';
+const TRANSP_KEY = 'verseva-sim-transparency';
+const CONTRAST_KEY = 'verseva-sim-contrast';
+let prefs: SurfacePrefs = { density: 'default', reducedTransparency: false, highContrast: false };
+const prefListeners = new Set<() => void>();
+const SERVER_PREFS: SurfacePrefs = { density: 'default', reducedTransparency: false, highContrast: false };
+
+export function setSurfaceAttrs(el: HTMLElement, next: SurfacePrefs = prefs) {
+  if (next.density === 'compact') el.dataset.density = 'compact'; else delete el.dataset.density;
+  if (next.reducedTransparency) el.dataset.simTransparency = 'reduce'; else delete el.dataset.simTransparency;
+  if (next.highContrast) el.dataset.simContrast = 'more'; else delete el.dataset.simContrast;
+}
+
+export function getSurfacePrefs(): SurfacePrefs { return prefs; }
+
+export function applySurfacePrefs(patch: Partial<SurfacePrefs>) {
+  prefs = { ...prefs, ...patch };
+  if (typeof document !== 'undefined') setSurfaceAttrs(document.documentElement, prefs);
+  write(DENSITY_KEY, prefs.density === 'compact' ? 'compact' : '');
+  write(TRANSP_KEY, prefs.reducedTransparency ? 'reduce' : '');
+  write(CONTRAST_KEY, prefs.highContrast ? 'more' : '');
+  prefListeners.forEach((l) => l());
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('vsv-theme'));
+}
+
+export function useSurfacePrefs(): SurfacePrefs {
+  return useSyncExternalStore(
+    (l) => { prefListeners.add(l); return () => { prefListeners.delete(l); }; },
+    getSurfacePrefs,
+    () => SERVER_PREFS,
+  );
 }
 
 /* Page-level motion pause (WCAG 2.2.2); reduced motion starts it paused.

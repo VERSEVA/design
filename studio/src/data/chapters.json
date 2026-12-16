@@ -5,20 +5,60 @@
     "label": "Components",
     "sections": [
       {
-        "id": "install",
-        "label": "Install"
+        "id": "button",
+        "label": "Button"
+      },
+      {
+        "id": "copy-button",
+        "label": "Copy button"
+      },
+      {
+        "id": "seg",
+        "label": "Segmented control"
+      },
+      {
+        "id": "fchip",
+        "label": "Filter chips"
+      },
+      {
+        "id": "search",
+        "label": "Search"
       },
       {
         "id": "spacing",
         "label": "Spacing utilities"
       },
       {
-        "id": "button",
-        "label": "Button"
+        "id": "menu",
+        "label": "Menu"
+      },
+      {
+        "id": "rowmenu",
+        "label": "Row menu"
+      },
+      {
+        "id": "range",
+        "label": "Date range"
+      },
+      {
+        "id": "range-menu",
+        "label": "Range menu"
       },
       {
         "id": "field",
         "label": "Field"
+      },
+      {
+        "id": "form-error-summary",
+        "label": "Form error summary"
+      },
+      {
+        "id": "combobox",
+        "label": "Combobox"
+      },
+      {
+        "id": "select",
+        "label": "Select + textarea"
       },
       {
         "id": "secret",
@@ -29,20 +69,36 @@
         "label": "Checkbox + switch"
       },
       {
-        "id": "permission-picking",
-        "label": "Permission picking"
-      },
-      {
         "id": "sel-two-line",
         "label": "Two-line choice"
       },
       {
-        "id": "card",
-        "label": "Card"
+        "id": "permission-picking",
+        "label": "Permission picking"
       },
       {
-        "id": "glass",
-        "label": "Glass panel"
+        "id": "modal",
+        "label": "Modal"
+      },
+      {
+        "id": "erase",
+        "label": "Confirm to erase"
+      },
+      {
+        "id": "sheet",
+        "label": "Sheet"
+      },
+      {
+        "id": "drawer",
+        "label": "Drawer"
+      },
+      {
+        "id": "popover",
+        "label": "Popover"
+      },
+      {
+        "id": "tooltip",
+        "label": "Tooltip"
       },
       {
         "id": "badge",
@@ -53,12 +109,40 @@
         "label": "Toast"
       },
       {
-        "id": "modal",
-        "label": "Modal"
+        "id": "banner",
+        "label": "Banner"
       },
       {
-        "id": "erase",
-        "label": "Confirm to erase"
+        "id": "calloutdoc",
+        "label": "Callout"
+      },
+      {
+        "id": "progressdoc",
+        "label": "Progress"
+      },
+      {
+        "id": "skeleton",
+        "label": "Skeleton"
+      },
+      {
+        "id": "emptydoc",
+        "label": "Empty state"
+      },
+      {
+        "id": "state-view",
+        "label": "State view"
+      },
+      {
+        "id": "card",
+        "label": "Card"
+      },
+      {
+        "id": "rows",
+        "label": "List rows + identity"
+      },
+      {
+        "id": "glass",
+        "label": "Glass panel"
       },
       {
         "id": "table",
@@ -85,20 +169,8 @@
         "label": "Chart card"
       },
       {
-        "id": "seg",
-        "label": "Segmented control"
-      },
-      {
-        "id": "fchip",
-        "label": "Filter chips"
-      },
-      {
-        "id": "search",
-        "label": "Search"
-      },
-      {
-        "id": "rows",
-        "label": "List rows + identity"
+        "id": "accdoc",
+        "label": "Content accordion"
       },
       {
         "id": "kv",
@@ -109,38 +181,6 @@
         "label": "Timeline"
       },
       {
-        "id": "skeleton",
-        "label": "Skeleton"
-      },
-      {
-        "id": "select",
-        "label": "Select + textarea"
-      },
-      {
-        "id": "tabs",
-        "label": "Tabs"
-      },
-      {
-        "id": "menu",
-        "label": "Menu"
-      },
-      {
-        "id": "rowmenu",
-        "label": "Row menu"
-      },
-      {
-        "id": "range",
-        "label": "Date range"
-      },
-      {
-        "id": "range-menu",
-        "label": "Range menu"
-      },
-      {
-        "id": "tooltip",
-        "label": "Tooltip"
-      },
-      {
         "id": "crumbsdoc",
         "label": "Breadcrumbs"
       },
@@ -149,20 +189,16 @@
         "label": "Pagination"
       },
       {
-        "id": "progressdoc",
-        "label": "Progress"
+        "id": "tabs",
+        "label": "Tabs"
       },
       {
-        "id": "calloutdoc",
-        "label": "Callout"
+        "id": "navshell",
+        "label": "Navshell"
       },
       {
-        "id": "emptydoc",
-        "label": "Empty state"
-      },
-      {
-        "id": "accdoc",
-        "label": "Content accordion"
+        "id": "stepper",
+        "label": "Stepper"
       },
       {
         "id": "topnav",
@@ -171,14 +207,6 @@
       {
         "id": "sidenav",
         "label": "Console navigation"
-      },
-      {
-        "id": "sheet",
-        "label": "Sheet"
-      },
-      {
-        "id": "navshell",
-        "label": "Navshell"
       },
       {
         "id": "accordion-nav",
@@ -227,6 +255,14 @@
       {
         "id": "drawer-states",
         "label": "What's new states"
+      },
+      {
+        "id": "live-activity",
+        "label": "Live activity"
+      },
+      {
+        "id": "command-bar",
+        "label": "Command bar"
       }
     ]
   },
@@ -297,6 +333,22 @@
       {
         "id": "meaning",
         "label": "Meaning + provenance"
+      },
+      {
+        "id": "suppressed",
+        "label": "Suppressed values"
+      },
+      {
+        "id": "gaps",
+        "label": "Gaps"
+      },
+      {
+        "id": "fold",
+        "label": "Other and window"
+      },
+      {
+        "id": "funnel",
+        "label": "Step funnel"
       }
     ]
   },
@@ -306,56 +358,44 @@
     "label": "Motion",
     "sections": [
       {
-        "id": "tokens",
-        "label": "Tokens"
+        "id": "curves",
+        "label": "Spring & curve lab"
       },
       {
-        "id": "press",
-        "label": "Press"
+        "id": "interruptible",
+        "label": "Interruptible motion"
       },
       {
-        "id": "entrances",
-        "label": "Entrances"
+        "id": "overlays",
+        "label": "Overlays & sheets"
       },
       {
-        "id": "lines",
-        "label": "Line reveal"
+        "id": "toasts",
+        "label": "Toast stack"
       },
       {
-        "id": "spotlight",
-        "label": "Spotlight"
+        "id": "selection",
+        "label": "Gliding selection"
       },
       {
-        "id": "magnetic",
-        "label": "Magnetic"
+        "id": "tactile",
+        "label": "Stateful button & press"
+      },
+      {
+        "id": "disclosure",
+        "label": "Disclosure & stagger"
+      },
+      {
+        "id": "transitions",
+        "label": "View transitions"
       },
       {
         "id": "numbers",
-        "label": "Numbers"
+        "label": "Numbers & text swap"
       },
       {
-        "id": "swap",
-        "label": "Text swap"
-      },
-      {
-        "id": "attention",
-        "label": "Attention"
-      },
-      {
-        "id": "loading",
-        "label": "Loading"
-      },
-      {
-        "id": "grow",
-        "label": "Height + width"
-      },
-      {
-        "id": "ambient",
-        "label": "Ambient"
-      },
-      {
-        "id": "wipe",
-        "label": "Theme wipe"
+        "id": "pointer",
+        "label": "Pointer & loading"
       }
     ]
   },
@@ -371,17 +411,29 @@
       {
         "id": "structure",
         "label": "Structure"
+      },
+      {
+        "id": "deck-template",
+        "label": "Deck template"
       }
     ]
   },
   {
     "slug": "docs-pdf",
     "file": "docs-pdf.html",
-    "label": "Docs and PDF",
+    "label": "Docs & PDF",
     "sections": [
       {
         "id": "memo-anatomy",
         "label": "Memo anatomy"
+      },
+      {
+        "id": "document-template",
+        "label": "Document template"
+      },
+      {
+        "id": "email-template",
+        "label": "Email template"
       }
     ]
   },
@@ -391,16 +443,28 @@
     "label": "Distribute",
     "sections": [
       {
-        "id": "source-distribution",
-        "label": "Source distribution"
+        "id": "quickstart",
+        "label": "Framework quickstarts"
+      },
+      {
+        "id": "cli",
+        "label": "Source CLI & diagnostics"
       },
       {
         "id": "registries",
-        "label": "Registries"
+        "label": "Self-hosted registry & gates"
       },
       {
         "id": "agents",
-        "label": "Agents"
+        "label": "MCP server"
+      },
+      {
+        "id": "paste-to-prove",
+        "label": "Paste to prove"
+      },
+      {
+        "id": "ai-native",
+        "label": "AI discovery & Swift 6"
       },
       {
         "id": "theme-presets",

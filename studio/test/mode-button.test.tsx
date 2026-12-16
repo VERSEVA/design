@@ -1,5 +1,5 @@
-// Mode is one icon button: light, then dark, then system, then light. Its icon is drawn
-// from <html data-mode> (set by the head script before first paint), so it is never wrong.
+// Mode: one icon button toggling dark and light with a crisp resolved Sun/Moon icon
+// (System mode is selectable inside ColorPanel). Drawn from <html data-theme> before first paint.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import fs from 'node:fs';
@@ -11,22 +11,26 @@ const css = fs.readFileSync(path.resolve(__dirname, '../src/studio.css'), 'utf8'
 const modeBtn = () => document.querySelector<HTMLButtonElement>('button.modebtn')!;
 
 describe('mode button', () => {
-  beforeEach(() => { localStorage.clear(); window.history.replaceState(null, '', '/'); delete document.documentElement.dataset.mode; });
+  beforeEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+    delete document.documentElement.dataset.mode;
+    delete document.documentElement.dataset.theme;
+  });
 
-  it('cycles light, dark, system and names the current and next mode', async () => {
+  it('toggles cleanly between light and dark and names the current and next mode', async () => {
     localStorage.setItem('verseva-theme', 'light');
     initTheme();
     render(<App />);
     await act(async () => {});
     const seen: string[] = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       seen.push(modeBtn().getAttribute('aria-label')!);
       await act(async () => { fireEvent.click(modeBtn()); });
     }
     expect(seen).toEqual([
       'Theme: light. Switch to dark',
-      'Theme: dark. Switch to system',
-      'Theme: system. Switch to light',
+      'Theme: dark. Switch to light',
       'Theme: light. Switch to dark',
     ]);
     expect(localStorage.getItem('verseva-theme')).toBe('dark');
@@ -34,7 +38,7 @@ describe('mode button', () => {
   });
 
   it('announces each change politely', async () => {
-    applyTheme({ brand: '', mode: 'system' });
+    applyTheme({ brand: '', mode: 'dark' });
     render(<App />);
     await act(async () => { fireEvent.click(modeBtn()); });
     const live = screen.getByText('Theme: light');
@@ -42,14 +46,13 @@ describe('mode button', () => {
     expect(live.getAttribute('aria-live')).toBe('polite');
   });
 
-  it('carries all three icons and draws the one <html data-mode> names, with a 44px hit area', () => {
+  it('carries resolved Sun and Moon icons drawn from <html data-theme>, with a 44px hit area', () => {
     render(<App />);
-    for (const m of ['light', 'dark', 'system']) {
-      expect(modeBtn().querySelector(`svg.mi-${m}`), m).not.toBeNull();
-      expect(css).toContain(`:root[data-mode="${m}"] .modebtn .mi-${m} { display: block; }`);
-    }
+    expect(modeBtn().querySelector('svg.mi-light')).not.toBeNull();
+    expect(modeBtn().querySelector('svg.mi-dark')).not.toBeNull();
+    expect(css).toContain(':root[data-theme="light"] .modebtn .mi-light { display: block; }');
+    expect(css).toContain(':root:not([data-theme="light"]) .modebtn .mi-dark { display: block; }');
     expect(css).toMatch(/\.studio-head \.ibtn \{[^}]*width: 44px; height: 44px;/);
-    /* no segmented control and no brand chips left in the top bar */
     expect(document.querySelector('.studio-head .seg, .studio-head .fchip')).toBeNull();
   });
 });

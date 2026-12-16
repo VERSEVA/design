@@ -2,6 +2,7 @@
 // and the two persisted states (the rail, the shut groups). The head script reads the
 // same keys before first paint and writes them on <html> (data-rail, data-nav-shut).
 import { ROUTES, type Route } from './routes';
+import { GALLERY } from '../gallery/examples';
 
 export type GroupId = 'studio' | 'chapters' | 'gallery';
 export interface NavItem { path: string; label: string; count: number | null }
@@ -10,13 +11,13 @@ export interface NavGroup { id: GroupId; label: string; items: ReadonlyArray<Nav
 export const RAIL_KEY = 'verseva-rail';
 export const SHUT_KEY = 'verseva-nav-shut';
 
-const item = (r: Route, label = r.label): NavItem => ({ path: r.path, label, count: r.count });
+const item = (r: Route, label = r.label, count: number | null = r.count): NavItem => ({ path: r.path, label, count });
 const gallery = ROUTES.find((r) => r.path === '/gallery');
 
 export const NAV: ReadonlyArray<NavGroup> = [
   { id: 'studio', label: 'Studio', items: ROUTES.filter((r) => r.group === 'Studio' && !r.parent).map((r) => item(r)) },
   { id: 'chapters', label: 'Chapters', items: ROUTES.filter((r) => r.group === 'Chapters' && !r.parent && r.path !== '/gallery').map((r) => item(r)) },
-  { id: 'gallery', label: 'Gallery', items: [...(gallery ? [item(gallery, 'All examples')] : []), ...ROUTES.filter((r) => r.parent === '/gallery').map((r) => item(r))] },
+  { id: 'gallery', label: 'Gallery', items: [...(gallery ? [item(gallery, 'All examples', GALLERY.length)] : []), ...ROUTES.filter((r) => r.parent === '/gallery').map((r) => item(r))] },
 ];
 
 const ALL = NAV.flatMap((g) => g.items.map((i) => i.path));

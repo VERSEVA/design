@@ -22,7 +22,10 @@ export interface PopoverProps {
   /** Optional header title; renders .popover-hd with a close button. */
   title?: string;
   children: React.ReactNode;
+  /** Footer actions; Cancel first, primary or destructive last. */
   footer?: React.ReactNode;
+  /** Optional inline-start footer slot (.ft-start) for 3-button or multi-action footers. */
+  footerStart?: React.ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -53,7 +56,7 @@ const CLOSE_ICON = (
  * and automatic bottom-sheet presentation under 560px via components.css.
  */
 export function Popover({
-  trigger, renderTrigger, title, children, footer, open, defaultOpen = false, onOpenChange,
+  trigger, renderTrigger, title, children, footer, footerStart, open, defaultOpen = false, onOpenChange,
   align = 'start', glass = false, modal = false, headingLevel = 3,
   closeLabel = OVERLAY_LABELS.close, 'aria-label': ariaLabel, className, panelClassName,
 }: PopoverProps) {
@@ -168,7 +171,12 @@ export function Popover({
           </div>
         )}
         <div className="popover-bd">{children}</div>
-        {footer && <div className="popover-ft">{footer}</div>}
+        {(footerStart || footer) && (
+          <div className="popover-ft">
+            {footerStart && <div className="ft-start">{footerStart}</div>}
+            {footer && (footerStart ? <div className="ft-end">{footer}</div> : footer)}
+          </div>
+        )}
       </div>
     </div>
   );
