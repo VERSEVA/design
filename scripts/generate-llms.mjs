@@ -72,7 +72,7 @@ function formatTokenValue(tok) {
     }
     return `rgba(${tok.r}, ${tok.g}, ${tok.b}, ${tok.a})`;
   }
-  return String(tok.value ?? '').replace(/\|/g, '\\|');
+  return String(tok.value ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 }
 
 function parseComponentInspect(source) {
