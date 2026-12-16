@@ -6,10 +6,12 @@
 // loads its chunk, with a Retry if the chunk fails.
 import { useEffect, useSyncExternalStore } from 'react';
 
-const LOADERS = import.meta.glob<string>('../../../site/examples/*.html', { query: '?raw', import: 'default' });
+const SITE_LOADERS = import.meta.glob<string>('../../../site/examples/*.html', { query: '?raw', import: 'default' });
 const slugOf = (file: string) => file.replace(/^.*\/|\.html$/g, '');
 /** slug -> its chunk loader. Exported so tests can stand in a failed network fetch. */
-export const BY_SLUG: Record<string, () => Promise<string>> = Object.fromEntries(Object.entries(LOADERS).map(([f, load]) => [slugOf(f), load]));
+export const BY_SLUG: Record<string, () => Promise<string>> = Object.fromEntries(
+  Object.entries(SITE_LOADERS).map(([f, load]) => [slugOf(f), load] as const),
+);
 
 /** Every example slug with a source, in name order. */
 export const SOURCE_SLUGS: ReadonlyArray<string> = Object.keys(BY_SLUG).sort();

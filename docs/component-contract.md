@@ -33,7 +33,7 @@ shipped as CSS in `components.css`.
 - **Keyboard:** every pointer interaction has a keyboard path; focus order follows visual order.
 - **Headings:** panel, card, modal, and drawer titles decouple CSS from heading tags via `.hd-title`
   (`headingLevel?: 2 | 3 | 4` in React) so pages maintain monotonic heading outlines.
-- **View first, edit on intent (ratified by Maintainer 2026-08-22):** a surface that shows a
+- **View first, edit on intent (ratified 2026-08-22):** a surface that shows a
   person their own data opens in a READING state, not an editing one. Fields render as
   values, and an explicit Edit turns the block into inputs with Save and Cancel. Reasons:
   a page of live text boxes reads as a form to be completed rather than a record to be
@@ -43,6 +43,24 @@ shipped as CSS in `components.css`.
   surface. It does NOT apply to controls whose whole purpose is immediate (search,
   filters, a theme switch), to genuine creation forms, or to a modal opened expressly to
   edit something, where the intent was captured by opening it.
+- **Choice budgets (Hick's law):** hold sibling choices to tight scan ceilings: at most `5` tabs
+  or segmented options, at most `7` primary navigation or menu items per group, and at most `6`
+  filter chips before collapsing excess choices behind an overflow disclosure or combobox.
+
+### RTL mirroring matrix
+
+Components use CSS logical properties (`margin-inline`, `padding-inline`, `inset-inline`,
+`border-inline-start`) and read `--dir` (`1` in LTR, `-1` under `:dir(rtl), [dir="rtl"]`) so
+layouts and horizontal slides mirror cleanly when `dir="rtl"` is set. Mark directional icons with
+`.icon-dir` (`transform: scaleX(var(--dir))`).
+
+| Mirrors in RTL | Never mirrors in RTL |
+|---|---|
+| Directional arrows, chevrons, back/forward controls (`.icon-dir`) | Data charts, sparklines, line graphs, bar plots (time and axes stay canonical) |
+| Sidebar, tenant dock, drawer edge (`side="start"` / `"end"`) | Clocks, timers, countdown rings |
+| Horizontal slide motion (`translateX(calc(... * var(--dir)))`) | Media playback transport (play, pause, fast-forward, scrub) |
+| Breadcrumb separators, stepper flow, pagination Prev/Next | Checkmarks, brand marks, numeric signs, machine IDs and code |
+| Linear progress fill direction | Phone numbers, URLs, semantic status icons |
 
 ## Consumption note (the tokens-only foot-gun)
 
@@ -84,6 +102,14 @@ Label above (placeholder is never the label), `min-height: 40px` (`height: auto`
 - **Auth inputs (WCAG 3.3.7 / 3.3.8):** standard login, signup, and password fields keep
   `autocomplete` enabled and never block paste so password managers work. Only write-only API key
   inputs (`SecretField` below) opt out.
+- **Form error summary (`.field-summary`):** on submit failure across multi-field forms, place a
+  focusable `.field-summary` (`role="alert"`, `tabindex="-1"`) at the top of the form with
+  `.field-summary-title` and `.field-summary-list` anchor links pointing straight to each failing
+  field's `#id`, while keeping inline `.field-err` messages on the individual fields.
+- **Multi-step flows (`.stepper`):** horizontal `<ol class="stepper">` with `.stepper-item`
+  (`data-state="done" | "current" | "upcoming"`), `.stepper-num`, `.stepper-label`, and connecting
+  `.stepper-line` (`aria-current="step"` on the active item). Hold to 2–5 steps; never hide
+  required steps until the end.
 
 ### Secret field: `SecretField` (write-only)
 
@@ -177,9 +203,11 @@ focus trapped, Escape closes.
 ## Table: `.table`
 
 Header `label` type (`0.75rem`/600 sentence-case sans in `--text-2`; never uppercase tracked mono,
-law 4) + `--hairline` underline, rows >=44px, hover `--surface-2`, numerics right-aligned
-`tabular-nums`, pinned header on long tables (`.pin`, below), states trio applies. Wrap wide tables
-in `.table-wrap` (`overflow-x: auto`) so `320px` viewports never scroll the page sideways.
+law 4) + `--hairline` underline, rows >=44px (`36px` under `[data-density="compact"]`), hover
+`--surface-2`, numerics right-aligned `tabular-nums`, pinned header on long tables (`.pin`,
+below), states trio applies. Wrap wide tables in `.table-wrap` (`overflow-x: auto`) and add
+`.scroll-fade-x` when clipped columns exist so `320px` viewports scroll cleanly with a subtle edge
+hint and never scroll the page sideways.
 
 - **Sortable columns:** wrap sortable `<th>` labels in a `<button type="button">` (carrying
   contract button classes such as `.btn.btn-ghost.sm`) and set `aria-sort="ascending" |
@@ -414,8 +442,12 @@ Row ≥44px: leading avatar/icon, primary line body/600, metaline 12px sentence-
 
 ## Sheet: `.sheet`
 
-Mobile bottom sheet, top corners 26–30, grabber, focus trapped, drag/Escape dismiss, content
-scrolls inside fixed chrome. Desktop: side drawer 360–480px. Navigation never lives in a sheet.
+Mobile bottom sheet (`npx verseva add sheet`, `<dialog class="sheet">`), top corners 26–30px,
+visible grabber, focus trapped via native modal dialog or focus-trap helper, backdrop scrim click
+and Escape dismiss, content scrolls cleanly inside fixed header/footer chrome. On desktop
+viewports (`>= 768px`), `.sheet` may present as an end-aligned side sheet (`360–480px`) or
+bottom-anchored utility sheet. Supports `open`, `onClose`, `title`, and `dirty` close protection.
+Navigation never lives in a sheet.
 
 ## Date range: `.range-ctl`, `.range-fields` (1.8)
 
@@ -525,7 +557,7 @@ Under 900px the sidebar hides and `.navshell` stays the phone nav.
 | Head | `.switcher` (`.word` for a wordmark), `.otile` (`.init` for initials), `.oword`, `.oname` + `small` | Org logo or initials, org name, your role, chevron; menu `.menu-list.full`: orgs as `menuitemradio` with role hints and a tick, then Organization settings, Members and roles, Billing, Invite people, New organization |
 | Nav | `.cside-nav` > `.sgroup` > `.snav` | Grouped rows, see Console navigation |
 | Foot | `.collapse-row`, `.capsule` (`.acct` + `.ibtn`), `.platform` (`.pmark`, `.v`) | Collapse row (`[`), account capsule (avatar, name, email; menu `.menu-list.up.full`: Profile, Appearance, Sign out) with the settings gear, platform mark + version (opens What's new) |
-| Top bar | `.tbar`, `.crumbs`, `.searchbox`, `.tbar-end`, `.ibtn` + `.num` / `.dot` | Breadcrumb, search with the K chord, notifications bell with a count, guides button with an unread dot; menu: What's new (`.mhint` with `.ver` + `.newdot`), Guides, Keyboard shortcuts, Documentation, Contact support |
+| Top bar | `.tbar` (`.tbar[data-scrolled]` lifts border/shadow on scroll), `.crumbs`, `.searchbox`, `.tbar-end`, `.ibtn` + `.num` / `.dot` | Breadcrumb, search with the K chord, notifications bell with a count, guides button with an unread dot; menu: What's new (`.mhint` with `.ver` + `.newdot`), Guides, Keyboard shortcuts, Documentation, Contact support |
 | Notifications | `.menu-list.panel`, `.panel-hd`, `ul.notifs` > `.notif`, `.panel-empty`, `.panel-ft` | A non-modal dialog under the bell: title + Mark all read, rows (`.unread` + `.udot`), View all |
 | What's new | `.scrim` + `.drawer`, `.drawer-hd` (`h4`, `.vchip`, close `.ibtn`), `.drawer-bd` > `section.rel` (`.rel.seen`), `.relhead` (`h5`, `time`), `ul.chgs` > `.chg` | Right sheet, 400px: releases newest first, each change tagged New (`.badge.bloom`), Improved (`.badge.neutral`) or Fixed (`.badge.ok`) |
 | Rail | `.cside[data-collapsed]`, `.railtip` | 72px icon rail: org tile, row icons, collapse icon, avatar, gear, mark; labels in one fixed `.railtip`, 220px wide and three lines at most |
@@ -1341,6 +1373,117 @@ Token-driven motion primitives (`npx verseva add motion`) backed by `components.
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` collapses `--motion-dist: 0` and
   `--dur-1..4` / `--dur-exit` to `0ms`, keeps `--dur-fade: 120ms` opacity crossfades on overlays,
   and cancels travel, press transforms, and ambient loops.
+
+## Combobox: `.combo`
+
+Searchable single-select and multi-select autocomplete (`npx verseva add combobox`, state helpers in
+`combobox-state.ts`). Built on `.combo`, `.combo-box`, `.combo-tags`, `.combo-input`,
+`.combo-clear`, `.combo-list`, `.combo-opt`, and `.combo-empty`.
+
+- **ARIA & keyboard:** input carries `role="combobox"`, `aria-autocomplete="list"`,
+  `aria-expanded`, `aria-controls`, and `aria-activedescendant` pointing to the highlighted option;
+  popup carries `role="listbox"` (with `aria-multiselectable="true"` in multi mode) and options
+  carry `role="option"` + `aria-selected`. `ArrowDown` / `ArrowUp` / `Home` / `End` move the active
+  option, `Enter` toggles or commits, `Escape` closes (or clears when closed), and `Backspace` on an
+  empty input removes the last selected tag in multi mode.
+- **States:** default, open, filtered, empty (`.combo-empty` with clear explanation, never a blank
+  box), loading (`aria-busy="true"`), disabled, and error (`.field.error` + `.field-err`). Selected
+  tags render as removable pills inside `.combo-tags` with `>= 24px` (`44px` touch) remove targets.
+
+## Popover: `.popover`
+
+Anchored floating panel for rich controls, pickers, or secondary forms (`npx verseva add popover`).
+Renders `.popover` (or `.popover.glass` for Whisper-Glass floating chrome with `--glass-rim`) at
+`--z-popover`, supporting `[data-align="start" | "end"]`, `.popover-hd`, `.popover-bd`, and
+`.popover-ft`.
+
+- **Scope boundary:** use `.popover` for interactive rich content (filters, account summaries, mini
+  forms); use `.menu` for command lists and `.tip` for short non-interactive text hints.
+- **Focus & dismiss:** trigger carries `aria-haspopup="dialog"`, `aria-expanded`, and
+  `aria-controls`; Escape and outside pointer click close the panel and return focus to the trigger.
+  Opening transitions enter on `--ease-spring-snappy` and exit on `--dur-exit` / `--ease-exit`.
+
+## Drawer: `.drawer`
+
+Standalone slide-over detail, inspector, or editor panel (`npx verseva add drawer`). Pairs `.scrim`
+(`--z-scrim`) with `.drawer` (`--z-overlay`, `360–480px` desktop width, full-width on narrow
+phones), logical placement (`side="end"` default, `side="start"` optional, automatically mirrored
+in RTL via `--dir`), `.drawer-hd` (title + 44px close `.ibtn`), scrollable `.drawer-bd`, and
+optional sticky `.drawer-ft`.
+
+- **Interaction & safety:** traps focus while open, closes on Escape or scrim click, returns focus
+  to the opener on close, and supports a `dirty` close guard when editing unsaved fields. Record
+  inspectors follow "View first, edit on intent": open showing read-only `.kv` fields with an
+  explicit Edit action that swaps to inputs + Save/Cancel.
+
+## Callout: `.callout`
+
+Inline contextual notice (`npx verseva add callout`) and page-level system banners (`.banner`,
+`.netbar`). Variants: `info` (`--info` / `--info-bg` / `--info-border`), `ok` / `success`,
+`warn`, and `danger`.
+
+- **Never color-alone:** every callout pairs a semantic icon and concise text holding >= 4.5:1
+  contrast on its tint. Use `role="status"` for informational notices and `role="alert"` for
+  blocking errors or security warnings.
+- **System banners (`.banner`, `.netbar`):** full-width top-of-surface strip with `.banner-tx` and
+  `.banner-acts` for offline/reconnecting states, maintenance windows, or degraded-service alerts
+  without hijacking modal focus.
+
+## State view: `.state-view`
+
+Structured full-surface state container (`npx verseva add state-view`) covering the canonical
+system and data states via `data-kind="empty" | "filtered" | "error" | "denied" | "offline"`.
+Composed of `.state-view-icon`, `.state-view-title`, `.state-view-desc`, and `.state-view-acts`.
+
+- **Contract:** implements the 4-Type Empty State Matrix (first-use with one creating CTA,
+  filtered zero-match with query context and `Clear search`, cleared inbox-zero with quiet closure,
+  permission-denied naming who grants access) and the 3-part error formula (what happened, why,
+  next recovery action). Never display raw HTTP codes or stack traces as primary copy.
+
+## Data table: `DataTable`, `BulkBar`
+
+Composed data-grid workflow (`npx verseva add data-table`) combining `.table-wrap` / `.scroll-fade-x`,
+`.pin` sticky headers on long lists, sortable `<th>` `<button type="button">` headers with
+`aria-sort`, row selection `.pick`, cross-page scope banner `.bulkscope` (`.bulkscope-btn`
+toggling "N selected on this page" to "Select all M matching"), and floating Whisper-Glass
+`.bulkbar` (`BulkBar`, `--z-chrome`).
+
+- **Density & states:** honors `[data-density="compact"]` (`--row-h: 36px`, `--pad-cell-y: var(--s-2)`),
+  renders skeleton rows while loading (`aria-busy="true"`), falls back to `.state-view` for empty,
+  filtered, or error states, and confirms reversible bulk actions with an Undo `.toast` (Tier 1)
+  while escalating irreversible bulk deletes to `ConfirmDialog` or `EraseDialog`.
+
+## Copy button: `.copy-btn`
+
+One-click clipboard control (`npx verseva add copy-button`) styled with `.copy-btn` and
+`[data-copied="true"]`.
+
+- **Feedback & accessibility:** clicking writes the target value to the clipboard (with a safe
+  fallback when `navigator.clipboard` is unavailable), swaps the icon and visible label to a
+  transient "Copied" confirmation (`~1800ms`), and announces the confirmation via an
+  `aria-live="polite"` region without shifting button width. Holds `>= 28px` desktop and `44px`
+  touch targets.
+
+## Pagination: `.pager`
+
+Page-based navigation bar (`npx verseva add pagination`) rendered as `<nav class="pager"
+aria-label="Pagination">`.
+
+- **Budget & semantics:** shows Previous/Next buttons (using `disabled` / `aria-disabled` at bounds
+  with `.icon-dir` directional arrows), numbered page buttons with `aria-current="page"` on the
+  active page, and ellipsis truncation keeping visible controls within the `<= 7` choice budget.
+  Includes a quiet tabular range readout ("Showing 1–25 of 142") and `44px` coarse-pointer targets.
+
+## Progress: `.progress`
+
+Linear progress indicator (`npx verseva add progress`) on `--surface-sunken` track with GPU
+`transform: scaleX(var(--progress, 1))` fill (respecting `--dir` in RTL).
+
+- **Determinate vs indeterminate:** determinate bars set `role="progressbar"`, `aria-valuenow`,
+  `aria-valuemin="0"`, `aria-valuemax="100"`, and a visible label or `aria-label` (required for
+  `> 10s` tasks under Law 10 Perceived Speed). Indeterminate bars set `data-indeterminate` and omit
+  `aria-valuenow`; `@media (prefers-reduced-motion: reduce)` replaces sweeping motion with a calm
+  static or opacity pulse.
 
 ## UX writing and microcopy
 

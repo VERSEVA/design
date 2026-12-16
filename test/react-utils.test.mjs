@@ -10,6 +10,8 @@ import { cx } from '../react/cx.ts';
 let inertFor;
 let hasOpenModal;
 let inertSiblings;
+let isRtl;
+let readMotionToken;
 let inertSkip = false;
 try {
   if (typeof module.registerHooks === 'function') {
@@ -20,7 +22,7 @@ try {
       },
     });
   }
-  ({ inertFor, hasOpenModal, inertSiblings } = await import('../react/inert.ts'));
+  ({ inertFor, hasOpenModal, inertSiblings, isRtl, readMotionToken } = await import('../react/inert.ts'));
 } catch (err) {
   inertSkip = `react/inert.ts not importable by the root test runner (${err.code ?? err.message})`;
 }
@@ -57,6 +59,7 @@ function makeEl(tag, attrs = {}) {
     parentElement: null,
     children: [],
     inert: map.has('inert'),
+    getAttribute: (k) => (map.has(k) ? map.get(k) : null),
     hasAttribute: (k) => map.has(k),
     setAttribute: (k, v) => { map.set(k, String(v)); if (k === 'inert') el.inert = true; },
     removeAttribute: (k) => { map.delete(k); if (k === 'inert') el.inert = false; },
@@ -185,6 +188,69 @@ describe('hasOpenModal and inertSiblings', { skip: inertSkip }, () => {
     } finally {
       if (prev === undefined) delete globalThis.document;
       else globalThis.document = prev;
+    }
+  });
+});
+
+describe('isRtl and readMotionToken', { skip: inertSkip }, () => {
+  test('isRtl is SSR-safe, reads computed direction, and falls back to ancestor dir attributes', () => {
+    const prevDoc = globalThis.document;
+    const prevGcs = globalThis.getComputedStyle;
+    try {
+      delete globalThis.document;
+      delete globalThis.getComputedStyle;
+      assert.equal(isRtl(), false);
+
+      const html = makeEl('html', { dir: 'rtl' });
+      const innerLtr = makeEl('div', { dir: 'ltr' });
+      const leaf = makeEl('span');
+      const rtlLeaf = makeEl('span');
+      innerLtr.append(leaf);
+      html.append(innerLtr, rtlLeaf);
+      globalThis.document = { documentElement: html };
+
+      assert.equal(isRtl(), true);
+      assert.equal(isRtl(rtlLeaf), true);
+      assert.equal(isRtl(leaf), false);
+
+      globalThis.getComputedStyle = (node) => ({
+        direction: node === leaf ? 'rtl' : 'ltr',
+        getPropertyValue: () => '',
+      });
+      assert.equal(isRtl(leaf), true);
+      assert.equal(isRtl(rtlLeaf), false);
+    } finally {
+      if (prevDoc === undefined) delete globalThis.document;
+      else globalThis.document = prevDoc;
+      if (prevGcs === undefined) delete globalThis.getComputedStyle;
+      else globalThis.getComputedStyle = prevGcs;
+    }
+  });
+
+  test('readMotionToken parses ms and s values, auto-prefixes --, and falls back cleanly', () => {
+    const prevDoc = globalThis.document;
+    const prevGcs = globalThis.getComputedStyle;
+    try {
+      delete globalThis.document;
+      delete globalThis.getComputedStyle;
+      assert.equal(readMotionToken('--dur-4', 480), 480);
+
+      const html = makeEl('html');
+      globalThis.document = { documentElement: html };
+      const values = { '--dur-2': '240ms', '--dur-4': '0.48s', '--bad': 'auto' };
+      globalThis.getComputedStyle = () => ({
+        direction: 'ltr',
+        getPropertyValue: (p) => values[p] ?? '',
+      });
+      assert.equal(readMotionToken('--dur-2', 100), 240);
+      assert.equal(readMotionToken('dur-4', 100), 480);
+      assert.equal(readMotionToken('--missing', 320), 320);
+      assert.equal(readMotionToken('--bad', 320), 320);
+    } finally {
+      if (prevDoc === undefined) delete globalThis.document;
+      else globalThis.document = prevDoc;
+      if (prevGcs === undefined) delete globalThis.getComputedStyle;
+      else globalThis.getComputedStyle = prevGcs;
     }
   });
 });

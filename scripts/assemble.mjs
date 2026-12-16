@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateLlms } from './generate-llms.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'out');
@@ -62,5 +63,6 @@ const built = walk(studio);
 const clash = built.filter((rel) => rel !== 'index.html' && fs.existsSync(path.join(out, rel)));
 if (clash.length) throw new Error(`assemble: studio build would overwrite served files: ${clash.join(', ')}`);
 for (const rel of built) copy(path.join(studio, rel), path.join(out, rel));
+const llms = generateLlms({ root, outDir: out });
 fs.writeFileSync(path.join(out, '.assembled'), new Date().toISOString() + '\n');
-console.log(`assemble: ${tree.length} repo files, ${flat} site files at root, ${built.length} studio files -> out/`);
+console.log(`assemble: ${tree.length} repo files, ${flat} site files at root, ${built.length} studio files, ${llms.files.length} llms files -> out/`);

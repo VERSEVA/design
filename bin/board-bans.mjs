@@ -22,6 +22,12 @@ export const BANS = Object.freeze({
     Object.freeze({ check: 'theme adds no glass', specimen: '.card', property: 'backdrop-filter', expect: 'none' }),
     Object.freeze({ check: 'glass blur nulled', specimen: '.navshell', property: 'backdrop-filter', expect: 'blur(0px)', match: 'zero-blur' }),
     Object.freeze({ check: 'glass blur nulled', specimen: '.bulkbar', property: 'backdrop-filter', expect: 'blur(0px)', match: 'zero-blur' }),
+    Object.freeze({ check: 'glass surface body nulled', specimen: '.glass', property: 'background-image', expect: 'none' }),
+    Object.freeze({ check: 'glass inset nulled', specimen: '.glass', property: '--glass-inset', expect: 'none' }),
+    Object.freeze({ check: 'glass rim nulled', specimen: '.glass', property: '--glass-rim', expect: 'none' }),
+    Object.freeze({ check: 'glass surface body nulled', specimen: '.cside', property: 'background-image', expect: 'none' }),
+    Object.freeze({ check: 'glass inset nulled', specimen: '.cside', property: '--glass-inset', expect: 'none' }),
+    Object.freeze({ check: 'glass rim nulled', specimen: '.cside', property: '--glass-rim', expect: 'none' }),
   ]),
 });
 

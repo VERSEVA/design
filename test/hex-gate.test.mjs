@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -81,4 +83,30 @@ test('a trailing --tokens exits 2', () => {
   const r = run([fx('proj', 'good.css'), '--tokens']);
   assert.equal(r.code, 2);
   assert.match(r.out, /^verseva-hex-gate: --tokens needs a value\n$/);
+});
+
+test('hardcoded rgb(), rgba(), hsl(), hsla(), and oklch() literals are caught unless token-authorized or hex-ok', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verseva-hex-fn-'));
+  try {
+    const tok = path.join(dir, 'tokens.css');
+    fs.writeFileSync(tok, ':root { --bg: #0B0D10; --scrim: rgba(7, 9, 12, .56); }\n');
+    const bad = path.join(dir, 'bad.css');
+    fs.writeFileSync(bad, [
+      '.a { color: rgb(255, 0, 170); }',
+      '.b { color: hsl(300 100% 50%); }',
+      '.c { color: oklch(0.65 0.25 140); }',
+      '.d { background: rgba(7, 9, 12, 0.56); }',
+      '.e { color: rgba(12, 34, 56, 0.5); /* hex-ok: vendor brand mark */ }',
+    ].join('\n'));
+    const r = run(['--tokens', tok, '--json', bad]);
+    assert.equal(r.code, 1, r.out);
+    const j = JSON.parse(r.out);
+    assert.equal(j.ok, false);
+    assert.equal(j.gate, 'hex');
+    assert.equal(j.findings.length, 3);
+    assert.deepEqual(j.findings.map((f) => f.line), [1, 2, 3]);
+    assert.ok(j.findings.every((f) => f.rule === 'off-token-color-fn' && f.fixHint.length > 0));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

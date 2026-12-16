@@ -10,6 +10,7 @@ import type React from 'react';
 import { NATIVE_CHAPTERS } from '../src/shell/routes';
 import { NATIVE_FROZEN } from './pages';
 import { REDESIGNED } from './redesigned';
+import { GALLERY } from '../src/gallery/examples';
 import chapters from '../src/data/chapters.json';
 import { fireEvent } from '@testing-library/react';
 import { FILTERS } from '../src/gallery/meta';
@@ -179,6 +180,7 @@ export const COPY: Record<string, { dropped: string[]; changed: Record<string, s
        text on mount, so 2,481 and the loaded row are not on screen when the guard reads. */
     dropped: ['Open', 'Code', '2,481', 'KW', 'Quote 2081 verified', '2 minutes ago'],
     changed: {
+      '8': [String(GALLERY.length)],
       'the viz kit assembled': ['viz kit'],
       'press physics · law 8': ['Press physics', 'law 8'],
       'accent bloom · named device': ['Accent bloom'],

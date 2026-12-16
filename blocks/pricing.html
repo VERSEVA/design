@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERSEVA Design · Example: pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..700&family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../tokens.css?v=1p3">
+<link rel="stylesheet" href="../../components.css?v=1p3">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.6; }
+  .crumb { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-bottom: 1px solid var(--hairline); font-size: 12.5px; color: var(--text-3); }
+  .crumb a { color: var(--text-2); text-decoration: none; font-family: var(--font-display); font-weight: var(--display-weight); display: inline-flex; align-items: center; gap: 8px; }
+  .crumb .vmark { width: 16px; height: 16px; flex: none; }
+  .crumb .codelink { margin-left: auto; }
+  .skip { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip:focus { position: fixed; left: var(--s-3); top: var(--s-3); width: auto; height: auto; margin: 0; padding: var(--s-2) var(--s-3); clip-path: none; z-index: var(--z-skip); background: var(--surface); color: var(--text-1); border-radius: var(--r-sm); box-shadow: 0 0 0 2px var(--focus); text-decoration: none; }
+
+  .page { max-width: var(--container-content); margin: 0 auto; padding: 0 var(--s-5) var(--s-9); }
+  .nav { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; flex-wrap: wrap; }
+  .nav .mark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16px; letter-spacing: -0.015em; }
+  .nav nav { flex: 1; display: flex; gap: var(--s-4); flex-wrap: wrap; }
+  .nav nav a { font-size: 13.5px; color: var(--text-2); text-decoration: none; min-height: 28px; display: inline-flex; align-items: center; }
+  .nav nav a:hover { color: var(--text-1); }
+  .nav nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+  .nav-acts { display: flex; align-items: center; gap: var(--s-2); }
+  @media (max-width: 639.98px) {
+    .nav .mark { flex: 1; }
+    .nav nav { order: 2; flex-basis: 100%; }
+    .crumb > span:first-of-type { display: none; }
+  }
+
+  .hero { padding: var(--s-8) 0 var(--s-6); max-width: 44rem; display: grid; gap: var(--s-4); }
+  .hero h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--fs-h1); letter-spacing: var(--ls-h1); line-height: var(--lh-h1); text-wrap: balance; }
+  .hero p { color: var(--text-2); font-size: 16px; max-width: 52ch; text-wrap: pretty; }
+  .billing-row { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; padding-top: var(--s-2); }
+  .billing-note { font-size: 13px; color: var(--text-2); }
+
+  .tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: stretch; }
+  @media (max-width: 899.98px) { .tiers { grid-template-columns: minmax(0, 1fr); } }
+  .tier { display: flex; flex-direction: column; }
+  .tier .hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+  .tier .hd h2 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 18px; letter-spacing: -0.01em; }
+  .tier .bd { flex: 1; display: flex; flex-direction: column; gap: var(--s-4); }
+  .tier-desc { color: var(--text-2); font-size: 14px; }
+  .price-block { display: grid; gap: var(--s-1); }
+  .price-val { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(32px, 4vw, 42px); line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .price-unit { font-size: 14px; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+  .price-meta { font-size: 12.5px; color: var(--text-2); }
+  .tier-list { list-style: none; padding: 0; display: grid; gap: var(--s-2); font-size: 14px; color: var(--text-2); }
+  .tier-list li { display: flex; align-items: flex-start; gap: var(--s-2); }
+  .tier-list svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--text-1); }
+  .tier .ft .btn { width: 100%; justify-content: center; }
+
+  .sec { padding-top: var(--s-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .sec > * { min-width: 0; }
+  .sec-head { display: grid; gap: var(--s-1); }
+  .sec-head h2 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: var(--fs-h2); letter-spacing: var(--ls-h2); line-height: var(--lh-h2); }
+  .sec-head p { color: var(--text-2); font-size: 14.5px; }
+
+  .compare-card { min-width: 0; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); overflow: clip; }
+  .compare-card .table th, .compare-card .table td { white-space: nowrap; }
+  .compare-card .table tr:last-child td { border-bottom: 0; }
+
+  .faq-wrap { max-width: var(--container-prose); }
+
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); padding-top: var(--s-8); border-top: 1px solid var(--hairline); margin-top: var(--s-8); color: var(--text-3); font-size: 12.5px; }
+  .badge-line { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 13px; color: var(--text-2); }
+
+  .co-form { display: grid; gap: var(--s-4); }
+  .co-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+  .co-summary b { font-family: var(--font-display); font-weight: var(--heading-weight); font-variant-numeric: tabular-nums; }
+  @media (max-width: 480px) {
+    .page { padding: 0 var(--s-4) var(--s-8); }
+    .crumb { padding: var(--s-3) var(--s-4); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="crumb"><a href="../index.html"><svg class="vmark" viewBox="0 0 768 775.92" aria-hidden="true"><defs><clipPath id="vmk-a"><path d="M400 277h358v396.4H400z"/></clipPath><clipPath id="vmk-b"><path d="M10 97h550v576.4H10z"/></clipPath><clipPath id="vmk-c"><path d="M10 94.5h358V491H10z"/></clipPath><clipPath id="vmk-d"><path d="M208 94.5h550V671H208z"/></clipPath></defs><g clip-path="url(#vmk-a)"><path fill="currentColor" opacity=".55" d="M 558.605469 278.128906 C 555.410156 277.984375 552.164062 277.90625 548.96875 277.90625 C 466.261719 277.90625 407.433594 327.675781 401.222656 333.144531 L 400.800781 333.59375 C 400.800781 333.59375 587.386719 406.570312 718.046875 673.386719 C 718.046875 673.386719 767.757812 550.011719 756.207031 509.574219 C 740.042969 453 663.917969 362.328125 584.683594 279.359375 L 558.605469 278.128906"/></g><g clip-path="url(#vmk-b)"><path fill="currentColor" d="M 49.953125 673.386719 C 49.953125 673.386719 262.128906 253.59375 559.761719 253.59375 C 497.894531 190.457031 437.765625 134.679688 406.402344 106.136719 C 393.699219 94.574219 374.308594 94.574219 361.601562 106.136719 C 285.859375 175.0625 42.257812 402.917969 11.796875 509.574219 C 0.242188 550.011719 49.953125 673.386719 49.953125 673.386719"/></g><g clip-path="url(#vmk-c)"><path fill="currentColor" opacity=".55" d="M 209.394531 489.785156 C 212.589844 489.929688 215.835938 490.007812 219.03125 490.007812 C 301.738281 490.007812 360.566406 440.238281 366.777344 434.765625 L 367.199219 434.316406 C 367.199219 434.316406 180.613281 361.34375 49.953125 94.523438 C 49.953125 94.523438 0.242188 217.902344 11.792969 258.335938 C 27.957031 314.914062 104.082031 405.585938 183.316406 488.554688 L 209.394531 489.785156"/></g><g clip-path="url(#vmk-d)"><path fill="currentColor" d="M 718.046875 94.523438 C 718.046875 94.523438 505.871094 514.316406 208.238281 514.316406 C 270.105469 577.453125 330.234375 633.230469 361.597656 661.773438 C 374.300781 673.335938 393.691406 673.335938 406.398438 661.773438 C 482.140625 592.847656 725.742188 364.992188 756.203125 258.335938 C 767.757812 217.902344 718.046875 94.523438 718.046875 94.523438"/></g></svg><span>VERSEVA Design</span></a><span>examples</span><span>pricing</span><a class="btn btn-secondary sm codelink" href="../code.html?f=examples/pricing.html">Code</a></div>
+
+<div class="page">
+  <header class="nav">
+    <span class="mark">Northwind Cloud</span>
+    <nav aria-label="Primary">
+      <a href="#plans">Plans</a>
+      <a href="#compare">Compare</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-acts">
+      <button class="btn btn-ghost sm" type="button" id="theme-toggle">Dark mode</button>
+      <button class="btn btn-secondary sm" type="button" data-plan="Team">Sign in</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="plans">
+      <h1>Predictable pricing for operations teams</h1>
+      <p>Every plan includes full API access, audit history, and zero per-viewer surcharges. Switch cycles or cancel before renewal.</p>
+      <div class="billing-row">
+        <div class="seg" role="radiogroup" aria-label="Billing cycle" id="billing-seg">
+          <button type="button" role="radio" aria-checked="false" data-cycle="monthly">Monthly</button>
+          <button type="button" role="radio" aria-checked="true" data-cycle="annual">Annual</button>
+        </div>
+        <span class="billing-note" id="billing-note">Annual billing saves 20% across Starter and Team.</span>
+      </div>
+    </section>
+
+    <section class="tiers" aria-label="Plans">
+      <article class="card tier">
+        <div class="hd">
+          <h2>Starter</h2>
+        </div>
+        <div class="bd">
+          <p class="tier-desc">For small teams moving off shared spreadsheets.</p>
+          <div class="price-block">
+            <div class="price-val"><span data-price="starter">$29</span><span class="price-unit"> / mo</span></div>
+            <div class="price-meta" data-meta="starter">Billed $348 annually</div>
+          </div>
+          <ul class="tier-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Up to 5 team members</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>100,000 events per month</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>30-day event retention</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>CSV and webhook exports</span></li>
+          </ul>
+        </div>
+        <div class="ft">
+          <button class="btn btn-secondary" type="button" data-plan="Starter">Start Starter trial</button>
+        </div>
+      </article>
+
+      <article class="glass tier">
+        <div class="hd">
+          <h2>Team</h2>
+          <span class="badge neutral">Recommended</span>
+        </div>
+        <div class="bd">
+          <p class="tier-desc">For multi-site operators running daily production queues.</p>
+          <div class="price-block">
+            <div class="price-val"><span data-price="team">$89</span><span class="price-unit"> / mo</span></div>
+            <div class="price-meta" data-meta="team">Billed $1,068 annually</div>
+          </div>
+          <ul class="tier-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Up to 25 team members</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>2,000,000 events per month</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>12-month retention and SAML SSO</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Role permissions and signed audit logs</span></li>
+          </ul>
+        </div>
+        <div class="ft">
+          <button class="btn btn-primary" type="button" data-plan="Team">Start 14-day trial</button>
+        </div>
+      </article>
+
+      <article class="card tier">
+        <div class="hd">
+          <h2>Enterprise</h2>
+        </div>
+        <div class="bd">
+          <p class="tier-desc">For regulated fleets needing isolated storage and SLA terms.</p>
+          <div class="price-block">
+            <div class="price-val">Custom</div>
+            <div class="price-meta">Annual invoice or purchase order</div>
+          </div>
+          <ul class="tier-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Unlimited members and workspaces</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Custom event volume and retention</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Dedicated region and SCIM provisioning</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>99.95% uptime SLA with 2-hour response</span></li>
+          </ul>
+        </div>
+        <div class="ft">
+          <button class="btn btn-secondary" type="button" data-plan="Enterprise">Request enterprise quote</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="sec" id="compare">
+      <div class="sec-head">
+        <h2>Compare capabilities</h2>
+        <p>Every tier runs on the same ingestion pipeline and API contract.</p>
+      </div>
+      <div class="compare-card">
+        <div class="table-wrap scroll-fade-x">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Starter</th>
+                <th scope="col">Team</th>
+                <th scope="col">Enterprise</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Included seats</td><td>5</td><td>25</td><td>Unlimited</td></tr>
+              <tr><td>Monthly event quota</td><td class="num">100,000</td><td class="num">2,000,000</td><td>Custom</td></tr>
+              <tr><td>Retention window</td><td>30 days</td><td>12 months</td><td>7 years</td></tr>
+              <tr><td>Signed audit export</td><td>CSV</td><td>CSV + Parquet</td><td>Live S3 stream</td></tr>
+              <tr><td>Identity and SSO</td><td>Email + passkey</td><td>SAML 2.0</td><td>SAML + SCIM</td></tr>
+              <tr><td>Support target</td><td>Next business day</td><td>4 business hours</td><td>2 hours, 24/7</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="sec-head">
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq-wrap">
+        <div class="acc">
+          <details open>
+            <summary>Can we switch between monthly and annual billing later?</summary>
+            <div class="accbody">Yes. Moving to annual billing applies immediately and credits any unused days from your current monthly cycle onto the first annual invoice.</div>
+          </details>
+          <details>
+            <summary>What happens if we pass our monthly event quota?</summary>
+            <div class="accbody">Ingestion never drops events. We notify workspace owners at 80% and 100%, giving you 14 days to upgrade or trim noisy sources before overage billing applies.</div>
+          </details>
+          <details>
+            <summary>Do read-only stakeholders count toward seat limits?</summary>
+            <div class="accbody">No. Shared report links and read-only observers are free on every plan. Only editors and administrators count against your seat quota.</div>
+          </details>
+          <details>
+            <summary>Can we export our history if we cancel?</summary>
+            <div class="accbody">Yes. Workspace owners can download full JSONL and CSV archives at any time during the subscription and for 30 days after cancellation.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Northwind Cloud is a fictional product; this page is a VERSEVA Design example.</span>
+    <span class="badge-line">Built on VERSEVA Design</span>
+  </footer>
+</div>
+
+<dialog class="modal" id="checkout-modal" aria-labelledby="co-title">
+  <div class="hd">
+    <h2 id="co-title">Start Team trial</h2>
+    <button class="btn btn-ghost icon" type="button" id="co-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <form id="co-form" novalidate>
+    <div class="bd co-form">
+      <div class="callout info co-summary" role="status">
+        <span id="co-plan-copy">Team plan · Annual billing</span>
+        <b id="co-plan-price">$89 / mo</b>
+      </div>
+      <div class="field" id="f-email">
+        <label for="co-email">Work email</label>
+        <input id="co-email" type="email" autocomplete="email" placeholder="kai@northwind.example" aria-describedby="co-email-help co-email-err">
+        <div class="help" id="co-email-help">We send your trial workspace link to this address.</div>
+        <div class="field-err" id="co-email-err" role="alert" hidden></div>
+      </div>
+      <div class="field" id="f-org">
+        <label for="co-org">Workspace name</label>
+        <input id="co-org" type="text" autocomplete="organization" placeholder="Northline Foods" aria-describedby="co-org-help co-org-err">
+        <div class="help" id="co-org-help">Visible to invited teammates; you can rename it later.</div>
+        <div class="field-err" id="co-org-err" role="alert" hidden></div>
+      </div>
+    </div>
+    <div class="ft">
+      <button class="btn btn-ghost" type="button" id="co-cancel">Cancel</button>
+      <button class="btn btn-primary" type="submit" id="co-submit">Start 14-day trial</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toastwrap" class="toastwrap" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  const RATES = {
+    annual: {
+      starter: { price: '$29', meta: 'Billed $348 annually', summary: '$29 / mo' },
+      team: { price: '$89', meta: 'Billed $1,068 annually', summary: '$89 / mo' },
+      enterprise: { summary: 'Custom annual' },
+      note: 'Annual billing saves 20% across Starter and Team.',
+      label: 'Annual billing',
+    },
+    monthly: {
+      starter: { price: '$36', meta: 'Billed monthly, cancel anytime', summary: '$36 / mo' },
+      team: { price: '$112', meta: 'Billed monthly, cancel anytime', summary: '$112 / mo' },
+      enterprise: { summary: 'Custom annual' },
+      note: 'Switch to annual billing anytime to save 20%.',
+      label: 'Monthly billing',
+    },
+  };
+
+  let cycle = 'annual';
+  let activePlan = 'Team';
+  let opener = null;
+
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const seg = document.getElementById('billing-seg');
+  const note = document.getElementById('billing-note');
+  const modal = document.getElementById('checkout-modal');
+  const form = document.getElementById('co-form');
+  const titleEl = document.getElementById('co-title');
+  const planCopyEl = document.getElementById('co-plan-copy');
+  const planPriceEl = document.getElementById('co-plan-price');
+  const submitBtn = document.getElementById('co-submit');
+  const emailField = document.getElementById('f-email');
+  const emailInput = document.getElementById('co-email');
+  const emailErr = document.getElementById('co-email-err');
+  const orgField = document.getElementById('f-org');
+  const orgInput = document.getElementById('co-org');
+  const orgErr = document.getElementById('co-org-err');
+  const toastWrap = document.getElementById('toastwrap');
+
+  function syncThemeLabel() {
+    const isLight = root.dataset.theme === 'light';
+    themeBtn.textContent = isLight ? 'Dark mode' : 'Light mode';
+  }
+  themeBtn.addEventListener('click', () => {
+    if (root.dataset.theme === 'light') delete root.dataset.theme;
+    else root.dataset.theme = 'light';
+    syncThemeLabel();
+  });
+  syncThemeLabel();
+
+  function renderCycle() {
+    const r = RATES[cycle];
+    document.querySelector('[data-price="starter"]').textContent = r.starter.price;
+    document.querySelector('[data-meta="starter"]').textContent = r.starter.meta;
+    document.querySelector('[data-price="team"]').textContent = r.team.price;
+    document.querySelector('[data-meta="team"]').textContent = r.team.meta;
+    note.textContent = r.note;
+    seg.querySelectorAll('button').forEach((b) => {
+      const on = b.dataset.cycle === cycle;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  seg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-cycle]');
+    if (!btn) return;
+    cycle = btn.dataset.cycle;
+    renderCycle();
+  });
+  seg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      cycle = cycle === 'annual' ? 'monthly' : 'annual';
+      renderCycle();
+      seg.querySelector('[aria-checked="true"]')?.focus();
+    }
+  });
+
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast ok';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    const tx = document.createElement('span');
+    tx.textContent = msg;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Dismiss');
+    x.textContent = '\u00d7';
+    x.addEventListener('click', () => t.remove());
+    t.append(dot, tx, x);
+    toastWrap.append(t);
+    setTimeout(() => t.remove(), 4500);
+  }
+
+  function setError(field, input, errEl, message) {
+    if (message) {
+      field.classList.add('error');
+      input.setAttribute('aria-invalid', 'true');
+      errEl.textContent = message;
+      errEl.hidden = false;
+    } else {
+      field.classList.remove('error');
+      input.removeAttribute('aria-invalid');
+      errEl.textContent = '';
+      errEl.hidden = true;
+    }
+  }
+
+  function validateEmail() {
+    const v = emailInput.value.trim();
+    if (!v) return 'Enter a work email so we can send your workspace link.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Check the email format (name@company.com).';
+    return '';
+  }
+
+  function validateOrg() {
+    const v = orgInput.value.trim();
+    if (!v) return 'Enter a workspace name for your team.';
+    return '';
+  }
+
+  /* Reward early, punish late: validate on blur first, clear live once invalid. */
+  emailInput.addEventListener('blur', () => {
+    if (emailInput.value.trim()) setError(emailField, emailInput, emailErr, validateEmail());
+  });
+  emailInput.addEventListener('input', () => {
+    if (emailField.classList.contains('error')) setError(emailField, emailInput, emailErr, validateEmail());
+  });
+  orgInput.addEventListener('blur', () => {
+    if (orgInput.value.trim()) setError(orgField, orgInput, orgErr, validateOrg());
+  });
+  orgInput.addEventListener('input', () => {
+    if (orgField.classList.contains('error')) setError(orgField, orgInput, orgErr, validateOrg());
+  });
+
+  function openCheckout(plan, trigger) {
+    activePlan = plan;
+    opener = trigger;
+    const key = plan.toLowerCase();
+    const r = RATES[cycle];
+    titleEl.textContent = plan === 'Enterprise' ? 'Request enterprise quote' : `Start ${plan} trial`;
+    submitBtn.textContent = plan === 'Enterprise' ? 'Request quote' : 'Start 14-day trial';
+    planCopyEl.textContent = plan === 'Enterprise' ? 'Enterprise plan · Custom terms' : `${plan} plan · ${r.label}`;
+    planPriceEl.textContent = r[key]?.summary ?? 'Custom';
+    setError(emailField, emailInput, emailErr, '');
+    setError(orgField, orgInput, orgErr, '');
+    modal.showModal();
+    emailInput.focus();
+  }
+
+  function closeCheckout() {
+    if (modal.open) modal.close();
+    opener?.focus();
+  }
+
+  document.querySelectorAll('[data-plan]').forEach((btn) => {
+    btn.addEventListener('click', () => openCheckout(btn.dataset.plan, btn));
+  });
+  document.getElementById('co-close').addEventListener('click', closeCheckout);
+  document.getElementById('co-cancel').addEventListener('click', closeCheckout);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeCheckout(); });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const eMsg = validateEmail();
+    const oMsg = validateOrg();
+    setError(emailField, emailInput, emailErr, eMsg);
+    setError(orgField, orgInput, orgErr, oMsg);
+    if (eMsg) { emailInput.focus(); return; }
+    if (oMsg) { orgInput.focus(); return; }
+    const org = orgInput.value.trim();
+    closeCheckout();
+    form.reset();
+    showToast(activePlan === 'Enterprise'
+      ? `Enterprise quote request sent for ${org}.`
+      : `${activePlan} trial workspace created for ${org}.`);
+  });
+
+  renderCycle();
+})();
+</script>
+</body>
+</html>

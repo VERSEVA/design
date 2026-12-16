@@ -71,3 +71,14 @@ test('a trailing --allow exits 2', () => {
   assert.equal(r.code, 2);
   assert.match(r.out, /^verseva-spacing-gate: --allow needs a value\n$/);
 });
+
+test('--json emits structured findings with fixHint', () => {
+  const r = run(['--json', fx('proj-seam', 'inline.html')]);
+  assert.equal(r.code, 1);
+  const j = JSON.parse(r.out);
+  assert.equal(j.ok, false);
+  assert.equal(j.gate, 'spacing');
+  assert.equal(j.findings.length, 1);
+  assert.equal(j.findings[0].rule, 'inline-spacing');
+  assert.ok(j.findings[0].fixHint.length > 0);
+});

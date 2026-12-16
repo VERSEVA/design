@@ -11,6 +11,56 @@ function getDocument(): Document | undefined {
 }
 
 /**
+ * True when `el` (or `document.documentElement`) resolves to right-to-left direction.
+ * Checks computed `direction` first, falling back to ancestor `dir` attributes so
+ * lightweight DOM environments work reliably. SSR-safe.
+ */
+export function isRtl(el?: Element | null): boolean {
+  const doc = getDocument();
+  const target = el ?? doc?.documentElement ?? null;
+  if (!target) return false;
+  const gcs = (globalThis as { getComputedStyle?: (node: Element) => CSSStyleDeclaration }).getComputedStyle;
+  if (typeof gcs === 'function') {
+    try {
+      const dir = gcs(target).direction;
+      if (dir === 'rtl') return true;
+      if (dir === 'ltr') return false;
+    } catch { /* fall back to dir attribute */ }
+  }
+  let cur: Element | null = target;
+  while (cur) {
+    const attr = (cur.getAttribute?.('dir') ?? (cur as Element & { dir?: string }).dir ?? '').toLowerCase();
+    if (attr === 'rtl') return true;
+    if (attr === 'ltr') return false;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+/**
+ * Reads a CSS duration custom property (e.g. '--dur-4') in milliseconds, falling back
+ * to `fallbackMs` on SSR or when unresolvable. Handles both `ms` and `s` units.
+ */
+export function readMotionToken(name: string, fallbackMs: number, el?: Element | null): number {
+  const doc = getDocument();
+  const target = el ?? doc?.documentElement ?? null;
+  const gcs = (globalThis as { getComputedStyle?: (node: Element) => CSSStyleDeclaration }).getComputedStyle;
+  if (!target || typeof gcs !== 'function') return fallbackMs;
+  const prop = name.startsWith('--') ? name : `--${name}`;
+  try {
+    const raw = gcs(target).getPropertyValue(prop).trim();
+    if (!raw) return fallbackMs;
+    const n = Number.parseFloat(raw);
+    if (!Number.isFinite(n)) return fallbackMs;
+    if (raw.endsWith('ms')) return n;
+    if (raw.endsWith('s')) return n * 1000;
+    return n;
+  } catch {
+    return fallbackMs;
+  }
+}
+
+/**
  * Props that make an element inert, the same on React 18 and React 19.
  * React 19 knows `inert` as a boolean and drops an empty string; React 18 does not know it,
  * drops a boolean, and only renders it from a string. Spread the result: `<div {...inert(hidden)}>`.

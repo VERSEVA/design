@@ -21,6 +21,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/');
   applyTheme({ brand: '', mode: 'dark' });
   document.getElementById('vsv-custom')?.remove();
+  root.removeAttribute('dir');
 });
 
 describe('color popover', () => {
@@ -48,6 +49,20 @@ describe('color popover', () => {
     expect(root.dataset.brand).toBe('cobalt');
     await act(async () => { fireEvent.keyDown(radios()[1], { key: 'ArrowLeft' }); fireEvent.keyDown(radios()[0], { key: 'ArrowLeft' }); });
     expect(document.activeElement?.textContent).toBe('Custom');
+  });
+
+  it('reverses ArrowLeft and ArrowRight swatch stepping in RTL (VD-19)', async () => {
+    root.setAttribute('dir', 'rtl');
+    render(<App />);
+    await openPop();
+    const radios = () => [...pop()!.querySelectorAll<HTMLElement>('[role="radio"]')];
+    await act(async () => { fireEvent.keyDown(radios()[0], { key: 'ArrowLeft' }); });
+    expect(document.activeElement).toBe(radios()[1]);
+    expect(getTheme().brand).toBe('cobalt');
+    await act(async () => { fireEvent.keyDown(radios()[1], { key: 'ArrowRight' }); });
+    expect(document.activeElement).toBe(radios()[0]);
+    expect(getTheme().brand).toBe('');
+    root.removeAttribute('dir');
   });
 
   it('Custom: a hex pick is derived, gated per mode, applied, persisted; a failing pick shows its adjusted value', async () => {

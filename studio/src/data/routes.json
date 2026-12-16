@@ -210,5 +210,53 @@
     "parent": "/gallery/landing",
     "title": "Ledgerline landing page: source code",
     "description": "The full HTML source of the Ledgerline landing page example, site/examples/landing.html, with a copy button."
+  },
+  {
+    "path": "/gallery/pricing",
+    "label": "Northwind Cloud · pricing",
+    "group": "Chapters",
+    "parent": "/gallery",
+    "title": "Northwind Cloud pricing: example on VERSEVA Design",
+    "description": "Northwind Cloud pricing, a light three-tier pricing page with billing toggle, comparison table and checkout modal. A live example built on VERSEVA Design."
+  },
+  {
+    "path": "/gallery/pricing/code",
+    "label": "Code",
+    "group": "Chapters",
+    "parent": "/gallery/pricing",
+    "title": "Northwind Cloud pricing: source code",
+    "description": "The full HTML source of the Northwind Cloud pricing example, site/examples/pricing.html, with a copy button."
+  },
+  {
+    "path": "/gallery/crud-detail",
+    "label": "Kestrel Ops · CRUD detail",
+    "group": "Chapters",
+    "parent": "/gallery",
+    "title": "Kestrel Ops CRUD detail: example on VERSEVA Design",
+    "description": "Kestrel Ops CRUD detail, a dark dispatch console with sortable table, bulk actions, detail drawer and edit form. A live example built on VERSEVA Design."
+  },
+  {
+    "path": "/gallery/crud-detail/code",
+    "label": "Code",
+    "group": "Chapters",
+    "parent": "/gallery/crud-detail",
+    "title": "Kestrel Ops CRUD detail: source code",
+    "description": "The full HTML source of the Kestrel Ops CRUD detail example, site/examples/crud-detail.html, with a copy button."
+  },
+  {
+    "path": "/gallery/system-states",
+    "label": "Fieldwork · system states",
+    "group": "Chapters",
+    "parent": "/gallery",
+    "title": "Fieldwork system states: example on VERSEVA Design",
+    "description": "Fieldwork system states, a light switcher for 404, 500, offline, 403 and maintenance recovery screens. A live example built on VERSEVA Design."
+  },
+  {
+    "path": "/gallery/system-states/code",
+    "label": "Code",
+    "group": "Chapters",
+    "parent": "/gallery/system-states",
+    "title": "Fieldwork system states: source code",
+    "description": "The full HTML source of the Fieldwork system states example, site/examples/system-states.html, with a copy button."
   }
 ]

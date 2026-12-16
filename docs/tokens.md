@@ -52,7 +52,8 @@ Values: see `tokens.css` (dark default, `[data-theme="light"]` flip block).
   - Light text and danger: `--text-3` `#686F7D` (4.63 / 5.05 / 4.51 on `--bg` / `--surface` /
     `--surface-2`); `--danger` `#9B1C42` (7.96:1 on `--surface`, 6.70:1 on `--danger-bg` +
     `--surface`), separated cleanly from light `--accent` `#C42B21`.
-  `verseva-contrast-gate` enforces every pair across dark, light, and every `[data-brand]` theme.
+  `verseva-contrast-gate` enforces every pair across dark, light, `@media (prefers-contrast: more)`
+  AAA overrides, and every `[data-brand]` theme.
 - **Muted and earned:** no saturated-for-attention values.
 - **Status is never color-alone:** pair with icon or text.
 - **Ladder discipline:** grays come from the 5-rung canvas, hairline, and text ladders, never ad-hoc values.
@@ -87,7 +88,7 @@ themes may tune ratio within 1.2–1.333 and must supply premium faces on custom
   `font-synthesis-weight: none`, `text-wrap: balance` on headings, and `text-wrap: pretty` on body
   containers. Line length 45–75ch body, 65ch target (`--container-prose`).
 
-## 3. Spacing
+## 3. Spacing, density & direction
 
 4px base; the `--s-1..10` scale is the only source of spatial values; off-scale pixels are drift.
 Marketing section rhythm: floor `--s-9`, standard `--s-10`. Product surfaces: section gaps
@@ -96,6 +97,17 @@ Marketing section rhythm: floor `--s-9`, standard `--s-10`. Product surfaces: se
 **SEAM LAW (sections-must-breathe):** on product surfaces, section→section >=18px (32 standard,
 20 tight); stacked cards in one panel >=12px; a full-width button after a list >=14px. Rhythm at
 class level, never per-screen inline margins.
+
+- **Compact density (`[data-density="compact"]`):** set `data-density="compact"` on `<html>` or a
+  console container to tighten operational surfaces without hand-picked pixels:
+  - Default: `--pad-card: var(--s-5)` (20px), `--pad-cell-y: 12px`, `--pad-cell-x: 16px`,
+    `--row-h: 44px`, `--control-h: 40px`.
+  - Compact: `--pad-card: var(--s-4)` (16px), `--pad-cell-y: var(--s-2)` (8px),
+    `--pad-cell-x: var(--s-3)` (12px), `--row-h: 36px`, `--control-h: 34px`.
+- **Directional scalar (`--dir`):** `:root` sets `--dir: 1`; `:dir(rtl), [dir="rtl"]` flips
+  `--dir: -1`. Components multiply horizontal translates and directional icons by `var(--dir)` and
+  use CSS logical properties (`margin-inline`, `padding-inline`, `inset-inline`) so RTL surfaces
+  mirror automatically.
 
 ## 4. Radius & aspect ratios
 
@@ -137,19 +149,27 @@ One canonical 11-step stacking scale replaces all raw `z-index` literals:
 ## 6. Motion
 
 Durations: `--dur-1` (`120ms`), `--dur-2` (`200ms`), `--dur-3` (`320ms`), `--dur-4` (`480ms`),
-`--dur-exit` (`150ms` accelerating exit), `--dur-fade` (`120ms` calm reduced-motion crossfade), and
-`--motion-dist` (`1`, collapsed to `0` under reduced motion). Six named easings: `--ease-standard`,
-`--ease-emph`, `--ease-spring`, `--ease-entrance`, `--ease-exit`, and `--ease-back`.
+`--dur-exit` (`150ms` accelerating exit), `--dur-fade` (`120ms` calm reduced-motion crossfade),
+`--stagger-step` (`40ms`), `--stagger-max` (`240ms`), and `--motion-dist` (`1`, collapsed to `0`
+under reduced motion). Eight named easings: `--ease-standard`, `--ease-emph`, `--ease-spring`,
+`--ease-spring-snappy`, `--ease-spring-gentle`, `--ease-entrance`, `--ease-exit`, and
+`--ease-back`.
 
+- **Precision springs (`@supports (transition-timing-function: linear(0, 1))`):**
+  `--ease-spring-snappy` (fast critically damped zero-overshoot settle for tactile controls and
+  reveals) and `--ease-spring-gentle` (deeper zero-overshoot settle for large overlays, drawers,
+  and sheets) upgrade automatically to multi-point `linear()` curves in supporting browsers, with
+  smooth `cubic-bezier` fallbacks in `:root`.
 - Animate transform and opacity only; no unnamed magic numbers.
-- Overlays enter decelerating on `--ease-entrance` and exit accelerating on `--dur-exit` /
-  `--ease-exit` via `@starting-style` and `transition-behavior: allow-discrete` so close/reopen
-  transitions stay interruptible.
+- Overlays enter decelerating on `--ease-entrance` or `--ease-spring-gentle` and exit accelerating
+  on `--dur-exit` / `--ease-exit` via `@starting-style` and `transition-behavior: allow-discrete` so
+  close/reopen transitions stay interruptible.
 - Press feedback: `.btn` and full-width bar controls sit down `translateY(calc(1px * var(--motion-dist)))`;
   tabs and icon controls compress `scale(.92–.97)` at `--dur-1` / `--ease-standard`.
 - **Reduced motion (`@media (prefers-reduced-motion: reduce)`):** `tokens.css` collapses
-  `--motion-dist` to `0` and `--dur-1..4` / `--dur-exit` to `0ms`, while keeping `--dur-fade: 120ms`
-  for calm opacity-only overlay crossfades and disabling travel, press transforms, and shimmer loops.
+  `--motion-dist` to `0` and `--dur-1..4`, `--dur-exit`, `--stagger-step`, and `--stagger-max` to
+  `0ms`, while keeping `--dur-fade: 120ms` for calm opacity-only overlay crossfades and disabling
+  travel, press transforms, and shimmer loops.
 
 ## 7. Data-visualization
 
@@ -169,10 +189,11 @@ Durations: `--dur-1` (`120ms`), `--dur-2` (`200ms`), `--dur-3` (`320ms`), `--dur
 The VERSEVA surface language: soft (rounded, pressable, soft-shadowed) converged with glass
 (light, translucency, air), lit by ONE overhead light source. Roles: `--glass-fill-3`,
 `--glass-border`, `--glass-blur`, `--glass-sat`, `--glass-shadow`, `--glass-glow`,
-`--glass-inset`, `--surface-body`; navshell tiers `--nav-gap`, `--nav-frame`, `--nav-main`,
-`--nav-pill-inset`; accent devices `--accent-on`, `--accent-bloom`, `--accent-active-glow`;
-matte button roles `--accent-fill`, `--accent-fill-hover`, `--btn-inset`, `--btn-shadow`,
-`--sec-fill`, `--sec-border` (no colored outer glow, label AA held).
+`--glass-inset`, `--glass-rim` (Sculpted Whisper-Glass specular rim on floating chrome while
+`.card` stays razor-clean matte), `--surface-body`; navshell tiers `--nav-gap`, `--nav-frame`,
+`--nav-main`, `--nav-pill-inset`; accent devices `--accent-on`, `--accent-bloom`,
+`--accent-active-glow`; matte button roles `--accent-fill`, `--accent-fill-hover`, `--btn-inset`,
+`--btn-shadow`, `--sec-fill`, `--sec-border` (no colored outer glow, label AA held).
 
 Richness comes from material, light, edge, and curve, NOT decorative gradients.
 **matte-is-not-flat**; **nav-tier-brightness is mode-specific** (see `laws.md`). A theme that
@@ -182,9 +203,14 @@ while materials disagree is the recorded failure mode.
 - **Reduced transparency (`@media (prefers-reduced-transparency: reduce)`):** `tokens.css` nulls
   translucent material tokens to solid ladder values (`--glass-fill-3: var(--surface)`,
   `--glass-border: var(--hairline-strong)`, `--glass-blur: 0px`, `--glass-sat: 1`,
-  `--glass-glow: none`, `--glass-inset: none`, `--surface-body: none`, `--nav-frame: var(--surface-2)`,
-  `--nav-main: var(--surface)`, `--nav-pill-inset: none`, `--scrim: var(--bg)`), and
-  `components.css` removes `backdrop-filter` from fixed chrome (`.navshell`, `.bulkbar`).
+  `--glass-glow: none`, `--glass-inset: none`, `--glass-rim: none`, `--surface-body: none`,
+  `--nav-frame: var(--surface-2)`, `--nav-main: var(--surface)`, `--nav-pill-inset: none`,
+  `--scrim: var(--bg)`), and `components.css` removes `backdrop-filter` from fixed chrome
+  (`.navshell`, `.bulkbar`).
+- **Higher contrast (`@media (prefers-contrast: more)`):** `tokens.css` supplies dark and light
+  AAA blocks lifting `--text-1..3` past 7:1 (`#FFFFFF` / `#D6DBE3` / `#B4BCC9` dark; `#0B0D12` /
+  `#282D38` / `#454C59` light) and strengthening `--hairline` / `--hairline-strong` to >= 3:1
+  non-text contrast (gated by `verseva-contrast-gate`).
 - **Forced colors (`@media (forced-colors: active)`):** `components.css` restores `1px solid CanvasText`
   boundaries on surfaces and controls, `Highlight` / `HighlightText` on active, checked and selected
   states, `CanvasText` on dots, thumbs and chart fills, `GrayText` at `opacity: 1` on disabled
@@ -193,7 +219,8 @@ while materials disagree is the recorded failure mode.
 
 ## Tailwind
 
-v4: `@import "@verseva/design/tailwind.css"` (maps all roles, 6 easings, durations, `--z-*`
-stacking scale, fluid type ramp, and aspect ratios into `@theme inline`; radius roles emit as
-`--radius-*`). v3: `presets: [require('@verseva/design/preset')]`. Spacing rides Tailwind's own
-4px scale (p-1 = `--s-1` … p-32 = `--s-10`).
+v4: `@import "@verseva/design/tailwind.css"` (maps all color roles, 8 easings including precision
+springs, durations, stagger tokens, compact density spacing tokens, `--z-*` stacking scale, fluid
+type ramp, and aspect ratios into `@theme inline`; radius roles emit as `--radius-*`). v3:
+`presets: [require('@verseva/design/preset')]`. Spacing rides Tailwind's own 4px scale
+(p-1 = `--s-1` … p-32 = `--s-10`).

@@ -475,3 +475,16 @@ test('overlapping scan paths are read once: each finding and each census file co
   const files = (out) => Number(out.match(/material census: (?:\d+ uses? in |no material consumed in )?(\d+) files?/)?.[1] ?? out.match(/in (\d+) files?/)?.[1]);
   assert.equal(files(run([fx(), fx('red.html')]).out), files(run([fx()]).out));
 });
+
+test('role="alertdialog" is checked as a dialog and --json emits structured findings', () => {
+  const dir = tmp();
+  const f = path.join(dir, 'alert.html');
+  fs.writeFileSync(f, '<div role="alertdialog">bare</div>\n<div role="alertdialog" class="modal">ok</div>\n');
+  const r = run(['--strict', '--json', f], dir);
+  assert.equal(r.code, 1, r.out);
+  const j = JSON.parse(r.out);
+  assert.equal(j.ok, false);
+  assert.equal(j.gate, 'recipe');
+  assert.ok(j.findings.some((x) => x.line === 1 && x.message.includes('role="alertdialog"')));
+  assert.ok(!j.findings.some((x) => x.line === 2));
+});

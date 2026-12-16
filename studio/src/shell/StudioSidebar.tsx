@@ -2,6 +2,7 @@
 // and per other group, a flyout for each group). Both render; <html data-rail> picks which
 // shows, set by the head script before first paint, so hydration moves nothing.
 import { useEffect, useId, useRef, useState } from 'react';
+import { isRtl } from '../../../react/inert';
 import { NOT_FOUND, ROUTES, routeFor, topOf, GROUPS } from './routes';
 import { navigate, onStudioLink } from './router';
 import { NAV, groupOf, navActive, readShut, setRail, writeShut, type GroupId, type NavGroup } from './nav';
@@ -9,6 +10,8 @@ import { ChevronIcon, GROUP_ICONS, PAGE_ICONS, SidebarIcon } from './icons';
 import { useHydrated } from '../theme';
 
 type Tip = { text: string; x: number; y: number } | null;
+
+const railX = (el: Element | null, r: DOMRect) => (isRtl(el) ? window.innerWidth - r.left + 8 : r.right + 8);
 
 function Item({ path, label, count, active, current }: { path: string; label: string; count: number | null; active: boolean; current: boolean }) {
   return (
@@ -73,12 +76,12 @@ function RailGroup({ g, active, onTip }: { g: NavGroup; active: string | null; o
   const showTip = () => {
     if (open) return;
     const r = btn.current?.getBoundingClientRect();
-    if (r) onTip({ text: g.label, x: r.right + 8, y: r.top + r.height / 2 });
+    if (r) onTip({ text: g.label, x: railX(btn.current, r), y: r.top + r.height / 2 });
   };
   const show = () => {
     if (timer.current) clearTimeout(timer.current);
     const r = btn.current?.getBoundingClientRect();
-    if (r) setPos({ x: r.right + 8, y: r.top });
+    if (r) setPos({ x: railX(btn.current, r), y: r.top });
     onTip(null);
     setOpen(true);
   };
@@ -91,19 +94,21 @@ function RailGroup({ g, active, onTip }: { g: NavGroup; active: string | null; o
   useEffect(() => { if (req && open) links()[req.i]?.focus(); }, [req, open]);
   const enter = (i: number) => { show(); setReq((r) => ({ i, n: (r?.n ?? 0) + 1 })); };
   const onBtnKey = (e: React.KeyboardEvent) => {
-    if (['ArrowRight', 'ArrowDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); enter(0); }
+    const openKey = isRtl(btn.current) ? 'ArrowLeft' : 'ArrowRight';
+    if ([openKey, 'ArrowDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); enter(0); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); enter(g.items.length - 1); }
     else if (e.key === 'Escape') { e.preventDefault(); hide(); onTip(null); }
   };
   const onFlyKey = (e: React.KeyboardEvent) => {
     const all = links();
     const i = all.indexOf(document.activeElement as HTMLAnchorElement);
+    const closeKey = isRtl(fly.current) ? 'ArrowRight' : 'ArrowLeft';
     const go = (n: number) => { e.preventDefault(); all[(n + all.length) % all.length]?.focus(); };
     if (e.key === 'ArrowDown') go(i + 1);
     else if (e.key === 'ArrowUp') go(i - 1);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(all.length - 1);
-    else if (e.key === 'Escape' || e.key === 'ArrowLeft') { e.preventDefault(); hide(); quiet.current = true; btn.current?.focus(); quiet.current = false; }
+    else if (e.key === 'Escape' || e.key === closeKey) { e.preventDefault(); hide(); quiet.current = true; btn.current?.focus(); quiet.current = false; }
   };
   /* Focus leaving the button and its flyout closes it and clears its label tip. */
   const onBlur = (e: React.FocusEvent) => {
@@ -156,7 +161,7 @@ function SideRail({ path, onToggle, onTip }: { path: string; onToggle: () => voi
   const active = navActive(path);
   const tipFor = (text: string) => (e: React.SyntheticEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    onTip({ text, x: r.right + 8, y: r.top + r.height / 2 });
+    onTip({ text, x: railX(e.currentTarget, r), y: r.top + r.height / 2 });
   };
   const studio = NAV.find((g) => g.id === 'studio')!;
   return (
