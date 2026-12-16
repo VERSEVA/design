@@ -28,16 +28,24 @@ export const REFLOW_PAGES = [
   '/examples/pulse.html',
   '/examples/launch.html',
   '/examples/three-hero.html',
+  '/examples/pricing.html',
+  '/examples/crud-detail.html',
+  '/examples/system-states.html',
   '/templates/starter.html',
   '/templates/deck.html',
   '/templates/document.html',
+  '/templates/email.html',
 ];
 export const ZOOM_PAGES = [
   '/__probe/reflow',
   '/examples/landing.html',
   '/examples/console.html',
   '/examples/quote-tool.html',
+  '/examples/pricing.html',
+  '/examples/crud-detail.html',
+  '/examples/system-states.html',
   '/templates/starter.html',
+  '/templates/email.html',
 ];
 /* Example files that are wider than a 375px phone on their own, and why they are not fixed here.
    An entry that stops overflowing fails, so the list cannot go stale. */

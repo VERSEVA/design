@@ -26,7 +26,7 @@ const valueOf = (flag) => {
   const ix = args.indexOf(flag);
   return ix !== -1 ? args[ix + 1] : null;
 };
-const flagValueIxs = new Set(['--dir', '--output', '--client'].map((f) => {
+const flagValueIxs = new Set(['--dir', '--output', '--client', '--framework'].map((f) => {
   const ix = args.indexOf(f);
   return ix === -1 ? -1 : ix + 1;
 }));

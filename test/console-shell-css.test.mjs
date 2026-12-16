@@ -241,14 +241,16 @@ test('contrast: the What\'s new "New" tag (.badge.bloom) sits on the text ladder
   assert.deepEqual(eachScene((s) => ratio(s.text1, s.surface2)), []);
 });
 
+const HOVER = '@media (hover:hover) and (pointer:fine)';
+
 test('contrast: the org role lifts to --text-2 on the switcher hover wash', () => {
-  assert.match(bodyOf('.switcher:hover .oname small'), /color:var\(--text-2\)/);
+  assert.match(bodyOf('.switcher:hover .oname small', HOVER), /color:var\(--text-2\)/);
   assert.match(bodyOf('.switcher[aria-expanded="true"] .oname small'), /color:var\(--text-2\)/);
   assert.deepEqual(eachScene((s) => ratio(s.text2, over(s.text1, 0.06, s.surface2))), []);
 });
 
 test('contrast: the account email lifts to --text-2 on the capsule hover wash', () => {
-  assert.match(bodyOf('button.acct:hover .who small'), /color:var\(--text-2\)/);
+  assert.match(bodyOf('button.acct:hover .who small', HOVER), /color:var\(--text-2\)/);
   assert.match(bodyOf('.acct[aria-expanded="true"] .who small'), /color:var\(--text-2\)/);
   assert.deepEqual(eachScene((s) => ratio(s.text2, over(s.text1, 0.06, s.surface2))), []);
 });

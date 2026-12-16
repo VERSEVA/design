@@ -135,10 +135,19 @@ module.exports = {
         toast: 'var(--z-toast)',
         skip: 'var(--z-skip)',
       },
+      spacing: {
+        'pad-card': 'var(--pad-card)',
+        'pad-cell-y': 'var(--pad-cell-y)',
+        'pad-cell-x': 'var(--pad-cell-x)',
+        'row-h': 'var(--row-h)',
+        'control-h': 'var(--control-h)',
+      },
       transitionTimingFunction: {
         standard: 'var(--ease-standard)',
         emph: 'var(--ease-emph)',
         spring: 'var(--ease-spring)',
+        'spring-snappy': 'var(--ease-spring-snappy)',
+        'spring-gentle': 'var(--ease-spring-gentle)',
         entrance: 'var(--ease-entrance)',
         exit: 'var(--ease-exit)',
         back: 'var(--ease-back)',
@@ -150,6 +159,8 @@ module.exports = {
         4: 'var(--dur-4)',
         exit: 'var(--dur-exit)',
         fade: 'var(--dur-fade)',
+        'stagger-step': 'var(--stagger-step)',
+        'stagger-max': 'var(--stagger-max)',
       },
       maxWidth: {
         prose: 'var(--container-prose)',

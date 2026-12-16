@@ -141,6 +141,8 @@
   --ease-standard: var(--ease-standard);
   --ease-emph: var(--ease-emph);
   --ease-spring: var(--ease-spring);
+  --ease-spring-snappy: var(--ease-spring-snappy);
+  --ease-spring-gentle: var(--ease-spring-gentle);
   --ease-entrance: var(--ease-entrance);
   --ease-exit: var(--ease-exit);
   --ease-back: var(--ease-back);
@@ -151,6 +153,14 @@
   --dur-4: var(--dur-4);
   --dur-exit: var(--dur-exit);
   --dur-fade: var(--dur-fade);
+  --stagger-step: var(--stagger-step);
+  --stagger-max: var(--stagger-max);
+
+  --spacing-pad-card: var(--pad-card);
+  --spacing-pad-cell-y: var(--pad-cell-y);
+  --spacing-pad-cell-x: var(--pad-cell-x);
+  --spacing-row-h: var(--row-h);
+  --spacing-control-h: var(--control-h);
 
   --container-prose: var(--container-prose);
   --container-content: var(--container-content);

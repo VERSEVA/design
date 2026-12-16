@@ -118,6 +118,32 @@
 .gthumb-ph[data-skel="landing"] > :nth-child(13) { --x: 88; --y: 739; --w: 347; --h: 91; }
 .gthumb-ph[data-skel="landing"] > :nth-child(14) { --x: 467; --y: 739; --w: 347; --h: 91; }
 .gthumb-ph[data-skel="landing"] > :nth-child(15) { --x: 845; --y: 739; --w: 347; --h: 91; }
+/* A pricing page: nav mark and actions, hero headline and billing toggle, three tier cards, comparison table. */
+.gthumb-ph[data-skel="pricing"] > :nth-child(3) { --x: 88; --y: 78; --w: 440; --h: 24; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(4) { --x: 980; --y: 73; --w: 212; --h: 34; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(5) { --x: 88; --y: 168; --w: 620; --h: 48; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(6) { --x: 88; --y: 232; --w: 500; --h: 20; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(7) { --x: 88; --y: 274; --w: 210; --h: 40; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(8) { --x: 88; --y: 356; --w: 357; --h: 420; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(9) { --x: 461; --y: 356; --w: 357; --h: 420; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(10) { --x: 835; --y: 356; --w: 357; --h: 420; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(11) { --x: 88; --y: 840; --w: 320; --h: 28; }
+.gthumb-ph[data-skel="pricing"] > :nth-child(12) { --x: 88; --y: 884; --w: 1104; --h: 320; }
+/* A CRUD console: sidebar, topbar, title and action, toolbar, sortable table, pagination. */
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(3) { --x: 0; --y: 57; --w: 232; --h: 920; }
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(4) { --x: 232; --y: 57; --w: 1048; --h: 56; }
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(5) { --x: 272; --y: 145; --w: 280; --h: 28; }
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(6) { --x: 1088; --y: 141; --w: 152; --h: 36; }
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(7) { --x: 272; --y: 196; --w: 968; --h: 44; }
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(8) { --x: 272; --y: 260; --w: 968; --h: 460; }
+.gthumb-ph[data-skel="crud-detail"] > :nth-child(9) { --x: 272; --y: 740; --w: 968; --h: 40; }
+/* A system states switcher: mark and state tabs, centered glass stage with title and actions, metrics card. */
+.gthumb-ph[data-skel="system-states"] > :nth-child(3) { --x: 88; --y: 80; --w: 140; --h: 24; }
+.gthumb-ph[data-skel="system-states"] > :nth-child(4) { --x: 740; --y: 72; --w: 452; --h: 40; }
+.gthumb-ph[data-skel="system-states"] > :nth-child(5) { --x: 88; --y: 148; --w: 1104; --h: 440; }
+.gthumb-ph[data-skel="system-states"] > :nth-child(6) { --x: 340; --y: 272; --w: 600; --h: 36; }
+.gthumb-ph[data-skel="system-states"] > :nth-child(7) { --x: 468; --y: 416; --w: 344; --h: 44; }
+.gthumb-ph[data-skel="system-states"] > :nth-child(8) { --x: 88; --y: 620; --w: 1104; --h: 148; }
 .gthumb:not(:has(iframe:not([data-loaded]))) .gthumb-ph > .skel::after { animation: none; }
 .gthumb:has(iframe[data-loaded]) .gthumb-ph { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {

@@ -32,6 +32,8 @@ export interface FunnelProps {
   table?: boolean;
   /** Counts as printed. Never called with a suppressed value. */
   format?: (v: number) => string;
+  /** Optional BCP 47 locale for default count formatting when `format` is not provided. */
+  locale?: string;
   /** Shown in place of the rows when there are no steps. Default: `.empty` with `labels.empty`. */
   empty?: React.ReactNode;
   labels?: Partial<FunnelLabels>;
@@ -42,6 +44,16 @@ export interface FunnelProps {
 
 const NUM = new Intl.NumberFormat('en-US');
 const MINUS = '−';
+
+function formatFor(locale?: string): (v: number) => string {
+  if (!locale) return (v) => NUM.format(v);
+  try {
+    const nf = new Intl.NumberFormat(locale);
+    return (v) => nf.format(v);
+  } catch {
+    return (v) => NUM.format(v);
+  }
+}
 /** `null` on the first step; `undefined` when either side is suppressed or the step before is zero (never exact, never flagged). */
 type Drop = number | null | undefined;
 
@@ -56,7 +68,8 @@ const DROP_ICON = (
 );
 const SKEL_W = [72, 58, 66, 54, 80];
 
-export function Funnel({ steps, share = false, loading = false, label, table = true, format = (v) => NUM.format(v), empty, labels, vizLabels, className }: FunnelProps) {
+export function Funnel({ steps, share = false, loading = false, label, table = true, format, locale, empty, labels, vizLabels, className }: FunnelProps) {
+  const fmt = format ?? formatFor(locale);
   const L = { ...FUNNEL_LABELS, ...labels };
   const withheld = { ...VIZ_LABELS, ...vizLabels }.withheld;
   const name = label ?? L.list;
@@ -87,7 +100,7 @@ export function Funnel({ steps, share = false, loading = false, label, table = t
     const drop: Drop = i === 0 || !prev ? null : !s.suppressed && !prev.suppressed && prev.value > 0 ? 1 - s.value / prev.value : undefined;
     return {
       step: s,
-      count: s.suppressed ? s.display : s.display ?? format(s.value),
+      count: s.suppressed ? s.display : s.display ?? fmt(s.value),
       width: s.suppressed ? null : `${((s.value / top) * 100).toFixed(1)}%`,
       share: s.suppressed || base === null ? null : s.value / base,
       drop,

@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
+import { isRtl } from './inert';
 
 export interface TabItem {
   value: string;
@@ -32,14 +33,17 @@ export function Tabs({ items, value, onChange, panelId, activation = 'automatic'
   const activeIndex = items.findIndex((i) => i.value === value);
   const tabStop = activeIndex >= 0 ? activeIndex : 0;
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const n = items.length;
     if (n === 0) return;
     const focused = refs.current.indexOf(document.activeElement as HTMLButtonElement);
     const current = focused >= 0 ? focused : tabStop;
+    const rtl = isRtl(e.currentTarget);
+    const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     let next = -1;
-    if (e.key === 'ArrowRight') next = (current + 1) % n;
-    else if (e.key === 'ArrowLeft') next = (current - 1 + n) % n;
+    if (e.key === fwd) next = (current + 1) % n;
+    else if (e.key === back) next = (current - 1 + n) % n;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = n - 1;
     if (next === -1) return;

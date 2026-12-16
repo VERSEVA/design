@@ -57,7 +57,7 @@ test('a cmd- module dropped into bin/ is dispatched and listed in help, with ver
 
   /* order 15 sits between list (10) and init (20); every other help line is unchanged. */
   const lines = shippedHelp.split('\n');
-  const at = lines.indexOf('  npx verseva init');
+  const at = lines.indexOf('  npx verseva init [--framework next|vite|astro]');
   assert.notEqual(at, -1);
   const expected = [...lines.slice(0, at), '  npx verseva probe <thing>', ...lines.slice(at)].join('\n');
   const help = run(bin, ['help'], tmp());

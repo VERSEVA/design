@@ -202,8 +202,11 @@ test('the directive survives the copy: verseva add, and the hosted registry item
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'vsv-directive-'));
   try {
     fs.writeFileSync(path.join(cwd, 'package.json'), '{"name":"app","private":true}\n');
-    const r = spawnSync(process.execPath, [path.join(root, 'bin', 'verseva.mjs'), 'add', ...parts.map((c) => c.name)], { cwd, encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stderr);
+    const names = parts.map((c) => c.name);
+    for (let i = 0; i < names.length; i += 30) {
+      const r = spawnSync(process.execPath, [path.join(root, 'bin', 'verseva.mjs'), 'add', ...names.slice(i, i + 30)], { cwd, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+    }
     for (const c of parts) {
       const copied = fs.readFileSync(path.join(cwd, 'src/components/verseva', path.basename(c.file)), 'utf8');
       assert.equal(copied, fs.readFileSync(path.join(root, c.file), 'utf8'), `${c.name} is copied byte for byte`);

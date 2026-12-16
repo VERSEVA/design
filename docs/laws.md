@@ -15,7 +15,11 @@ enforce, binding by engagement contract rather than by gate.
    nulls glass tokens to solid `--surface` / `--nav-main`, drops `--glass-blur` to `0px`, and
    clears `backdrop-filter`; `@media (forced-colors: active)` restores system `CanvasText`
    borders, `Highlight`/`HighlightText` selection states, `GrayText` disabled states at
-   `opacity: 1`, and visible focus outlines.)
+   `opacity: 1`, and visible focus outlines.) (Amended 2026-12-16, Sculpted Whisper-Glass:
+   floating chrome surfaces carry the specular rim token `--glass-rim` paired with
+   `--glass-inset`, while content cards `.card` stay razor-clean matte surfaces on `--surface` so
+   chrome depth never competes with data legibility; `@media (prefers-reduced-transparency: reduce)`
+   and banned-glass themes null `--glass-rim: none` alongside `--glass-blur` and `--glass-inset`.)
 2. **Color is a ladder system.** Canvas, hairline, and text ladders; roles, never ad-hoc grays.
    A surface needing a step between two ladder values is a design smell.
 3. **One accent, matte.** A single accent; its saturation is the brand's choice, its
@@ -66,7 +70,10 @@ enforce, binding by engagement contract rather than by gate.
    ratified 2026-10-31: verb + object sentence-case title, 1–2 line consequence body, left-aligned
    blocks, 44px top-right `×` close button, Cancel first with default focus on destructive
    dialogs, primary button repeats the title's verb, full-width primary-on-top stack on mobile,
-   and Escape or scrim click cancels.)
+   and Escape or scrim click cancels.) (Amended 2026-12-16, Precision Spring: interactive
+   transitions use physics-derived zero-overshoot `linear()` spring curves (`--ease-spring-snappy`
+   for tactile controls and reveals, `--ease-spring-gentle` for large overlays and drawers, backed
+   by `@supports` cubic-bezier fallbacks) with `--stagger-step: 40ms` capped at `--stagger-max: 240ms`.)
 9. **Themes are one flip block; accent is a separate axis.** Light and dark re-value the SAME
    tokens in one scoped block; nothing per-screen. Consumer surfaces boot LIGHT by default;
    consoles carry both. Appearance and accent are independent axes.
@@ -98,7 +105,15 @@ enforce, binding by engagement contract rather than by gate.
     file and enforced at the pipeline (the gate suite: hex, contrast, spacing, type); when a
     law generalizes, it lands here, not in one brand's theme. (Amended 2026-11-27: a fifth
     gate, recipe, runs in the suite as advisory: it reports and never fails the build.
-    Promotion to enforcing is a later ruling.)
+    Promotion to enforcing is a later ruling.) (Amended 2026-12-16: a sixth gate,
+    `verseva-a11y-craft-gate`, runs as advisory for static accessibility and craft checks,
+    `--strict-recipe` promotes recipe to enforcing, and all gates support `--json` structured
+    diagnostics. **D12 Native Platform Boundary (ratified 2026-12-16):** craft laws (color
+    ladders, contrast floors, accent budget, type hierarchy, seams, states, and confirmation
+    rules) are platform-invariant across Web and Apple platforms (`bin/emit-swift-tokens.mjs`
+    emits Swift 6 tokens from `bin/token-resolver.mjs`), while web CSS material mechanics
+    (`--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay web-only so native Apple
+    surfaces inherit system Liquid Glass chrome.)
 14. **Signature carriage.** Named engagements carry the credit line ("Built on VERSEVA
     Design.") by default; white-label surfaces carry the craft only, no credit, unless the
     contract says otherwise. Public naming of any client engagement still requires that

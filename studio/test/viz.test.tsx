@@ -373,7 +373,7 @@ const bandEls = (root: Element) => [...root.querySelectorAll<HTMLElement>('i.viz
 /* [x, width, y] in viewBox units, from the percentages the band is positioned with (W x H is the viewBox).
    y is 2 units below the baseline, in the plot's own units, so the clearance grows with the stroke when a plot is drawn large. */
 const gapBands = (root: Element, W: number, H: number) =>
-  bandEls(root).map((b) => [round((parseFloat(b.style.left) * W) / 100), round((parseFloat(b.style.width) * W) / 100), round((parseFloat(b.style.getPropertyValue('--vizband-top')) * H) / 100)]);
+  bandEls(root).map((b) => [round((parseFloat(b.style.insetInlineStart || b.style.left) * W) / 100), round((parseFloat(b.style.width) * W) / 100), round((parseFloat(b.style.getPropertyValue('--vizband-top')) * H) / 100)]);
 const SPARK = [140, 40] as const;
 const PLOT = [320, 140] as const;
 

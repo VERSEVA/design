@@ -575,7 +575,7 @@ The open release. VERSEVA Design goes MIT and public.
   visible, constant height; a tab's sub-sections live at the top of its own
   content. **Console navigation in two variants**: flat grouped rows (a production
   console model) and an accordion whose collapse is the `hidden` attribute with
-  chevron-only motion and whose active group refuses to collapse (the Spectre
+  chevron-only motion and whose active group refuses to collapse (an institutional console
   model, mechanics ported 1:1).
 - **Distribution rails.** `npx verseva build` flattens the registry into hostable
   per-item JSON; `add` resolves bare names, `@namespace/item` (via `verseva.json`

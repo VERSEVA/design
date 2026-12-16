@@ -39,11 +39,12 @@ export const ROOT_FLOOR = {
     'btn', 'btn-primary', 'btn-secondary', 'btn-ghost', 'btn-destructive', 'ibtn', 'menu-item', 'fchip',
     'switcher', 'collapse-row', 'platform', 'panel-ft', 'sgroup-head', 'cdock-tile', 'cmdk-trigger', 'lact', 'tab',
     'wgrid-add', 'wstack-dot', 'wstack-pause', 'wstack-step', 'wtile-x', 'wtile-handle',
+    'combo-clear', 'combo-opt', 'bulkscope-btn', 'copy-btn',
   ],
   table: ['table'],
   field: ['cmdk-input'],
   choice: ['chk'],
-  dialog: ['modal', 'sheet', 'drawer', 'cmdk', 'menu-list', 'lact-panel'],
+  dialog: ['modal', 'sheet', 'drawer', 'cmdk', 'menu-list', 'lact-panel', 'popover'],
 };
 
 /* The kinds of owned element an "element.class" rule styles. */

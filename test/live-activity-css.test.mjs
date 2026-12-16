@@ -119,7 +119,7 @@ test('reduced motion: transitions, the press and both loading animations are off
 test('phone: a bottom sheet under 900px that beats the notifications panel rule; 44px on touch; the name is read, not shown, under 600px', () => {
   const m900 = '@media (max-width:899.98px)';
   const sheet = bodyOf('.tbar .lact-wrap .menu-list.lact-panel', m900);
-  assert.match(sheet, /position:fixed;top:auto;bottom:0;left:0;right:0;width:auto/);
+  assert.match(sheet, /position:fixed;top:auto;bottom:0;inset-inline:0;width:auto/);
   assert.match(sheet, /env\(safe-area-inset-bottom\)/);
   assert.ok(RAW.indexOf(HEAD) > RAW.indexOf('.tbar .menu .menu-list.panel{position:fixed'), 'the sheet rule follows the console shell rule it overrides');
   assert.match(bodyOf('.lact', '@media (pointer:coarse)'), /height:44px/);

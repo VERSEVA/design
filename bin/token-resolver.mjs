@@ -30,8 +30,8 @@
  *   { type: 'color', r, g, b, a }      8-bit channels, alpha 0..1 (4 places)
  *   { type: 'string', value }          var() substituted, otherwise verbatim
  *   { type: 'unresolved', value, reason }
- * Nothing is guessed: a color syntax this file does not implement (hsl, lab,
- * oklch, color-mix in another space), a malformed hex and `currentcolor` are
+ * Nothing is guessed: a color syntax this file does not implement (lab, lch,
+ * oklab, color-mix in another space), a malformed hex and `currentcolor` are
  * 'unresolved', and a selector or at-rule it cannot place in the cascade
  * throws. So does a stylesheet that ends inside a quote, a url(, a comment
  * or a block: malformed input fails loudly, it never resolves partially.
@@ -203,6 +203,38 @@ function parseSelector(selector) {
   return alternatives;
 }
 
+/**
+ * Runtime non-color modifier selectors allowed in tokens.css (`[data-density="compact"]`,
+ * `:dir(rtl)`, `[dir="rtl"]`, optionally combined with `:root`, `html`, `[data-theme="light"]`,
+ * or `[data-brand="..."]`). They validate declarations (no !important, no contrast-gated tokens)
+ * without altering the default dark/light cascade.
+ */
+function isRuntimeModifierSelector(selector) {
+  const alts = splitTop(selector, ',');
+  if (alts.length === 0) return false;
+  for (const alt of alts) {
+    let modifiers = 0;
+    let rest = alt.trim().replace(/\[data-(theme|brand|density)=(["']?)([^"'\]]+)\2\]/g, (_, key, _q, value) => {
+      if (key === 'theme' && value !== 'light') {
+        throw new Error(`token-resolver: unsupported selector "${selector}": [data-theme="${value}"] is not modelled. Dark means no data-theme attribute (:root) and light means [data-theme="light"]; a block for any other value cannot be placed in either mode`);
+      }
+      if (key === 'density') {
+        if (value !== 'compact') return '[invalid]';
+        modifiers++;
+      }
+      return '';
+    });
+    rest = rest.replace(/\[dir=(["']?)rtl\1\]|:dir\(\s*rtl\s*\)/gi, () => {
+      modifiers++;
+      return '';
+    });
+    rest = rest.replace(/:root/g, '');
+    if (rest === 'html') rest = '';
+    if (rest !== '' || modifiers === 0) return false;
+  }
+  return true;
+}
+
 // Assistive and display-capability media features allowed in tokens.css.
 // They overlay the default dark/light cascade at runtime without changing
 // default resolved token values; prefers-color-scheme stays unsupported
@@ -283,22 +315,33 @@ function classifyConditionalAtRule(selector) {
   if (features.length === 0) return null;
   return {
     kind: 'media',
+    features,
+    isPrefersContrastMore: clauses.length === 1 && /^\(\s*prefers-contrast\s*:\s*more\s*\)$/i.test(clauses[0].trim()),
     allowsColorOverride: features.some((f) => COLOR_CAPABILITY_MEDIA_FEATURES.has(f)),
   };
 }
 
-/** Validates blocks nested inside an allowed conditional at-rule without adding them to the default cascade. */
-function validateConditionalBody(body, label, parentSelector, allowsColorOverride) {
+/** Validates blocks nested inside an allowed conditional at-rule, optionally collecting rules in source order. */
+function validateConditionalBody(body, label, parentSelector, allowsColorOverride, collector = null, nextOrder = null) {
   for (const { selector, body: inner, nested } of collectBlocks(body, label)) {
     const decls = declarationsOf(inner);
     if (nested ? !/(^|[\s;{])--[\w-]+\s*:/.test(inner) : decls.length === 0) continue;
     if (selector.startsWith('@')) {
       const cond = nested ? classifyConditionalAtRule(selector) : null;
       if (cond) {
-        validateConditionalBody(inner, label, selector, allowsColorOverride || cond.allowsColorOverride);
+        validateConditionalBody(inner, label, selector, allowsColorOverride || cond.allowsColorOverride, null, nextOrder);
         continue;
       }
       throw new Error(`token-resolver: unsupported at-rule "${selector.split(/[;{]/)[0].trim()}" precedes or wraps custom properties; the cascade cannot place it`);
+    }
+    if (isRuntimeModifierSelector(selector) && !nested) {
+      for (const [name, value] of decls) {
+        if (/!\s*important\s*$/i.test(value)) throw new Error(`token-resolver: --${name} uses !important, which is not supported`);
+        if (CONTRAST_GATED_TOKENS.has(name)) {
+          throw new Error(`token-resolver: --${name} is contrast-gated and cannot be overridden inside "${selector}"`);
+        }
+      }
+      continue;
     }
     const alternatives = parseSelector(selector);
     if (!alternatives || nested) {
@@ -310,13 +353,23 @@ function validateConditionalBody(body, label, parentSelector, allowsColorOverrid
         throw new Error(`token-resolver: --${name} is contrast-gated and cannot be overridden inside "${parentSelector.split(/[;{]/)[0].trim()}"`);
       }
     }
+    if (collector) {
+      for (const alt of alternatives) {
+        if (alt.never) continue;
+        collector.push({ ...alt, decls, order: nextOrder ? nextOrder() : collector.length });
+      }
+    }
   }
 }
 
-/** The rules of every file, flattened in source order, plus the brand slugs seen. */
-function collectRules(cssTexts, labels) {
+/** The rules of every file, flattened in source order, plus the brand slugs seen and per-file counts. */
+function collectRules(cssTexts, labels, { includeHighContrast = false } = {}) {
   const rules = [];
+  const highContrastRules = [];
   const brands = [];
+  const contributed = cssTexts.map(() => 0);
+  let seq = 0;
+  const nextOrder = () => seq++;
   for (const [index, css] of cssTexts.entries()) {
     const label = labels[index] ?? `input ${index}`;
     for (const { selector, body, nested } of collectBlocks(css, label)) {
@@ -325,10 +378,20 @@ function collectRules(cssTexts, labels) {
       if (selector.startsWith('@')) {
         const cond = nested ? classifyConditionalAtRule(selector) : null;
         if (cond) {
-          validateConditionalBody(body, label, selector, cond.allowsColorOverride);
+          const collected = includeHighContrast && cond.isPrefersContrastMore ? highContrastRules : null;
+          validateConditionalBody(body, label, selector, cond.allowsColorOverride, collected, nextOrder);
           continue;
         }
         throw new Error(`token-resolver: unsupported at-rule "${selector.split(/[;{]/)[0].trim()}" precedes or wraps custom properties; the cascade cannot place it`);
+      }
+      if (isRuntimeModifierSelector(selector) && !nested) {
+        for (const [name, value] of decls) {
+          if (/!\s*important\s*$/i.test(value)) throw new Error(`token-resolver: --${name} uses !important, which is not supported`);
+          if (CONTRAST_GATED_TOKENS.has(name)) {
+            throw new Error(`token-resolver: --${name} is contrast-gated and cannot be overridden inside "${selector}"`);
+          }
+        }
+        continue;
       }
       const alternatives = parseSelector(selector);
       if (!alternatives || nested) {
@@ -337,14 +400,15 @@ function collectRules(cssTexts, labels) {
       for (const [name, value] of decls) {
         if (/!\s*important\s*$/i.test(value)) throw new Error(`token-resolver: --${name} uses !important, which is not supported`);
       }
+      contributed[index] += decls.length;
       for (const alt of alternatives) {
         if (alt.never) continue;
         if (alt.brand && !brands.includes(alt.brand)) brands.push(alt.brand);
-        rules.push({ ...alt, decls, order: rules.length });
+        rules.push({ ...alt, decls, order: nextOrder() });
       }
     }
   }
-  return { rules, brands };
+  return { rules, highContrastRules, brands, contributed };
 }
 
 /** Declared (pre-var) values for one context, cascade applied. dark = no data-theme attribute. */
@@ -414,6 +478,56 @@ function substitute(value, ctx) {
 
 // ---- color -----------------------------------------------------------------
 
+const ANGLE = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|rad|grad|turn)?$/i;
+
+function parseAngle(token) {
+  if (token.toLowerCase() === 'none') return 0;
+  const m = token.match(ANGLE);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  const unit = (m[2] ?? 'deg').toLowerCase();
+  if (unit === 'rad') return (n * 180) / Math.PI;
+  if (unit === 'grad') return n * 0.9;
+  if (unit === 'turn') return n * 360;
+  return n;
+}
+
+function hslToRgb(hDeg, sPct, lPct) {
+  const h = ((hDeg % 360) + 360) % 360;
+  const s = clamp(sPct, 0, 100) / 100;
+  const l = clamp(lPct, 0, 100) / 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return { r: 255 * f(0), g: 255 * f(8), b: 255 * f(4) };
+}
+
+/** CSS Color 4 OKLCH -> OKLab -> LMS -> linear sRGB -> gamma sRGB (0..255). */
+function oklchToRgb(L, C, hDeg) {
+  const enc = (c) => {
+    if (c <= 0) return 0;
+    if (c >= 1) return 255;
+    return (c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055) * 255;
+  };
+  if (C === 0) {
+    const v = enc(L * L * L);
+    return { r: v, g: v, b: v };
+  }
+  const rad = (hDeg * Math.PI) / 180;
+  const a = C * Math.cos(rad);
+  const b = C * Math.sin(rad);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+  const rLin = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+  return { r: enc(rLin), g: enc(gLin), b: enc(bLin) };
+}
+
 /**
  * A CSS color to { r, g, b, a } with unrounded 0..255 channels and 0..1
  * alpha, or null when `text` is not a color this file can evaluate.
@@ -431,13 +545,39 @@ export function parseColor(text) {
     const n = (o) => parseInt(h.slice(o, o + 2), 16);
     return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 };
   }
-  const fn = lower.match(/^(rgba?|color-mix)\(/);
+  const fn = lower.match(/^(rgba?|hsla?|oklch|color-mix)\(/);
   if (!fn || closing(v, fn[0].length - 1) !== v.length - 1) return null;
   const inner = v.slice(fn[0].length, -1);
   if (fn[1] === 'color-mix') return colorMix(inner);
+  const num = (s, scale) => (s.endsWith('%') ? (parseFloat(s) / 100) * scale : parseFloat(s));
+  if (fn[1] === 'hsl' || fn[1] === 'hsla') {
+    const parts = inner.trim().split(/\s*[,/]\s*|\s+/);
+    if (parts.length !== 3 && parts.length !== 4) return null;
+    const h = parseAngle(parts[0]);
+    if (h === null || !NUMBER.test(parts[1]) || !parts[1].endsWith('%') || !NUMBER.test(parts[2]) || !parts[2].endsWith('%')) return null;
+    if (parts[3] !== undefined && !NUMBER.test(parts[3])) return null;
+    const { r, g, b } = hslToRgb(h, parseFloat(parts[1]), parseFloat(parts[2]));
+    return { r, g, b, a: parts[3] === undefined ? 1 : clamp(num(parts[3], 1), 0, 1) };
+  }
+  if (fn[1] === 'oklch') {
+    const slash = inner.split('/');
+    if (slash.length > 2) return null;
+    const chans = slash[0].trim().split(/\s+/).filter(Boolean);
+    if (chans.length !== 3) return null;
+    const alphaRaw = slash[1]?.trim();
+    if (alphaRaw !== undefined && !NUMBER.test(alphaRaw)) return null;
+    const lRaw = chans[0].toLowerCase() === 'none' ? '0' : chans[0];
+    const cRaw = chans[1].toLowerCase() === 'none' ? '0' : chans[1];
+    if (!NUMBER.test(lRaw) || !NUMBER.test(cRaw)) return null;
+    const h = parseAngle(chans[2]);
+    if (h === null) return null;
+    const L = clamp(num(lRaw, 1), 0, 1);
+    const C = Math.max(0, num(cRaw, 0.4));
+    const { r, g, b } = oklchToRgb(L, C, h);
+    return { r, g, b, a: alphaRaw === undefined ? 1 : clamp(num(alphaRaw, 1), 0, 1) };
+  }
   const parts = inner.trim().split(/\s*[,/]\s*|\s+/);
   if ((parts.length !== 3 && parts.length !== 4) || !parts.every((p) => NUMBER.test(p))) return null;
-  const num = (s, scale) => (s.endsWith('%') ? (parseFloat(s) / 100) * scale : parseFloat(s));
   const [r, g, b] = parts.slice(0, 3).map((p) => clamp(num(p, 255), 0, 255));
   return { r, g, b, a: parts[3] === undefined ? 1 : clamp(num(parts[3], 1), 0, 1) };
 }
@@ -488,15 +628,7 @@ function emit(raw, ctx, name) {
   return { type: 'string', value };
 }
 
-/**
- * Resolves token CSS to plain values.
- * @param {string[]} cssTexts CSS source texts in cascade (load) order: tokens.css first, then theme files.
- * @param {string[]} [labels] A name per text (a file path) for error messages; defaults to "input <index>".
- * @returns {{ themes: Record<string, Record<'dark'|'light', Record<string, object>>>, unresolved: object[] }}
- */
-export function resolveTokens(cssTexts, labels = []) {
-  const { rules, brands } = collectRules(cssTexts, labels);
-  if (brands.includes(SIGNATURE)) throw new Error(`token-resolver: "${SIGNATURE}" is reserved for the unbranded theme`);
+function materializeThemes(rules, brands) {
   const themes = {};
   const unresolved = [];
   for (const theme of [SIGNATURE, ...brands]) {
@@ -513,4 +645,33 @@ export function resolveTokens(cssTexts, labels = []) {
     }
   }
   return { themes, unresolved };
+}
+
+/**
+ * Resolves token CSS to plain values.
+ * @param {string[]} cssTexts CSS source texts in cascade (load) order: tokens.css first, then theme files.
+ * @param {string[]} [labels] A name per text (a file path) for error messages; defaults to "input <index>".
+ * @returns {{ themes: Record<string, Record<'dark'|'light', Record<string, object>>>, unresolved: object[] }}
+ */
+export function resolveTokens(cssTexts, labels = []) {
+  const { rules, brands } = collectRules(cssTexts, labels);
+  if (brands.includes(SIGNATURE)) throw new Error(`token-resolver: "${SIGNATURE}" is reserved for the unbranded theme`);
+  return materializeThemes(rules, brands);
+}
+
+/**
+ * Resolves token CSS for contrast gating: returns base themes, per-file declaration counts,
+ * and (when `@media (prefers-contrast: more)` blocks exist) high-contrast resolved themes.
+ */
+export function resolveForContrast(cssTexts, labels = []) {
+  const { rules, highContrastRules, brands, contributed } = collectRules(cssTexts, labels, { includeHighContrast: true });
+  if (brands.includes(SIGNATURE)) throw new Error(`token-resolver: "${SIGNATURE}" is reserved for the unbranded theme`);
+  const base = materializeThemes(rules, brands);
+  let highContrast = null;
+  if (highContrastRules.length > 0) {
+    /* @media (prefers-contrast: more) participates in the normal CSS cascade: real specificity and source order decide, never a synthetic boost. */
+    const hcAll = [...rules, ...highContrastRules];
+    highContrast = materializeThemes(hcAll, brands);
+  }
+  return { ...base, highContrast, contributed };
 }

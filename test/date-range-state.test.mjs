@@ -28,6 +28,9 @@ test('the range line reads day and month, then the full end date, in UTC', () =>
   assert.equal(rangeText('2026-01-01', '2026-12-31'), '1 Jan to 31 Dec 2026');
   assert.equal(dayText('2026-01-05'), '5 Jan 2026');
   assert.equal(rangeText('', 'soon'), ' to soon', 'what is not a date is left as written');
+  assert.match(dayText('2026-01-05', 'en-US'), /Jan 5, 2026/);
+  assert.match(rangeText('2026-11-23', '2026-11-29', 'en-US'), /Nov 23 to Nov 29, 2026/);
+  assert.equal(dayText('2026-01-05', 'not_a_locale!!'), '5 Jan 2026', 'invalid locale falls back cleanly');
 });
 
 test('a custom range is two dates, the start not after the end, inside min and max', () => {
@@ -61,8 +64,9 @@ test('snapping is the host function, per edge, and leaves a half-typed date alon
   assert.deepEqual(snapRange('2026-11-04', '2026-11-11'), { from: '2026-11-04', to: '2026-11-11' });
 });
 
-test('arrows, Home and End move through a list, wrapping', () => {
+test('arrows, Home and End move through a list, wrapping, and mirror horizontal arrows in RTL', () => {
   assert.deepEqual(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End', 'a'].map((k) => moveIndex(k, 0, 4)), [1, 1, 3, 3, 0, 3, null]);
+  assert.deepEqual(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].map((k) => moveIndex(k, 0, 4, true)), [3, 1, 1, 3, 0, 3]);
   assert.equal(moveIndex('ArrowRight', 3, 4), 0);
   assert.equal(moveIndex('End', 0, 0), null);
   assert.equal(CUSTOM_RANGE, 'custom');

@@ -81,7 +81,7 @@ export function WidgetGallery({ open, onClose, entries, onAdd, columns = 4, labe
 
   return (
     <>
-      <div ref={scrimRef} className="scrim" aria-hidden="true" onClick={onClose} />
+      <div ref={scrimRef} className="scrim" aria-hidden="true" onClick={onClose} /> {/* craft-ok: aria-hidden backdrop scrim; keyboard closes via Escape or Close */}
       <aside ref={drawerRef} className={cx('drawer', className)} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="drawer-hd">
           <HeadingTag id={titleId} className="hd-title">{L.title}</HeadingTag>

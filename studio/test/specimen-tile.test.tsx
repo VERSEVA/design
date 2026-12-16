@@ -212,6 +212,52 @@ describe('SpecimenTile code panel', () => {
     unmount();
     expect(clear).toHaveBeenCalled();
   });
+
+  it('reveals zero-prose inspect tabs (HTML, React, Keys & ARIA, States, AI Spec) only while open, copies active tab, and flips arrows in RTL (VD-22, A3)', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const inspect = {
+      react: '<Button variant="primary">Save</Button>',
+      keys: [['Enter / Space', 'Activate']] as const,
+      aria: ['<button type="button">', 'aria-busy="true"'],
+      states: ['default', 'hover', 'disabled'],
+      aiSpec: 'part: button\ninstall: npx verseva add button',
+    };
+    const { container } = render(<SpecimenTile id="btn" name="Button" code={sample} inspect={inspect}>x</SpecimenTile>);
+    const t = tile(container);
+    /* Collapsed state stays identical: no tablist until Show code is opened. */
+    expect(t.querySelector('[role="tablist"]')).toBeNull();
+    fireEvent.click(toggle(t));
+    const tabs = [...t.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(tabs.map((b) => b.textContent)).toEqual([LABELS.html, LABELS.react, LABELS.a11y, LABELS.states, LABELS.aiSpec]);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(t.querySelector('pre.stile-code code')!.textContent).toBe(sample);
+    /* Switch to React and verify Copy copies React snippet. */
+    fireEvent.click(tabs[1]);
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(t.querySelector('pre.stile-code code')!.textContent).toBe(inspect.react);
+    await act(async () => { fireEvent.click(t.querySelector('.stile-copy')!); });
+    expect(writeText).toHaveBeenLastCalledWith(inspect.react);
+    /* Keyboard roving focus: ArrowRight moves to Keys & ARIA, RTL ArrowLeft moves to States, End moves to AI Spec. */
+    fireEvent.keyDown(tabs[1], { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(tabs[2]);
+    expect(t.querySelector('.stile-panel')!.textContent).toContain('Enter / Space');
+    expect(t.querySelector('.stile-panel')!.textContent).toContain('aria-busy="true"');
+    document.documentElement.setAttribute('dir', 'rtl');
+    fireEvent.keyDown(tabs[2], { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(tabs[3]);
+    expect([...t.querySelectorAll('.stile-panel .badge')].map((b) => b.textContent)).toEqual(inspect.states);
+    document.documentElement.removeAttribute('dir');
+    fireEvent.keyDown(tabs[3], { key: 'End' });
+    expect(document.activeElement).toBe(tabs[4]);
+    expect(t.querySelector('pre.stile-code code')!.textContent).toBe(inspect.aiSpec);
+    await act(async () => { fireEvent.click(t.querySelector('.stile-copy')!); });
+    expect(writeText).toHaveBeenLastCalledWith(inspect.aiSpec);
+    /* Closing resets active tab back to HTML on next open. */
+    fireEvent.click(toggle(t));
+    fireEvent.click(toggle(t));
+    expect(t.querySelectorAll('[role="tab"]')[0].getAttribute('aria-selected')).toBe('true');
+  });
 });
 
 describe('SpecimenTile states', () => {
@@ -302,6 +348,18 @@ describe('Components as tiles', () => {
     }
   });
 
+  it('renders the four standing-rule Do / Don\'t visual comparison pairs outside the main 56-tile grid (VD-22)', () => {
+    const { container } = render(<Components />);
+    const cards = [...container.querySelectorAll<HTMLElement>('.dodont-sec article.dodont-card')];
+    expect(cards.map((c) => c.dataset.rule)).toEqual(['confirm-modal', 'card-hierarchy', 'perceived-speed', 'concentric-corners']);
+    for (const c of cards) {
+      expect(c.querySelector('.badge.ok')!.textContent).toBe('Do');
+      expect(c.querySelector('.badge.err')!.textContent).toBe("Don't");
+    }
+    expect(container.querySelectorAll('.dodont-sec p')).toHaveLength(0);
+    expect(container.querySelector('.dodont-sec')!.textContent).not.toContain(String.fromCharCode(0x2014));
+  });
+
   it('keeps counts in the header meta neutral and carries no em dash', () => {
     const { container } = render(<Components />);
     for (const m of container.querySelectorAll('.wtile-meta')) expect(m.textContent).toMatch(/^\d+ (variants|states|chips)$/);
@@ -313,7 +371,7 @@ describe('Foundations as tiles', () => {
   it('puts every token family in a tile under its section, with a count and its declarations as code', () => {
     const { container } = render(<FoundationsPage />);
     const names = [...container.querySelectorAll('section.section > .wgrid.sgrid > section.stile h3.stile-name')].map((h) => h.textContent);
-    expect(names).toEqual(['Canvas and text', 'Accent', 'Status', 'Data', 'Material and elevation', 'Radius', 'Spacing', 'Layout', 'Type', 'Duration', 'Motion curves', 'Pairs']);
+    expect(names).toEqual(['Canvas and text', 'Accent', 'Status', 'Data', 'Material and elevation', 'Radius', 'Spacing', 'Layout', 'Concentric corners', 'Type', 'Duration', 'Motion curves', 'Pairs']);
     const canvas = [...container.querySelectorAll<HTMLElement>('section.stile')][0];
     expect(canvas.querySelector('.wtile-meta')!.textContent).toBe(`${tokensOf('canvas').length} tokens`);
     fireEvent.click(toggle(canvas));

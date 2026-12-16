@@ -2,6 +2,8 @@
 // bar, and the On this page rail with scroll-spy.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, fireEvent, act, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
 import { filterCommands } from '../../react/command-state';
 import { App } from '../src/App';
 import { navigate } from '../src/shell/router';
@@ -19,6 +21,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/');
   delete root.dataset.rail;
   delete root.dataset.navShut;
+  root.removeAttribute('dir');
 });
 
 describe('sidebar, expanded', () => {
@@ -157,6 +160,30 @@ describe('icon rail', () => {
       fireEvent.change(sel, { target: { value: '/motion' } });
     });
     expect(window.location.pathname).toBe('/motion');
+  });
+
+  it('uses logical directional properties in studio.css and RTL inline-start geometry + arrow keys in StudioSidebar (VD-19)', async () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../src/studio.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/(?:^|[;\s{])(?:left|right|margin-left|margin-right|padding-left|padding-right|border-left(?:-color)?|border-right(?:-color)?)\s*:/m);
+    expect(css).not.toMatch(/text-align:\s*(?:left|right)\b/);
+    root.setAttribute('dir', 'rtl');
+    const { container } = render(<App />);
+    const btn = container.querySelector<HTMLButtonElement>('.side-rail button.railbtn[aria-label="Chapters"]')!;
+    const fly = container.querySelector<HTMLElement>(`#${btn.getAttribute('aria-controls')}`)!;
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({ left: 960, right: 1004, top: 120, bottom: 164, width: 44, height: 44, x: 960, y: 120, toJSON() {} } as DOMRect);
+    await act(async () => { btn.focus(); });
+    const tip = container.querySelector<HTMLElement>('.railtip')!;
+    expect(tip.style.getPropertyValue('--rt-x')).toBe(`${window.innerWidth - 960 + 8}px`);
+    await act(async () => { fireEvent.keyDown(btn, { key: 'ArrowLeft' }); });
+    expect(fly.hasAttribute('hidden')).toBe(false);
+    expect(fly.style.getPropertyValue('--rt-x')).toBe(`${window.innerWidth - 960 + 8}px`);
+    const first = fly.querySelector<HTMLAnchorElement>('a')!;
+    expect(document.activeElement).toBe(first);
+    await act(async () => { fireEvent.keyDown(first, { key: 'ArrowRight' }); });
+    expect(fly.hasAttribute('hidden')).toBe(true);
+    expect(document.activeElement).toBe(btn);
+    vi.restoreAllMocks();
+    root.removeAttribute('dir');
   });
 });
 

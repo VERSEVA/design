@@ -552,7 +552,7 @@ export function Page() {
               </div>
               <div className="chips tight">
                 <span className="srcdot"><i className="mom"></i>{" DESK"}</span>
-                <span className="srcdot"><i></i>{" ERP IMPORT"}</span>
+                <span className="srcdot"><i></i>{" CSV IMPORT"}</span>
                 <span className="srcdot"><i className="neu"></i>{" WEARABLE"}</span>
               </div>
             </div>

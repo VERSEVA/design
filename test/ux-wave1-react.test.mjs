@@ -172,9 +172,9 @@ describe('VD-02: Toast contract parity, persistent live regions, skeleton, vizti
 });
 
 describe('VD-06: Switch, Segmented, Menu, Tabs, Tooltip APG compliance', () => {
-  test('Switch adds role="switch" while staying pure', () => {
+  test('Switch keeps role="switch" alongside stateful Checkbox indeterminate and RadioGroup', () => {
     const src = read('react/switch.tsx');
-    assert.doesNotMatch(src, /^['"]use client['"]/);
+    assert.ok(src.startsWith("'use client';\n"));
     assert.match(src, /type="checkbox" role="switch"/);
   });
 

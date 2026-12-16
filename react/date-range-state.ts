@@ -95,18 +95,30 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', t
 const FULL = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const at = (s: string) => Date.parse(`${s}T00:00:00Z`);
 
+function formatDay(ms: number, includeYear: boolean, locale?: string): string {
+  if (!locale) return (includeYear ? FULL : DAY).format(ms);
+  try {
+    const opts: Intl.DateTimeFormatOptions = includeYear
+      ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }
+      : { day: 'numeric', month: 'short', timeZone: 'UTC' };
+    return new Intl.DateTimeFormat(locale, opts).format(ms);
+  } catch {
+    return (includeYear ? FULL : DAY).format(ms);
+  }
+}
+
 /** '29 Nov 2026'. The date as written when it is not a date. */
-export function dayText(date: string): string {
-  return isDate(date) ? FULL.format(at(date)) : date;
+export function dayText(date: string, locale?: string): string {
+  return isDate(date) ? formatDay(at(date), true, locale) : date;
 }
 
 /**
  * '23 Nov to 29 Nov 2026': the default range line. The start carries its own year when that
- * differs from the end's ('29 Dec 2025 to 4 Jan 2026'). Pass formatRange for another locale.
+ * differs from the end's ('29 Dec 2025 to 4 Jan 2026'). Pass locale or formatRange for another locale.
  */
-export function rangeText(from: string, to: string): string {
+export function rangeText(from: string, to: string, locale?: string): string {
   const sameYear = isDate(from) && isDate(to) && from.slice(0, 4) === to.slice(0, 4);
-  return `${isDate(from) ? (sameYear ? DAY : FULL).format(at(from)) : from} to ${dayText(to)}`;
+  return `${isDate(from) ? formatDay(at(from), !sameYear, locale) : from} to ${dayText(to, locale)}`;
 }
 
 /** The preset the value stands for: its name and both dates match. The first of two with one value; -1 for none. */
@@ -118,6 +130,7 @@ export interface DateRangeLimits {
   min?: string;
   max?: string;
   labels?: DateRangeLabels;
+  locale?: string;
 }
 
 /** A limit that is a date; a malformed one is no limit. */
@@ -127,14 +140,14 @@ export function limit(date: string | undefined): string | undefined {
 
 /** A custom range is two dates, inside min and max when given, the start not after the end. */
 export function checkRange(from: string, to: string, limits: DateRangeLimits = {}): { ok: boolean; errors: DateRangeErrors } {
-  const { labels = DATE_RANGE_LABELS } = limits;
+  const { labels = DATE_RANGE_LABELS, locale } = limits;
   const min = limit(limits.min), max = limit(limits.max);
   const errors: DateRangeErrors = {};
   if (!isDate(from)) errors.from = labels.needFrom;
   if (!isDate(to)) errors.to = labels.needTo;
   if (errors.from || errors.to) return { ok: false, errors };
-  if (min && from < min) errors.from = labels.earliest(dayText(min));
-  if (max && to > max) errors.to = labels.latest(dayText(max));
+  if (min && from < min) errors.from = labels.earliest(dayText(min, locale));
+  if (max && to > max) errors.to = labels.latest(dayText(max, locale));
   if (!errors.from && !errors.to && to < from) errors.to = labels.endBeforeStart;
   return { ok: !errors.from && !errors.to, errors };
 }
@@ -146,10 +159,12 @@ export function snapRange(from: string, to: string, snap?: DateRangeSnap): { fro
 }
 
 /** Where an arrow, Home or End key moves in a list of `length`, wrapping; null for any other key. */
-export function moveIndex(key: string, index: number, length: number): number | null {
+export function moveIndex(key: string, index: number, length: number, rtl = false): number | null {
   if (length < 1) return null;
-  if (key === 'ArrowRight' || key === 'ArrowDown') return (index + 1) % length;
-  if (key === 'ArrowLeft' || key === 'ArrowUp') return (index - 1 + length) % length;
+  const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+  if (key === fwd || key === 'ArrowDown') return (index + 1) % length;
+  if (key === back || key === 'ArrowUp') return (index - 1 + length) % length;
   if (key === 'Home') return 0;
   if (key === 'End') return length - 1;
   return null;

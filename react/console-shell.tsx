@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { COLLAPSE_KEY, COLLAPSE_SHORTCUT, dockTenants, isCollapseShortcut, railTipPosition, readCollapsed, safeStorage, writeCollapsed } from './console-state';
 import { cx } from './cx';
-import { hasOpenModal } from './inert';
+import { hasOpenModal, isRtl } from './inert';
 import { TenantDock } from './tenant-dock';
 import type { TenantDockProps } from './tenant-dock';
 
@@ -22,6 +22,8 @@ export interface ConsoleShellProps {
   foot?: ShellSlot;
   /** Usually <ConsoleTopbar/>. */
   topbar?: React.ReactNode;
+  /** Optional system or connectivity banner (.banner / .netbar) rendered above main.cbody. */
+  banner?: React.ReactNode;
   /** Page content, rendered in main.cbody. */
   children: React.ReactNode;
   /** Controlled rail state. */
@@ -33,6 +35,8 @@ export interface ConsoleShellProps {
   storageKey?: string | null;
   /** Default '['; null disables the key. */
   shortcut?: string | null;
+  /** Runtime toggle for single-character shortcuts such as '[' (WCAG 2.1.4). Default true. */
+  shortcutsEnabled?: boolean;
   /** Visible collapse row text. Default "Collapse". */
   collapseLabel?: string;
   /** aria-label on the sidebar region. Default "Sidebar". */
@@ -82,7 +86,9 @@ export function useRailTips(container: React.RefObject<HTMLElement | null>, enab
       const text = a.getAttribute('data-tip') || navLabel(a);
       if (!text) { hide(); return; }
       tip.textContent = text;
-      const { x, y } = railTipPosition(a.getBoundingClientRect());
+      const rtl = isRtl(root);
+      const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : undefined;
+      const { x, y } = railTipPosition(a.getBoundingClientRect(), 12, { rtl, viewportWidth });
       tip.style.setProperty('--rt-x', `${x}px`);
       tip.style.setProperty('--rt-y', `${y}px`);
       tip.hidden = false;
@@ -126,8 +132,8 @@ export function useRailTips(container: React.RefObject<HTMLElement | null>, enab
  * before paint after mount so server renders stay stable.
  */
 export function ConsoleShell({
-  head, nav, foot, topbar, children, collapsed: controlled, defaultCollapsed = false, onCollapsedChange,
-  storageKey = COLLAPSE_KEY, shortcut = COLLAPSE_SHORTCUT, collapseLabel = 'Collapse', sidebarLabel = 'Sidebar',
+  head, nav, foot, topbar, banner, children, collapsed: controlled, defaultCollapsed = false, onCollapsedChange,
+  storageKey = COLLAPSE_KEY, shortcut = COLLAPSE_SHORTCUT, shortcutsEnabled = true, collapseLabel = 'Collapse', sidebarLabel = 'Sidebar',
   skipLabel = 'Skip to content', mainId = 'main', labels, className, dock,
 }: ConsoleShellProps) {
   const [own, setOwn] = React.useState(defaultCollapsed);
@@ -159,10 +165,12 @@ export function ConsoleShell({
 
   const toggle = React.useCallback(() => setCollapsed(!collapsed), [setCollapsed, collapsed]);
 
+  const activeShortcut = shortcutsEnabled ? shortcut : null;
+
   React.useEffect(() => {
-    if (shortcut === null) return;
+    if (activeShortcut === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isCollapseShortcut(e, shortcut) || hasOpenModal()) return;
+      if (!isCollapseShortcut(e, activeShortcut) || hasOpenModal()) return;
       const side = sideRef.current;
       if (side && getComputedStyle(side).display === 'none') return;
       e.preventDefault();
@@ -170,7 +178,7 @@ export function ConsoleShell({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [shortcut, toggle]);
+  }, [activeShortcut, toggle]);
 
   useRailTips(rootRef, collapsed || docked);
   /* With a dock the tips stay enabled across a collapse toggle, so expanding hides the tip itself. */
@@ -199,20 +207,21 @@ export function ConsoleShell({
             type="button"
             className="collapse-row"
             aria-controls={sideId}
-            aria-keyshortcuts={shortcut ?? undefined}
+            aria-keyshortcuts={activeShortcut ?? undefined}
             aria-label={collapsed ? expandName : collapseName}
             data-tip={expandName}
             onClick={toggle}
           >
             {PANEL}
             <span>{collapseLabel}</span>
-            {shortcut !== null && <kbd aria-hidden="true">{shortcut}</kbd>}
+            {activeShortcut !== null && <kbd aria-hidden="true">{activeShortcut}</kbd>}
           </button>
           {slot(foot)}
         </div>
       </div>
       <div className="cmain">
         {topbar}
+        {banner}
         <main className="cbody" id={mainId} tabIndex={-1}>{children}</main>
       </div>
       <div className="railtip" aria-hidden="true" hidden />
