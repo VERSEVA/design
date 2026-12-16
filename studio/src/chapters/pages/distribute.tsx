@@ -470,7 +470,14 @@ function runBrowserGates(code: string): SandboxFinding[] {
     let bm: RegExpExecArray | null;
     while ((bm = btnRe.exec(body))) {
       const bCls = (bm[1].match(/\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)')/)?.[1] ?? '').split(/\s+/);
-      const label = bm[2].replace(/<[^>]*>/g, '').trim();
+      let labelRaw = '';
+      for (let i = 0, tagDepth = 0; i < bm[2].length; i++) {
+        const ch = bm[2][i];
+        if (ch === '<') tagDepth++;
+        else if (ch === '>' && tagDepth > 0) tagDepth--;
+        else if (tagDepth === 0) labelRaw += ch;
+      }
+      const label = labelRaw.trim();
       const isMain = bCls.includes('btn-primary') || bCls.includes('btn-destructive');
       const isGhost = bCls.includes('btn-ghost');
       const isSecondary = bCls.includes('btn-secondary');

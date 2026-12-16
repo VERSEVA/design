@@ -389,7 +389,16 @@ function scanActionFooters(clean, file, lineOf, rawLines, severity) {
         const bClose = findMatchingClose(clean, bTag, bEnd + 1, closeIdx - bEnd);
         if (bClose !== -1 && bClose <= closeIdx) inner = clean.slice(bEnd + 1, bClose);
       }
-      const label = (inner.replace(/<[^>]*>/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/\s+/g, ' ').trim()
+      let stripped = '';
+      for (let i = 0, tagDepth = 0, exprDepth = 0; i < inner.length; i++) {
+        const ch = inner[i];
+        if (ch === '<') { tagDepth++; stripped += ' '; }
+        else if (ch === '>' && tagDepth > 0) tagDepth--;
+        else if (ch === '{' && tagDepth === 0) { exprDepth++; stripped += ' '; }
+        else if (ch === '}' && exprDepth > 0) exprDepth--;
+        else if (tagDepth === 0 && exprDepth === 0) stripped += ch;
+      }
+      const label = (stripped.replace(/\s+/g, ' ').trim()
         || bAttrs.match(/\baria-label\s*=\s*["']([^"']+)["']/)?.[1]?.trim()
         || '');
 
