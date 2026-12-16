@@ -145,7 +145,7 @@ export function WhatsNew({ open, onClose, version, releases, lastSeen = null, lo
 
   return (
     <>
-      <div ref={scrimRef} className="scrim" aria-hidden="true" onClick={onClose} />
+      <div ref={scrimRef} className="scrim" aria-hidden="true" onClick={onClose} /> {/* craft-ok: aria-hidden backdrop scrim; keyboard closes via Escape or Close */}
       <div className={cx('drawer', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={drawerRef}>
         <div className="drawer-hd">
           <HeadingTag id={titleId} className="hd-title">{title}</HeadingTag>

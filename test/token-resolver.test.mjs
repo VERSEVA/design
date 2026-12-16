@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
-import { resolveTokens } from '../bin/token-resolver.mjs';
+import { resolveForContrast, resolveTokens } from '../bin/token-resolver.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -417,4 +417,95 @@ test('conditional @media/@supports blocks still reject unsupported selectors, !i
   ]) {
     assert.throws(() => resolveTokens([gated]), /contrast-gated/, gated);
   }
+});
+
+test('oklch() and hsl()/hsla() resolve accurately to sRGB channels with alpha', () => {
+  const css = `:root {
+    --h1: hsl(228 26% 95%);
+    --h2: hsla(342, 69%, 36%, 0.1);
+    --o-white: oklch(1 0 0);
+    --o-black: oklch(0% 0 none);
+    --o-red: oklch(0.628 0.2577 29.23);
+    --o-alpha: oklch(50% 0.1 240deg / 50%);
+    --o-mix: color-mix(in srgb, oklch(1 0 0) 50%, oklch(0 0 0));
+  }`;
+  const t = resolveTokens([css]).themes.signature.dark;
+  assert.equal(t.h1.type, 'color');
+  assert.equal(t.h2.type, 'color');
+  assert.equal(t.h2.a, 0.1);
+  assert.deepEqual(t['o-white'], color(255, 255, 255));
+  assert.deepEqual(t['o-black'], color(0, 0, 0));
+  assert.equal(t['o-red'].type, 'color');
+  assert.ok(t['o-red'].r >= 250 && t['o-red'].g <= 10 && t['o-red'].b <= 10, JSON.stringify(t['o-red']));
+  assert.equal(t['o-alpha'].type, 'color');
+  assert.equal(t['o-alpha'].a, 0.5);
+  assert.deepEqual(t['o-mix'], color(128, 128, 128));
+});
+
+test('runtime modifier selectors ([data-density="compact"], :dir(rtl), [dir="rtl"]) validate non-color overrides without altering default cascade', () => {
+  const css = `
+    :root { --pad-card: 24px; --dir: 1; --text-1: #E8EBF0; }
+    [data-density="compact"] { --pad-card: 16px; }
+    :dir(rtl), [dir="rtl"] { --dir: -1; }
+  `;
+  const out = resolveTokens([css]);
+  assert.deepEqual(out.unresolved, []);
+  assert.deepEqual(out.themes.signature.dark['pad-card'], string('24px'));
+  assert.deepEqual(out.themes.signature.dark.dir, string('1'));
+  assert.throws(
+    () => resolveTokens([':root { --text-1: #E8EBF0; } [data-density="compact"] { --text-1: #000000; }']),
+    /contrast-gated/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --dir: 1; } [dir="rtl"] { --dir: -1 !important; }']),
+    /!important/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --pad: 8px; } [data-density="spacious"] { --pad: 32px; }']),
+    /unsupported selector/,
+  );
+});
+
+test('resolveForContrast overlays @media (prefers-contrast: more) in true CSS source order', () => {
+  const baseCss = `
+    :root { --bg: #0B0D10; --text-1: #E8EBF0; --focus: #EE3124; }
+    [data-theme="light"] { --bg: #FFFFFF; --text-1: #0E1116; --focus: #B81D13; }
+    @media (prefers-contrast: more) {
+      :root { --text-1: #FFFFFF; --focus: #FF5952; }
+      [data-theme="light"] { --text-1: #000000; --focus: #991A13; }
+    }
+  `;
+  const cobaltCss = `
+    [data-brand="cobalt"] { --focus: #4D9FFF; }
+    [data-brand="cobalt"][data-theme="light"] { --focus: #1D4ED8; }
+  `;
+  const badThemeCss = `
+    [data-brand="broken"] { --text-1: #111111; }
+    @media (prefers-contrast: more) {
+      [data-brand="cobalt"] { --accent-hc: #80BDFF; }
+    }
+  `;
+  const out = resolveForContrast([baseCss, cobaltCss, badThemeCss]);
+  assert.deepEqual(out.themes.signature.dark['text-1'], color(232, 235, 240));
+  assert.ok(out.highContrast);
+  /* Signature gets the tokens.css prefers-contrast: more overrides */
+  assert.deepEqual(out.highContrast.themes.signature.dark['text-1'], color(255, 255, 255));
+  assert.deepEqual(out.highContrast.themes.signature.dark.focus, color(255, 89, 82));
+  assert.deepEqual(out.highContrast.themes.signature.light['text-1'], color(0, 0, 0));
+  /* Later theme file (same specificity 10) wins over earlier tokens.css HC :root per browser CSS cascade */
+  assert.deepEqual(out.highContrast.themes.cobalt.dark.focus, color(77, 159, 255));
+  assert.deepEqual(out.highContrast.themes.cobalt.dark['text-1'], color(255, 255, 255));
+  assert.deepEqual(out.highContrast.themes.cobalt.dark['accent-hc'], color(128, 189, 255));
+  assert.deepEqual(out.highContrast.themes.cobalt.light.focus, color(29, 78, 216));
+  /* A later theme overriding --text-1 at specificity 10 is NOT masked by earlier tokens.css HC :root */
+  assert.deepEqual(out.highContrast.themes.broken.dark['text-1'], color(17, 17, 17));
+});
+
+test('resolveForContrast on repo tokens.css + themes/cobalt.css preserves cobalt dark --focus under prefers-contrast: more', () => {
+  const tokensCss = fs.readFileSync(path.join(root, 'tokens.css'), 'utf8');
+  const cobaltCss = fs.readFileSync(path.join(root, 'themes', 'cobalt.css'), 'utf8');
+  const out = resolveForContrast([tokensCss, cobaltCss], ['tokens.css', 'themes/cobalt.css']);
+  assert.ok(out.highContrast);
+  assert.deepEqual(out.highContrast.themes.signature.dark.focus, color(255, 89, 82));
+  assert.deepEqual(out.highContrast.themes.cobalt.dark.focus, color(77, 159, 255));
 });

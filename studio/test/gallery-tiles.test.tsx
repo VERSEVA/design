@@ -520,7 +520,7 @@ describe('the tag filter', () => {
     const shown = () => tiles(container).map((t) => t.querySelector('.stile-name')!.textContent);
     expect(shown().length).toBe(GALLERY.length);
     fireEvent.click(container.querySelector('#gfilter [data-f="light"]')!);
-    expect(shown()).toEqual(['Redline Supply · storefront', 'Ledgerline · landing']);
+    expect(shown()).toEqual(['Redline Supply · storefront', 'Ledgerline · landing', 'Northwind Cloud · pricing', 'Fieldwork · system states']);
     expect(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.f)).toEqual(['light']);
     fireEvent.click(container.querySelector('#gfilter [data-f="3d"]')!);
     expect(shown()).toEqual(['Signal Foundry · 3D hero']);
@@ -533,7 +533,7 @@ describe('the tag filter', () => {
     const status = container.querySelector('#gfilter-status')!;
     expect([status.getAttribute('aria-live'), status.classList.contains('sr-only'), status.textContent]).toEqual(['polite', true, '']);
     fireEvent.click(container.querySelector('#gfilter [data-f="light"]')!);
-    expect(status.textContent).toBe('2 examples');
+    expect(status.textContent).toBe('4 examples');
     fireEvent.click(container.querySelector('#gfilter [data-f="3d"]')!);
     expect(status.textContent).toBe('1 example');
     fireEvent.click(container.querySelector('#gfilter [data-f="all"]')!);
@@ -546,7 +546,7 @@ describe('the tag filter', () => {
     see(thumbs(container), true);
     fireEvent.click(container.querySelector('#gfilter [data-f="light"]')!);
     const live = liveFrames(container).map((f) => f.getAttribute('src'));
-    expect(live.sort()).toEqual(['/examples/landing.html', '/examples/store.html']);
+    expect(live.sort()).toEqual(['/examples/landing.html', '/examples/pricing.html', '/examples/store.html']);
   });
 });
 

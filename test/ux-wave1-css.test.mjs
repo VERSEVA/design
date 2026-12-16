@@ -109,8 +109,8 @@ test('VD-05 (D3): zero px font-size declarations in components.css, rem scale an
   assert.match(CSS_CLEAN, /\.ring \.rlbl\{[^}]*font-size:\.625rem/);
   assert.match(CSS_CLEAN, /\.reftag\{[^}]*font-size:\.625rem/);
   assert.match(CSS_CLEAN, /\.xlabels\{[^}]*font-size:\.625rem/);
-  assert.match(CSS_CLEAN, /\.btn\{[^}]*min-height:40px;height:auto/);
-  assert.match(CSS_CLEAN, /\.field input\{[^}]*min-height:40px;height:auto/);
+  assert.match(CSS_CLEAN, /\.btn\{[^}]*min-height:var\(--control-h\);height:auto/);
+  assert.match(CSS_CLEAN, /\.field input\{[^}]*min-height:var\(--control-h\);height:auto/);
   assert.match(CSS_CLEAN, /\.wgrid\{[^}]*grid-auto-rows:minmax\(11\.25rem,auto\)/);
   assert.match(CSS_CLEAN, /\.table-wrap\{[^}]*overflow-x:auto/);
   assert.match(CSS_CLEAN, /\.menu-list\.panel\{[^}]*width:min\(340px,calc\(100vw - var\(--s-5\)\)\)/);
@@ -168,7 +168,7 @@ test('VD-01 + VD-02 + VD-03 + VD-04 + VD-06: overlays, toasts, focus rings, obsc
   assert.ok(dlgAt > 0 && rmAt > dlgAt, 'reduced-motion overlay crossfade follows dialog.modal[open] rules');
   const rmTail = CSS_CLEAN.slice(rmAt);
   assert.match(rmTail, /dialog\.modal,dialog\.modal\[open\],dialog\.sheet,dialog\.sheet\[open\]\{animation:none;transform:none;transition:opacity var\(--dur-fade\) linear,overlay var\(--dur-fade\) allow-discrete,display var\(--dur-fade\) allow-discrete\}/);
-  assert.match(rmTail, /\.scrim,\.scrim\[hidden\],\.drawer,\.drawer\[hidden\],\.ovl,\.ovl\.open,\.menu-list,\.menu-list\[hidden\],\.toast,\.toast\[hidden\],\.bulkbar,\.bulkbar\[hidden\]\{animation:none;transform:none;transition:opacity var\(--dur-fade\) linear,display var\(--dur-fade\) allow-discrete\}/);
+  assert.match(rmTail, /\.scrim,\.scrim\[hidden\],\.drawer,\.drawer\[hidden\],\.ovl,\.ovl\.open,\.menu-list,\.menu-list\[hidden\],\.toast,\.toast\[hidden\],\.bulkbar,\.bulkbar\[hidden\],\.combo-list,\.combo-list\[hidden\],\.popover,\.popover\[hidden\]\{animation:none;transform:none;transition:opacity var\(--dur-fade\) linear,display var\(--dur-fade\) allow-discrete\}/);
   assert.match(TOKENS, /@media \(prefers-reduced-transparency: reduce\)/);
   assert.match(TOKENS, /@media \(prefers-reduced-motion: reduce\)/);
 });

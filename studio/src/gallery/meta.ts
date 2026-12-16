@@ -13,6 +13,9 @@ export const META: Readonly<Record<string, ExampleMeta>> = {
   store: { size: 's', filters: ['light', 'commerce'], tags: ['generated asset', 'working cart', 'light'] },
   studio: { size: 'm', filters: ['dark', 'portfolio'], tags: ['generated covers', 'tag filter', 'dark'] },
   landing: { size: 'm', filters: ['light', 'landing'], tags: ['working modal', 'validation', 'light'] },
+  pricing: { size: 'm', filters: ['light', 'commerce'], tags: ['billing toggle', 'three tiers', 'light'] },
+  'crud-detail': { size: 's', filters: ['dark', 'console'], tags: ['sortable table', 'detail drawer', 'dark'] },
+  'system-states': { size: 's', filters: ['light', 'tool'], tags: ['404 to 503', 'recovery actions', 'light'] },
 };
 
 /** The filter chips after All, in order: [tag, label]. */

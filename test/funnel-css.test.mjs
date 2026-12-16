@@ -14,14 +14,14 @@ const css = fs.readFileSync(path.join(root, "components.css"), "utf8");
 
 const PORTED = [
   ".funnel{container-type:inline-size;list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}",
-  ".funnel>li{display:grid;grid-template-columns:minmax(0,9rem) minmax(2.5rem,1fr) 3.5rem 9.5rem;grid-template-areas:\"label track count drop\";align-items:center;column-gap:var(--s-3);min-height:24px}",
-  ".funnel[data-share]>li{grid-template-columns:minmax(0,10rem) minmax(3rem,1fr) 3.5rem 4.5rem 9.5rem;grid-template-areas:\"label track count share drop\"}",
+  ".funnel>li{display:grid;grid-template-columns:minmax(0,9rem) minmax(2.5rem,1fr) minmax(3.5rem,auto) minmax(7rem,max-content);grid-template-areas:\"label track count drop\";align-items:center;column-gap:var(--s-3);min-height:24px}",
+  ".funnel[data-share]>li{grid-template-columns:minmax(0,10rem) minmax(3rem,1fr) minmax(3.5rem,auto) minmax(4rem,auto) minmax(7rem,max-content);grid-template-areas:\"label track count share drop\"}",
   ".funnel .hlabel{grid-area:label;width:auto}",
   ".funnel .htrack{grid-area:track}",
   ".funnel .hcount{grid-area:count;width:auto}",
   ".funnel-head{font-size:.75rem;font-weight:600;color:var(--text-2);white-space:nowrap}",
-  ".funnel-head>:nth-child(n+3){text-align:right}",
-  ".funnel-share{grid-area:share;text-align:right;font-size:.78125rem;color:var(--text-2);font-variant-numeric:tabular-nums}",
+  ".funnel-head>:nth-child(n+3){text-align:end}",
+  ".funnel-share{grid-area:share;text-align:end;font-size:.78125rem;color:var(--text-2);font-variant-numeric:tabular-nums}",
   ".funnel-drop{grid-area:drop;display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s-2);font-size:.78125rem;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}",
   ".funnel-drop[data-biggest]{color:var(--text-1);font-weight:600}",
   ".funnel-drop .badge{font-weight:600}",

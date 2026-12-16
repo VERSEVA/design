@@ -151,10 +151,14 @@ export function moveBy(layout: readonly LayoutItem[], id: string, dir: MoveDir, 
   return partner === null ? (layout as LayoutItem[]) : swap(layout, from, layout.findIndex((x) => x.id === partner));
 }
 
-/** Alt plus an arrow, no other modifier, not mid-composition. */
-export function moveDirection(e: KeyLike): MoveDir | null {
+/** Alt plus an arrow, no other modifier, not mid-composition. Pass rtl=true to mirror horizontal arrows. */
+export function moveDirection(e: KeyLike, rtl = false): MoveDir | null {
   if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.isComposing) return null;
-  return ARROWS[e.key] ?? null;
+  const dir = ARROWS[e.key] ?? null;
+  if (!rtl || !dir) return dir;
+  if (dir === 'left') return 'right';
+  if (dir === 'right') return 'left';
+  return dir;
 }
 
 /** A new id that is not in the layout and was never handed out before (time plus random), so a removed id is never reused and Undo stays exact. */
@@ -254,6 +258,7 @@ export interface WidgetGalleryLabels {
   addKind: (name: string) => string;
   /** One add button. */
   addSize: (name: string, size: WidgetSize) => string;
+  sizes?: Record<WidgetSize, string>;
 }
 
 export const WIDGET_GALLERY_LABELS: WidgetGalleryLabels = {
@@ -261,6 +266,7 @@ export const WIDGET_GALLERY_LABELS: WidgetGalleryLabels = {
   close: 'Close',
   addKind: (name) => `Add ${name}`,
   addSize: (name, size) => `Add ${name}, ${SIZE_LABEL[size]}`,
+  sizes: SIZE_LABEL,
 };
 
 export interface WidgetGridLabels {
@@ -275,6 +281,11 @@ export interface WidgetGridLabels {
   moveDown: (name: string) => string;
   size: (name: string) => string;
   restored: (name: string) => string;
+  moved?: (name: string, index: number, total: number) => string;
+  resized?: (name: string, size: WidgetSize) => string;
+  removed?: (name: string) => string;
+  added?: (name: string) => string;
+  sizes?: Record<WidgetSize, string>;
   gallery?: Partial<WidgetGalleryLabels>;
 }
 
@@ -290,4 +301,9 @@ export const WIDGET_GRID_LABELS: WidgetGridLabels = {
   moveDown: (name) => `Move ${name} down`,
   size: (name) => `${name} size`,
   restored: (name) => `${name} restored`,
+  moved: movedMessage,
+  resized: resizedMessage,
+  removed: removedMessage,
+  added: addedMessage,
+  sizes: SIZE_LABEL,
 };

@@ -25,9 +25,9 @@
   .deck-sub { color: var(--text-2); font-size: clamp(17px, 1.7vw, 22px); max-width: 54ch; padding-top: var(--s-4); }
   .deck-body { padding-top: var(--s-8); max-width: var(--container-content); }
 
-  /* Labelled numbers: components.css stacks .lbl above .num; slide scale only here. */
+  /* Labelled numbers: components.css stacks .lbl above .num; slide scale and resting elevation here. */
   .deck-slide .statrow { gap: var(--s-5); }
-  .deck-slide .stat { gap: var(--s-2); padding: var(--s-5); }
+  .deck-slide .stat { gap: var(--s-2); padding: var(--s-5); box-shadow: var(--e-1); }
   .deck-slide .stat .lbl { font-size: 15px; }
   .deck-slide .stat .num { font-size: clamp(40px, 4.6vw, 60px); }
   .deck-slide .stat .num small { font-size: clamp(18px, 2vw, 26px); font-weight: 600; letter-spacing: 0; color: var(--text-2); }
@@ -75,13 +75,16 @@
 
   @media screen {
     .deck-paged, .deck-paged body { height: 100%; overflow: hidden; touch-action: pan-y; overscroll-behavior: none; }
-    .deck-paged .deck-slide { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; opacity: 0; visibility: hidden; transform: translateY(var(--s-3)); transition: opacity var(--dur-3) var(--ease-entrance), transform var(--dur-3) var(--ease-entrance), visibility 0s linear var(--dur-3); }
+    .deck-paged .deck-slide { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; opacity: 0; visibility: hidden; transform: translateY(var(--s-3)); transition: opacity var(--dur-3) var(--ease-spring-gentle), transform var(--dur-3) var(--ease-spring-gentle), visibility 0s linear var(--dur-3); }
     .deck-paged .deck-slide.deck-back { transform: translateY(calc(var(--s-3) * -1)); }
-    .deck-paged .deck-slide.deck-on { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-3) var(--ease-entrance), transform var(--dur-3) var(--ease-entrance), visibility 0s; }
+    .deck-paged .deck-slide.deck-on { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-3) var(--ease-spring-gentle), transform var(--dur-3) var(--ease-spring-gentle), visibility 0s; }
     .deck-paged .deck-bar { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 3; height: 3px; background: var(--surface-2); }
-    .deck-bar i { display: block; height: 100%; background: var(--text-2); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-3) var(--ease-standard); }
-    .deck-paged .deck-ctl { display: flex; align-items: center; gap: var(--s-1); position: fixed; top: var(--s-4); right: var(--s-4); z-index: 3; }
+    .deck-bar i { display: block; height: 100%; background: var(--text-2); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-3) var(--ease-spring-snappy); }
+    .deck-paged .deck-ctl { display: flex; align-items: center; gap: var(--s-1); position: fixed; top: var(--s-4); right: var(--s-4); z-index: 3; padding: var(--s-1); border-radius: var(--r-pill); background: var(--glass-fill-3); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-inset), var(--glass-rim); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
     .deck-count { min-width: 56px; text-align: center; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  }
+  @media screen and (prefers-reduced-transparency: reduce) {
+    .deck-paged .deck-ctl { background: var(--surface); border-color: var(--hairline-strong); box-shadow: var(--e-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
   }
   /* Bookends: cover and close rise in, title then support line. */
   @media screen and (prefers-reduced-motion: no-preference) {

@@ -217,7 +217,7 @@ test('a failing pair is marked failed', { timeout: 60000 }, async () => {
 test('a theme that bans glass and nulls it passes; one that bans glass and leaves it on fails visibly', { timeout: 90000 }, async () => {
   const { BANS } = await import('../../bin/board-bans.mjs');
   const cwd = fixture([
-    { id: 'nullglass', css: '[data-brand="nullglass"] { --glass-blur: 0px; }\n', bans: ['glass'] },
+    { id: 'nullglass', css: '[data-brand="nullglass"] { --glass-blur: 0px; --surface-body: none; --glass-inset: none; --glass-rim: none; }\n', bans: ['glass'] },
     { id: 'onglass', css: '[data-brand="onglass"] { --accent: var(--text-1); }\n', bans: ['glass'] },
     { id: 'nobans', css: '[data-brand="nobans"] { --accent: var(--text-1); }\n' },
   ]);
@@ -241,7 +241,7 @@ test('a theme that bans glass and nulls it passes; one that bans glass and leave
     const bad = JSON.parse(await page.evaluate(BANS_STATE));
     assert.deepEqual(bad.summary, [['glass', 'false', 'badge err', 'glass Fail']]);
     const failing = bad.rows.filter((r) => r.pass === 'false').map((r) => r.specimen);
-    assert.deepEqual(failing, ['.navshell', '.bulkbar']);
+    assert.deepEqual(failing, ['.navshell', '.bulkbar', '.glass', '.glass', '.glass', '.cside', '.cside', '.cside']);
     assert.ok(bad.rows.filter((r) => r.pass === 'false').every((r) => r.result.startsWith('Fail')));
 
     await checked(page, b.url, 'nobans');
@@ -256,7 +256,7 @@ test('a theme that bans glass and nulls it passes; one that bans glass and leave
 
 test('every row of the ban table matches at least one specimen on the page', { timeout: 60000 }, async () => {
   const { BANS } = await import('../../bin/board-bans.mjs');
-  const cwd = fixture([{ id: 'all', css: '[data-brand="all"] { --glass-blur: 0px; --accent-bloom: none; }\n', bans: Object.keys(BANS) }]);
+  const cwd = fixture([{ id: 'all', css: '[data-brand="all"] { --glass-blur: 0px; --surface-body: none; --glass-inset: none; --glass-rim: none; --accent-bloom: none; }\n', bans: Object.keys(BANS) }]);
   const b = await board('manifest.json', cwd);
   const page = await run.page({ width: 1440, height: 900 });
   try {

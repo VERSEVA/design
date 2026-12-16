@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERSEVA Design · Example: CRUD console and detail drawer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..700&family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../tokens.css?v=1p3">
+<link rel="stylesheet" href="../../components.css?v=1p3">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+  .crumb { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-5); border-bottom: 1px solid var(--hairline); font-size: 12.5px; color: var(--text-3); }
+  .crumb a { color: var(--text-2); text-decoration: none; font-family: var(--font-display); font-weight: var(--display-weight); display: inline-flex; align-items: center; gap: 8px; }
+  .crumb .vmark { width: 16px; height: 16px; flex: none; }
+  .crumb .codelink { margin-left: auto; }
+  .cshell { --sticky-top: 57px; }
+
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+  .head-row h1 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 22px; letter-spacing: -0.015em; }
+  .head-meta { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+
+  .ship-table-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); overflow: clip; }
+  .ship-table td, .ship-table th { white-space: nowrap; }
+  .ship-table tr[aria-selected="true"] { background: var(--selected-bg); }
+  .ship-table .sort-btn { font-size: inherit; font-weight: inherit; color: inherit; min-height: 28px; padding: var(--s-1) var(--s-2); margin-inline: calc(var(--s-2) * -1); }
+  .ship-id { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pager-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; padding-top: var(--s-2); }
+  .pager-info { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+  .drawer-head-main { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+  .drawer-sec { display: grid; gap: var(--s-3); }
+  .drawer-sec[hidden] { display: none; }
+  .drawer-sec + .drawer-sec { padding-top: var(--s-5); border-top: 1px solid var(--hairline); margin-top: var(--s-5); }
+  .drawer-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+  .drawer-sec-hd h3 { font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 15px; letter-spacing: -0.01em; }
+  .edit-grid { display: grid; gap: var(--s-3); }
+  .edit-acts { display: flex; justify-content: flex-end; gap: var(--s-2); padding-top: var(--s-2); }
+
+  .cside-tools { display: grid; gap: var(--s-2); }
+  .cside-tool-btn { width: 100%; justify-content: flex-start; }
+
+  @media (max-width: 639.98px) {
+    .crumb > span:first-of-type { display: none; }
+    .crumb { padding: var(--s-3) var(--s-4); }
+    .ship-table .col-carrier { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="crumb"><a href="../index.html"><svg class="vmark" viewBox="0 0 768 775.92" aria-hidden="true"><defs><clipPath id="vmk-a"><path d="M400 277h358v396.4H400z"/></clipPath><clipPath id="vmk-b"><path d="M10 97h550v576.4H10z"/></clipPath><clipPath id="vmk-c"><path d="M10 94.5h358V491H10z"/></clipPath><clipPath id="vmk-d"><path d="M208 94.5h550V671H208z"/></clipPath></defs><g clip-path="url(#vmk-a)"><path fill="currentColor" opacity=".55" d="M 558.605469 278.128906 C 555.410156 277.984375 552.164062 277.90625 548.96875 277.90625 C 466.261719 277.90625 407.433594 327.675781 401.222656 333.144531 L 400.800781 333.59375 C 400.800781 333.59375 587.386719 406.570312 718.046875 673.386719 C 718.046875 673.386719 767.757812 550.011719 756.207031 509.574219 C 740.042969 453 663.917969 362.328125 584.683594 279.359375 L 558.605469 278.128906"/></g><g clip-path="url(#vmk-b)"><path fill="currentColor" d="M 49.953125 673.386719 C 49.953125 673.386719 262.128906 253.59375 559.761719 253.59375 C 497.894531 190.457031 437.765625 134.679688 406.402344 106.136719 C 393.699219 94.574219 374.308594 94.574219 361.601562 106.136719 C 285.859375 175.0625 42.257812 402.917969 11.796875 509.574219 C 0.242188 550.011719 49.953125 673.386719 49.953125 673.386719"/></g><g clip-path="url(#vmk-c)"><path fill="currentColor" opacity=".55" d="M 209.394531 489.785156 C 212.589844 489.929688 215.835938 490.007812 219.03125 490.007812 C 301.738281 490.007812 360.566406 440.238281 366.777344 434.765625 L 367.199219 434.316406 C 367.199219 434.316406 180.613281 361.34375 49.953125 94.523438 C 49.953125 94.523438 0.242188 217.902344 11.792969 258.335938 C 27.957031 314.914062 104.082031 405.585938 183.316406 488.554688 L 209.394531 489.785156"/></g><g clip-path="url(#vmk-d)"><path fill="currentColor" d="M 718.046875 94.523438 C 718.046875 94.523438 505.871094 514.316406 208.238281 514.316406 C 270.105469 577.453125 330.234375 633.230469 361.597656 661.773438 C 374.300781 673.335938 393.691406 673.335938 406.398438 661.773438 C 482.140625 592.847656 725.742188 364.992188 756.203125 258.335938 C 767.757812 217.902344 718.046875 94.523438 718.046875 94.523438"/></g></svg><span>VERSEVA Design</span></a><span>examples</span><span>CRUD detail</span><a class="btn btn-secondary sm codelink" href="../code.html?f=examples/crud-detail.html">Code</a></div>
+
+<div class="cshell" id="shell">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <aside class="cside" aria-label="Sidebar">
+    <button type="button" class="switcher" aria-label="Kestrel Ops workspace">
+      <span class="otile init" aria-hidden="true">KO</span>
+      <span class="oname">Kestrel Ops <small>Dispatch</small></span>
+    </button>
+    <div class="cside-nav">
+      <div class="sgroup">
+        <div class="grouplabel">Dispatch</div>
+        <nav class="snav" aria-label="Dispatch">
+          <a href="#shipments" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span class="nl">Shipments</span><span class="cnt" id="nav-count">6</span></a>
+          <a href="#carriers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></svg><span class="nl">Carriers</span></a>
+          <a href="#holds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg><span class="nl">Exceptions</span><span class="cnt hot">2</span></a>
+          <a href="#webhooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7L11.5 5.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.5-1.5"/></svg><span class="nl">Webhooks</span></a>
+        </nav>
+      </div>
+    </div>
+    <div class="cside-ft">
+      <div class="cside-tools">
+        <button type="button" class="btn btn-ghost sm cside-tool-btn" id="density-toggle">Density: Comfort</button>
+        <button type="button" class="btn btn-ghost sm cside-tool-btn" id="theme-toggle">Theme: Dark</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="cmain">
+    <header class="tbar" id="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#shipments">Dispatch</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Shipments</span></nav>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" aria-label="Search shipments" placeholder="Search ID, route, carrier">
+      </div>
+      <div class="tbar-end">
+        <button type="button" class="btn btn-primary sm" id="new-shipment">New shipment</button>
+      </div>
+    </header>
+
+    <main class="cbody" id="main" tabindex="-1">
+      <div class="head-row">
+        <h1>Shipments</h1>
+        <span class="head-meta" id="head-meta">6 active records · 24 total</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="chiprow" role="group" aria-label="Filter by status" id="status-chips">
+          <button type="button" class="fchip" aria-pressed="true" data-status="all">All</button>
+          <button type="button" class="fchip" aria-pressed="false" data-status="In transit">In transit</button>
+          <button type="button" class="fchip" aria-pressed="false" data-status="Hold">Hold</button>
+          <button type="button" class="fchip" aria-pressed="false" data-status="Delivered">Delivered</button>
+        </div>
+      </div>
+
+      <div class="bulkscope" id="bulkscope" hidden>
+        <span id="bulkscope-text">All 6 shipments on this page are selected.</span>
+        <button type="button" class="btn btn-ghost sm bulkscope-btn" id="bulkscope-btn">Select all 24 matching shipments</button>
+      </div>
+
+      <div class="ship-table-card" id="table-card">
+        <div class="table-wrap scroll-fade-x pin box">
+          <table class="table ship-table">
+            <thead>
+              <tr>
+                <th scope="col" class="pick"><label><input type="checkbox" id="pick-all" aria-label="Select all visible shipments"></label></th>
+                <th scope="col" aria-sort="descending" data-col="id"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="id">ID</button></th>
+                <th scope="col" aria-sort="none" data-col="route"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="route">Route</button></th>
+                <th scope="col" class="col-carrier" aria-sort="none" data-col="carrier"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="carrier">Carrier</button></th>
+                <th scope="col" aria-sort="none" data-col="status"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="status">Status</button></th>
+                <th scope="col" class="num" aria-sort="none" data-col="value"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="value">Declared value</button></th>
+                <th scope="col"><span class="sr-only">Inspect</span></th>
+              </tr>
+            </thead>
+            <tbody id="ship-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="state-view" data-kind="filtered" id="empty-state" hidden>
+        <div class="state-view-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+        <h2 class="state-view-title">No shipments match your filter</h2>
+        <p class="state-view-desc" id="empty-desc">Try a different shipment ID or clear the active status filter.</p>
+        <div class="state-view-acts">
+          <button type="button" class="btn btn-secondary" id="clear-filters">Clear filters</button>
+        </div>
+      </div>
+
+      <div class="pager-row" id="pager-row">
+        <span class="pager-info" id="pager-info">Showing 1–6 of 24</span>
+        <nav class="pager" aria-label="Pagination">
+          <button type="button" class="btn btn-ghost sm" id="pg-prev" disabled>Previous</button>
+          <button type="button" class="btn btn-secondary sm" aria-current="page" data-page="1">1</button>
+          <button type="button" class="btn btn-ghost sm" data-page="2">2</button>
+          <button type="button" class="btn btn-ghost sm" data-page="3">3</button>
+          <button type="button" class="btn btn-ghost sm" data-page="4">4</button>
+          <button type="button" class="btn btn-ghost sm" id="pg-next">Next</button>
+        </nav>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="bulkbar" id="bulkbar" role="toolbar" aria-label="Bulk shipment actions" hidden>
+  <span class="count" id="bulk-count" aria-live="polite">0 selected</span>
+  <button type="button" class="btn btn-secondary sm" id="bulk-deliver">Mark delivered</button>
+  <button type="button" class="btn btn-destructive sm" id="bulk-archive">Archive</button>
+  <button type="button" class="ibtn" id="bulk-clear" aria-label="Clear selection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<div class="scrim" id="drawer-scrim" hidden></div>
+<aside class="drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-hd">
+    <div class="drawer-head-main">
+      <h2 class="hd-title ship-id" id="drawer-title">SHP-4113</h2>
+      <button type="button" class="btn btn-ghost sm copy-btn" id="copy-id-btn" aria-label="Copy shipment ID">Copy ID</button>
+    </div>
+    <button type="button" class="ibtn" id="drawer-close" aria-label="Close inspector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="drawer-bd">
+    <section class="drawer-sec" id="view-section">
+      <div class="drawer-sec-hd">
+        <h3>Shipment details</h3>
+        <button type="button" class="btn btn-secondary sm" id="edit-btn">Edit</button>
+      </div>
+      <dl class="kv" id="detail-kv"></dl>
+    </section>
+
+    <section class="drawer-sec" id="edit-section" hidden>
+      <div class="drawer-sec-hd">
+        <h3>Edit shipment</h3>
+      </div>
+      <form class="edit-grid" id="edit-form" novalidate>
+        <div class="field">
+          <label for="ed-route">Route</label>
+          <input id="ed-route" type="text">
+        </div>
+        <div class="field">
+          <label for="ed-carrier">Carrier</label>
+          <input id="ed-carrier" type="text">
+        </div>
+        <div class="field">
+          <label for="ed-status">Status</label>
+          <select id="ed-status">
+            <option value="In transit">In transit</option>
+            <option value="Hold">Hold</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ed-value">Declared value (USD)</label>
+          <input id="ed-value" type="number" min="0" step="10">
+        </div>
+        <div class="edit-acts">
+          <button type="button" class="btn btn-ghost sm" id="edit-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary sm">Save changes</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="drawer-sec">
+      <div class="drawer-sec-hd">
+        <h3>Activity timeline</h3>
+      </div>
+      <ol class="tline" id="detail-timeline"></ol>
+    </section>
+  </div>
+</aside>
+
+<dialog class="modal" id="dirty-modal" role="alertdialog" aria-labelledby="dirty-title" aria-describedby="dirty-desc">
+  <div class="hd">
+    <h2 id="dirty-title">Discard unsaved edits</h2>
+    <button class="btn btn-ghost icon" type="button" id="dirty-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="bd">
+    <p id="dirty-desc">Closing this inspector drops the changes you made to this shipment. Save first to keep them.</p>
+  </div>
+  <div class="ft">
+    <button type="button" class="btn btn-secondary" id="dirty-stay">Keep editing</button>
+    <button type="button" class="btn btn-destructive" id="dirty-leave">Discard edits</button>
+  </div>
+</dialog>
+
+<div id="toastwrap" class="toastwrap" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  const INITIAL_ROWS = [
+    { id: 'SHP-4113', route: 'Tacoma -> Boise', carrier: 'Northline Air', status: 'In transit', value: 18400, window: 'Today, 16:00', events: [
+      { title: 'Cleared Tacoma sort hub', meta: 'M. Reyes · manifest #902 · 18 min ago', badge: 'ok', badgeText: 'On time' },
+      { title: 'Customs invoice verified', meta: 'Automated check · 2 hours ago', badge: 'neutral', badgeText: 'Verified' },
+      { title: 'Shipment created', meta: 'Kai Webb · Yesterday', badge: 'neutral', badgeText: 'Logged' },
+    ]},
+    { id: 'SHP-4112', route: 'Newark -> Columbus', carrier: 'Harbor Freight', status: 'Hold', value: 42650, window: 'Held at dock 4', events: [
+      { title: 'Temperature sensor check requested', meta: 'Dock 4 supervisor · 42 min ago', badge: 'warn', badgeText: 'Hold' },
+      { title: 'Loaded onto trailer T-19', meta: 'Harbor Freight · 5 hours ago', badge: 'neutral', badgeText: 'Loaded' },
+    ]},
+    { id: 'SHP-4111', route: 'Denver -> Salt Lake', carrier: 'Redline Rail', status: 'Delivered', value: 11200, window: 'Delivered 09:14', events: [
+      { title: 'Signed by warehouse receiver', meta: 'Crestpoint Receiving · 3 hours ago', badge: 'ok', badgeText: 'Delivered' },
+      { title: 'Out for final delivery', meta: 'Redline Rail · 6 hours ago', badge: 'neutral', badgeText: 'Transit' },
+    ]},
+    { id: 'SHP-4110', route: 'Oakland -> Reno', carrier: 'Harbor Freight', status: 'In transit', value: 29800, window: 'Tomorrow, 11:00', events: [
+      { title: 'Departed Oakland terminal', meta: 'Dispatch #44 · 1 hour ago', badge: 'ok', badgeText: 'On time' },
+      { title: 'Weight manifest confirmed', meta: 'Scale gate B · 4 hours ago', badge: 'neutral', badgeText: 'Verified' },
+    ]},
+    { id: 'SHP-4109', route: 'Chicago -> Detroit', carrier: 'Redline Rail', status: 'Hold', value: 36100, window: 'Missing bill of lading', events: [
+      { title: 'Missing consignee tax reference', meta: 'Compliance queue · 2 hours ago', badge: 'warn', badgeText: 'Hold' },
+      { title: 'Arrived Chicago rail yard', meta: 'Redline Rail · Yesterday', badge: 'neutral', badgeText: 'Arrived' },
+    ]},
+    { id: 'SHP-4108', route: 'Austin -> Dallas', carrier: 'Northline Air', status: 'Delivered', value: 8950, window: 'Delivered yesterday', events: [
+      { title: 'Signed at receiving bay 2', meta: 'Fieldwork Ops · Yesterday', badge: 'ok', badgeText: 'Delivered' },
+    ]},
+  ];
+
+  let rows = INITIAL_ROWS.map((r) => ({ ...r }));
+  let filterStatus = 'all';
+  let query = '';
+  let sortCol = 'id';
+  let sortDir = 'descending';
+  let page = 1;
+  const selected = new Set();
+  let allMatchingSelected = false;
+  let openId = null;
+  let editing = false;
+  let dirty = false;
+  let drawerOpener = null;
+
+  const root = document.documentElement;
+  const tbody = document.getElementById('ship-tbody');
+  const tableCard = document.getElementById('table-card');
+  const emptyState = document.getElementById('empty-state');
+  const emptyDesc = document.getElementById('empty-desc');
+  const pickAll = document.getElementById('pick-all');
+  const bulkbar = document.getElementById('bulkbar');
+  const bulkCount = document.getElementById('bulk-count');
+  const bulkscope = document.getElementById('bulkscope');
+  const bulkscopeText = document.getElementById('bulkscope-text');
+  const bulkscopeBtn = document.getElementById('bulkscope-btn');
+  const headMeta = document.getElementById('head-meta');
+  const navCount = document.getElementById('nav-count');
+  const pagerInfo = document.getElementById('pager-info');
+  const drawer = document.getElementById('detail-drawer');
+  const scrim = document.getElementById('drawer-scrim');
+  const drawerTitle = document.getElementById('drawer-title');
+  const detailKv = document.getElementById('detail-kv');
+  const detailTimeline = document.getElementById('detail-timeline');
+  const viewSection = document.getElementById('view-section');
+  const editSection = document.getElementById('edit-section');
+  const editForm = document.getElementById('edit-form');
+  const dirtyModal = document.getElementById('dirty-modal');
+  const toastWrap = document.getElementById('toastwrap');
+  const copyBtn = document.getElementById('copy-id-btn');
+
+  const BADGE_CLASS = { 'In transit': 'info', 'Hold': 'warn', 'Delivered': 'ok' };
+  const fmtMoney = (n) => `$${Number(n).toLocaleString('en-US')}`;
+
+  function showToast(msg, undoAction) {
+    const t = document.createElement('div');
+    t.className = 'toast ok';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    const tx = document.createElement('span');
+    tx.textContent = msg;
+    t.append(dot, tx);
+    if (undoAction) {
+      const u = document.createElement('button');
+      u.type = 'button';
+      u.className = 'toast-act';
+      u.textContent = 'Undo';
+      u.addEventListener('click', () => { undoAction(); t.remove(); });
+      t.append(u);
+    }
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Dismiss');
+    x.textContent = '\u00d7';
+    x.addEventListener('click', () => t.remove());
+    t.append(x);
+    toastWrap.append(t);
+    if (!undoAction) setTimeout(() => t.remove(), 4500);
+  }
+
+  function visibleRows() {
+    const q = query.trim().toLowerCase();
+    const list = rows.filter((r) => {
+      if (filterStatus !== 'all' && r.status !== filterStatus) return false;
+      if (!q) return true;
+      return r.id.toLowerCase().includes(q) || r.route.toLowerCase().includes(q) || r.carrier.toLowerCase().includes(q);
+    });
+    const mult = sortDir === 'ascending' ? 1 : -1;
+    list.sort((a, b) => {
+      if (sortCol === 'value') return (a.value - b.value) * mult;
+      return String(a[sortCol]).localeCompare(String(b[sortCol])) * mult;
+    });
+    return list;
+  }
+
+  function renderBulk(vis) {
+    const n = selected.size;
+    const allVisPicked = vis.length > 0 && vis.every((r) => selected.has(r.id));
+    pickAll.checked = allVisPicked;
+    pickAll.indeterminate = n > 0 && !allVisPicked;
+    if (!allVisPicked) allMatchingSelected = false;
+
+    bulkscope.hidden = !(allVisPicked && vis.length >= 2);
+    if (!bulkscope.hidden) {
+      if (allMatchingSelected) {
+        bulkscopeText.textContent = 'All 24 matching shipments are selected.';
+        bulkscopeBtn.textContent = 'Clear selection';
+      } else {
+        bulkscopeText.textContent = `All ${vis.length} shipments on this page are selected.`;
+        bulkscopeBtn.textContent = 'Select all 24 matching shipments';
+      }
+    }
+
+    bulkbar.hidden = n === 0;
+    bulkCount.textContent = allMatchingSelected ? '24 selected' : `${n} selected`;
+  }
+
+  function renderTable() {
+    const vis = visibleRows();
+    headMeta.textContent = `${vis.length} visible · ${rows.length + 18} total`;
+    navCount.textContent = String(rows.length);
+    tbody.replaceChildren();
+
+    document.querySelectorAll('th[data-col]').forEach((th) => {
+      th.setAttribute('aria-sort', th.dataset.col === sortCol ? sortDir : 'none');
+    });
+
+    if (vis.length === 0) {
+      tableCard.hidden = true;
+      emptyState.hidden = false;
+      emptyDesc.textContent = query.trim()
+        ? `No shipments match "${query.trim()}". Clear search or reset filters to view all records.`
+        : `No shipments currently marked "${filterStatus}". Reset filters to view all records.`;
+      renderBulk(vis);
+      return;
+    }
+
+    tableCard.hidden = false;
+    emptyState.hidden = true;
+
+    for (const r of vis) {
+      const tr = document.createElement('tr');
+      if (selected.has(r.id)) tr.setAttribute('aria-selected', 'true');
+
+      const tdPick = document.createElement('td');
+      tdPick.className = 'pick';
+      const lbl = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = selected.has(r.id);
+      cb.setAttribute('aria-label', `Select ${r.id}`);
+      cb.addEventListener('change', () => {
+        if (cb.checked) selected.add(r.id);
+        else { selected.delete(r.id); allMatchingSelected = false; }
+        renderTable();
+      });
+      lbl.append(cb);
+      tdPick.append(lbl);
+
+      const tdId = document.createElement('td');
+      tdId.className = 'ship-id';
+      tdId.textContent = r.id;
+
+      const tdRoute = document.createElement('td');
+      tdRoute.textContent = r.route;
+
+      const tdCarrier = document.createElement('td');
+      tdCarrier.className = 'col-carrier';
+      tdCarrier.textContent = r.carrier;
+
+      const tdStatus = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `badge ${BADGE_CLASS[r.status] ?? 'neutral'}`;
+      badge.textContent = r.status;
+      tdStatus.append(badge);
+
+      const tdVal = document.createElement('td');
+      tdVal.className = 'num';
+      tdVal.textContent = fmtMoney(r.value);
+
+      const tdAct = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-ghost sm';
+      btn.textContent = 'Inspect';
+      btn.addEventListener('click', () => openDrawer(r.id, btn));
+      tdAct.append(btn);
+
+      tr.append(tdPick, tdId, tdRoute, tdCarrier, tdStatus, tdVal, tdAct);
+      tbody.append(tr);
+    }
+
+    const start = (page - 1) * 6 + 1;
+    const end = start + vis.length - 1;
+    pagerInfo.textContent = `Showing ${start}\u2013${end} of ${rows.length + 18}`;
+    renderBulk(vis);
+  }
+
+  function renderDrawer() {
+    const rec = rows.find((r) => r.id === openId);
+    if (!rec) return;
+    drawerTitle.textContent = rec.id;
+    copyBtn.dataset.copied = 'false';
+    copyBtn.textContent = 'Copy ID';
+
+    detailKv.replaceChildren();
+    const pairs = [
+      ['Route', rec.route],
+      ['Carrier', rec.carrier],
+      ['Status', rec.status],
+      ['Declared value', fmtMoney(rec.value)],
+      ['Delivery window', rec.window],
+    ];
+    for (const [k, v] of pairs) {
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.textContent = v;
+      detailKv.append(dt, dd);
+    }
+
+    detailTimeline.replaceChildren();
+    for (const ev of rec.events) {
+      const li = document.createElement('li');
+      const tx = document.createElement('div');
+      const b = document.createElement('b');
+      b.textContent = ev.title;
+      const m = document.createElement('div');
+      m.className = 'metaline';
+      m.textContent = ev.meta;
+      tx.append(b, m);
+      const badge = document.createElement('span');
+      badge.className = `badge ${ev.badge}`;
+      badge.textContent = ev.badgeText;
+      li.append(tx, badge);
+      detailTimeline.append(li);
+    }
+
+    viewSection.hidden = editing;
+    editSection.hidden = !editing;
+    if (editing) {
+      document.getElementById('ed-route').value = rec.route;
+      document.getElementById('ed-carrier').value = rec.carrier;
+      document.getElementById('ed-status').value = rec.status;
+      document.getElementById('ed-value').value = String(rec.value);
+    }
+  }
+
+  function openDrawer(id, trigger) {
+    openId = id;
+    drawerOpener = trigger;
+    editing = false;
+    dirty = false;
+    renderDrawer();
+    scrim.hidden = false;
+    drawer.hidden = false;
+    document.getElementById('edit-btn').focus();
+  }
+
+  function forceCloseDrawer() {
+    editing = false;
+    dirty = false;
+    openId = null;
+    drawer.hidden = true;
+    scrim.hidden = true;
+    drawerOpener?.focus();
+  }
+
+  function requestCloseDrawer() {
+    if (editing && dirty) {
+      dirtyModal.showModal();
+      document.getElementById('dirty-stay').focus();
+      return;
+    }
+    forceCloseDrawer();
+  }
+
+  document.getElementById('drawer-close').addEventListener('click', requestCloseDrawer);
+  scrim.addEventListener('click', requestCloseDrawer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden && !dirtyModal.open) {
+      e.preventDefault();
+      requestCloseDrawer();
+    }
+  });
+
+  document.getElementById('dirty-close').addEventListener('click', () => dirtyModal.close());
+  document.getElementById('dirty-stay').addEventListener('click', () => dirtyModal.close());
+  document.getElementById('dirty-leave').addEventListener('click', () => {
+    dirtyModal.close();
+    forceCloseDrawer();
+  });
+
+  document.getElementById('edit-btn').addEventListener('click', () => {
+    editing = true;
+    dirty = false;
+    renderDrawer();
+    document.getElementById('ed-route').focus();
+  });
+  document.getElementById('edit-cancel').addEventListener('click', () => {
+    editing = false;
+    dirty = false;
+    renderDrawer();
+    document.getElementById('edit-btn').focus();
+  });
+  editForm.addEventListener('input', () => { dirty = true; });
+  editForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rec = rows.find((r) => r.id === openId);
+    if (!rec) return;
+    rec.route = document.getElementById('ed-route').value.trim() || rec.route;
+    rec.carrier = document.getElementById('ed-carrier').value.trim() || rec.carrier;
+    rec.status = document.getElementById('ed-status').value;
+    const val = Number(document.getElementById('ed-value').value);
+    if (Number.isFinite(val) && val >= 0) rec.value = val;
+    rec.events.unshift({ title: 'Shipment details updated', meta: 'Kai Webb · Just now', badge: 'info', badgeText: 'Edited' });
+    editing = false;
+    dirty = false;
+    renderDrawer();
+    renderTable();
+    showToast(`Saved changes to ${rec.id}.`);
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (navigator.clipboard && openId) navigator.clipboard.writeText(openId).catch(() => {});
+    copyBtn.dataset.copied = 'true';
+    copyBtn.textContent = 'Copied';
+    setTimeout(() => {
+      copyBtn.dataset.copied = 'false';
+      copyBtn.textContent = 'Copy ID';
+    }, 1800);
+  });
+
+  document.querySelectorAll('.sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const col = btn.dataset.sort;
+      if (sortCol === col) sortDir = sortDir === 'ascending' ? 'descending' : 'ascending';
+      else { sortCol = col; sortDir = 'ascending'; }
+      renderTable();
+    });
+  });
+
+  document.getElementById('status-chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('button[data-status]');
+    if (!chip) return;
+    filterStatus = chip.dataset.status;
+    document.querySelectorAll('#status-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b === chip)));
+    renderTable();
+  });
+
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    query = e.target.value;
+    renderTable();
+  });
+
+  document.getElementById('clear-filters').addEventListener('click', () => {
+    filterStatus = 'all';
+    query = '';
+    document.getElementById('search-input').value = '';
+    document.querySelectorAll('#status-chips button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === 'all')));
+    renderTable();
+  });
+
+  pickAll.addEventListener('change', () => {
+    const vis = visibleRows();
+    if (pickAll.checked) vis.forEach((r) => selected.add(r.id));
+    else { selected.clear(); allMatchingSelected = false; }
+    renderTable();
+  });
+
+  bulkscopeBtn.addEventListener('click', () => {
+    if (allMatchingSelected) {
+      selected.clear();
+      allMatchingSelected = false;
+    } else {
+      allMatchingSelected = true;
+    }
+    renderTable();
+  });
+
+  document.getElementById('bulk-clear').addEventListener('click', () => {
+    selected.clear();
+    allMatchingSelected = false;
+    renderTable();
+  });
+
+  document.getElementById('bulk-deliver').addEventListener('click', () => {
+    const ids = [...selected];
+    const prev = new Map(rows.filter((r) => ids.includes(r.id)).map((r) => [r.id, r.status]));
+    rows.forEach((r) => { if (ids.includes(r.id)) r.status = 'Delivered'; });
+    selected.clear();
+    allMatchingSelected = false;
+    renderTable();
+    showToast(`Marked ${ids.length} shipment${ids.length === 1 ? '' : 's'} delivered.`, () => {
+      rows.forEach((r) => { if (prev.has(r.id)) r.status = prev.get(r.id); });
+      renderTable();
+    });
+  });
+
+  document.getElementById('bulk-archive').addEventListener('click', () => {
+    const ids = [...selected];
+    const removed = rows.filter((r) => ids.includes(r.id));
+    rows = rows.filter((r) => !ids.includes(r.id));
+    selected.clear();
+    allMatchingSelected = false;
+    if (openId && ids.includes(openId)) forceCloseDrawer();
+    renderTable();
+    showToast(`Archived ${removed.length} shipment${removed.length === 1 ? '' : 's'}.`, () => {
+      rows = [...removed, ...rows];
+      renderTable();
+    });
+  });
+
+  document.getElementById('new-shipment').addEventListener('click', () => {
+    const nextNum = 4114 + rows.length;
+    const rec = {
+      id: `SHP-${nextNum}`,
+      route: 'Portland -> Seattle',
+      carrier: 'Northline Air',
+      status: 'In transit',
+      value: 14500,
+      window: 'Tomorrow, 14:00',
+      events: [{ title: 'Shipment created', meta: 'Kai Webb · Just now', badge: 'info', badgeText: 'New' }],
+    };
+    rows.unshift(rec);
+    renderTable();
+    openDrawer(rec.id, document.getElementById('new-shipment'));
+    showToast(`Created ${rec.id}.`);
+  });
+
+  const densityBtn = document.getElementById('density-toggle');
+  densityBtn.addEventListener('click', () => {
+    const compact = root.dataset.density === 'compact';
+    if (compact) delete root.dataset.density;
+    else root.dataset.density = 'compact';
+    densityBtn.textContent = compact ? 'Density: Comfort' : 'Density: Compact';
+  });
+
+  const themeBtn = document.getElementById('theme-toggle');
+  themeBtn.addEventListener('click', () => {
+    const isLight = root.dataset.theme === 'light';
+    if (isLight) delete root.dataset.theme;
+    else root.dataset.theme = 'light';
+    themeBtn.textContent = isLight ? 'Theme: Dark' : 'Theme: Light';
+  });
+
+  document.querySelectorAll('[data-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      page = Number(btn.dataset.page);
+      document.querySelectorAll('[data-page]').forEach((b) => {
+        const on = Number(b.dataset.page) === page;
+        b.className = on ? 'btn btn-secondary sm' : 'btn btn-ghost sm';
+        if (on) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      document.getElementById('pg-prev').disabled = page === 1;
+      document.getElementById('pg-next').disabled = page === 4;
+      renderTable();
+    });
+  });
+
+  renderTable();
+})();
+</script>
+</body>
+</html>

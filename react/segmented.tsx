@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
+import { isRtl } from './inert';
 
 export interface SegmentedProps {
   options: string[];
@@ -32,9 +33,12 @@ export function Segmented({ options, value, onChange, role, panelId, className, 
     if (n === 0) return;
     const focused = refs.current.indexOf(document.activeElement as HTMLButtonElement);
     const current = focused >= 0 ? focused : tabStop;
+    const rtl = isRtl(e.currentTarget);
+    const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     let next = -1;
-    if (e.key === 'ArrowRight' || (!isTabs && e.key === 'ArrowDown')) next = (current + 1) % n;
-    else if (e.key === 'ArrowLeft' || (!isTabs && e.key === 'ArrowUp')) next = (current - 1 + n) % n;
+    if (e.key === fwd || (!isTabs && e.key === 'ArrowDown')) next = (current + 1) % n;
+    else if (e.key === back || (!isTabs && e.key === 'ArrowUp')) next = (current - 1 + n) % n;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = n - 1;
     if (next === -1) return;

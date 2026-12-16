@@ -107,9 +107,15 @@
   --ls-body: 0;
   --ls-caption: 0.01em;
 
-  /* ---- CRAFT · spacing (4px base; the only source of spatial values) ---- */
+  /* ---- CRAFT · spacing & density (4px base; compact overrides via [data-density="compact"]) ---- */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
   --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --pad-card: var(--s-5);
+  --pad-cell-y: var(--s-3);
+  --pad-cell-x: var(--s-3);
+  --row-h: 44px;
+  --control-h: 40px;
+  --dir: 1;
   --container-prose: 65ch;
   --container-content: 72rem;
   --container-wide: 80rem;
@@ -151,10 +157,14 @@
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 480ms;
   --dur-exit: 150ms;
   --dur-fade: 120ms;
+  --stagger-step: 40ms;
+  --stagger-max: 240ms;
   --motion-dist: 1;
   --ease-standard: cubic-bezier(.2, 0, 0, 1);
   --ease-emph: cubic-bezier(.3, 0, .1, 1);
   --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring-snappy: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring-gentle: cubic-bezier(.16, 1, .3, 1);
   --ease-entrance: cubic-bezier(.16, 1, .3, 1);
   --ease-exit: cubic-bezier(.3, 0, 1, 1);
   --ease-back: cubic-bezier(.34, 1.56, .64, 1);
@@ -179,14 +189,15 @@
   --chart-grid: var(--hairline);
   --chart-label: var(--text-3);
 
-  /* ---- SIGNATURE · soft-glass material (one overhead light source) ---- */
-  --glass-fill-3: rgba(15, 17, 22, .70);
-  --glass-border: rgba(255, 255, 255, .10);
+  /* ---- SIGNATURE · sculpted whisper-glass material (one overhead light source) ---- */
+  --glass-fill-3: rgba(15, 17, 22, .72);
+  --glass-border: rgba(255, 255, 255, .11);
   --glass-blur: 26px;
-  --glass-sat: 1.45;
+  --glass-sat: 1.5;
   --glass-shadow: 0 1px 2px -1px rgba(0, 0, 0, .5), 0 6px 16px -8px rgba(0, 0, 0, .6), 0 24px 60px -26px rgba(0, 0, 0, .8);
   --glass-glow: 0 0 0 1px rgba(255, 255, 255, .055), 0 8px 40px -18px rgba(255, 255, 255, .11);
-  --glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, .34), inset 1px 0 0 0 rgba(255, 255, 255, .08), inset 0 -1px 0 0 rgba(0, 0, 0, .30), inset 0 10px 26px -16px rgba(255, 255, 255, .20);
+  --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, .34), inset 1px 0 0 0 rgba(255, 255, 255, .10), inset -1px 0 0 0 rgba(0, 0, 0, .18), inset 0 -1px 0 0 rgba(0, 0, 0, .30);
+  --glass-inset: inset 0 10px 26px -16px rgba(255, 255, 255, .20);
   --surface-body: linear-gradient(168deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .022) 26%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, .06) 100%);
 
   /* ---- SIGNATURE · navshell tiers (nav-tier-brightness law, dark = inverted:
@@ -243,13 +254,14 @@
   --e-2: 0 6px 20px -6px rgba(0, 0, 0, .14);
   --e-3: 0 20px 48px -12px rgba(0, 0, 0, .20);
 
-  /* SIGNATURE · glass, light: white translucency + soft neutral-grey shadow,
+  /* SIGNATURE · sculpted whisper-glass, light: white translucency + soft neutral-grey shadow,
      no color in shadows */
-  --glass-fill-3: rgba(255, 255, 255, .72);
-  --glass-border: rgba(15, 18, 30, .08);
+  --glass-fill-3: rgba(255, 255, 255, .74);
+  --glass-border: rgba(15, 18, 30, .09);
   --glass-shadow: 0 2px 5px -3px rgba(40, 46, 70, .18), 0 7px 16px -11px rgba(40, 46, 70, .28);
   --glass-glow: 0 0 0 1px rgba(15, 18, 30, .03);
-  --glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, .95), inset 0 -1px 0 0 rgba(15, 18, 30, .05);
+  --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, .96), inset 1px 0 0 0 rgba(255, 255, 255, .45), inset -1px 0 0 0 rgba(15, 18, 30, .04), inset 0 -1px 0 0 rgba(15, 18, 30, .06);
+  --glass-inset: inset 0 10px 24px -16px rgba(255, 255, 255, .72);
   --surface-body: linear-gradient(168deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .16) 30%, rgba(255, 255, 255, 0) 60%);
 
   /* SIGNATURE · navshell, light: main pill BRIGHT on recessed grey frame
@@ -271,6 +283,27 @@
   --accent-active-glow: none;
 }
 
+/* ============ RUNTIME MODIFIERS · compact density & RTL direction ============ */
+[data-density="compact"] {
+  --pad-card: var(--s-4);
+  --pad-cell-y: var(--s-2);
+  --pad-cell-x: var(--s-3);
+  --row-h: 36px;
+  --control-h: 34px;
+}
+
+:dir(rtl), [dir="rtl"] {
+  --dir: -1;
+}
+
+/* ============ PROGRESSIVE SPRING PHYSICS · critically damped linear() ============ */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root:root {
+    --ease-spring-snappy: linear(0, 0.246 7.5%, 0.525 16.5%, 0.728 26%, 0.858 36%, 0.934 47%, 0.973 59%, 0.991 72%, 0.998 86%, 1);
+    --ease-spring-gentle: linear(0, 0.165 8%, 0.398 17.5%, 0.608 27.5%, 0.765 38%, 0.871 49%, 0.936 60.5%, 0.972 72.5%, 0.99 85%, 1);
+  }
+}
+
 /* ============ ASSISTIVE PREFERENCES · token-level overrides ============ */
 @media (prefers-reduced-transparency: reduce) {
   :root:root {
@@ -279,6 +312,7 @@
     --glass-blur: 0px;
     --glass-sat: 1;
     --glass-glow: none;
+    --glass-rim: none;
     --glass-inset: none;
     --surface-body: none;
     --nav-frame: var(--surface-2);
@@ -296,5 +330,43 @@
     --dur-3: 0ms;
     --dur-4: 0ms;
     --dur-exit: 0ms;
+    --stagger-step: 0ms;
+    --stagger-max: 0ms;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-1: #FFFFFF;
+    --text-2: #DFE4EC;
+    --text-3: #C2C9D6;
+    --hairline-soft: #6C7484;
+    --hairline: #6C7484;
+    --hairline-strong: #9AA3B2;
+    --sec-border: #9AA3B2;
+    --glass-border: #6C7484;
+    --focus: #FF5952;
+    --success: #B8F0CE;
+    --warn: #F7D88A;
+    --danger: #FFC9C0;
+    --info: #B3D7FF;
+  }
+  [data-theme="light"] {
+    --text-1: #000000;
+    --text-2: #252932;
+    --text-3: #3A404D;
+    --hairline-soft: #767D8C;
+    --hairline: #767D8C;
+    --hairline-strong: #49505E;
+    --sec-border: #49505E;
+    --glass-border: #767D8C;
+    --accent: #991A13;
+    --accent-hover: #7A140F;
+    --focus: #991A13;
+    --success: #144D2E;
+    --warn: #5E4304;
+    --danger: #730E2D;
+    --danger-solid: #730E2D;
+    --info: #0E3D7A;
   }
 }

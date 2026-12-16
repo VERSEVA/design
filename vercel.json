@@ -150,6 +150,42 @@
     },
     {
       "source": "/code.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "f",
+          "value": "^examples/pricing\\.html$"
+        }
+      ],
+      "destination": "/gallery/pricing/code",
+      "permanent": true
+    },
+    {
+      "source": "/code.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "f",
+          "value": "^examples/crud-detail\\.html$"
+        }
+      ],
+      "destination": "/gallery/crud-detail/code",
+      "permanent": true
+    },
+    {
+      "source": "/code.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "f",
+          "value": "^examples/system-states\\.html$"
+        }
+      ],
+      "destination": "/gallery/system-states/code",
+      "permanent": true
+    },
+    {
+      "source": "/code.html",
       "destination": "/gallery",
       "permanent": true
     },
@@ -247,6 +283,42 @@
         }
       ],
       "destination": "/gallery/three-hero/code",
+      "permanent": true
+    },
+    {
+      "source": "/site/code.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "f",
+          "value": "^examples/pricing\\.html$"
+        }
+      ],
+      "destination": "/gallery/pricing/code",
+      "permanent": true
+    },
+    {
+      "source": "/site/code.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "f",
+          "value": "^examples/crud-detail\\.html$"
+        }
+      ],
+      "destination": "/gallery/crud-detail/code",
+      "permanent": true
+    },
+    {
+      "source": "/site/code.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "f",
+          "value": "^examples/system-states\\.html$"
+        }
+      ],
+      "destination": "/gallery/system-states/code",
       "permanent": true
     },
     {

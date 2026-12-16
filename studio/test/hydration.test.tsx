@@ -137,7 +137,9 @@ describe('hydration', () => {
           /* A code page hydrates with its whole source in place: no empty box, nothing pending. */
           const code = path.match(/^\/gallery\/([a-z0-9-]+)\/code$/);
           if (code) {
-            expect(el.querySelector('#srccode')!.textContent).toBe(fs.readFileSync(`${__dirname}/../../site/examples/${code[1]}.html`, 'utf8'));
+            const inSite = `${__dirname}/../../site/examples/${code[1]}.html`;
+            const file = fs.existsSync(inSite) ? inSite : `${__dirname}/../../blocks/${code[1]}.html`;
+            expect(el.querySelector('#srccode')!.textContent).toBe(fs.readFileSync(file, 'utf8'));
             expect(el.querySelector('pre')!.hasAttribute('aria-busy')).toBe(false);
             expect(el.querySelector<HTMLButtonElement>('#copysrc')!.disabled).toBe(false);
           }

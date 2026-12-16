@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Invoice paid · Fieldwork</title>
+<!-- Bulletproof transactional email template on the VERSEVA signature.
+     `npx verseva add email` inlines tokens.css into <style> so the file is self-contained.
+     Table-based layout for broad mail-client support; exact VERSEVA palette fallbacks
+     for clients that ignore CSS variables; automatic dark-mode flip via prefers-color-scheme. -->
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 100%; background-color: #F4F5F8; background-color: var(--bg); color: #0E1116; color: var(--text-1); font-family: var(--font-sans); font-size: 15px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  table.table { border-collapse: collapse; border-spacing: 0; }
+  .em-outer { width: 100%; background-color: #F4F5F8; background-color: var(--bg); }
+  .em-wrap { padding: var(--s-6) var(--s-4); }
+  .em-shell { width: 100%; max-width: 600px; margin: 0 auto; }
+
+  .em-brand { padding: 0 0 var(--s-4); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16px; letter-spacing: -0.015em; color: #0E1116; color: var(--text-1); }
+  .em-brand-meta { text-align: right; font-family: var(--font-mono); font-size: 12px; color: #686F7D; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  .em-card { width: 100%; background-color: #FFFFFF; background-color: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--e-1), var(--glass-rim); overflow: hidden; }
+  .em-pad { padding: var(--s-6); }
+  .em-status { display: inline-block; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); background-color: var(--success-bg); color: #2C6E4B; color: var(--success); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+  .em-h1 { padding-top: var(--s-3); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; color: #0E1116; color: var(--text-1); }
+  .em-lede { padding-top: var(--s-3); font-size: 15px; line-height: 1.6; color: #5E6573; color: var(--text-2); }
+
+  .em-summary { width: 100%; margin-top: var(--s-5); background-color: #F1F2F6; background-color: var(--surface-2); border-radius: var(--r-sm); }
+  .em-sum-cell { padding: var(--s-4); vertical-align: top; }
+  .em-lbl { display: block; font-size: 12px; font-weight: 500; color: #5E6573; color: var(--text-2); }
+  .em-val { display: block; padding-top: var(--s-1); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 22px; line-height: 1.15; letter-spacing: -0.015em; color: #0E1116; color: var(--text-1); font-variant-numeric: tabular-nums; }
+  .em-val-mono { display: block; padding-top: var(--s-1); font-family: var(--font-mono); font-size: 13.5px; color: #0E1116; color: var(--text-1); font-variant-numeric: tabular-nums; }
+
+  .em-items { width: 100%; margin-top: var(--s-5); }
+  .em-items th { padding: var(--s-2) 0; border-bottom: 1px solid var(--hairline); font-size: 12px; font-weight: 600; color: #5E6573; color: var(--text-2); text-align: left; }
+  .em-items th.em-num, .em-items td.em-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .em-items td { padding: var(--s-3) 0; border-bottom: 1px solid var(--hairline); font-size: 14px; color: #0E1116; color: var(--text-1); vertical-align: top; }
+  .em-items td small { display: block; font-size: 12.5px; color: #5E6573; color: var(--text-2); }
+  .em-items tr.em-total td { border-bottom: 0; font-weight: 600; padding-top: var(--s-4); }
+
+  .em-cta-row { padding-top: var(--s-6); }
+  .em-cta { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 var(--s-5); border-radius: var(--r-btn); background-color: #C42B21; background-color: var(--accent); color: #FFFFFF; color: var(--accent-ink); font-family: var(--font-sans); font-size: 14.5px; font-weight: var(--btn-weight); text-decoration: none; text-align: center; }
+  .em-cta:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .em-note { padding-top: var(--s-4); font-size: 13px; color: #5E6573; color: var(--text-2); }
+  .em-link { color: #0E1116; color: var(--text-1); text-decoration: underline; }
+  .em-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+  .em-foot { padding: var(--s-5) var(--s-2) 0; font-size: 12.5px; color: #686F7D; color: var(--text-3); line-height: 1.55; }
+  .em-foot a { color: #5E6573; color: var(--text-2); text-decoration: underline; }
+  .em-foot a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .em-credit { padding-top: var(--s-2); font-family: var(--font-display); font-weight: var(--display-weight); color: #5E6573; color: var(--text-2); }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]), html:not([data-theme="light"]) body, html:not([data-theme="light"]) .em-outer { background-color: #0B0D10; background-color: var(--bg); color: #E8EBF0; color: var(--text-1); }
+    html:not([data-theme="light"]) .em-card { background-color: #111318; background-color: var(--surface); }
+    html:not([data-theme="light"]) .em-summary { background-color: #16181F; background-color: var(--surface-2); }
+    html:not([data-theme="light"]) .em-h1, html:not([data-theme="light"]) .em-brand, html:not([data-theme="light"]) .em-val, html:not([data-theme="light"]) .em-val-mono, html:not([data-theme="light"]) .em-items td, html:not([data-theme="light"]) .em-link { color: #E8EBF0; color: var(--text-1); }
+    html:not([data-theme="light"]) .em-lede, html:not([data-theme="light"]) .em-lbl, html:not([data-theme="light"]) .em-items th, html:not([data-theme="light"]) .em-items td small, html:not([data-theme="light"]) .em-note, html:not([data-theme="light"]) .em-foot a, html:not([data-theme="light"]) .em-credit { color: #ADB4C0; color: var(--text-2); }
+    html:not([data-theme="light"]) .em-brand-meta, html:not([data-theme="light"]) .em-foot { color: #8D95A3; color: var(--text-3); }
+    html:not([data-theme="light"]) .em-status { color: #8FCEA8; color: var(--success); }
+    html:not([data-theme="light"]) .em-cta { background-color: #D92B24; background-color: var(--accent); color: #FFFFFF; color: var(--accent-ink); }
+  }
+
+  @media (max-width: 480px) {
+    .em-wrap { padding: var(--s-4) var(--s-3); }
+    .em-pad { padding: var(--s-5) var(--s-4); }
+    .em-sum-cell { display: block; width: 100%; padding: var(--s-3) var(--s-4); }
+    .em-cta { display: block; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<table class="table em-outer" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F5F8">
+  <tr>
+    <td class="em-wrap" align="center">
+      <table class="table em-shell" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td class="em-brand">Fieldwork</td>
+          <td class="em-brand em-brand-meta">INV-2026-0842</td>
+        </tr>
+      </table>
+
+      <table class="table em-shell" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td>
+            <table class="table em-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF">
+              <tr>
+                <td class="em-pad">
+                  <span class="em-status">Paid</span>
+                  <h1 class="em-h1">Your December invoice is paid</h1>
+                  <p class="em-lede">Payment for Northline Foods settled on December 16, 2026. Keep this receipt for your accounting records or download the signed PDF below.</p>
+
+                  <table class="table em-summary" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1F2F6">
+                    <tr>
+                      <td class="em-sum-cell" width="50%">
+                        <span class="em-lbl">Amount paid</span>
+                        <span class="em-val">$1,068.00</span>
+                      </td>
+                      <td class="em-sum-cell" width="50%">
+                        <span class="em-lbl">Payment method</span>
+                        <span class="em-val-mono">Visa ending 4242</span>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <table class="table em-items" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <thead>
+                      <tr>
+                        <th scope="col">Description</th>
+                        <th scope="col" class="em-num">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          Team plan, annual cycle
+                          <small>Dec 16, 2026 to Dec 16, 2027 · up to 25 seats</small>
+                        </td>
+                        <td class="em-num">$1,068.00</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Signed audit export add-on
+                          <small>Included in Team</small>
+                        </td>
+                        <td class="em-num">$0.00</td>
+                      </tr>
+                      <tr class="em-total">
+                        <td>Total paid (USD)</td>
+                        <td class="em-num">$1,068.00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <div class="em-cta-row">
+                    <a class="em-cta" href="https://fieldwork.example/invoices/INV-2026-0842.pdf">Download PDF invoice</a>
+                  </div>
+
+                  <p class="em-note">Need a VAT number added or a PO reference updated? Reply to <a class="em-link" href="mailto:billing@fieldwork.example">billing@fieldwork.example</a> with invoice <span class="em-val-mono">INV-2026-0842</span>.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <table class="table em-shell" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td class="em-foot">
+            <p>Fieldwork Operations Inc. · 410 Harbor Way, Suite 300, Portland, OR 97204</p>
+            <p><a href="https://fieldwork.example/settings/billing">Manage billing preferences</a> · <a href="https://fieldwork.example/support">Contact support</a></p>
+            <p class="em-credit">Built on VERSEVA Design.</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

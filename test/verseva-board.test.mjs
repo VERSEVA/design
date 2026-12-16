@@ -195,6 +195,11 @@ test('the shipped ban table: each ban names specimens, a property and an expecte
   const { BANS, holds } = await import('../bin/board-bans.mjs');
   assert.deepEqual(Object.keys(BANS).sort(), ['bloom', 'glass']);
   assert.deepEqual(BANS.glass[0], { check: 'theme adds no glass', specimen: '.card', property: 'backdrop-filter', expect: 'none' });
+  for (const spec of ['.glass', '.cside']) {
+    for (const prop of ['background-image', '--glass-inset', '--glass-rim']) {
+      assert.ok(BANS.glass.some((r) => r.specimen === spec && r.property === prop && r.expect === 'none'), `missing ${spec} ${prop}`);
+    }
+  }
   for (const rows of Object.values(BANS)) {
     assert.ok(rows.length > 0);
     for (const row of rows) {
@@ -396,7 +401,7 @@ test('any other URL path is 404, including encoded traversal, double encoding an
     '/theme/probe.css/', '/theme/Probe.css', '/theme/probe.CSS', '/theme/probe', '/theme/probe.css%00',
     '/theme/nope.css', '/theme/', '/theme', '//tokens.css', '/tokens.css/', '/./tokens.css', '/tokens.css%00',
     '/TOKENS.CSS', '/site/components.html', '/components.html', '/bin/cmd-board.mjs', '/package.json',
-    '/registry.json', '/themes/cobalt.css', '/manifest.json', '/brand/probe.css', `/${cwd}/brand/probe.css`,
+    '/registry.json', '/themes/cobalt.css', '/manifest.json', '/brand/probe.css', `/${encodeURI(cwd)}/brand/probe.css`,
     '/etc/passwd', '/%2fetc%2fpasswd', `${r.url}package.json`, '*',
   ];
   try {

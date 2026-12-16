@@ -8,7 +8,7 @@ The site is static: `site/*.html` consuming `../tokens.css` and `../components.c
 relative link (the board's no-drift pattern). Deploy the REPO ROOT as the static output so
 those links resolve; the whole site answers at the ROOT of the domain (a catch-all rewrite into `site/`, filesystem first so the package CSS still serves).
 
-## Steps (Xhunn: 1 and 4 are yours; they need the domain purchase and Vercel auth)
+## Steps (steps 1 and 4 require domain registrar and Vercel access)
 
 1. **Domain**: `design.verseva.com` is a subdomain of verseva.com, which VERSEVA already
    owns, nothing to buy, just the DNS record in step 4.

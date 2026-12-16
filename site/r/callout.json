@@ -1,0 +1,15 @@
+{
+  "name": "callout",
+  "kind": "component",
+  "description": "Inline status callout (ok, warn, err, info, neutral) with optional title, trailing action and dismiss button",
+  "deps": [
+    "labels",
+    "cx"
+  ],
+  "files": [
+    {
+      "path": "react/callout.tsx",
+      "content": "'use client';\nimport * as React from 'react';\nimport { cx } from './cx';\nimport { CALLOUT_LABELS } from './labels';\n\nexport type CalloutTone = 'ok' | 'warn' | 'err' | 'info' | 'neutral';\n\nexport interface CalloutProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {\n  tone?: CalloutTone;\n  /** Lead-in title rendered bold before the body. */\n  title?: string;\n  children: React.ReactNode;\n  icon?: React.ReactNode;\n  /** Trailing action button or link. */\n  action?: React.ReactNode;\n  /** Renders a dismiss button when provided. */\n  onDismiss?: () => void;\n  dismissLabel?: string;\n}\n\nconst CLOSE_ICON = (\n  <svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.75\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M4.5 4.5l7 7M11.5 4.5l-7 7\" />\n  </svg>\n);\n\n/**\n * Inline status callout (.callout): words lead on a contrast-verified tint (law 10).\n * Supports ok, warn, err, info and neutral tones, optional lead title, trailing action,\n * and dismiss button.\n */\nexport function Callout({\n  tone = 'neutral', title, children, icon, action, onDismiss,\n  dismissLabel = CALLOUT_LABELS.dismiss, role, className, ...rest\n}: CalloutProps) {\n  const computedRole = role ?? (tone === 'err' ? 'alert' : tone === 'warn' ? 'status' : undefined);\n  return (\n    <div\n      className={cx('callout', tone !== 'neutral' && tone, className)}\n      role={computedRole}\n      {...rest}\n    >\n      {icon && <span aria-hidden=\"true\">{icon}</span>}\n      <div className=\"banner-tx\">\n        {title && <b>{title} </b>}\n        {children}\n      </div>\n      {(action || onDismiss) && (\n        <div className=\"banner-acts\">\n          {action}\n          {onDismiss && (\n            <button type=\"button\" className=\"btn btn-ghost sm icon\" aria-label={dismissLabel} onClick={onDismiss}>\n              {CLOSE_ICON}\n            </button>\n          )}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ]
+}
