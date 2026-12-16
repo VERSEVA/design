@@ -4,9 +4,9 @@
  * Consumes bin/token-resolver.mjs directly and emits deterministic Swift source
  * (default: swift/Sources/VersevaDesign/Tokens.generated.swift) covering:
  *   - Color palettes (dark + light sRGB + alpha per theme, skipping web-only
- *     glass, navshell, bloom, and surface-body tokens per D2 system material)
+ *     z0, glass, navshell, bloom, and surface-body tokens per D12 system material)
  *   - Spacing scale (--s-1..10, 1px = 1pt)
- *   - Radius constants (--r-sm, --r-md, --r-lg, --r-btn; pill uses Capsule)
+ *   - Radius constants (--r-sm, --r-md, --r-bento, --r-lg, --r-btn; pill uses Capsule)
  *   - Motion durations (ms -> seconds) and cubic-bezier timing curves
  *   - Shadow approximations (--e-1..3: y, blur/2 radius, RGBA; spread dropped)
  *
@@ -24,8 +24,8 @@ import { parseColor, resolveTokens, SIGNATURE } from './token-resolver.mjs';
 const pkgRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(pkgRoot, 'swift', 'Sources', 'VersevaDesign', 'Tokens.generated.swift');
 
-/* Web-only material tokens omitted on Apple platforms (system Liquid Glass carries chrome, D2). */
-const NATIVE_EXCLUDED_COLOR_RE = /^(?:glass-|nav-|accent-bloom|surface-body)/;
+/* Web-only material tokens omitted on Apple platforms (system Liquid Glass carries chrome, D12). */
+const NATIVE_EXCLUDED_COLOR_RE = /^(?:z0-|glass-|nav-|accent-bloom|surface-body)/;
 
 const SWIFT_KEYWORDS = new Set([
   'as', 'break', 'case', 'catch', 'class', 'continue', 'default', 'defer', 'do', 'else', 'enum',
@@ -107,7 +107,7 @@ export function emitSwiftTokens(resolved) {
     .filter((name) => /^s-\d+$/.test(name) && parsePx(sigDark[name]) !== null)
     .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
 
-  const radiusTokens = ['r-sm', 'r-md', 'r-lg', 'r-btn'].filter((name) => parsePx(sigDark[name]) !== null);
+  const radiusTokens = ['r-sm', 'r-md', 'r-bento', 'r-lg', 'r-btn'].filter((name) => parsePx(sigDark[name]) !== null);
 
   const durTokens = Object.keys(sigDark)
     .filter((name) => name.startsWith('dur-') && parseMsToSeconds(sigDark[name]) !== null)

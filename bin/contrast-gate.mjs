@@ -24,12 +24,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAIRS } from './contrast-pairs.mjs';
-import { resolveForContrast, SIGNATURE } from './token-resolver.mjs';
+import { parseColor, resolveForContrast, SIGNATURE } from './token-resolver.mjs';
 
 const HIGH_CONTRAST_EXTRA_PAIRS = [
   ['hairline', ['bg'], 3],
   ['hairline', ['surface'], 3],
 ];
+
+const DARK_Z0_STOP_CEILING = 0.19;
+const DARK_Z0_COMBINED_CEILING = 0.25;
+const SPATIAL_GLASS_TOKENS = ['glass-z1-fill', 'glass-z2-fill', 'glass-well', 'z0-field'];
 
 const compose = (fg, bg) => ({
   r: fg.a * fg.r + (1 - fg.a) * bg.r,
@@ -66,6 +70,269 @@ function flattenThemes(resolvedThemes) {
     }
   }
   return out;
+}
+
+function splitTopLevel(text, sep = ',') {
+  const parts = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (depth === 0 && ch === sep) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const tail = text.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+function extractColorFns(seg) {
+  const out = [];
+  const fnRe = /(?<![\w-])(?:rgba?|hsla?|oklch|color-mix)\(/gi;
+  let m;
+  while ((m = fnRe.exec(seg))) {
+    const start = m.index;
+    const open = start + m[0].length - 1;
+    let depth = 0;
+    let quote = null;
+    let close = -1;
+    for (let i = open; i < seg.length; i++) {
+      const ch = seg[i];
+      if (quote) {
+        if (ch === '\\') { i++; continue; }
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === '(') depth++;
+      else if (ch === ')' && --depth === 0) { close = i; break; }
+    }
+    if (close === -1) break;
+    out.push(seg.slice(start, close + 1));
+    fnRe.lastIndex = close + 1;
+  }
+  return out;
+}
+
+function extractLayerColors(layer) {
+  const direct = parseColor(layer);
+  if (direct) return { repeating: false, colors: [direct] };
+  const gm = layer.match(/^(repeating-)?(?:linear|radial|conic)-gradient\(([\s\S]*)\)$/i);
+  if (!gm) return { repeating: false, colors: [] };
+  const repeating = Boolean(gm[1]);
+  const colors = [];
+  for (const seg of splitTopLevel(gm[2], ',')) {
+    const fnMatches = extractColorFns(seg);
+    if (fnMatches.length > 0) {
+      for (const raw of fnMatches) {
+        const c = parseColor(raw);
+        if (c) colors.push(c);
+      }
+      continue;
+    }
+    for (const tok of seg.split(/\s+/)) {
+      const c = parseColor(tok);
+      if (c) { colors.push(c); break; }
+    }
+  }
+  return { repeating, colors };
+}
+
+function parsePaintLayers(tok) {
+  if (!tok) return [];
+  if (tok.type === 'color') {
+    return [{ repeating: false, colors: [{ r: tok.r, g: tok.g, b: tok.b, a: tok.a }] }];
+  }
+  if (tok.type !== 'string') return [];
+  const val = tok.value.trim();
+  if (!val || val.toLowerCase() === 'none') return [];
+  return splitTopLevel(val, ',').map(extractLayerColors).filter((l) => l.colors.length > 0);
+}
+
+function parseBackdropFilter(tok) {
+  if (!tok || tok.type !== 'string') return { contrast: 1, brightness: 1 };
+  const val = tok.value.trim();
+  if (!val || val.toLowerCase() === 'none') return { contrast: 1, brightness: 1 };
+  const num = (re) => {
+    const m = val.match(re);
+    if (!m) return 1;
+    const n = parseFloat(m[1]);
+    if (!Number.isFinite(n)) return 1;
+    return m[2] === '%' ? n / 100 : n;
+  };
+  return {
+    contrast: num(/\bcontrast\(\s*(\d+(?:\.\d+)?|\.\d+)(%?)\s*\)/i),
+    brightness: num(/\bbrightness\(\s*(\d+(?:\.\d+)?|\.\d+)(%?)\s*\)/i),
+  };
+}
+
+function applyBackdropFilter(c, { contrast = 1, brightness = 1 }) {
+  const clamp = (v) => Math.min(255, Math.max(0, v));
+  const f = (ch) => clamp(((ch - 127.5) * contrast + 127.5) * brightness);
+  return { r: f(c.r), g: f(c.g), b: f(c.b), a: 1 };
+}
+
+function worstStopOver(stops, bg, isDark) {
+  let best = null;
+  for (const stop of stops) {
+    const result = stop.a > 0 ? compose(stop, bg) : bg;
+    const l = luminance(result);
+    if (!best || (isDark ? l > best.lum : l < best.lum)) {
+      best = { stop, result, lum: l };
+    }
+  }
+  return best ?? { stop: { r: 0, g: 0, b: 0, a: 0 }, result: bg, lum: luminance(bg) };
+}
+
+function computeZ0Worst(canvas, z0Tok, isDark) {
+  const layers = parsePaintLayers(z0Tok);
+  if (layers.length === 0) {
+    return { backdrop: canvas, peakStopAlpha: 0, combinedAlpha: 0, checkedCeiling: false };
+  }
+  const baseLum = luminance(canvas);
+  const scored = [];
+  let peakStopAlpha = 0;
+
+  for (const layer of layers) {
+    let worstStop = null;
+    let worstDelta = 0;
+    for (const stop of layer.colors) {
+      if (stop.a <= 0) continue;
+      const compLum = luminance(compose(stop, canvas));
+      const delta = isDark ? compLum - baseLum : baseLum - compLum;
+      if (isDark && delta > 0 && stop.a > peakStopAlpha) peakStopAlpha = stop.a;
+      if (delta > worstDelta) {
+        worstDelta = delta;
+        worstStop = stop;
+      }
+    }
+    if (worstStop) scored.push({ repeating: layer.repeating, stop: worstStop, delta: worstDelta });
+  }
+
+  const nonGrid = scored.filter((s) => !s.repeating).sort((a, b) => b.delta - a.delta).slice(0, 2);
+  const grid = scored.filter((s) => s.repeating).sort((a, b) => b.delta - a.delta).slice(0, 1);
+  const selected = [...grid, ...nonGrid.reverse()];
+
+  let backdrop = canvas;
+  let remaining = 1;
+  for (const item of selected) {
+    backdrop = compose(item.stop, backdrop);
+    remaining *= (1 - item.stop.a);
+  }
+  return {
+    backdrop,
+    peakStopAlpha,
+    combinedAlpha: 1 - remaining,
+    checkedCeiling: isDark && scored.length > 0,
+  };
+}
+
+function compositeGlassSurface(z0Backdrop, fillTok, blurTok, gazeTok, isDark) {
+  let surface = applyBackdropFilter(z0Backdrop, parseBackdropFilter(blurTok));
+  const fillLayers = parsePaintLayers(fillTok);
+  for (const layer of [...fillLayers].reverse()) {
+    surface = worstStopOver(layer.colors, surface, isDark).result;
+  }
+  const gazeLayers = parsePaintLayers(gazeTok);
+  for (const layer of [...gazeLayers].reverse()) {
+    surface = worstStopOver(layer.colors, surface, isDark).result;
+  }
+  return surface;
+}
+
+function measureSpatialGlass(themeEntries, { file = null } = {}) {
+  const failures = [];
+  const findings = [];
+  let measured = 0;
+
+  for (const [baseLabel, theme] of themeEntries) {
+    if (!SPATIAL_GLASS_TOKENS.some((k) => Boolean(theme?.[k]))) continue;
+    const canvas = colorOf(theme, 'bg');
+    if (!canvas) continue;
+    const themeName = `${baseLabel} (spatial-glass)`;
+    const isDark = luminance(canvas) < 0.25;
+    const z0 = computeZ0Worst(canvas, theme['z0-field'], isDark);
+
+    if (z0.checkedCeiling) {
+      measured++;
+      if (z0.peakStopAlpha > DARK_Z0_STOP_CEILING || z0.combinedAlpha > DARK_Z0_COMBINED_CEILING) {
+        const msg = `[${themeName}] z0-field peak alpha ${z0.peakStopAlpha.toFixed(3)} / combined ${z0.combinedAlpha.toFixed(3)} exceeds Dark ceiling (${DARK_Z0_STOP_CEILING} stop / ${DARK_Z0_COMBINED_CEILING} combined)`;
+        failures.push(msg);
+        findings.push({
+          gate: 'contrast',
+          severity: 'error',
+          file,
+          line: null,
+          rule: 'z0-field-ceiling',
+          message: msg,
+          fixHint: `Keep Dark --z0-field brightening stops <= ${DARK_Z0_STOP_CEILING} individually and <= ${DARK_Z0_COMBINED_CEILING} combined so glass platters retain WCAG AA headroom.`,
+        });
+      }
+    }
+
+    const surfaces = [];
+    let z1Surface = null;
+    if (theme['glass-z1-fill']) {
+      z1Surface = compositeGlassSurface(z0.backdrop, theme['glass-z1-fill'], theme['glass-z1-blur'], theme['glass-gaze-glow'], isDark);
+      surfaces.push(['glass-z1+z0+gaze', z1Surface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 3]]]);
+    }
+    if (theme['glass-z2-fill']) {
+      const z2Surface = compositeGlassSurface(z0.backdrop, theme['glass-z2-fill'], theme['glass-z2-blur'], theme['glass-gaze-glow'], isDark);
+      surfaces.push(['glass-z2+z0+gaze', z2Surface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 3]]]);
+    }
+    if (theme['glass-well']) {
+      const wellSurface = compositeGlassSurface(z1Surface ?? z0.backdrop, theme['glass-well'], null, null, isDark);
+      surfaces.push(['glass-well', wellSurface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 4.5]]]);
+    }
+
+    for (const [surfaceName, backdrop, checks] of surfaces) {
+      for (const [fgName, floor] of checks) {
+        const fg = colorOf(theme, fgName);
+        if (!fg) {
+          const msg = `[${themeName}] ${fgName} on ${surfaceName}  UNRESOLVABLE (required Spatial Glass pair)`;
+          failures.push(msg);
+          findings.push({
+            gate: 'contrast',
+            severity: 'error',
+            file,
+            line: null,
+            rule: 'unresolvable-pair',
+            message: msg,
+            fixHint: `Ensure --${fgName} resolves to a valid color in ${baseLabel}.`,
+          });
+          continue;
+        }
+        measured++;
+        const solidFg = fg.a < 1 ? compose(fg, backdrop) : fg;
+        const r = ratio(solidFg, backdrop);
+        if (r < floor) {
+          const line = `[${themeName}] ${fgName} on ${surfaceName}  ${r.toFixed(2)}:1  (floor ${floor})`;
+          failures.push(line);
+          findings.push({
+            gate: 'contrast',
+            severity: 'error',
+            file,
+            line: null,
+            rule: 'spatial-glass-contrast',
+            message: line,
+            fixHint: `Darken --z0-field / --glass-gaze-glow or raise --${fgName} / glass opacity in ${baseLabel} until worst-case composited contrast reaches at least ${floor}:1.`,
+          });
+        }
+      }
+    }
+  }
+  return { measured, failures, findings };
 }
 
 function measureSet(themeEntries, pairs, { labelSuffix = '', file = null, verbose = false } = {}) {
@@ -159,16 +426,21 @@ export function runContrastGate({ tokens, verbose = false }) {
     failures.push(...hcRes.failures);
     findings.push(...hcRes.findings);
   }
+  const glassRes = measureSpatialGlass(baseEntries, { file: primaryFile });
+  failures.push(...glassRes.failures);
+  findings.push(...glassRes.findings);
   const hcSuffix = hcMeasured > 0 ? ` [+${hcMeasured} prefers-contrast:more pairs]` : '';
+  const glassSuffix = glassRes.measured > 0 ? ` [+${glassRes.measured} spatial-glass checks]` : '';
   const summary = failures.length
-    ? `${failures.length} failure${failures.length === 1 ? '' : 's'} (${baseRes.measured + hcMeasured} pairs measured)`
-    : `clean (${baseRes.measured} pairs measured across ${baseEntries.length} themes, 0 skipped)${hcSuffix}`;
+    ? `${failures.length} failure${failures.length === 1 ? '' : 's'} (${baseRes.measured + hcMeasured + glassRes.measured} pairs measured)`
+    : `clean (${baseRes.measured} pairs measured across ${baseEntries.length} themes, 0 skipped)${hcSuffix}${glassSuffix}`;
   return {
     ok: failures.length === 0,
     gate: 'contrast',
     advisory: false,
     measured: baseRes.measured,
     highContrastMeasured: hcMeasured,
+    spatialGlassMeasured: glassRes.measured,
     themes: baseEntries.length,
     summary,
     failures,
@@ -218,6 +490,7 @@ if (isMain) {
       summary: res.summary,
       measured: res.measured,
       highContrastMeasured: res.highContrastMeasured,
+      spatialGlassMeasured: res.spatialGlassMeasured,
       themes: res.themes,
       findings: res.findings,
     }, null, 2)}\n`);

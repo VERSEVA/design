@@ -205,21 +205,28 @@ function parseSelector(selector) {
 
 /**
  * Runtime non-color modifier selectors allowed in tokens.css (`[data-density="compact"]`,
- * `:dir(rtl)`, `[dir="rtl"]`, optionally combined with `:root`, `html`, `[data-theme="light"]`,
- * or `[data-brand="..."]`). They validate declarations (no !important, no contrast-gated tokens)
- * without altering the default dark/light cascade.
+ * `[data-reduced-transparency="true"]`, `[data-gaze="off"]`, `:dir(rtl)`, `[dir="rtl"]`,
+ * optionally combined with `:root`, `html`, `[data-theme="light"]`, or `[data-brand="..."]`).
+ * They validate declarations (no !important, no contrast-gated tokens) without altering the
+ * default dark/light cascade.
  */
 function isRuntimeModifierSelector(selector) {
   const alts = splitTop(selector, ',');
   if (alts.length === 0) return false;
   for (const alt of alts) {
     let modifiers = 0;
-    let rest = alt.trim().replace(/\[data-(theme|brand|density)=(["']?)([^"'\]]+)\2\]/g, (_, key, _q, value) => {
+    let rest = alt.trim().replace(/\[data-(theme|brand|density|reduced-transparency|gaze)=(["']?)([^"'\]]+)\2\]/g, (_, key, _q, value) => {
       if (key === 'theme' && value !== 'light') {
         throw new Error(`token-resolver: unsupported selector "${selector}": [data-theme="${value}"] is not modelled. Dark means no data-theme attribute (:root) and light means [data-theme="light"]; a block for any other value cannot be placed in either mode`);
       }
       if (key === 'density') {
         if (value !== 'compact') return '[invalid]';
+        modifiers++;
+      } else if (key === 'reduced-transparency') {
+        if (value !== 'true') return '[invalid]';
+        modifiers++;
+      } else if (key === 'gaze') {
+        if (value !== 'off') return '[invalid]';
         modifiers++;
       }
       return '';

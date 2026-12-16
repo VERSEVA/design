@@ -69,6 +69,9 @@
   --color-div-low: var(--div-low);
   --color-div-mid: var(--div-mid);
   --color-div-high: var(--div-high);
+  --color-glass-well: var(--glass-well);
+  --color-glass-z1-border: var(--glass-z1-border);
+  --color-glass-z2-border: var(--glass-z2-border);
   --color-white: #FFFFFF;
   --color-black: #000000; /* hex-ok: bridge absolute, not a design value; pair with --color-white above */
   --color-transparent: transparent;
@@ -111,6 +114,7 @@
   --radius-*: initial;
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
+  --radius-bento: var(--r-bento);
   --radius-lg: var(--r-lg);
   --radius-pill: var(--r-pill);
   --radius-btn: var(--r-btn);
@@ -125,6 +129,9 @@
   --shadow-1: var(--e-1);
   --shadow-2: var(--e-2);
   --shadow-3: var(--e-3);
+  --shadow-glass-z1: var(--glass-z1-shadow);
+  --shadow-glass-z2: var(--glass-z2-shadow);
+  --shadow-glass-pill: var(--glass-pill-shadow);
 
   --z-base: var(--z-base);
   --z-sticky: var(--z-sticky);

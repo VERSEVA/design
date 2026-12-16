@@ -20,7 +20,7 @@ test('swiftIdent produces valid camelCase Swift identifiers and escapes keywords
   assert.equal(swiftIdent('default'), '`default`');
 });
 
-test('emitSwiftTokens emits deterministic Swift 6 source excluding web-only glass/nav/bloom tokens (D2)', () => {
+test('emitSwiftTokens emits deterministic Swift 6 source excluding web-only z0/glass/nav/bloom tokens (D12)', () => {
   const resolved = resolveTokens([read('tokens.css'), ...themeFiles.map((f) => read('themes', f))]);
   const a = emitSwiftTokens(resolved);
   const b = emitSwiftTokens(resolved);
@@ -33,15 +33,19 @@ test('emitSwiftTokens emits deterministic Swift 6 source excluding web-only glas
   assert.match(a, /public static let s4: Double = 16\.0/);
   assert.match(a, /public enum VersevaRadius/);
   assert.match(a, /public static let rMd: Double = 14\.0/);
+  assert.match(a, /public static let rBento: Double = 20\.0/);
   assert.match(a, /public enum VersevaMotion/);
   assert.match(a, /public static let dur1: Double = 0\.12/);
   assert.match(a, /public enum VersevaElevation/);
   assert.match(a, /#if canImport\(SwiftUI\)/);
-  /* D2: web-only glass, navshell, bloom, and surface-body tokens are omitted on Apple platforms */
-  for (const excluded of ['glassFill3', 'glassBorder', 'navMain', 'accentBloom', 'surfaceBody', 'rPill']) {
+  /* D12: web-only z0, glass, navshell, bloom, and surface-body tokens are omitted on Apple platforms */
+  for (const excluded of ['z0Field', 'glassFill3', 'glassBorder', 'glassZ1Fill', 'glassZ1Solid', 'glassZ2Solid', 'glassWell', 'glassGrain', 'navMain', 'accentBloom', 'surfaceBody', 'rPill']) {
     assert.ok(!a.includes(`public let ${excluded}:`), `excluded token ${excluded} leaked into Swift`);
     assert.ok(!a.includes(`public static let ${excluded}:`), `excluded token ${excluded} leaked into Swift`);
   }
+  /* Checked-in Swift tokens file matches current emitter output byte-for-byte */
+  const checkedIn = spawnSync(process.execPath, [bin, '--check'], { encoding: 'utf8' });
+  assert.equal(checkedIn.status, 0, checkedIn.stderr);
 });
 
 test('CLI emits to --out and --check passes when matching and fails when drifted or missing', () => {
