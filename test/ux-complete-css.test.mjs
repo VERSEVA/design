@@ -80,7 +80,7 @@ test('A2 Precision Spring Motion (VD-25): critically damped linear() springs, st
   assert.match(CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-motion:reduce)')), /\.progress\[data-indeterminate\] \.fill\{animation:none/);
 
   // Tailwind v4 and v3 mappings
-  for (const k of ['--ease-spring-snappy', '--ease-spring-gentle', '--stagger-step', '--stagger-max', '--spacing-pad-card', '--spacing-control-h']) {
+  for (const k of ['--ease-spring-snappy', '--ease-spring-gentle', '--stagger-step', '--stagger-max', '--spacing-pad-card', '--spacing-control-h', '--color-glass-well', '--color-glass-z1-border', '--color-glass-z2-border', '--radius-bento', '--shadow-glass-z1', '--shadow-glass-z2', '--shadow-glass-pill']) {
     assert.ok(TW4.includes(`${k}:`), `tailwind.css maps ${k}`);
   }
   assert.equal(TW3.theme.extend.transitionTimingFunction['spring-snappy'], 'var(--ease-spring-snappy)');
@@ -88,6 +88,13 @@ test('A2 Precision Spring Motion (VD-25): critically damped linear() springs, st
   assert.equal(TW3.theme.extend.transitionDuration['stagger-step'], 'var(--stagger-step)');
   assert.equal(TW3.theme.extend.spacing['pad-card'], 'var(--pad-card)');
   assert.equal(TW3.theme.extend.spacing['control-h'], 'var(--control-h)');
+  assert.equal(TW3.theme.extend.colors['glass-well'], 'var(--glass-well)');
+  assert.equal(TW3.theme.extend.colors['glass-z1-border'], 'var(--glass-z1-border)');
+  assert.equal(TW3.theme.extend.colors['glass-z2-border'], 'var(--glass-z2-border)');
+  assert.equal(TW3.theme.extend.borderRadius.bento, 'var(--r-bento)');
+  assert.equal(TW3.theme.extend.boxShadow['glass-z1'], 'var(--glass-z1-shadow)');
+  assert.equal(TW3.theme.extend.boxShadow['glass-z2'], 'var(--glass-z2-shadow)');
+  assert.equal(TW3.theme.extend.boxShadow['glass-pill'], 'var(--glass-pill-shadow)');
 });
 
 test('VD-19 Full RTL & Logical CSS: zero physical directional properties, zero asymmetric 4-value shorthands, --dir variable wired', () => {
@@ -148,8 +155,8 @@ test('VD-20 + VD-21 Multilingual, Compact Density, High-Contrast AAA, Hover Guar
   const lightHc = hc.slice(hc.indexOf('[data-theme="light"]'));
   const pick = (block, name) => block.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1];
   for (const [label, block, bgs] of [
-    ['dark', darkHc, ['#0B0D10', '#111318', '#16181F', '#1C2029']],
-    ['light', lightHc, ['#F4F5F8', '#FFFFFF', '#F1F2F6']],
+    ['dark', darkHc, ['#070809', '#111214', '#17181B', '#1E1F23']],
+    ['light', lightHc, ['#E6E7EA', '#FFFFFF', '#F0F1F3']],
   ]) {
     for (const t of ['text-1', 'text-2', 'text-3']) {
       const hex = pick(block, t);
@@ -317,8 +324,8 @@ test('Round 2 (2.0.0) polish: split-end action grammar, definite modal/sheet wid
   assert.ok(simDark && simLight, 'dark and light [data-sim-contrast="more"] hooks present');
   const pick = (block, name) => block.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))?.[1];
   for (const [label, block, bgs] of [
-    ['sim-dark', simDark, ['#0B0D10', '#111318', '#16181F', '#1C2029']],
-    ['sim-light', simLight, ['#F4F5F8', '#FFFFFF', '#F1F2F6']],
+    ['sim-dark', simDark, ['#070809', '#111214', '#17181B', '#1E1F23']],
+    ['sim-light', simLight, ['#E6E7EA', '#FFFFFF', '#F0F1F3']],
   ]) {
     for (const t of ['text-1', 'text-2', 'text-3']) {
       const hex = pick(block, t);

@@ -133,11 +133,14 @@ test('smart stack leaves vertical gestures to the page and slides sideways', () 
   assert.match(bodyOf('.wstack-page[data-pos="next"]'), /translateX/);
 });
 
-test('tile is glass at --r-lg', () => {
+test('tile is Z1 volumetric glass at --r-bento with ::before blur and 2.x fallbacks', () => {
   const t = bodyOf('.wtile');
-  assert.match(t, /border-radius:var\(--r-lg\)/);
-  assert.match(t, /var\(--glass-fill-3\)/);
-  assert.match(t, /var\(--glass-border\)/);
+  assert.match(t, /border-radius:var\(--r-bento\)/);
+  assert.match(t, /background-color:var\(--glass-fill-3\)/);
+  assert.doesNotMatch(t, /backdrop-filter:/, '.wtile puts backdrop-filter on ::before so fixed descendants escape');
+  assert.match(t, /var\(--glass-z1-border,var\(--glass-border\)\)/);
+  assert.match(t, /var\(--glass-z1-shadow,var\(--glass-rim\)\)/);
+  assert.match(bodyOf('.wtile::before'), /backdrop-filter:var\(--glass-z1-blur\)/);
 });
 
 test('tile ships every contract state', () => {

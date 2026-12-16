@@ -874,6 +874,23 @@
       ],
       "contract": "progress-progress",
       "description": "Progress bar driven by GPU scaleX(--progress) with indeterminate mode, visible label and tabular numeric readout"
+    },
+    {
+      "name": "spatial-glass",
+      "file": "react/spatial-glass.tsx",
+      "kind": "component",
+      "deps": [
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        7,
+        8,
+        13
+      ],
+      "contract": "spatial-glass-z0-stage-bento-grid-bento-tile-glass-z1-glass-z2-cmd-pill-glass-well",
+      "description": "Three-plane Monochrome Volumetric Glass primitives: SpatialStage, BentoGrid, BentoTile, SpatialDock, CommandPill, GlassWell and useSpatialGaze"
     }
   ],
   "themes": [
