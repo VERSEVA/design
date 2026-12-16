@@ -26,9 +26,9 @@ test('D1 + D2: calibrated dark accent, white CTA ink, dark text ladder, and sepa
   const { dark, light } = RESOLVED.themes.signature;
   assert.deepEqual(dark.accent, { type: 'color', r: 217, g: 43, b: 36, a: 1 });
   assert.deepEqual(dark['accent-ink'], { type: 'color', r: 255, g: 255, b: 255, a: 1 });
-  assert.deepEqual(dark['text-1'], { type: 'color', r: 232, g: 235, b: 240, a: 1 });
-  assert.deepEqual(dark['text-2'], { type: 'color', r: 173, g: 180, b: 192, a: 1 });
-  assert.deepEqual(dark['text-3'], { type: 'color', r: 141, g: 149, b: 163, a: 1 });
+  assert.deepEqual(dark['text-1'], { type: 'color', r: 244, g: 245, b: 247, a: 1 });
+  assert.deepEqual(dark['text-2'], { type: 'color', r: 198, g: 199, b: 202, a: 1 });
+  assert.deepEqual(dark['text-3'], { type: 'color', r: 160, g: 162, b: 165, a: 1 });
   assert.deepEqual(light.danger, { type: 'color', r: 155, g: 28, b: 66, a: 1 });
   assert.notDeepEqual(light.danger, light.accent);
 });
@@ -48,9 +48,9 @@ test('D4: cobalt and slate themes override --data-alt away from blue, and CVD-sa
 test('D5 + VD-07 + VD-12 + VD-13: 5-rung canvas, scrim, disabled, matte buttons, info, stacking, type ramp, ratios and motion tokens', () => {
   const dark = RESOLVED.themes.signature.dark;
   const light = RESOLVED.themes.signature.light;
-  assert.deepEqual(dark['surface-sunken'], { type: 'color', r: 8, g: 10, b: 13, a: 1 });
-  assert.deepEqual(dark['surface-3'], { type: 'color', r: 28, g: 32, b: 41, a: 1 });
-  assert.deepEqual(light['surface-sunken'], { type: 'color', r: 236, g: 238, b: 243, a: 1 });
+  assert.deepEqual(dark['surface-sunken'], { type: 'color', r: 5, g: 6, b: 7, a: 1 });
+  assert.deepEqual(dark['surface-3'], { type: 'color', r: 30, g: 31, b: 35, a: 1 });
+  assert.deepEqual(light['surface-sunken'], { type: 'color', r: 220, g: 221, b: 225, a: 1 });
   assert.deepEqual(light['surface-3'], { type: 'color', r: 255, g: 255, b: 255, a: 1 });
 
   const mustExist = [
