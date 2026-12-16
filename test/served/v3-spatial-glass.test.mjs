@@ -7,7 +7,10 @@
 //    Gaze toggle sets data-gaze="off", 0 console errors, 0px horizontal overflow.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { start } from './chrome.mjs';
+
+const PKG_VERSION = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -63,13 +66,14 @@ for (const scheme of ['dark', 'light']) {
       })()`));
 
       assert.notEqual(initial.bodyBg, 'none', 'body should render --z0-field background image');
-      assert.match(initial.bodyBg, /gradient/, `expected gradient --z0-field on body, got ${initial.bodyBg}`);
+      assert.match(initial.bodyBg, /radial-gradient/, `expected calm radial-gradient --z0-field on body, got ${initial.bodyBg}`);
+      assert.doesNotMatch(initial.bodyBg, /repeating-linear-gradient/, `body --z0-field must not draw grid lines, got ${initial.bodyBg}`);
       assert.equal(initial.headHostBackdrop, 'none', `.studio-head.tbar host must stay backdrop-filter: none so fixed sheets escape`);
       assert.match(initial.headBackdrop ?? '', /blur\(30px\)/, `.studio-head.tbar::before expected Z2 blur(30px), got ${initial.headBackdrop}`);
       assert.equal(initial.wtileHostBackdrop, 'none', `.wtile host must stay backdrop-filter: none so fixed panels escape`);
       assert.match(initial.wtileBackdrop ?? '', /blur\(20px\)/, `.wtile::before expected Z1 blur(20px), got ${initial.wtileBackdrop}`);
       assert.match(initial.cmdBackdrop ?? '', /blur\(12px\)/, `.cta-cmd expected Clear blur(12px), got ${initial.cmdBackdrop}`);
-      assert.equal(initial.version, '3.0.0', `studio header badge should show 3.0.0, got ${initial.version}`);
+      assert.equal(initial.version, PKG_VERSION, `studio header badge should show ${PKG_VERSION}, got ${initial.version}`);
       assert.ok(initial.overflow <= 0, `expected 0px horizontal overflow at 1440px, got ${initial.overflow}px`);
       assert.ok(initial.targetPoint, 'missing .wtile target on /');
 

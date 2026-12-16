@@ -52,23 +52,27 @@ describe('SEO kit', () => {
     expect(css).toMatch(new RegExp(`--text-1:\\s*${ink}`, 'i'));
   });
 
-  for (const [file, w, h] of [['apple-touch-icon.png', 180, 180], ['icon-192.png', 192, 192], ['icon-512.png', 512, 512], ['icon-maskable-512.png', 512, 512], ['og.png', 1200, 630]] as const) {
-    it(`${file} is ${w}x${h} with the emblem at full clear space`, () => {
+  for (const [file, w, h, ratio] of [
+    ['apple-touch-icon.png', 180, 180, 0.60],
+    ['icon-192.png', 192, 192, 0.60],
+    ['icon-512.png', 512, 512, 0.60],
+    ['icon-maskable-512.png', 512, 512, 0.54],
+    ['og.png', 1200, 630, 1 / 3],
+  ] as const) {
+    it(`${file} is ${w}x${h} with the emblem centred at ${Math.round(ratio * 100)}% scale`, () => {
       const img = readPng(fs.readFileSync(path.join(dir, file)));
       expect([img.w, img.h]).toEqual([w, h]);
       expect([...img.px.subarray(0, 4)]).toEqual([...hex(bg), 255]);
       const box = inkBox(img, hex(bg));
       expect(box.width).toBeGreaterThan(0);
-      /* the emblem is a third of the height; its width again is clear on every side (1px antialias) */
-      expect(Math.abs(box.width - h / 3)).toBeLessThanOrEqual(2);
-      for (const gap of [box.x0, w - 1 - box.x1, box.y0, h - 1 - box.y1]) expect(gap).toBeGreaterThanOrEqual(box.width - 2);
+      expect(Math.abs(box.width - Math.min(w, h) * ratio)).toBeLessThanOrEqual(2);
       const cx = Math.round((box.x0 + box.x1) / 2), cy = Math.round((box.y0 + box.y1) / 2);
       expect(Math.abs(cx - w / 2)).toBeLessThanOrEqual(2);
       expect(Math.abs(cy - h / 2)).toBeLessThanOrEqual(2);
     });
   }
 
-  it('favicon.ico holds 16 and 32 pixel PNGs', () => {
+  it('favicon.ico holds 16 and 32 pixel rounded-squircle PNGs with a legible emblem', () => {
     const buf = fs.readFileSync(path.join(dir, 'favicon.ico'));
     expect(buf.readUInt16LE(2)).toBe(1);
     expect(buf.readUInt16LE(4)).toBe(2);
@@ -76,15 +80,19 @@ describe('SEO kit', () => {
       const e = 6 + 16 * k;
       const img = readPng(buf.subarray(buf.readUInt32LE(e + 12), buf.readUInt32LE(e + 12) + buf.readUInt32LE(e + 8)));
       expect([img.w, img.h]).toEqual([buf[e], buf[e + 1]]);
+      /* outer corner is transparent for rounded squircle; centre carries opaque ink/canvas */
+      expect(img.px[3]).toBe(0);
+      const mid = ((Math.floor(img.h / 2) * img.w) + Math.floor(img.w / 2)) * 4;
+      expect(img.px[mid + 3]).toBe(255);
       return img.w;
     });
     expect(sizes).toEqual([16, 32]);
   });
 
-  it('icon.svg is the emblem on the canvas tile at one third', () => {
+  it('icon.svg is a rounded obsidian squircle with subtle rim and bold 72% emblem', () => {
     const svg = fs.readFileSync(path.join(dir, 'icon.svg'), 'utf8');
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 512 512">/);
-    expect(svg).toContain(`<rect width="512" height="512" fill="${bg}"/>`);
+    expect(svg).toContain(`<rect x="8" y="8" width="496" height="496" rx="112" fill="${bg}" stroke="${ink}" stroke-opacity="0.22" stroke-width="16"/>`);
     expect(svg).not.toContain('currentColor');
     expect(svg.match(/fill="([^"]+)"/g)!.filter((f) => f !== `fill="${bg}"`).every((f) => f === `fill="${ink}"`)).toBe(true);
   });

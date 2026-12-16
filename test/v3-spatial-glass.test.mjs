@@ -67,11 +67,18 @@ const bodyOf = (sel, media = null) => RULES
   .join(';');
 
 describe('Spatial Glass 3.0: three-tier constant frost strata in tokens.css and components.css', () => {
-  test('tokens.css derives 30px Z2 / 20px Z1 / 12px Pill blur tiers from --glass-blur (20px)', () => {
+  test('tokens.css derives 30px Z2 / 20px Z1 / 12px Pill blur tiers from --glass-blur (20px) over a calm grid-free --z0-field', () => {
     assert.match(TOKENS, /--glass-blur:\s*20px;/);
     assert.match(TOKENS, /--glass-z1-blur:\s*blur\(var\(--glass-blur\)\)/);
     assert.match(TOKENS, /--glass-z2-blur:\s*blur\(calc\(var\(--glass-blur\)\s*\*\s*1\.5\)\)/);
     assert.match(TOKENS, /--glass-pill-blur:\s*blur\(calc\(var\(--glass-blur\)\s*\*\s*0\.6\)\)/);
+    const z0Matches = [...TOKENS.matchAll(/--z0-field:\s*([^;]+);/g)].map((m) => m[1]);
+    assert.ok(z0Matches.length >= 2, 'Dark and Light --z0-field declarations exist');
+    for (const val of z0Matches) {
+      if (val.trim() === 'none') continue;
+      assert.doesNotMatch(val, /repeating-linear-gradient/i, '--z0-field must not draw background grid lines');
+      assert.doesNotMatch(val, /linear-gradient/i, '--z0-field must remain a calm single overhead dome without diagonal ribbons');
+    }
   });
 
   test('Z0 stage, Bento grid, Z1 platters, Z2 docks/overlays, Tier 3 pills, and inset wells wire exact 3.0 tokens', () => {
