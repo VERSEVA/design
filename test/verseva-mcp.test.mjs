@@ -259,7 +259,7 @@ test('resolveRegistryDeps resolves transitive closures in dependency-first order
 test('add_component installs all transitive deps for account-capsule, funnel, and widget-grid', async () => {
   const cases = [
     ['account-capsule', ['account-capsule.tsx', 'menu.tsx', 'console-state.ts', 'cx.ts']],
-    ['funnel', ['funnel.tsx', 'viz.tsx', 'bounded-state.ts', 'labels.ts', 'cx.ts']],
+    ['funnel', ['funnel.tsx', 'viz.tsx', 'bounded-state.ts', 'inert.ts', 'labels.ts', 'cx.ts']],
     ['widget-grid', ['widget-grid.tsx', 'widget-gallery.tsx', 'widget-state.ts', 'inert.ts', 'cx.ts']],
   ];
   for (const [name, expectedFiles] of cases) {
@@ -317,4 +317,139 @@ test('add_component refuses a symlinked transitive dep or symlinked target dir w
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('tools/list exposes all 13 MCP co-pilot tools', async () => {
+  const got = await session([
+    { id: 1, method: 'initialize', params: {} },
+    { id: 2, method: 'tools/list' },
+  ]);
+  const names = got[2].result.tools.map((t) => t.name);
+  for (const n of [
+    'list_registry', 'get_component', 'get_component_schema', 'search_components',
+    'get_block', 'get_tokens', 'get_laws', 'get_theming', 'get_brief',
+    'add_component', 'audit_snippet', 'run_doctor', 'run_gate',
+  ]) {
+    assert.ok(names.includes(n), `missing tool ${n}`);
+  }
+});
+
+test('get_component_schema returns structured props, deps, ARIA, keyboard, classes, and rules', async () => {
+  const got = await session([
+    { id: 1, method: 'initialize', params: {} },
+    { id: 2, method: 'tools/call', params: { name: 'get_component_schema', arguments: { name: 'modal' } } },
+    { id: 3, method: 'tools/call', params: { name: 'get_component_schema', arguments: { name: 'confirm-dialog' } } },
+    { id: 4, method: 'tools/call', params: { name: 'get_component_schema', arguments: { name: '../bad' } } },
+  ]);
+  assert.notEqual(got[2].result.isError, true);
+  const modal = JSON.parse(got[2].result.content[0].text);
+  assert.equal(modal.name, 'modal');
+  assert.ok(modal.exports.includes('Modal'));
+  assert.ok(modal.props.some((p) => p.name === 'open' && p.required === true));
+  assert.ok(modal.aria.roles.includes('alertdialog'));
+  assert.ok(modal.classes.includes('modal'));
+  assert.equal(modal.contract.anchor, 'modal-modal');
+
+  assert.notEqual(got[3].result.isError, true);
+  const cd = JSON.parse(got[3].result.content[0].text);
+  assert.ok(cd.exports.includes('ConfirmDialog') && cd.exports.includes('EraseDialog'));
+  assert.ok(cd.transitiveDeps.includes('modal') && cd.transitiveDeps.includes('button'));
+
+  assert.equal(got[4].result.isError, true);
+});
+
+test('search_components finds matches by intent synonyms and filters by kind', async () => {
+  const got = await session([
+    { id: 1, method: 'initialize', params: {} },
+    { id: 2, method: 'tools/call', params: { name: 'search_components', arguments: { query: 'destructive delete dialog' } } },
+    { id: 3, method: 'tools/call', params: { name: 'search_components', arguments: { query: 'slides presentation', kind: 'template' } } },
+  ]);
+  assert.notEqual(got[2].result.isError, true);
+  const r1 = JSON.parse(got[2].result.content[0].text);
+  assert.ok(r1.matches.some((m) => m.name === 'confirm-dialog'));
+  assert.ok(r1.matches.some((m) => m.name === 'modal'));
+
+  assert.notEqual(got[3].result.isError, true);
+  const r2 = JSON.parse(got[3].result.content[0].text);
+  assert.ok(r2.matches.length > 0);
+  assert.equal(r2.matches[0].name, 'deck');
+  assert.ok(r2.matches.every((m) => m.kind === 'template'));
+});
+
+test('audit_snippet runs all 5 static checks in-memory with fixHints', async () => {
+  const dirty = [
+    'export function Bad() {',
+    '  return (',
+    '    <div style={{ marginTop: 12, color: "#FF00AA" }} onClick={() => {}}>',
+    '      <button className="px-4 font-mono uppercase text-[9px]">Are you sure?</button>',
+    '    </div>',
+    '  );',
+    '}',
+  ].join('\n');
+  const clean = [
+    'export function Good() {',
+    '  return <button type="button" className="btn btn-primary">Save changes</button>;',
+    '}',
+  ].join('\n');
+  const got = await session([
+    { id: 1, method: 'initialize', params: {} },
+    { id: 2, method: 'tools/call', params: { name: 'audit_snippet', arguments: { code: dirty, filename: 'Bad.tsx' } } },
+    { id: 3, method: 'tools/call', params: { name: 'audit_snippet', arguments: { code: clean, format: 'tsx' } } },
+  ]);
+  assert.notEqual(got[2].result.isError, true);
+  const bad = JSON.parse(got[2].result.content[0].text);
+  assert.equal(bad.ok, false);
+  const gates = new Set(bad.findings.map((f) => f.gate));
+  for (const g of ['hex', 'spacing', 'type', 'recipe', 'a11y-craft']) {
+    assert.ok(gates.has(g), `missing gate ${g} in ${JSON.stringify([...gates])}`);
+  }
+  assert.ok(bad.findings.every((f) => f.fixHint && f.fixHint.length > 5));
+
+  const ok = JSON.parse(got[3].result.content[0].text);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.counts.errors, 0);
+});
+
+test('get_theming returns theming docs, presets, and contrast pairs; run_doctor returns JSON report', async () => {
+  const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'verseva-mcp-doc-'));
+  fs.writeFileSync(path.join(proj, 'package.json'), JSON.stringify({
+    dependencies: { '@verseva/design': '1.10.0' },
+    scripts: { gate: 'verseva-gate --tokens node_modules/@verseva/design/tokens.css src' },
+  }));
+  try {
+    const got = await session([
+      { id: 1, method: 'initialize', params: {} },
+      { id: 2, method: 'tools/call', params: { name: 'get_theming', arguments: {} } },
+      { id: 3, method: 'tools/call', params: { name: 'run_doctor', arguments: {} } },
+    ], { cwd: proj });
+    assert.notEqual(got[2].result.isError, true);
+    assert.match(got[2].result.content[0].text, /Shipped theme presets/);
+    assert.match(got[2].result.content[0].text, /cobalt/);
+    assert.match(got[2].result.content[0].text, /Gated contrast pairs/);
+
+    assert.notEqual(got[3].result.isError, true);
+    const report = JSON.parse(got[3].result.content[0].text);
+    assert.equal(report.installed, '1.10.0');
+    assert.equal(report.gateWired, true);
+    assert.deepEqual(report.overrides, []);
+  } finally {
+    fs.rmSync(proj, { recursive: true, force: true });
+  }
+});
+
+test('run_gate supports json and strict_recipe options', async () => {
+  const got = await session([
+    { id: 1, method: 'initialize', params: {} },
+    { id: 2, method: 'tools/call', params: { name: 'run_gate', arguments: { paths: [fx('proj-type', 'good.css')], json: true } } },
+    { id: 3, method: 'tools/call', params: { name: 'run_gate', arguments: { paths: [fx('recipe', 'red.html')], strict_recipe: true, json: true } } },
+  ]);
+  assert.notEqual(got[2].result.isError, true);
+  const ok = JSON.parse(got[2].result.content[0].text);
+  assert.equal(ok.ok, true);
+  assert.ok(ok.gates.hex && ok.gates.contrast && ok.gates['a11y-craft']);
+
+  assert.equal(got[3].result.isError, true);
+  const bad = JSON.parse(got[3].result.content[0].text);
+  assert.equal(bad.ok, false);
+  assert.equal(bad.gates.recipe.ok, false);
 });

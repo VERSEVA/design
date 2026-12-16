@@ -6,7 +6,7 @@ import {
   columnsForWidth, columnsForContainer, largestSizeFor, sizeFits, fitSize, sizeOptions, spanOf, placeAll,
   move, moveBy, rowPartner, swap, moveDirection, addWidget, removeWidget, restoreWidget, resizeWidget, nextFocusId,
   serializeLayout, parseLayout, readLayout, writeLayout,
-  movedMessage, resizedMessage, removedMessage, addedMessage,
+  movedMessage, resizedMessage, removedMessage, addedMessage, WIDGET_GRID_LABELS,
 } from '../react/widget-state.ts';
 
 const SPECS = [
@@ -184,6 +184,10 @@ describe('reorder', () => {
     assert.equal(moveDirection({ key: 'ArrowRight', altKey: true }), 'right');
     assert.equal(moveDirection({ key: 'ArrowUp', altKey: true }), 'up');
     assert.equal(moveDirection({ key: 'ArrowDown', altKey: true }), 'down');
+    assert.equal(moveDirection({ key: 'ArrowLeft', altKey: true }, true), 'right');
+    assert.equal(moveDirection({ key: 'ArrowRight', altKey: true }, true), 'left');
+    assert.equal(moveDirection({ key: 'ArrowUp', altKey: true }, true), 'up');
+    assert.equal(moveDirection({ key: 'ArrowDown', altKey: true }, true), 'down');
     assert.equal(moveDirection({ key: 'ArrowLeft' }), null);
     assert.equal(moveDirection({ key: 'ArrowLeft', altKey: true, metaKey: true }), null);
     assert.equal(moveDirection({ key: 'ArrowLeft', altKey: true, ctrlKey: true }), null);
@@ -290,10 +294,15 @@ describe('serialize and parse', () => {
 });
 
 describe('announcements', () => {
-  test('moved, resized, removed, added', () => {
+  test('moved, resized, removed, added and overridable WIDGET_GRID_LABELS', () => {
     assert.equal(movedMessage('Revenue', 2, 8), 'Revenue moved to position 3 of 8');
     assert.equal(resizedMessage('Revenue', 'xl'), 'Revenue resized to extra large');
     assert.equal(removedMessage('Revenue'), 'Revenue removed');
     assert.equal(addedMessage('Revenue'), 'Revenue added');
+    assert.equal(WIDGET_GRID_LABELS.moved('Revenue', 2, 8), 'Revenue moved to position 3 of 8');
+    assert.equal(WIDGET_GRID_LABELS.resized('Revenue', 'xl'), 'Revenue resized to extra large');
+    assert.equal(WIDGET_GRID_LABELS.removed('Revenue'), 'Revenue removed');
+    assert.equal(WIDGET_GRID_LABELS.added('Revenue'), 'Revenue added');
+    assert.deepEqual(WIDGET_GRID_LABELS.sizes, SIZE_LABEL);
   });
 });

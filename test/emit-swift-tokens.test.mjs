@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { emitSwiftTokens, swiftIdent } from '../bin/emit-swift-tokens.mjs';
+import { resolveTokens } from '../bin/token-resolver.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, '..');
+const bin = path.join(root, 'bin', 'emit-swift-tokens.mjs');
+const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
+const themeFiles = fs.readdirSync(path.join(root, 'themes')).filter((f) => f.endsWith('.css')).sort();
+
+test('swiftIdent produces valid camelCase Swift identifiers and escapes keywords', () => {
+  assert.equal(swiftIdent('text-1'), 'text1');
+  assert.equal(swiftIdent('accent-ink'), 'accentInk');
+  assert.equal(swiftIdent('default'), '`default`');
+});
+
+test('emitSwiftTokens emits deterministic Swift 6 source excluding web-only glass/nav/bloom tokens (D2)', () => {
+  const resolved = resolveTokens([read('tokens.css'), ...themeFiles.map((f) => read('themes', f))]);
+  const a = emitSwiftTokens(resolved);
+  const b = emitSwiftTokens(resolved);
+  assert.equal(a, b, 'output must be deterministic');
+  assert.doesNotMatch(a, /\u2014/, 'zero em dashes');
+  assert.match(a, /public enum VersevaTheme: String, CaseIterable, Sendable/);
+  assert.match(a, /case signature = "signature"/);
+  assert.match(a, /case cobalt = "cobalt"/);
+  assert.match(a, /public enum VersevaSpacing/);
+  assert.match(a, /public static let s4: Double = 16\.0/);
+  assert.match(a, /public enum VersevaRadius/);
+  assert.match(a, /public static let rMd: Double = 14\.0/);
+  assert.match(a, /public enum VersevaMotion/);
+  assert.match(a, /public static let dur1: Double = 0\.12/);
+  assert.match(a, /public enum VersevaElevation/);
+  assert.match(a, /#if canImport\(SwiftUI\)/);
+  /* D2: web-only glass, navshell, bloom, and surface-body tokens are omitted on Apple platforms */
+  for (const excluded of ['glassFill3', 'glassBorder', 'navMain', 'accentBloom', 'surfaceBody', 'rPill']) {
+    assert.ok(!a.includes(`public let ${excluded}:`), `excluded token ${excluded} leaked into Swift`);
+    assert.ok(!a.includes(`public static let ${excluded}:`), `excluded token ${excluded} leaked into Swift`);
+  }
+});
+
+test('CLI emits to --out and --check passes when matching and fails when drifted or missing', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verseva-swift-'));
+  const out = path.join(dir, 'Tokens.generated.swift');
+  try {
+    const missing = spawnSync(process.execPath, [bin, '--out', out, '--check'], { encoding: 'utf8' });
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /is missing/);
+
+    const wrote = execFileSync(process.execPath, [bin, '--out', out], { encoding: 'utf8' });
+    assert.match(wrote, /wrote/);
+    assert.ok(fs.existsSync(out));
+
+    const clean = spawnSync(process.execPath, [bin, '--out', out, '--check'], { encoding: 'utf8' });
+    assert.equal(clean.status, 0, clean.stderr);
+    assert.match(clean.stdout, /clean/);
+
+    fs.appendFileSync(out, '// manual drift\n');
+    const drifted = spawnSync(process.execPath, [bin, '--out', out, '--check'], { encoding: 'utf8' });
+    assert.equal(drifted.status, 1);
+    assert.match(drifted.stderr, /drifted/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

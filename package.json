@@ -20,6 +20,7 @@
     "./react/*": "./react/*.tsx",
     "./react/activity-state": "./react/activity-state.ts",
     "./react/bounded-state": "./react/bounded-state.ts",
+    "./react/combobox-state": "./react/combobox-state.ts",
     "./react/command-state": "./react/command-state.ts",
     "./react/console-state": "./react/console-state.ts",
     "./react/cx": "./react/cx.ts",
@@ -37,6 +38,7 @@
     "verseva-spacing-gate": "bin/spacing-gate.mjs",
     "verseva-type-gate": "bin/type-gate.mjs",
     "verseva-recipe-gate": "bin/recipe-gate.mjs",
+    "verseva-a11y-craft-gate": "bin/a11y-craft-gate.mjs",
     "verseva-gate": "bin/verseva-gate.mjs"
   },
   "files": [

@@ -132,6 +132,8 @@ export const COMMAND_BAR_LABELS = {
   answer: 'Answer',
   thinking: 'Thinking',
   askFailed: 'The answer did not load.',
+  stop: 'Stop',
+  stopped: 'Stopped',
   retry: 'Retry',
   pin: 'Pin to Home',
   again: 'Ask another',

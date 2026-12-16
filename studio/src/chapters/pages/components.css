@@ -35,3 +35,29 @@
 [data-chapter="components"] .range-state-name { font-size: .75rem; font-weight: 600; color: var(--text-2); }
 [data-chapter="components"] .range-demo .specimen { min-width: 0; }
 @media (max-width: 600px) { [data-chapter="components"] .bulk-demo .client { display: none;} [data-chapter="components"] .bulk-demo .table th, [data-chapter="components"] .bulk-demo .table td { padding-inline: var(--s-3);} }
+
+/* Standing-rule Do / Don't visual comparison pairs (VD-22). */
+[data-chapter="components"] .dodont-sec { margin-top: var(--s-8); display: grid; gap: var(--s-5); }
+[data-chapter="components"] .dodont-title { margin: 0; font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 1.25rem; letter-spacing: -.015em; color: var(--text-1); }
+[data-chapter="components"] .dodont-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-chapter="components"] .dodont-card { padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; }
+[data-chapter="components"] .dodont-name { margin: 0; font-size: .875rem; font-weight: 600; color: var(--text-1); }
+[data-chapter="components"] .dodont-pair { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-chapter="components"] .dodont-col { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+[data-chapter="components"] .dodont-box { padding: var(--s-3); border-radius: var(--r-md); border: 1px solid var(--hairline); background: var(--surface-2); display: grid; gap: var(--s-2); min-height: 112px; align-content: space-between; }
+[data-chapter="components"] .dodont-box.is-bad { border-color: var(--danger-border); }
+[data-chapter="components"] .dodont-box.is-good { border-color: var(--success-border); }
+[data-chapter="components"] .dodont-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: .8125rem; font-weight: 600; color: var(--text-1); }
+[data-chapter="components"] .dodont-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-2); flex-wrap: wrap; }
+[data-chapter="components"] .dodont-center { display: grid; place-items: center; text-align: center; gap: var(--s-2); }
+[data-chapter="components"] .dodont-meta { font-size: .75rem; color: var(--text-2); }
+[data-chapter="components"] .dodont-av { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--hairline-strong); display: grid; place-items: center; font-size: .75rem; font-weight: 600; color: var(--text-1); flex: none; }
+[data-chapter="components"] .dodont-av-lg { width: 52px; height: 52px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--hairline-strong); display: grid; place-items: center; font-size: 1rem; font-weight: 600; color: var(--text-1); }
+[data-chapter="components"] .dodont-id { display: flex; align-items: center; gap: var(--s-2); }
+[data-chapter="components"] .dodont-stat { display: grid; gap: 2px; }
+[data-chapter="components"] .dodont-stat b { font-size: 1rem; font-variant-numeric: tabular-nums; color: var(--text-1); }
+[data-chapter="components"] .dodont-frame { padding: var(--s-4); border: 1px solid var(--hairline-strong); background: var(--surface); border-radius: var(--r-lg); }
+[data-chapter="components"] .dodont-inset-good { min-height: 52px; display: grid; place-items: center; background: var(--surface-sunken); border: 1px solid var(--hairline-strong); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); font-family: var(--font-mono); font-size: .75rem; color: var(--text-1); }
+[data-chapter="components"] .dodont-inset-bad { min-height: 52px; display: grid; place-items: center; background: var(--surface-sunken); border: 1px solid var(--hairline-strong); border-radius: var(--r-lg); font-family: var(--font-mono); font-size: .75rem; color: var(--text-2); }
+@media (max-width: 960px) { [data-chapter="components"] .dodont-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 559.98px) { [data-chapter="components"] .dodont-pair { grid-template-columns: minmax(0, 1fr); } }

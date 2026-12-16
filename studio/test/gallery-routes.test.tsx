@@ -18,8 +18,13 @@ import { REDESIGNED_ROUTES } from './redesigned';
 
 const repo = path.resolve(__dirname, '../..');
 const ORIGIN = window.location.origin;
-const files = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, '')).sort();
-const source = (slug: string) => fs.readFileSync(path.join(repo, 'site/examples', `${slug}.html`), 'utf8');
+const BLOCK_EXAMPLES = ['pricing', 'crud-detail', 'system-states'];
+const siteFiles = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
+const files = [...new Set([...siteFiles, ...BLOCK_EXAMPLES.filter((s) => fs.existsSync(path.join(repo, 'blocks', `${s}.html`)))])].sort();
+const source = (slug: string) => {
+  const inSite = path.join(repo, 'site/examples', `${slug}.html`);
+  return fs.readFileSync(fs.existsSync(inSite) ? inSite : path.join(repo, 'blocks', `${slug}.html`), 'utf8');
+};
 
 const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 

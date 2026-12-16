@@ -1,25 +1,26 @@
 /**
- * verseva doctor: how far this product's @verseva/design lags the latest release, and every
- * place its own CSS overrides a package class.
+ * verseva doctor: how far this product's @verseva/design lags the latest release, every
+ * place its own CSS/SCSS overrides a package class, copied component drift vs react/,
+ * and whether verseva-gate is wired into package.json scripts.
  *
  * Trust boundary. Of the consumer's files it reads only inside the working directory: the root
- * is resolved to its real path once, symlinks are never followed (a symlinked package.json or
- * package-lock.json is refused here, a symlinked verseva.json by bin/verseva.mjs), every file
- * read is re-checked by real path, node_modules, dot directories and the verseva.json "dir" are
- * not scanned, and a CSS file over 1 MB is skipped and named. The one package file it reads is
- * this package's own components.css, for the contract class set. The one network call is a
- * single HTTPS GET to the public npm registry for the latest version, with a short timeout, no
- * redirects and a 1 MB cap on the answer; offline it prints "latest unknown" and still reports
- * overrides. Nothing is sent and nothing is written. The CSS scan is linear in the file size.
+ * is resolved to its real path once, symlinks escaping root are never followed (a symlinked
+ * package.json or package-lock.json is refused here, a symlinked verseva.json by bin/verseva.mjs),
+ * every file read is re-checked by real path, node_modules (except reading the installed version
+ * from node_modules/@verseva/design/package.json inside root), dot directories and the
+ * verseva.json "dir" are not scanned for CSS overrides, and a stylesheet over 1 MB is skipped
+ * and named. Nothing is sent and nothing is written.
  *
- * Exit 0 always; --strict exits 1 when any override exists; 2 on error. A reader that closes
- * the pipe early does not change the exit code.
- * --json prints one object (schema 1, documented in the README):
+ * Exit 0 always; --strict exits 1 when any override exists; 2 on error.
+ * --json prints one object:
  *   { schema, package, declared, installed, installedFrom, latest, lag, state,
+ *     gateWired, copiedDrift: [{ file, component, status }],
  *     overrides: [{ file, line, selector, classes }], skipped: [{ file, reason }] }
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const match = 'doctor';
 export const order = 65;
@@ -30,11 +31,12 @@ const LATEST_URL = 'https://registry.npmjs.org/@verseva/design/latest';
 const TIMEOUT_MS = 5000;
 const MAX_BYTES = 1024 * 1024;
 const SEMVER = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(?:-([0-9A-Za-z.-]{1,64}))?$/;
+const GATE_SCRIPT_RE = /\bverseva-(?:hex-|contrast-|spacing-|type-|recipe-|a11y-craft-)?gate\b/;
 
-class DoctorError extends Error {}
+export class DoctorError extends Error {}
 
 /* Text output never carries a control or bidirectional formatting character from a file name or a selector. */
-const printable = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/g, '?');
+const printable = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '?');
 
 /** A regular file directly in root, read as JSON; null when absent. Symlinks are refused. */
 function readLocalJson(root, name) {
@@ -51,17 +53,41 @@ function readLocalJson(root, name) {
   }
 }
 
+/**
+ * Read installed version from node_modules/@verseva/design/package.json (works across npm, pnpm,
+ * yarn, and bun). Symlinks inside node_modules (such as pnpm's .pnpm store) are followed ONLY
+ * when the real path stays strictly inside root/node_modules/.
+ */
+function installedFromNodeModules(root) {
+  const file = path.join(root, 'node_modules', '@verseva', 'design', 'package.json');
+  let real;
+  try { real = fs.realpathSync(file); } catch { return null; }
+  if (!real.startsWith(root + path.sep)) return null;
+  let st;
+  try { st = fs.statSync(real); } catch { return null; }
+  if (!st.isFile() || st.size > MAX_BYTES) return null;
+  try {
+    const v = JSON.parse(fs.readFileSync(real, 'utf8'))?.version;
+    return typeof v === 'string' && SEMVER.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 function versions(root) {
   const pkg = readLocalJson(root, 'package.json');
   if (!pkg) throw new DoctorError('no package.json in the working directory');
   const declared = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
     .map((k) => pkg?.[k]?.[PKG])
     .find((v) => typeof v === 'string') ?? null;
+  const gateWired = Object.values(pkg?.scripts ?? {}).some((v) => typeof v === 'string' && GATE_SCRIPT_RE.test(v));
+  const nm = installedFromNodeModules(root);
+  if (nm) return { declared, installed: nm, installedFrom: 'node_modules', gateWired };
   const lock = readLocalJson(root, 'package-lock.json');
   const locked = lock?.packages?.[`node_modules/${PKG}`]?.version ?? lock?.dependencies?.[PKG]?.version;
-  if (typeof locked === 'string' && SEMVER.test(locked)) return { declared, installed: locked, installedFrom: 'package-lock.json' };
-  if (declared && SEMVER.test(declared)) return { declared, installed: declared, installedFrom: 'package.json' };
-  return { declared, installed: null, installedFrom: null };
+  if (typeof locked === 'string' && SEMVER.test(locked)) return { declared, installed: locked, installedFrom: 'package-lock.json', gateWired };
+  if (declared && SEMVER.test(declared)) return { declared, installed: declared, installedFrom: 'package.json', gateWired };
+  return { declared, installed: null, installedFrom: null, gateWired };
 }
 
 /** The latest published version, or null on any failure. One GET, no redirects, no headers, at most 1 MB read. */
@@ -119,7 +145,7 @@ function lagOf(installed, latest) {
   return { lag, state: 'behind' };
 }
 
-/** Every .css file under root, never through a symlink; files over 1 MB go to skipped. */
+/** Every .css and .scss file under root, never through a symlink; files over 1 MB go to skipped. */
 function cssFiles(root, excluded) {
   const files = [];
   const skipped = [];
@@ -130,11 +156,13 @@ function cssFiles(root, excluded) {
       if (ent.isDirectory()) {
         if (ent.name === 'node_modules' || ent.name.startsWith('.') || full === excluded) continue;
         walk(full);
-      } else if (ent.isFile() && ent.name.toLowerCase().endsWith('.css')) {
+      } else if (ent.isFile()) {
+        const lower = ent.name.toLowerCase();
+        if (!lower.endsWith('.css') && !lower.endsWith('.scss')) continue;
         if (!fs.realpathSync(full).startsWith(root + path.sep)) continue;
         const rel = path.relative(root, full).split(path.sep).join('/');
         if (fs.lstatSync(full).size > MAX_BYTES) skipped.push({ file: rel, reason: 'over 1 MB' });
-        else files.push([full, rel]);
+        else files.push([full, rel, lower.endsWith('.scss')]);
       }
     }
   };
@@ -150,9 +178,43 @@ function excludedDir(root, dir) {
   return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? abs : null;
 }
 
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+/** Hash copied react components inside verseva.json "dir" against the package's shipped react/ files. */
+function copiedDriftIn(root, copiedDir, pkgRoot) {
+  if (!copiedDir) return [];
+  let dirSt;
+  try { dirSt = fs.lstatSync(copiedDir); } catch { return []; }
+  if (dirSt.isSymbolicLink() || !dirSt.isDirectory()) return [];
+  if (!fs.realpathSync(copiedDir).startsWith(root + path.sep)) return [];
+  let reg;
+  try { reg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'registry.json'), 'utf8')); } catch { return []; }
+  const byBase = new Map();
+  for (const c of reg.components ?? []) {
+    if (typeof c.file === 'string') byBase.set(path.basename(c.file), c);
+  }
+  const drift = [];
+  for (const ent of fs.readdirSync(copiedDir, { withFileTypes: true })) {
+    if (ent.isSymbolicLink() || !ent.isFile()) continue;
+    const comp = byBase.get(ent.name);
+    if (!comp) continue;
+    const full = path.join(copiedDir, ent.name);
+    if (!fs.realpathSync(full).startsWith(root + path.sep)) continue;
+    if (fs.lstatSync(full).size > MAX_BYTES) continue;
+    const pkgFile = path.join(pkgRoot, comp.file);
+    if (!fs.existsSync(pkgFile)) continue;
+    const localHash = sha256(fs.readFileSync(full));
+    const pkgHash = sha256(fs.readFileSync(pkgFile));
+    const rel = path.relative(root, full).split(path.sep).join('/');
+    drift.push({ file: rel, component: comp.name, status: localHash === pkgHash ? 'unchanged' : 'modified' });
+  }
+  drift.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+  return drift;
+}
+
 /** One pass: comments blanked in the first copy; comments and string contents in the second.
     Newlines are kept, so offsets and line numbers stay true. Unclosed runs to the end. */
-function mask(css) {
+function mask(css, scss = false) {
   const a = [];
   const b = [];
   let i = 0;
@@ -170,6 +232,11 @@ function mask(css) {
     if (c === '/' && css[i + 1] === '*') {
       const end = css.indexOf('*/', i + 2);
       const to = end === -1 ? n : end + 2;
+      run(i, to, false, false);
+      i = to;
+    } else if (scss && c === '/' && css[i + 1] === '/') {
+      const end = css.indexOf('\n', i + 2);
+      const to = end === -1 ? n : end;
       run(i, to, false, false);
       i = to;
     } else if (c === '"' || c === "'") {
@@ -239,8 +306,8 @@ function splitList(text) {
 }
 
 /** One row per selector (a list gives one row per member) that styles a contract class. */
-export function overridesIn(css, classes) {
-  const [noComments, clean] = mask(css);
+export function overridesIn(css, classes, { scss = false } = {}) {
+  const [noComments, clean] = mask(css, scss);
   const lineStarts = [0];
   for (let i = 0; i < clean.length; i++) if (clean[i] === '\n') lineStarts.push(i + 1);
   const lineAt = (offset) => {
@@ -291,14 +358,19 @@ function lagText(r) {
 }
 
 function text(r) {
-  const sources = [r.installedFrom === 'package-lock.json' && 'package-lock.json', r.declared && `package.json ${r.declared}`].filter(Boolean);
+  const fromLabel = r.installedFrom === 'package-lock.json' || r.installedFrom === 'node_modules' ? r.installedFrom : null;
+  const sources = [fromLabel, r.declared && `package.json ${r.declared}`].filter(Boolean);
   const installed = r.installed ?? (r.declared ? 'unknown' : 'not a dependency');
+  const modified = r.copiedDrift.filter((d) => d.status === 'modified');
   const lines = [
     'verseva doctor',
     `  package    ${PKG}`,
     `  installed  ${installed}${sources.length ? ` (${sources.join('; ')})` : ''}`,
     `  latest     ${r.latest ?? 'unknown'}`,
     `  lag        ${lagText(r)}`,
+    `  gate       ${r.gateWired ? 'wired' : 'not wired'}`,
+    ...(r.copiedDrift.length ? [`  copied     ${r.copiedDrift.length} (${modified.length} modified)`] : []),
+    ...modified.map((d) => `  ${d.file}  modified (${d.component})`),
     `  overrides  ${r.overrides.length}`,
     ...r.overrides.map((o) => `  ${o.file}:${o.line}  ${o.selector}  (${o.classes.join(', ')})`),
     ...r.skipped.map((s) => `  skipped    ${s.file} (${s.reason})`),
@@ -306,32 +378,49 @@ function text(r) {
   return lines.map(printable).join('\n');
 }
 
-export async function run({ rest, config }) {
+/** Collect a full doctor report for `root` (shared by CLI `verseva doctor` and MCP `run_doctor`). */
+export async function collectDoctorReport(root, config, pkgRoot, { fetchLatest = latestVersion } = {}) {
+  const realRoot = fs.realpathSync(root);
+  const v = versions(realRoot);
+  const { contractClasses } = await import('./contract-classes.mjs');
+  const classes = contractClasses();
+  const overrides = [];
+  const copiedDir = excludedDir(realRoot, config?.dir);
+  const { files, skipped } = cssFiles(realRoot, copiedDir);
+  for (const [abs, rel, isScss] of files) {
+    try {
+      for (const row of overridesIn(fs.readFileSync(abs, 'utf8'), classes, { scss: isScss })) overrides.push({ file: rel, ...row });
+    } catch (e) {
+      skipped.push({ file: rel, reason: e instanceof NestingError ? e.message : 'unreadable' });
+    }
+  }
+  const byFileLine = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : (a.line ?? 0) - (b.line ?? 0));
+  overrides.sort(byFileLine);
+  skipped.sort(byFileLine);
+  const copiedDrift = copiedDriftIn(realRoot, copiedDir, pkgRoot);
+  const latest = await fetchLatest();
+  const { gateWired, ...ver } = v;
+  return {
+    schema: 1,
+    package: PKG,
+    ...ver,
+    latest,
+    ...lagOf(v.installed, latest),
+    gateWired,
+    copiedDrift,
+    overrides,
+    skipped,
+  };
+}
+
+export async function run({ rest, config, pkgRoot }) {
   if (rest.length) return;
   const json = process.argv.includes('--json');
   const strict = process.argv.includes('--strict');
   try {
-    const root = fs.realpathSync(process.cwd());
-    const v = versions(root);
-    /* Loaded on use: contract-classes reads package files at import, and discovery must load every cmd- module without them. */
-    const { contractClasses } = await import('./contract-classes.mjs');
-    const classes = contractClasses();
-    const overrides = [];
-    const { files, skipped } = cssFiles(root, excludedDir(root, config?.dir));
-    /* One unreadable file is listed under skipped; it never stops the report. */
-    for (const [abs, rel] of files) {
-      try {
-        for (const row of overridesIn(fs.readFileSync(abs, 'utf8'), classes)) overrides.push({ file: rel, ...row });
-      } catch (e) {
-        skipped.push({ file: rel, reason: e instanceof NestingError ? e.message : 'unreadable' });
-      }
-    }
-    const byFileLine = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : (a.line ?? 0) - (b.line ?? 0));
-    overrides.sort(byFileLine);
-    skipped.sort(byFileLine);
-    const latest = await latestVersion();
-    const report = { schema: 1, package: PKG, ...v, latest, ...lagOf(v.installed, latest), overrides, skipped };
-    const code = strict && overrides.length ? 1 : 0;
+    const here = pkgRoot ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const report = await collectDoctorReport(process.cwd(), config, here);
+    const code = strict && report.overrides.length ? 1 : 0;
     /* A reader that closes the pipe (| head) is not an error: exit with the report's own code. */
     process.stdout.on('error', (e) => process.exit(e?.code === 'EPIPE' ? code : 2));
     const out = `${json ? JSON.stringify(report, null, 2) : text(report)}\n`;

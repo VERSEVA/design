@@ -32,11 +32,12 @@ function Harness() {
 }
 
 describe('Tooltip', () => {
-  it('hides the box by default and reveals it on hover or focus within (CSS contract)', () => {
+  it('hides the box by default and reveals it on hover (fine pointer) or focus within (CSS contract)', () => {
     expect(decls('.tip .tipbox')).toMatch(/opacity:0/);
     expect(decls('.tip .tipbox')).toMatch(/pointer-events:none/);
-    expect(decls('.tip:hover .tipbox,.tip:focus-within .tipbox')).toMatch(/opacity:1/);
-    expect(decls('.tip:hover .tipbox,.tip:focus-within .tipbox')).toMatch(/pointer-events:auto/);
+    expect(decls('.tip:focus-within .tipbox')).toMatch(/opacity:1/);
+    expect(decls('.tip:focus-within .tipbox')).toMatch(/pointer-events:auto/);
+    expect(css).toMatch(/@media \(hover:hover\) and \(pointer:fine\)\{\.tip:hover \.tipbox\{[^}]*opacity:1[^}]*pointer-events:auto[^}]*\}\}/);
     expect(decls('.tip .tipbox.tiphide')).toMatch(/opacity:0/);
   });
 

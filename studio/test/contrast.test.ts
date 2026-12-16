@@ -16,7 +16,7 @@ function applyDark() {
 
 describe('shared contrast pairs', () => {
   it('exports the gate pair list', () => {
-    expect(PAIRS).toHaveLength(28);
+    expect(PAIRS).toHaveLength(33);
     expect(PAIRS[0]).toEqual(['text-1', ['bg'], 4.5]);
     expect(PAIRS).toContainEqual(['text-1', ['surface'], 4.5]);
     expect(PAIRS).toContainEqual(['text-3', ['surface-2'], 4.5]);
@@ -49,7 +49,7 @@ describe('live pairs, Signature dark (pinned to verseva-contrast-gate output)', 
 
   it('measures every pair and matches the gate to 2 dp', () => {
     const rows = evaluatePairs(document.documentElement);
-    expect(rows).toHaveLength(28);
+    expect(rows).toHaveLength(33);
     const find = (fg: string, bg: string) => rows.find((r) => r.fg === fg && r.bg === bg)!;
     expect(find('text-1', 'bg').ratio.toFixed(2)).toBe('16.28');
     expect(find('accent-ink', 'accent').ratio.toFixed(2)).toBe('4.86');

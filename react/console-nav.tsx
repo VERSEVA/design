@@ -36,8 +36,8 @@ export interface ConsoleNavProps {
 const letter = (label: string) => (Array.from(label.trim())[0] ?? '').toUpperCase();
 
 /**
- * Console navigation, both variants (law 12). Accordion mechanics ported from
- * the Spectre rail: collapse is the HTML hidden attribute (never a height
+ * Console navigation, both variants (law 12). Accordion mechanics:
+ * collapse is the HTML hidden attribute (never a height
  * animation), the only motion is the chevron, and the group holding the
  * active item always refuses to collapse. collapsed renders the 72px rail
  * rows: every group open, labels kept in .nl for the visually hidden name.

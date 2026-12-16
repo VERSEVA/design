@@ -30,12 +30,30 @@
 .stile-code code { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .stile-code { animation: stile-in var(--dur-2) var(--ease-entrance) both; }
+  .stile-code, .stile-panel { animation: stile-in var(--dur-2) var(--ease-entrance) both; }
 }
 @keyframes stile-in { from { opacity: 0; transform: translateY(calc(var(--s-1) * -1)); } }
 
+/* Inspect tabs (HTML | React | Keys & ARIA | States | AI Spec), revealed only when code is open. */
+.stile-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
+.stile-tab { min-height: 32px; padding: var(--s-1) var(--s-3); border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; }
+.stile-tab:hover { color: var(--text-1); background: var(--wash-hover); }
+.stile-tab[aria-selected="true"] { color: var(--text-1); background: var(--surface-2); border-color: var(--hairline-strong); }
+.stile-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .stile-tab { min-height: 44px; } }
+
+.stile-panel { max-height: 360px; overflow: auto; padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4))); background: var(--surface-2); color: var(--text-1); display: grid; gap: var(--s-3); font-size: .75rem; }
+.stile-panel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.stile-group { display: grid; gap: var(--s-2); }
+.stile-kv { margin: 0; display: grid; gap: var(--s-2); }
+.stile-kv-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.stile-kv dt { margin: 0; }
+.stile-kv dd { margin: 0; color: var(--text-2); text-align: end; }
+.stile-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.stile-chip { font-family: var(--font-mono); font-size: .75rem; padding: var(--s-1) var(--s-2); border-radius: var(--r-sm); border: 1px solid var(--hairline); background: var(--surface); color: var(--text-1); }
+
 @media (max-width: 559.98px) {
-  .stile-code { padding: var(--s-3); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-3))); }
+  .stile-code, .stile-panel { padding: var(--s-3); border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-3))); }
 }
 
 /* A loaded sample on its way: the panel's own shape, three lines of skeleton. */

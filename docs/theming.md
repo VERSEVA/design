@@ -29,7 +29,7 @@ Partner theme files stay under partner org paths. Never conflate ownership.
      unmistakable hue separation.
 3. **Bans must null.** A theme that bans a material (e.g. no glass, no bloom, or flat buttons)
    overrides the material tokens to inert values: `--glass-blur: 0px`, `--glass-sat: 1`,
-   `--surface-body: none`, `--glass-inset: none`, `--accent-bloom: none`; and for flat themes that
+   `--surface-body: none`, `--glass-inset: none`, `--glass-rim: none`, `--accent-bloom: none`; and for flat themes that
    ban matte button gradients or bevels, `--accent-fill: var(--accent)`,
    `--accent-fill-hover: var(--accent-hover)`, `--btn-inset: none`, `--btn-shadow: none`, and
    `--sec-fill: var(--surface)` (holding `--sec-border` at >=3:1 or a clear fill boundary per
@@ -78,13 +78,15 @@ themes, so a brand theme file passed via `--tokens` is measured, not trusted:
 
 Ratified exceptions carry `hex-ok` on the line with a reason in the adjacent comment.
 
-`verseva-gate` also runs `verseva-recipe-gate` after the four, as advisory: findings print
-under an `advisory:` heading and never change the exit code, even on an error or a hang (it is
-stopped after 60 seconds); `--no-advisory` skips it. It flags contract-owned elements
-(button, table, field, select, dialog) built without contract classes, and a project with no
-material use. Run it alone with `--strict` to fail on findings. Waive one element with
-`recipe-ok: <reason>`; in `verseva.json`, `recipeAllow` lists path substrings to skip and
-`material: "none"` skips the census for a surface that carries no glass:
+`verseva-gate` also runs two advisory gates after the four enforcing gates: `verseva-recipe-gate`
+and `verseva-a11y-craft-gate`. Their findings print under an `advisory:` heading and never change
+the exit code, even on an error or a hang (stopped after 60 seconds); `--no-advisory` skips them,
+`--strict-recipe` promotes recipe to enforcing, and `--json` emits machine-readable diagnostics.
+`verseva-recipe-gate` flags contract-owned elements (button, table, field, select, dialog,
+`role="alertdialog"`) built without contract classes, and a project with no material use. Run it
+alone with `--strict` to fail on findings. Waive one element with `recipe-ok: <reason>`; in
+`verseva.json`, `recipeAllow` lists path substrings to skip and `material: "none"` skips the
+census for a surface that carries no glass:
 
 ```json
 { "recipeAllow": ["src/legacy/"], "material": "full" }

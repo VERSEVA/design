@@ -37,6 +37,8 @@ export interface CommandBarProps {
   commands: Command[];
   /** Without it there is no Ask row: unmatched queries show the no-results state. */
   onAsk?: (question: string, ctx: { signal: AbortSignal }) => AskResult | Promise<AskResult>;
+  /** Called when the user presses the Stop button while an Ask response is loading or streaming. */
+  onStopAsk?: () => void;
   /** Shows "Pin to Home" under an answer that carries a widget. */
   onPin?: (answer: { question: string; text: string; widget: React.ReactNode }) => void;
   /** Controlled open state; leave undefined to let the bar own it. */
@@ -121,7 +123,7 @@ export function CommandBarTrigger({ onOpen, label = 'Search or ask', shortcut = 
  * a scrim click closes and focus returns to what opened it.
  */
 export function CommandBar({
-  commands, onAsk, onPin, open, defaultOpen = false, onOpenChange, shortcut = true, labels, className,
+  commands, onAsk, onStopAsk, onPin, open, defaultOpen = false, onOpenChange, shortcut = true, labels, className,
 }: CommandBarProps) {
   const L = withDefaults(COMMAND_BAR_LABELS, labels);
   const [innerOpen, setInnerOpen] = React.useState(defaultOpen);
@@ -383,6 +385,22 @@ export function CommandBar({
               </div>
             ) : (
               <p className="cmdk-a">{ask.text}<span className="cmdk-caret" aria-hidden="true" /></p>
+            )}
+            {busy && (
+              <div className="cmdk-acts">
+                <button
+                  type="button"
+                  className="btn btn-secondary sm"
+                  onClick={() => {
+                    cancelAsk();
+                    setAsk((cur) => (cur ? { ...cur, text: cur.text || L.stopped, status: 'done' } : null));
+                    onStopAsk?.();
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {L.stop}
+                </button>
+              </div>
             )}
             {ask.status === 'done' && ask.widget && <div className="cmdk-widget">{ask.widget}</div>}
             {ask.status === 'done' && (

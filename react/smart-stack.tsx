@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
-import { inert } from './inert';
+import { inert, isRtl } from './inert';
 import type { SmartStackLabels } from './labels';
 import { SMART_STACK_LABELS, MAX_DOTS } from './labels';
 
@@ -30,8 +30,8 @@ export interface SmartStackProps {
 }
 
 const PAUSE = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>;
-const PREV = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>;
-const NEXT = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
+const PREV = <svg className="icon-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>;
+const NEXT = <svg className="icon-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
 const PLAY = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>;
 
 function useReducedMotion(): boolean {
@@ -90,7 +90,8 @@ export function SmartStack({ pages, label, interval = 6000, paused = false, defa
       const now = Date.now();
       if (now - last < 450) return;
       last = now;
-      setIndex((i) => (((i + (e.deltaX > 0 ? 1 : -1)) % n) + n) % n);
+      const dir = isRtl(el) ? -1 : 1;
+      setIndex((i) => (((i + (e.deltaX > 0 ? dir : -dir)) % n) + n) % n);
       setUserMoved(true);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
@@ -120,7 +121,8 @@ export function SmartStack({ pages, label, interval = 6000, paused = false, defa
         const dy = t.clientY - start.y;
         // A horizontal swipe of 40px or more; anything mostly vertical is the page scrolling.
         if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 2) return;
-        go(cur + (dx < 0 ? 1 : -1));
+        const dir = isRtl(rootRef.current) ? -1 : 1;
+        go(cur + (dx < 0 ? dir : -dir));
       }}
     >
       <div className="wstack-pages" aria-live={running || !userMoved ? 'off' : 'polite'}>

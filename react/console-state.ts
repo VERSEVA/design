@@ -208,16 +208,43 @@ export function badgeCount(n: number): string | null {
   return whole > 99 ? '99+' : String(whole);
 }
 
-export function initials(name: string): string {
+function graphemes(s: string, locale?: string): string[] {
+  const Seg = (globalThis.Intl as {
+    Segmenter?: new (loc?: string, opts?: { granularity: 'grapheme' }) => {
+      segment(input: string): Iterable<{ segment: string }>;
+    };
+  } | undefined)?.Segmenter;
+  if (typeof Seg === 'function') {
+    try {
+      const out: string[] = [];
+      for (const part of new Seg(locale, { granularity: 'grapheme' }).segment(s)) out.push(part.segment);
+      return out;
+    } catch { /* fall back to code points */ }
+  }
+  return Array.from(s);
+}
+
+export function initials(name: string, locale?: string): string {
   const words = String(name ?? '').trim().split(/[\s-]+/).filter(Boolean);
   const [a, b] = words;
   if (a === undefined) return '?';
-  if (b === undefined) return Array.from(a).slice(0, 2).join('').toUpperCase();
-  return (Array.from(a).slice(0, 1).join('') + Array.from(b).slice(0, 1).join('')).toUpperCase();
+  const upper = (s: string) => {
+    if (!locale) return s.toUpperCase();
+    try { return s.toLocaleUpperCase(locale); } catch { return s.toUpperCase(); }
+  };
+  if (b === undefined) return upper(graphemes(a, locale).slice(0, 2).join(''));
+  return upper((graphemes(a, locale)[0] ?? '') + (graphemes(b, locale)[0] ?? ''));
 }
 
-export function railTipPosition(rect: { top: number; right: number; height: number }, gap = 12): { x: number; y: number } {
-  return { x: rect.right + gap, y: rect.top + rect.height / 2 };
+export interface RailTipRect { top: number; right: number; left?: number; height: number }
+export interface RailTipOptions { rtl?: boolean; viewportWidth?: number }
+
+export function railTipPosition(rect: RailTipRect, gap = 12, opts?: RailTipOptions): { x: number; y: number } {
+  const y = rect.top + rect.height / 2;
+  if (opts?.rtl && typeof rect.left === 'number' && typeof opts.viewportWidth === 'number') {
+    return { x: opts.viewportWidth - rect.left + gap, y };
+  }
+  return { x: rect.right + gap, y };
 }
 
 /** Below this many distinct tenants there is nothing to switch to, so there is no dock. */
@@ -278,6 +305,7 @@ export const CONSOLE_TOPBAR_LABELS = {
   guides: 'Guides',
   guidesUnread: "Guides, What's new unread",
   whatsNew: "What's new",
+  mobileSwitcher: 'Workspace and account',
 };
 
 export const WHATS_NEW_LABELS = {

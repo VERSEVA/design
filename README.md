@@ -5,8 +5,8 @@
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
 The signature design system of [VERSEVA](https://verseva.com): soft-glass material, one
-energetic red accent, a fourteen-law canon, and a five-gate pipeline (four enforcing gates plus
-the advisory recipe gate) that enforces it. Two CSS files, no build step. MIT.
+energetic red accent, a fourteen-law canon, and a six-gate pipeline (four enforcing gates plus
+the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build step. MIT.
 
 [![The VERSEVA Design site](https://raw.githubusercontent.com/verseva/design/main/docs/media/site-home.png)](https://design.verseva.com)
 
@@ -55,7 +55,7 @@ extracted from the specimens themselves so the docs cannot drift.
 
 ## The gallery
 
-Fully coded, fully interactive example sites. Every one passes the five-gate suite; every
+Fully coded, fully interactive example sites. Every one passes the six-gate suite; every
 one is one command away: `npx verseva block add <name>`.
 
 <table>
@@ -98,9 +98,11 @@ dependency-free source you own, and the gate suite can prove the result stayed
 on-signature, which is the part no other system does.
 
 ```sh
-npx verseva init
+npx verseva init                                     # or: npx verseva init --framework next|vite|astro
 npx verseva add button field toast confirm-dialog console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
-npx verseva block add pulse
+npx verseva add combobox popover drawer sheet callout state-view data-table copy-button pagination progress
+npx verseva block add pulse                          # also: pricing, crud-detail, system-states
+npx verseva add email                                # self-contained transactional email template (also: deck, document)
 npx verseva list
 npx verseva brief button   # source + the laws that bind it + its contract section
 npx verseva doctor         # version lag + local contract-class overrides
@@ -230,6 +232,7 @@ matches at least one specimen and holds on all of them.
 |---|---|---|---|---|
 | `glass` | theme adds no glass | `.card` | `backdrop-filter` | `none` |
 | `glass` | glass blur nulled | `.navshell`, `.bulkbar` | `backdrop-filter` | `blur(0px)` (or `none`) |
+| `glass` | glass specular rim and inset nulled | `.glass`, `.cside` | `background-image`, `--glass-inset`, `--glass-rim` | `none` |
 | `bloom` | bloom nulled | `.tab.on`, `.snav a[aria-current="page"]` | `background-image` | `none` |
 
 A ban name not in the table stops the board with one line and exit 2.
@@ -250,11 +253,33 @@ serves the package's own files plus `/theme/<id>.css` by manifest id, and return
 npx verseva mcp init --client claude   # cursor | vscode
 ```
 
-One zero-dependency stdio server. The agent can list the registry, read any
-component's source, get one component as a brief (`get_brief`: source, only the
-laws that bind it, its contract section), read the tokens and the laws, install components, and run
-the full gate suite with `run_gate` to PROVE its output stayed on-signature
-before calling anything done. No other design system gives an agent proof.
+One zero-dependency stdio MCP server exposing 13 tools:
+
+- **Discovery & schemas:** `list_registry`, `search_components`, `get_component`, `get_component_schema`, `get_block`, `get_brief`
+- **Doctrine & tokens:** `get_tokens`, `get_laws`, `get_theming`
+- **Installation & proof:** `add_component`, `audit_snippet`, `run_doctor`, `run_gate`
+
+Agents can inspect structured component schemas, audit inline HTML/TSX/CSS snippets in-memory with
+fix hints, install components with full transitive dependencies, and run `run_gate` to prove their
+output stayed on-signature before calling anything done.
+
+For static AI discovery without MCP, the built site also publishes machine-readable indexes at
+`design.verseva.com/llms.txt` (concise map) and `design.verseva.com/llms-full.txt` (complete laws,
+tokens, component contract, theming guide, and registry bundle).
+
+## Native (Swift 6)
+
+Craft laws (color ladders, contrast floors, spacing, radius, motion curves, elevation) are
+platform-invariant across Web and Apple platforms (D12 Native Platform Boundary in `docs/laws.md`),
+while web-only material tokens (`--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay on
+the web so Apple surfaces inherit native system Liquid Glass chrome.
+
+```sh
+node bin/emit-swift-tokens.mjs --check
+```
+
+Consumes `bin/token-resolver.mjs` directly to emit deterministic Swift 6 token declarations into
+`swift/Sources/VersevaDesign/Tokens.generated.swift`.
 
 ## Themes
 
@@ -281,8 +306,9 @@ Link it after `tokens.css`, set `<html data-brand="cobalt">`. One accent, matte
 
 ## The gate suite
 
-Taste here is enforced, not hoped for. Five gates (four enforcing plus the advisory recipe gate),
-one argument set; exit 0 ships:
+Taste here is enforced, not hoped for. Six gates (four enforcing plus two advisory: `recipe` and
+`a11y-craft`), one argument set, optional `--json` structured diagnostics (`{ ok, gates, findings }`),
+and `--strict-recipe` to promote recipe to enforcing; exit 0 ships:
 
 ```sh
 npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src
@@ -290,17 +316,23 @@ npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src
 
 | Gate | Fails on | Exception |
 |---|---|---|
-| `verseva-hex-gate` | Any hex not drawn from tokens | `hex-ok` + reason |
-| `verseva-contrast-gate` | A token pair below 4.5:1 body / 3:1 parts, in any theme or `[data-brand]` block, alpha composited | none: craft law |
+| `verseva-hex-gate` | Any hardcoded hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, or `oklch()` literal not drawn from tokens | `hex-ok` + reason |
+| `verseva-contrast-gate` | A token pair below 4.5:1 body / 3:1 parts, in dark, light, `prefers-contrast: more`, or any `[data-brand]` block, alpha composited | none: craft law |
 | `verseva-spacing-gate` | Inline margin/padding/gap (the seam law), multi-line JSX style objects included | `sp-ok` + reason |
-| `verseva-type-gate` | Off-token faces, sizes below 9.5px, `font:` shorthand included | `type-ok` + reason |
+| `verseva-type-gate` | Off-token faces, consumer sizes below 11px (preserving 9.5–10.5px Law 4 mono microlabels), Tailwind `text-[Npx]`, uppercase mono, `font:` shorthand | `type-ok` + reason |
 
-A fifth gate, `verseva-recipe-gate`, is advisory: `verseva-gate` runs it after the four and
-prints its findings under an `advisory:` heading; it never changes the exit code, even when it
-errors or hangs (it is stopped after 60 seconds). `--no-advisory` skips it. It reports
-buttons, tables, fields, selects and dialogs built without the contract's classes, and a
-project that consumes none of the signature material (`--glass-*`, `--nav-*`,
-`--accent-bloom`, or a material class). Run it alone with `--strict` to exit 1 on findings.
+Two advisory gates run after the four and print under an `advisory:` heading without changing the
+exit code (stopped after 60 seconds; `--no-advisory` skips them):
+
+- **`verseva-recipe-gate`:** reports buttons, tables, fields, selects, dialogs, and
+  `role="alertdialog"` elements built without the contract's classes, plus a project that consumes
+  none of the signature material (`--glass-*`, `--nav-*`, `--accent-bloom`, or a material class).
+  Pass `--strict-recipe` (or `strictRecipe: true` in `verseva.json`, or run `verseva-recipe-gate --strict`) to fail on findings.
+- **`verseva-a11y-craft-gate`:** static accessibility and craft audit catching `outline: none`
+  without `:focus-visible`, undefined `var(--*)` without fallbacks, non-semantic clickable
+  `<div>`/`<span>`, custom animations or `backdrop-filter` missing reduced-motion /
+  reduced-transparency guards, em dashes, retired `.stop`, and lazy `"Are you sure?"` prompts.
+  Waive a single line with `craft-ok: <reason>`; run standalone with `--strict` to exit 1.
 
 | Control | Effect |
 |---|---|
