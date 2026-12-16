@@ -65,9 +65,9 @@ type Kind = 'color' | 'image' | 'shadow' | 'radius' | 'space' | 'font' | 'weight
 function kindOf(t: Token): Kind {
   const n = t.name;
   if (n === '--disabled-opacity') return 'opacity';
-  if (n === '--glass-blur' || n === '--glass-sat') return 'glass-filter';
-  if (/^--(e-\d+|glass-(shadow|glow|inset|rim)|nav-pill-inset|accent-active-glow|btn-(inset|shadow))$/.test(n)) return 'shadow';
-  if (/^--(surface-body|accent-bloom|accent-fill(-hover)?|sec-fill)$/.test(n)) return 'image';
+  if (/^--(glass-(blur|sat|z1-blur|z2-blur|pill-blur))$/.test(n)) return 'glass-filter';
+  if (/^--(e-\d+|glass-(shadow|glow|inset|rim|z1-shadow|z1-shadow-hover|z2-shadow|pill-shadow|well-shadow)|nav-pill-inset|accent-active-glow|btn-(inset|shadow))$/.test(n)) return 'shadow';
+  if (/^--(z0-field|glass-(z1-fill|z2-fill|pill-fill|gaze-glow|fresnel-ring|grain)|surface-body|accent-bloom|accent-fill(-hover)?|sec-fill)$/.test(n)) return 'image';
   if (/^--r-/.test(n)) return 'radius';
   if (t.family === 'spacing' || n === '--nav-gap' || n === '--pad-outer' || n === '--bw-outer') return 'space';
   if (/^--font-/.test(n)) return 'font';
@@ -106,12 +106,14 @@ function Visual({ t, value }: { t: Token; value: string }) {
           <span className="fd-opacity-chip">48%</span>
         </span>
       );
-    case 'glass-filter':
+    case 'glass-filter': {
+      const tier = t.name === '--glass-z2-blur' ? 'z2' : t.name === '--glass-pill-blur' ? 'pill' : t.name === '--glass-z1-blur' ? 'z1' : undefined;
       return (
         <span className="fd-box fd-glass-demo" aria-hidden="true">
-          <span className="fd-glass-pane" />
+          <span className="fd-glass-pane" data-tier={tier} />
         </span>
       );
+    }
     default: return null;
   }
 }

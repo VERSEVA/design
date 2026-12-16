@@ -11,7 +11,7 @@
 *, :where(:not(.chap *))::before, :where(:not(.chap *))::after { box-sizing: border-box; }
 html, body { margin: 0; }
 html { scroll-padding-top: var(--studio-scroll-pad, 68px); }
-body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { background-color: var(--bg); background-image: var(--z0-field); background-attachment: fixed; color: var(--text-1); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p { margin: 0; }
 a:where(:not(.chap *)) { color: inherit; }
 img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)) { display: block; max-width: 100%; }
@@ -27,8 +27,10 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 .studio-skip { position: fixed; inset-inline-start: var(--s-3); inset-block-start: var(--s-3); z-index: var(--z-skip); padding: var(--s-2) var(--s-3); background: var(--surface); color: var(--text-1); border-radius: var(--r-sm); font-weight: 600; text-decoration: none; }
 .studio-skip:not(:focus) { width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .studio-skip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus); }
-/* Top bar: the package .tbar (three columns once it holds the .searchbox trigger). */
-.studio-head.tbar { top: 0; z-index: var(--z-chrome); padding: 0 var(--s-5); }
+/* Top bar: the package .tbar upgraded to Z2 Heavy Spatial Frost (30px) on ::before
+   so position: fixed descendants (.colorscrim, mobile .colorpop) never trap inside the header. */
+.studio-head.tbar { top: 0; z-index: var(--z-chrome); padding: 0 var(--s-5); background: transparent; border-block-end: 1px solid var(--glass-z2-border); box-shadow: var(--glass-z2-shadow); }
+.studio-head.tbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--glass-z2-fill); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); }
 .tbar-start { grid-column: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: var(--s-1); }
 .studio-head .menubtn { display: none; flex: none; margin-inline-start: calc(var(--s-2) * -1); }
 .lockup { display: flex; align-items: center; gap: var(--s-2); min-width: 0; overflow: hidden; white-space: nowrap; text-decoration: none; font-family: var(--font-display); letter-spacing: -.01em; }
@@ -55,7 +57,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 /* Color: dual-ring swatch trigger and its lazy Accent & Theme popover. */
 .accentdot .accentswatch { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--hairline-strong); }
 .colorwrap { display: flex; }
-.colorwrap .colorpop { align-content: start; inset-inline-start: auto; inset-inline-end: 0; width: 380px; max-height: min(720px, calc(100dvh - 80px)); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-4); gap: var(--s-3); z-index: var(--z-popover); }
+.colorwrap .colorpop { align-content: start; inset-inline-start: auto; inset-inline-end: 0; width: 380px; max-height: min(720px, calc(100dvh - 80px)); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-4); gap: var(--s-3); z-index: var(--z-popover); background: var(--glass-z2-fill); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); border: 1px solid var(--glass-z2-border); box-shadow: var(--glass-z2-shadow); }
 .colorpop .grab { display: none; width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--text-3); opacity: .4; margin: 0 auto; }
 .colorscrim { display: none; }
 .cpop-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-block-end: var(--s-2); border-block-end: 1px solid var(--hairline); }
@@ -65,7 +67,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 .cpop-seg { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .cpop-seg button { min-height: 36px; padding-inline: var(--s-2); font-size: .78125rem; white-space: nowrap; }
 .cpop-prefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); padding-block-start: var(--s-2); border-block-start: 1px solid var(--hairline); }
-.cpop-proof { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--surface-sunken); border: 1px solid var(--hairline); }
+.cpop-proof { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--glass-well); border: 1px solid var(--glass-well-border); box-shadow: var(--glass-well-shadow); }
 .cpop-proof-row { display: flex; align-items: center; gap: var(--s-2); font-size: .75rem; min-height: 26px; }
 .cpop-proof-mode { font-weight: 600; min-width: 36px; color: var(--text-1); }
 .cpop-proof-metrics { margin-inline-start: auto; color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -101,7 +103,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 .checks .ck-v.fail { color: var(--danger); }
 .cpop-export { padding-block-start: var(--s-2); border-block-start: 1px solid var(--hairline); }
 .cpop-d12 { display: flex; align-items: center; gap: var(--s-2); font-size: .75rem; }
-.cpop-code { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--surface-sunken); border: 1px solid var(--hairline); font-family: var(--font-mono); font-size: .71875rem; line-height: 1.5; color: var(--text-2); max-height: 112px; overflow: auto; }
+.cpop-code { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--glass-well); border: 1px solid var(--glass-well-border); box-shadow: var(--glass-well-shadow); font-family: var(--font-mono); font-size: .71875rem; line-height: 1.5; color: var(--text-2); max-height: 112px; overflow: auto; }
 .colorpop-ft { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-block-start: var(--s-2); border-block-start: 1px solid var(--hairline); font-size: .8125rem; }
 .cpop-status { margin-inline-start: auto; font-size: .75rem; }
 
@@ -112,7 +114,7 @@ dialog.drawer.studio-navdrawer[open] { transform: none; }
 .navdrawer-groups .sgroup .grouplabel { display: block; padding-inline: var(--s-2); margin-block-end: var(--s-1); }
 
 /* Transient studio status pill for Command Bar token/CLI copies. */
-.studio-notice { position: fixed; inset-block-end: var(--s-5); inset-inline-end: var(--s-5); z-index: var(--z-toast); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); background: var(--surface-3); border: 1px solid var(--hairline-strong); color: var(--text-1); font-size: .8125rem; font-family: var(--font-mono); box-shadow: var(--e-2); opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard); }
+.studio-notice { position: fixed; inset-block-end: var(--s-5); inset-inline-end: var(--s-5); z-index: var(--z-toast); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); background: var(--glass-z2-fill); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); border: 1px solid var(--glass-z2-border); color: var(--text-1); font-size: .8125rem; font-family: var(--font-mono); box-shadow: var(--glass-z2-shadow); opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard); }
 .studio-notice.on { opacity: 1; transform: none; }
 
 /* A lazily loaded part that did not load: label and Retry, in the part's own frame. */
@@ -126,7 +128,8 @@ dialog.drawer.studio-navdrawer[open] { transform: none; }
    pages with sections the On this page rail at wide viewports. */
 .studio-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
 :root[data-rail="collapsed"] .studio-body { grid-template-columns: 72px minmax(0, 1fr); }
-.studio-side { position: sticky; z-index: var(--z-rail); top: var(--studio-head-h); align-self: start; height: calc(100dvh - var(--studio-head-h)); overflow-y: auto; border-inline-end: 1px solid var(--hairline-soft); }
+.studio-side { position: sticky; z-index: var(--z-rail); top: var(--studio-head-h); align-self: start; height: calc(100dvh - var(--studio-head-h)); overflow-y: auto; background: var(--glass-z1-fill); -webkit-backdrop-filter: var(--glass-z1-blur); backdrop-filter: var(--glass-z1-blur); border-inline-end: 1px solid var(--glass-z1-border); }
+:root[data-rail="collapsed"] .studio-side { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .side-full { display: flex; flex-direction: column; min-height: 100%; padding: var(--s-4) var(--s-4) var(--s-3); }
 .side-full .sgroup:first-child { margin-top: 0; }
 .side-full .sgroup + .sgroup { margin-top: var(--s-5); }
@@ -139,8 +142,8 @@ dialog.drawer.studio-navdrawer[open] { transform: none; }
 :root[data-nav-shut~="gallery"] .sgroup[data-g="gallery"]:not(:has([aria-current])) .sgroup-chev { transform: rotate(calc(-90deg * var(--dir, 1))); }
 .snav a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* The toggle stays in view at the bottom of the sidebar, however long the nav: sticky inside its own scroll. */
-.side-full .collapse-row { position: sticky; bottom: 0; z-index: var(--z-sticky); margin-top: auto; min-height: 40px; background: var(--bg); box-shadow: 0 -1px 0 var(--hairline-soft); }
-.side-full .collapse-row:hover { background: color-mix(in srgb, var(--text-1) 6%, var(--bg)); }
+.side-full .collapse-row { position: sticky; bottom: 0; z-index: var(--z-sticky); margin-top: auto; min-height: 40px; background: var(--glass-z2-solid); box-shadow: 0 -1px 0 var(--hairline-soft); }
+.side-full .collapse-row:hover { background: color-mix(in srgb, var(--text-1) 6%, var(--glass-z2-solid)); }
 .side-full .collapse-row svg { transform: scaleX(var(--dir, 1)); }
 .side-rail { display: none; flex-direction: column; align-items: center; gap: var(--s-1); min-height: 100%; padding: var(--s-4) 0 var(--s-3); }
 :root[data-rail="collapsed"] .side-full { display: none; }
@@ -155,7 +158,7 @@ dialog.drawer.studio-navdrawer[open] { transform: none; }
 .railbtn.active svg { color: var(--accent-on); }
 .side-rail .collapse-row { margin-top: auto; width: 44px; padding: 0; justify-content: center; }
 .side-rail .collapse-row svg { width: 16px; height: 16px; transform: scaleX(calc(-1 * var(--dir, 1))); }
-.railfly { position: fixed; inset-inline-start: var(--rt-x, 0px); inset-block-start: var(--rt-y, 0px); z-index: var(--z-popover); width: 240px; max-height: calc(100dvh - var(--rt-y, 0px) - var(--s-4)); overflow-y: auto; padding: var(--s-2); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--e-2); }
+.railfly { position: fixed; inset-inline-start: var(--rt-x, 0px); inset-block-start: var(--rt-y, 0px); z-index: var(--z-popover); width: 240px; max-height: calc(100dvh - var(--rt-y, 0px) - var(--s-4)); overflow-y: auto; padding: var(--s-2); background: var(--glass-z2-fill); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); border: 1px solid var(--glass-z2-border); border-radius: var(--r-md); box-shadow: var(--glass-z2-shadow); }
 .railfly[hidden] { display: none; }
 .railfly .grouplabel { display: block; padding: var(--s-1) 9px var(--s-1); }
 .railtip { z-index: var(--z-tooltip); }
@@ -231,4 +234,67 @@ dialog.drawer.studio-navdrawer[open] { transform: none; }
 }
 @media (max-width: 359.98px) {
   .studio-head.tbar { padding: 0 var(--s-3); column-gap: var(--s-1); }
+}
+
+/* Reduced transparency fallback: runtime toggles and assistive media clear all studio blur tiers cleanly. */
+:root[data-reduced-transparency="true"] body,
+:root[data-sim-transparency="reduce"] body { background-image: none; }
+:root[data-reduced-transparency="true"] .studio-head.tbar,
+:root[data-sim-transparency="reduce"] .studio-head.tbar,
+[data-reduced-transparency="true"] .studio-head.tbar,
+[data-sim-transparency="reduce"] .studio-head.tbar {
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-2);
+}
+:root[data-reduced-transparency="true"] .studio-head.tbar::before,
+:root[data-sim-transparency="reduce"] .studio-head.tbar::before,
+[data-reduced-transparency="true"] .studio-head.tbar::before,
+[data-sim-transparency="reduce"] .studio-head.tbar::before {
+  background: var(--glass-z2-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-reduced-transparency="true"] :is(.railfly, .studio-notice, .colorwrap .colorpop),
+:root[data-sim-transparency="reduce"] :is(.railfly, .studio-notice, .colorwrap .colorpop),
+[data-reduced-transparency="true"] :is(.railfly, .studio-notice, .colorwrap .colorpop),
+[data-sim-transparency="reduce"] :is(.railfly, .studio-notice, .colorwrap .colorpop) {
+  background: var(--glass-z2-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-2);
+}
+:root[data-reduced-transparency="true"] .studio-side,
+:root[data-sim-transparency="reduce"] .studio-side,
+[data-reduced-transparency="true"] .studio-side,
+[data-sim-transparency="reduce"] .studio-side {
+  background: var(--glass-z1-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-inline-end-color: var(--hairline-strong);
+}
+@media (prefers-reduced-transparency: reduce) {
+  body { background-image: none; }
+  .studio-head.tbar {
+    border-color: var(--hairline-strong);
+    box-shadow: var(--e-2);
+  }
+  .studio-head.tbar::before {
+    background: var(--glass-z2-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .railfly, .studio-notice, .colorwrap .colorpop {
+    background: var(--glass-z2-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--hairline-strong);
+    box-shadow: var(--e-2);
+  }
+  .studio-side {
+    background: var(--glass-z1-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-inline-end-color: var(--hairline-strong);
+  }
 }

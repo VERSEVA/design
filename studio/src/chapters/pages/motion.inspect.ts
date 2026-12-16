@@ -1,4 +1,4 @@
-// Lazy-loaded structured inspect specs for the /motion Interactive Motion Lab (v2.0).
+// Lazy-loaded structured inspect specs for the /motion Interactive Motion Lab (v3.0).
 // Loaded on first intent behind Show code / Copy AI so zero bytes enter the main entry chunk.
 // Every React import, CSS class, token, and CLI slug matches react/*.tsx, components.css,
 // tokens.css, and registry.json verbatim.
@@ -111,7 +111,7 @@ import { Sheet } from '@verseva/design/react/sheet';
   footerStart={<button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>Cancel</button>}
   footer={<button type="button" className="btn btn-primary" onClick={archive}>Archive release</button>}
 >
-  <p>Moves v2.0.0-rc1 to the archive. Deployments stay intact.</p>
+  <p>Moves v3.0.0-rc1 to the archive. Deployments stay intact.</p>
 </Modal>`,
     keys: [
       ['Escape', 'Close live dialog and restore trigger focus'],
@@ -326,7 +326,7 @@ rule: wrap state updates in useViewTransition().start() with durationMs option; 
 
 <button type="button" className="btn btn-secondary sm" aria-pressed={swapped} onClick={() => setSwapped((v) => !v)}>
   <span className={swapped ? 'xswap on' : 'xswap'}>
-    <span className="xa">v2.0.0 · stable</span>
+    <span className="xa">v3.0.0 · stable</span>
     <span className="xb" aria-hidden="true">494a5f5 · signed</span>
   </span>
 </button>

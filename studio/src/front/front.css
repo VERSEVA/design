@@ -1,11 +1,11 @@
 /* Home (/): layout and tokens only. Tiles are the package .wgrid / .wtile recipe.
    Accent budget (law 3): Get started, and the focus widget's chart. The drift is neutral. */
 .front {
-  --drift: color-mix(in srgb, var(--text-1) 7%, transparent);
+  --drift: color-mix(in srgb, var(--text-1) 4%, transparent);
   --catch: color-mix(in srgb, var(--text-1) 16%, transparent);
 }
 :root[data-theme="light"] .front {
-  --drift: color-mix(in srgb, var(--surface) 92%, transparent);
+  --drift: color-mix(in srgb, var(--surface) 44%, transparent);
   --catch: color-mix(in srgb, var(--surface) 10%, transparent);
 }
 
@@ -16,10 +16,11 @@
 .front .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .front .cta .btn:active { transform: translateY(1px); }
 
-/* Clickable neutral terminal pill + npm/CLI switcher. */
+/* Clickable Tier 3 Clear Crystal terminal pill + npm/CLI switcher. */
 .front .cta-cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); max-width: 100%; }
-.front .cta-cmd { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: var(--s-2) var(--s-3); border-radius: var(--r-pill); border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--text-1); font-family: var(--font-mono); font-size: .8125rem; cursor: pointer; transition: border-color var(--dur-1) var(--ease-standard), background var(--dur-1) var(--ease-standard); }
-.front .cta-cmd:hover { background: var(--surface-2); }
+.front .cta-cmd { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: var(--s-2) var(--s-3); border-radius: var(--r-pill); border: 1px solid var(--glass-pill-border); background: var(--glass-pill-fill); -webkit-backdrop-filter: var(--glass-pill-blur); backdrop-filter: var(--glass-pill-blur); box-shadow: var(--glass-pill-shadow); color: var(--text-1); font-family: var(--font-mono); font-size: .8125rem; cursor: pointer; transition: border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard); }
+.front .cta-cmd:hover { border-color: var(--glass-z1-border-hover); }
+.front .cta-cmd:active { transform: scale(.98); }
 .front .cta-cmd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .front .cta-cmd-prompt { color: var(--text-3); user-select: none; }
 .front .cta-cmd-state { font-family: var(--font-sans); font-size: .75rem; color: var(--text-2); padding-inline-start: var(--s-2); border-inline-start: 1px solid var(--hairline); }
@@ -68,7 +69,26 @@
   .front .entry.wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .front .cta .btn:active, .front .entry .wtile:active { transform: none; }
+  .front .cta .btn:active, .front .cta-cmd:active, .front .entry .wtile:active { transform: none; }
+}
+:root[data-reduced-transparency="true"] .front .cta-cmd,
+:root[data-sim-transparency="reduce"] .front .cta-cmd,
+[data-reduced-transparency="true"] .front .cta-cmd,
+[data-sim-transparency="reduce"] .front .cta-cmd {
+  background: var(--glass-z2-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-1);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .front .cta-cmd {
+    background: var(--glass-z2-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--hairline-strong);
+    box-shadow: var(--e-1);
+  }
 }
 
 /* Motion: only after mount (data-live: hydrated and not paused), only without reduced motion.

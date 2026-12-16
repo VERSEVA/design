@@ -94,7 +94,20 @@ export function studioCommands(go: (href: string) => void = navigate): StudioCom
         const cur = getSurfacePrefs();
         const next = !cur.reducedTransparency;
         applySurfacePrefs({ ...cur, reducedTransparency: next });
-        announce(next ? 'Material: reduced transparency' : 'Material: Whisper-Glass');
+        announce(next ? 'Material: reduced transparency' : 'Material: Spatial Glass');
+      },
+    },
+    {
+      group: 'Actions',
+      label: 'Toggle Spatial Gaze',
+      hint: 'Material',
+      path: 'action:gaze',
+      keywords: ['gaze', 'fresnel', 'glass', 'material'],
+      run: () => {
+        const cur = getSurfacePrefs();
+        const next = !cur.gazeOff;
+        applySurfacePrefs({ ...cur, gazeOff: next });
+        announce(next ? 'Gaze: off' : 'Gaze: on');
       },
     },
     {

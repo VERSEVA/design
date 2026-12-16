@@ -1,4 +1,4 @@
-// Lazy-loaded structured inspect specs for all 65 /components tiles (VERSEVA Design 2.0).
+// Lazy-loaded structured inspect specs for all 65 /components tiles (VERSEVA Design 3.0).
 // Loaded on first intent beside components.code.json so zero bytes enter the main chunk.
 // Every React import/prop, CSS class, token, and CLI slug is verified by studio/test/components-inspect.test.ts.
 import type { SpecimenInspect } from '../../tiles/SpecimenTile';
@@ -206,13 +206,13 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     aiSpec: `part: drawer\ninstall: npx verseva add drawer\nclasses: .drawer .glass .drawer-hd .drawer-bd .drawer-ft .btn .btn-secondary .icon\ntokens: --z-scrim --z-overlay --surface-3 --r-lg --dur-2 --ease-spring-gentle\nrule: split-end footer with Cancel (.btn-secondary) first`,
   },
   popover: {
-    css: `.popover { position: absolute; top: calc(100% + var(--s-2)); z-index: var(--z-popover); border-radius: var(--r-md); }\n.popover.glass { backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }`,
+    css: `.popover { position: absolute; top: calc(100% + var(--s-2)); z-index: var(--z-popover); border-radius: var(--r-md); }\n.popover.glass { background: var(--glass-z2-fill); backdrop-filter: var(--glass-z2-blur); border-color: var(--glass-z2-border); }`,
     react: `import { Popover } from '@verseva/design/react/popover';\nimport { Button } from '@verseva/design/react/button';\n\n<Popover\n  trigger="Filter status"\n  title="Display filters"\n  footerStart={<Button variant="secondary" size="sm" onClick={reset}>Reset</Button>}\n  footer={<Button variant="primary" size="sm" onClick={apply}>Apply</Button>}\n>\n  {children}\n</Popover>`,
     keys: [['Escape', 'Close and restore focus to trigger'], ['Tab', 'Move within popover (or trap when modal)']],
     aria: ['aria-haspopup="dialog"', 'aria-expanded', 'aria-controls', 'role="dialog"', '<560px bottom sheet'],
     states: ['closed', 'open', 'glass', 'align-end', 'modal', 'mobile-sheet'],
     cli: 'npx verseva add popover',
-    aiSpec: `part: popover\ninstall: npx verseva add popover\nclasses: .menu .popover .glass .popover-hd .popover-bd .popover-ft\ntokens: --z-popover --surface-3 --glass-fill-3 --glass-blur --r-md --e-2`,
+    aiSpec: `part: popover\ninstall: npx verseva add popover\nclasses: .menu .popover .glass .popover-hd .popover-bd .popover-ft\ntokens: --z-popover --surface-3 --glass-z2-fill --glass-z2-blur --glass-z2-border --r-md --e-2`,
   },
   tooltip: {
     css: `.tip .tipbox { background: var(--text-1); color: var(--bg); z-index: var(--z-tooltip); }`,
@@ -317,12 +317,12 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     aiSpec: `part: list-rows\nclasses: .lrows .lrow .avc .avstack .tx .metaline .val\ntokens: --row-h --pad-cell-y --pad-cell-x --surface --surface-2 --hairline --r-md`,
   },
   glass: {
-    css: `.glass { background-color: var(--glass-fill-3); background-image: var(--surface-body); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-glow), var(--glass-inset), var(--glass-rim); }`,
+    css: `.glass { background: var(--glass-z1-fill); backdrop-filter: var(--glass-z1-blur); border: 1px solid var(--glass-z1-border); border-radius: var(--r-bento); box-shadow: var(--glass-z1-shadow); }`,
     react: `<section className="glass">\n  <div className="hd"><h4>Requests</h4><span className="badge neutral">3</span></div>\n  <div className="bd">3 open requests</div>\n</section>`,
     keys: [['Tab', 'Focus inner links and controls']],
-    aria: ['prefers-reduced-transparency solid fallback'],
+    aria: ['prefers-reduced-transparency solid fallback', 'data-reduced-transparency="true"'],
     states: ['populated', 'loading', 'empty', 'reduced-transparency', 'high-contrast'],
-    aiSpec: `part: glass\nclasses: .glass .hd .bd .lrows .empty\ntokens: --glass-fill-3 --glass-border --glass-blur --glass-rim --glass-shadow --r-md`,
+    aiSpec: `part: glass\nclasses: .glass .hd .bd .lrows .empty\ntokens: --glass-z1-fill --glass-z1-blur --glass-z1-border --glass-z1-shadow --r-bento`,
   },
   table: {
     css: `.table th { text-align: start; font-family: var(--font-sans); font-size: .75rem; font-weight: 600; }\n.table .num { text-align: end; font-variant-numeric: tabular-nums; }`,
@@ -358,7 +358,7 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     aria: ['role="toolbar"', 'aria-live="polite" (count)', 'indeterminate header checkbox', 'aria-busy="true"'],
     states: ['none-selected', 'page-selected', 'all-matching', 'working'],
     cli: 'npx verseva add data-table',
-    aiSpec: `part: data-table (BulkBar)\ninstall: npx verseva add data-table\nclasses: .table .pick .chk .bulkbar .bulkscope .bulkscope-btn\ntokens: --z-chrome --accent --glass-fill-3 --r-lg`,
+    aiSpec: `part: data-table (BulkBar)\ninstall: npx verseva add data-table\nclasses: .table .pick .chk .bulkbar .bulkscope .bulkscope-btn\ntokens: --z-chrome --accent --glass-z2-fill --glass-z2-blur --r-lg`,
   },
   stat: {
     css: `.stat .lbl { order: -1; font-size: .75rem; color: var(--text-2); }\n.stat .num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }`,
@@ -432,12 +432,12 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     aiSpec: `part: tabs\ninstall: npx verseva add tabs\nclasses: .tabbar .tabbar-indicator\ntokens: --text-1 --text-2 --accent --hairline --focus`,
   },
   navshell: {
-    css: `.navshell { position: fixed; z-index: var(--z-nav); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border-radius: 30px; }`,
+    css: `.navshell { position: fixed; z-index: var(--z-nav); background: var(--glass-z2-fill); backdrop-filter: var(--glass-z2-blur); border-radius: 30px; }`,
     react: `<nav className="navshell" aria-label="Primary">\n  <div className="navmain">\n    <a className="tab on" aria-current="page" href="#overview"><span>Overview</span></a>\n    <a className="tab" href="#quotes"><span>Quotes</span></a>\n  </div>\n</nav>`,
     keys: [['Tab', 'Move across bottom tabs']],
     aria: ['single tier equal-width tabs', 'labels always visible', 'mobile only (< 768px)'],
     states: ['active (.tab.on)', 'inactive', 'dark-inverted', 'light-bright', 'reduced-transparency'],
-    aiSpec: `part: navshell\nclasses: .navshell .navmain .tab .on\ntokens: --nav-gap --nav-frame --nav-main --nav-pill-inset --accent-bloom --z-nav`,
+    aiSpec: `part: navshell\nclasses: .navshell .navmain .tab .on\ntokens: --glass-z2-fill --glass-z2-blur --glass-z2-border --nav-gap --nav-frame --nav-main --nav-pill-inset --accent-bloom --z-nav`,
   },
   stepper: {
     css: `.stepper { container-type: inline-size; display: flex; align-items: center; gap: var(--s-2); }\n.stepper-item[aria-current="step"] .stepper-num { background: var(--accent-fill, var(--accent)); color: var(--accent-ink); }`,
@@ -549,7 +549,7 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
   },
   whatsnew: {
     css: `.drawer .rel + .rel { border-top: 1px solid var(--hairline); }\n.badge.bloom { color: var(--text-1); background: var(--surface-2); }`,
-    react: `import { WhatsNew, useWhatsNew } from '@verseva/design/react/whats-new';\n\nconst wn = useWhatsNew({ version: '2.0.0' });\n<WhatsNew open={wn.open} onClose={wn.close} version="2.0.0" releases={releases} />`,
+    react: `import { WhatsNew, useWhatsNew } from '@verseva/design/react/whats-new';\n\nconst wn = useWhatsNew({ version: '3.0.0' });\n<WhatsNew open={wn.open} onClose={wn.close} version="3.0.0" releases={releases} />`,
     keys: [['Escape', 'Close drawer'], ['Tab', 'Trap focus inside drawer']],
     aria: ['role="dialog"', 'aria-modal="true"', 'aria-labelledby', 'newest-first release log'],
     states: ['unread-dot', 'open', 'seen', 'loading', 'error'],
@@ -567,7 +567,7 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
   },
   'drawer-states': {
     css: `.drawer { background: var(--surface-3); border: 1px solid var(--hairline); border-radius: var(--r-lg); }`,
-    react: `import { WhatsNew } from '@verseva/design/react/whats-new';\n\n<WhatsNew open={open} onClose={close} version="2.0.0" releases={[]} loading={loading} error={err} onRetry={retry} />`,
+    react: `import { WhatsNew } from '@verseva/design/react/whats-new';\n\n<WhatsNew open={open} onClose={close} version="3.0.0" releases={[]} loading={loading} error={err} onRetry={retry} />`,
     keys: [['Escape', 'Close drawer'], ['Tab', 'Focus Try again on error']],
     aria: ['aria-busy="true" (loading)', 'role="region" (Release notes)', 'explicit empty & error recovery'],
     states: ['loading', 'empty', 'error'],
@@ -575,13 +575,13 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     aiSpec: `part: whats-new (states)\ninstall: npx verseva add whats-new\nclasses: .drawer .drawer-hd .drawer-bd .vchip .rel .chg .skel .empty\ntokens: --z-overlay --surface-3 --r-lg --hairline`,
   },
   'live-activity': {
-    css: `.lact { border-radius: var(--r-pill); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }\n.lact[data-state="done"] .lact-arc { stroke: var(--success); }`,
+    css: `.lact { border-radius: var(--r-pill); background: var(--glass-pill-fill); backdrop-filter: var(--glass-pill-blur); border: 1px solid var(--glass-pill-border); }\n.lact[data-state="done"] .lact-arc { stroke: var(--success); }`,
     react: `import { LiveActivity } from '@verseva/design/react/live-activity';\n\n<LiveActivity activities={jobs} onRetry={retryJob} onDone={recordDone} onClearDone={clearDone} />`,
     keys: [['Enter / Space', 'Toggle job panel'], ['Escape', 'Close job panel']],
     aria: ['aria-expanded', '25% milestone announcements', 'Cancel while running, Retry on error'],
     states: ['running', 'pending', 'done', 'error', 'mobile-sheet'],
     cli: 'npx verseva add live-activity',
-    aiSpec: `part: live-activity\ninstall: npx verseva add live-activity\nclasses: .lact .lact-ring .lact-track .lact-arc .lact-tx .lact-name .lact-pc .lact-more\ntokens: --glass-fill-3 --glass-border --glass-blur --success --danger --r-pill`,
+    aiSpec: `part: live-activity\ninstall: npx verseva add live-activity\nclasses: .lact .lact-ring .lact-track .lact-arc .lact-tx .lact-name .lact-pc .lact-more\ntokens: --glass-pill-fill --glass-pill-border --glass-pill-blur --success --danger --r-pill`,
   },
   'command-bar': {
     css: `.cmdk { width: min(620px, 100%); background-color: var(--surface-3); border-radius: var(--r-lg); }\n.cmdk-opt[aria-selected="true"] { background: var(--surface-2); }`,

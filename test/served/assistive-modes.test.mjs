@@ -1,7 +1,9 @@
-// Assistive media modes (VD-04): prefers-reduced-transparency: reduce and forced-colors: active.
+// Assistive media modes (VD-04 & 3.0 Spatial Glass): prefers-reduced-transparency: reduce,
+// runtime [data-reduced-transparency="true"], and forced-colors: active.
 // Runs headless Chrome over out/ (chrome.mjs) via CDP Emulation.setEmulatedMedia to prove that
-// reduced transparency nulls glass translucency and backdrop-filter to solid ladder fills, and
-// forced colors preserves visible focus outlines, CanvasText borders, and opaque disabled states.
+// reduced transparency nulls all three volumetric frost tiers (30px Z2 / 20px Z1 / 12px Pill)
+// to solid ladder fills, and forced colors preserves visible focus outlines, CanvasText borders,
+// and opaque disabled states.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { start } from './chrome.mjs';
@@ -17,13 +19,18 @@ const PROBE_HTML = `<!doctype html>
 <link rel="stylesheet" href="/components.css">
 <style>
   * { margin: 0; box-sizing: border-box; }
-  body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); padding: var(--s-5); display: grid; gap: var(--s-4); }
+  body { background-color: var(--bg); background-image: var(--z0-field); color: var(--text-1); font-family: var(--font-sans); padding: var(--s-5); display: grid; gap: var(--s-4); }
+  #p-probe-z1 { background: var(--glass-z1-solid); }
+  #p-probe-z2 { background: var(--glass-z2-solid); }
+  #p-probe-surface { background: var(--surface); }
 </style>
 </head>
 <body>
   <div class="card" id="p-card"><div class="bd">Card surface</div></div>
   <div class="glass" id="p-glass"><div class="bd">Glass panel</div></div>
+  <div class="bento-tile" id="p-bento">Bento tile</div>
   <div>
+    <button class="cmd-pill" id="p-pill" type="button">Command pill</button>
     <button class="btn btn-primary" id="p-btn" type="button">Save</button>
     <button class="btn btn-primary" id="p-btn-dis" type="button" disabled>Disabled primary</button>
     <button class="btn btn-ghost" id="p-ghost-dis" type="button" disabled>Disabled ghost</button>
@@ -36,8 +43,51 @@ const PROBE_HTML = `<!doctype html>
   <div class="bulkbar" id="p-bulkbar" role="toolbar" aria-label="Bulk"><span class="count">2 selected</span><button class="btn btn-ghost sm" type="button">Export</button></div>
   <div class="scrim" id="p-scrim" hidden></div>
   <nav class="navshell" id="p-navshell" aria-label="Mobile nav"><div class="navmain" id="p-navmain"><button class="tab on" id="p-tab-on" type="button"><span>Home</span></button><button class="tab" type="button"><span>Activity</span></button></div></nav>
+  <div id="p-probe-z1" hidden></div>
+  <div id="p-probe-z2" hidden></div>
+  <div id="p-probe-surface" hidden></div>
 </body>
 </html>`;
+
+const READ_GLASS = `(() => {
+  const root = getComputedStyle(document.documentElement);
+  const cs = (id, pseudo = null) => getComputedStyle(document.getElementById(id), pseudo);
+  const nav = cs('p-navshell');
+  const bulk = cs('p-bulkbar');
+  const bento = cs('p-bento');
+  const bentoBefore = cs('p-bento', '::before');
+  const pill = cs('p-pill');
+  const glass = cs('p-glass');
+  const card = cs('p-card');
+  const solidOf = (a, b) => (b && b.backgroundColor && b.backgroundColor !== 'rgba(0, 0, 0, 0)' ? b.backgroundColor : a.backgroundColor);
+  return JSON.stringify({
+    matches: matchMedia('(prefers-reduced-transparency: reduce)').matches,
+    glassBlur: root.getPropertyValue('--glass-blur').trim(),
+    glassSat: root.getPropertyValue('--glass-sat').trim(),
+    glassGlow: root.getPropertyValue('--glass-glow').trim(),
+    glassInset: root.getPropertyValue('--glass-inset').trim(),
+    surfaceBody: root.getPropertyValue('--surface-body').trim(),
+    navPillInset: root.getPropertyValue('--nav-pill-inset').trim(),
+    z0Field: root.getPropertyValue('--z0-field').trim(),
+    z1Blur: root.getPropertyValue('--glass-z1-blur').trim(),
+    z2Blur: root.getPropertyValue('--glass-z2-blur').trim(),
+    pillBlur: root.getPropertyValue('--glass-pill-blur').trim(),
+    z1Solid: cs('p-probe-z1').backgroundColor,
+    z2Solid: cs('p-probe-z2').backgroundColor,
+    surfaceBg: cs('p-probe-surface').backgroundColor,
+    cardBg: card.backgroundColor,
+    glassBg: glass.backgroundColor,
+    bentoBg: solidOf(bento, bentoBefore),
+    navBg: nav.backgroundColor,
+    bulkBg: bulk.backgroundColor,
+    pillBg: pill.backgroundColor,
+    navBackdrop: nav.backdropFilter,
+    bulkBackdrop: bulk.backdropFilter,
+    bentoHostBackdrop: bento.backdropFilter,
+    bentoBackdrop: bentoBefore.backdropFilter,
+    pillBackdrop: pill.backdropFilter,
+  });
+})()`;
 
 let run;
 before(async () => { run = await start({ extra: { [PROBE_PAGE]: PROBE_HTML } }); });
@@ -46,10 +96,10 @@ after(async () => { await run?.stop(); });
 const SCHEMES = ['dark', 'light'];
 
 for (const scheme of SCHEMES) {
-  test(`prefers-reduced-transparency: reduce nulls glass tokens and backdrop-filter (${scheme})`, { timeout: 60000 }, async () => {
+  test(`prefers-reduced-transparency and [data-reduced-transparency="true"] null all 3 Spatial Glass tiers (${scheme})`, { timeout: 60000 }, async () => {
     const page = await run.page({ width: 375, height: 812, scheme });
     try {
-      /* Baseline: glass blur is active on navshell and bulkbar. */
+      /* 1. Baseline: Z2 30px on navshell & bulkbar, Z1 20px on bento-tile, Clear 12px on cmd-pill. */
       await page.send('Emulation.setEmulatedMedia', {
         features: [
           { name: 'prefers-color-scheme', value: scheme },
@@ -58,23 +108,41 @@ for (const scheme of SCHEMES) {
       });
       await page.goto(PROBE_PAGE);
       if (scheme === 'light') await page.evaluate(`document.documentElement.dataset.theme = 'light'`);
-      const baseline = JSON.parse(await page.evaluate(`(() => {
-        const root = getComputedStyle(document.documentElement);
-        const nav = getComputedStyle(document.getElementById('p-navshell'));
-        const bulk = getComputedStyle(document.getElementById('p-bulkbar'));
-        return JSON.stringify({
-          matches: matchMedia('(prefers-reduced-transparency: reduce)').matches,
-          glassBlur: root.getPropertyValue('--glass-blur').trim(),
-          navBackdrop: nav.backdropFilter,
-          bulkBackdrop: bulk.backdropFilter,
-        });
-      })()`));
+      const baseline = JSON.parse(await page.evaluate(READ_GLASS));
       assert.equal(baseline.matches, false);
-      assert.equal(baseline.glassBlur, '26px');
-      assert.match(baseline.navBackdrop, /blur\(26px\)/);
-      assert.match(baseline.bulkBackdrop, /blur\(26px\)/);
+      assert.equal(baseline.glassBlur, '20px');
+      assert.match(baseline.navBackdrop, /blur\(30px\)/, `navshell expected 30px Z2 blur, got ${baseline.navBackdrop}`);
+      assert.match(baseline.bulkBackdrop, /blur\(30px\)/, `bulkbar expected 30px Z2 blur, got ${baseline.bulkBackdrop}`);
+      assert.equal(baseline.bentoHostBackdrop, 'none', `bento-tile host must keep backdrop-filter: none so fixed children escape (got ${baseline.bentoHostBackdrop})`);
+      assert.match(baseline.bentoBackdrop, /blur\(20px\)/, `bento-tile::before expected 20px Z1 blur, got ${baseline.bentoBackdrop}`);
+      assert.match(baseline.pillBackdrop, /blur\(12px\)/, `cmd-pill expected 12px Clear blur, got ${baseline.pillBackdrop}`);
 
-      /* Reduced transparency active before navigation so no transition lags computed values. */
+      /* 2. Runtime [data-reduced-transparency="true"] attribute toggle nulls all 3 blur tiers live. */
+      await page.evaluate(`document.documentElement.dataset.reducedTransparency = 'true'`);
+      const attrReduced = JSON.parse(await page.evaluate(READ_GLASS));
+      assert.equal(attrReduced.glassBlur, '0px');
+      assert.equal(attrReduced.z0Field, 'none');
+      assert.equal(attrReduced.z1Blur, 'none');
+      assert.equal(attrReduced.z2Blur, 'none');
+      assert.equal(attrReduced.pillBlur, 'none');
+      assert.equal(attrReduced.navBackdrop, 'none', 'navshell clears backdrop-filter on data-reduced-transparency');
+      assert.equal(attrReduced.bulkBackdrop, 'none', 'bulkbar clears backdrop-filter on data-reduced-transparency');
+      assert.equal(attrReduced.bentoBackdrop, 'none', 'bento-tile clears backdrop-filter on data-reduced-transparency');
+      assert.equal(attrReduced.pillBackdrop, 'none', 'cmd-pill clears backdrop-filter on data-reduced-transparency');
+      assert.ok(
+        [attrReduced.z1Solid, attrReduced.surfaceBg].includes(attrReduced.bentoBg),
+        `bento-tile should fall back to solid fill (${attrReduced.bentoBg} vs ${attrReduced.z1Solid} / ${attrReduced.surfaceBg})`,
+      );
+      assert.ok(
+        [attrReduced.z2Solid, attrReduced.surfaceBg].includes(attrReduced.bulkBg),
+        `bulkbar should fall back to solid fill (${attrReduced.bulkBg} vs ${attrReduced.z2Solid} / ${attrReduced.surfaceBg})`,
+      );
+      assert.ok(
+        [attrReduced.z2Solid, attrReduced.surfaceBg].includes(attrReduced.pillBg),
+        `cmd-pill should fall back to solid fill (${attrReduced.pillBg} vs ${attrReduced.z2Solid} / ${attrReduced.surfaceBg})`,
+      );
+
+      /* 3. OS media query prefers-reduced-transparency: reduce nulls all 3 blur tiers cleanly. */
       await page.send('Emulation.setEmulatedMedia', {
         features: [
           { name: 'prefers-color-scheme', value: scheme },
@@ -83,26 +151,7 @@ for (const scheme of SCHEMES) {
       });
       await page.goto(PROBE_PAGE);
       if (scheme === 'light') await page.evaluate(`document.documentElement.dataset.theme = 'light'`);
-      const reduced = JSON.parse(await page.evaluate(`(() => {
-        const root = getComputedStyle(document.documentElement);
-        const card = getComputedStyle(document.getElementById('p-card'));
-        const glass = getComputedStyle(document.getElementById('p-glass'));
-        const nav = getComputedStyle(document.getElementById('p-navshell'));
-        const bulk = getComputedStyle(document.getElementById('p-bulkbar'));
-        return JSON.stringify({
-          matches: matchMedia('(prefers-reduced-transparency: reduce)').matches,
-          glassBlur: root.getPropertyValue('--glass-blur').trim(),
-          glassSat: root.getPropertyValue('--glass-sat').trim(),
-          glassGlow: root.getPropertyValue('--glass-glow').trim(),
-          glassInset: root.getPropertyValue('--glass-inset').trim(),
-          surfaceBody: root.getPropertyValue('--surface-body').trim(),
-          navPillInset: root.getPropertyValue('--nav-pill-inset').trim(),
-          cardBg: card.backgroundColor,
-          glassBg: glass.backgroundColor,
-          navBackdrop: nav.backdropFilter,
-          bulkBackdrop: bulk.backdropFilter,
-        });
-      })()`));
+      const reduced = JSON.parse(await page.evaluate(READ_GLASS));
       assert.equal(reduced.matches, true);
       assert.equal(reduced.glassBlur, '0px');
       assert.equal(reduced.glassSat, '1');
@@ -110,9 +159,22 @@ for (const scheme of SCHEMES) {
       assert.equal(reduced.glassInset, 'none');
       assert.equal(reduced.surfaceBody, 'none');
       assert.equal(reduced.navPillInset, 'none');
-      assert.equal(reduced.glassBg, reduced.cardBg, 'glass panel falls back to solid --surface');
+      assert.equal(reduced.z0Field, 'none');
+      assert.equal(reduced.z1Blur, 'none');
+      assert.equal(reduced.z2Blur, 'none');
+      assert.equal(reduced.pillBlur, 'none');
+      assert.ok(
+        [reduced.z1Solid, reduced.cardBg].includes(reduced.glassBg),
+        `glass panel should fall back to solid fill (${reduced.glassBg} vs ${reduced.z1Solid} / ${reduced.cardBg})`,
+      );
+      assert.ok(
+        [reduced.z1Solid, reduced.cardBg].includes(reduced.bentoBg),
+        `bento-tile should fall back to solid fill (${reduced.bentoBg} vs ${reduced.z1Solid} / ${reduced.cardBg})`,
+      );
       assert.equal(reduced.navBackdrop, 'none', 'navshell clears backdrop-filter');
       assert.equal(reduced.bulkBackdrop, 'none', 'bulkbar clears backdrop-filter');
+      assert.equal(reduced.bentoBackdrop, 'none', 'bento-tile clears backdrop-filter');
+      assert.equal(reduced.pillBackdrop, 'none', 'cmd-pill clears backdrop-filter');
     } finally {
       await page.close();
     }
@@ -130,7 +192,9 @@ for (const scheme of SCHEMES) {
       await page.goto(PROBE_PAGE);
       if (scheme === 'light') await page.evaluate(`document.documentElement.dataset.theme = 'light'`);
 
-      /* Move keyboard focus via Tab to trigger :focus-visible on #p-btn reliably. */
+      /* Move keyboard focus via Tab to trigger :focus-visible on #p-btn (past #p-pill). */
+      await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
       await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
       await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
 
