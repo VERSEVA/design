@@ -15,36 +15,100 @@ export function slug(heading) {
   return heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }
 
-/** Headings outside code fences, each with its anchor and its body up to the next heading of any level. */
+/** Headings outside code fences, each with its anchor and its body up to the next heading of level <= L. */
 export function headings(md) {
-  const lines = md.split('\n');
+  const lines = md.split(/\r?\n/);
   const found = [];
-  let fence = false;
+  let fence = null;
   lines.forEach((line, i) => {
-    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    const fm = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (fm) {
+      const marker = fm[1];
+      if (!fence) {
+        fence = { ch: marker[0], len: marker.length };
+        return;
+      }
+      if (marker[0] === fence.ch && marker.length >= fence.len && /^\s*$/.test(line.slice(fm[0].length))) {
+        fence = null;
+        return;
+      }
+    }
     if (fence) return;
     const m = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
     if (m) found.push({ level: m[1].length, text: m[2], anchor: slug(m[2]), line: i });
   });
   return found.map((h, k) => {
-    const end = k + 1 < found.length ? found[k + 1].line : lines.length;
+    let end = lines.length;
+    for (let j = k + 1; j < found.length; j++) {
+      if (found[j].level <= h.level) {
+        end = found[j].line;
+        break;
+      }
+    }
     return { ...h, body: lines.slice(h.line + 1, end).join('\n').trim() };
   });
 }
 
-/** The numbered laws: `N. **...` items and their indented continuation lines, keyed by number. */
+/** The numbered laws: `N. **...` items and their indented continuation blocks (including blank-separated dated amendments), keyed by number. */
 export function parseLaws(md) {
   const laws = new Map();
   let current = null;
-  for (const line of md.split('\n')) {
+  let maxLaw = 0;
+  let ended = false;
+  let blanks = [];
+  let fence = null;
+  for (const line of md.split(/\r?\n/)) {
+    const fm = /^(\s*)(`{3,}|~{3,})/.exec(line);
+    if (fm) {
+      const marker = fm[2];
+      if (!fence) {
+        fence = { ch: marker[0], len: marker.length, inLaw: current !== null && fm[1].length > 0 };
+        if (fence.inLaw) {
+          if (blanks.length) {
+            laws.get(current).push(...blanks);
+            blanks = [];
+          }
+          laws.get(current).push(line);
+        } else {
+          current = null;
+          blanks = [];
+        }
+        continue;
+      }
+      if (marker[0] === fence.ch && marker.length >= fence.len && /^\s*$/.test(line.slice(fm[0].length))) {
+        if (fence.inLaw && current !== null) laws.get(current).push(line);
+        fence = null;
+        continue;
+      }
+    }
+    if (fence) {
+      if (fence.inLaw && current !== null) laws.get(current).push(line);
+      continue;
+    }
     const m = /^(\d+)\.\s/.exec(line);
     if (m) {
-      current = Number(m[1]);
-      laws.set(current, [line]);
+      const num = Number(m[1]);
+      if (!ended && num > maxLaw) {
+        current = num;
+        maxLaw = num;
+        blanks = [];
+        laws.set(current, [line]);
+      } else {
+        current = null;
+        blanks = [];
+        ended = true;
+      }
+    } else if (current !== null && /^\s*$/.test(line)) {
+      blanks.push('');
     } else if (current !== null && /^\s+\S/.test(line)) {
+      if (blanks.length) {
+        laws.get(current).push(...blanks);
+        blanks = [];
+      }
       laws.get(current).push(line);
     } else {
       current = null;
+      blanks = [];
     }
   }
   return new Map([...laws].map(([n, ls]) => [n, ls.join('\n')]));

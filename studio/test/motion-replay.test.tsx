@@ -13,7 +13,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 describe('Motion curves Replay (#244)', () => {
   it('runs every curve on each click, starting from the start', async () => {
     const { container, getByRole } = render(<MotionSection />);
-    expect(runs(container).length).toBe(6);
+    expect(runs(container).length).toBe(8);
     for (let click = 1; click <= 3; click++) {
       const before = runs(container);
       fireEvent.click(getByRole('button', { name: 'Replay' }));

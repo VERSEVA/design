@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
+import { isRtl } from './inert';
 import {
   CUSTOM_RANGE, DATE_RANGE_LABELS, checkRange, chosenPreset, isDate, limit, moveIndex, rangeText, snapRange,
   type DateRangeEdge, type DateRangeErrors, type DateRangeLabels, type DateRangePreset, type DateRangeSnap, type DateRangeValue,
@@ -35,10 +36,14 @@ export interface DateRangeProps {
   formatRange?: (from: string, to: string) => string;
   /** What the menu trigger calls a custom range, e.g. '6 weeks'. Default labels.custom. */
   formatCustom?: (from: string, to: string) => string;
+  /** Optional BCP 47 locale for default date formatting when `formatRange` is not supplied. */
+  locale?: string;
   labels?: Partial<DateRangeLabels>;
   disabled?: boolean;
   /** Prefix for the ids of the fields, the trigger and the list. Default React.useId(). */
   id?: string;
+  /** Heading level for the custom-range dialog title. Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -104,12 +109,14 @@ interface CustomDialogProps {
   min?: string;
   max?: string;
   snap?: DateRangeSnap;
+  locale?: string;
+  headingLevel: 2 | 3 | 4;
   onApply: (draft: Draft) => void;
   onDone: () => void;
 }
 
 /** Custom dates in the existing .sheet (phone) or .modal, on a native dialog: focus trap, Escape, inert page. */
-function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDone }: CustomDialogProps) {
+function CustomDialog({ kind, id, initial, labels, min, max, snap, locale, headingLevel, onApply, onDone }: CustomDialogProps) {
   const ref = React.useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = React.useState(initial);
   const [errors, setErrors] = React.useState<DateRangeErrors>({});
@@ -131,7 +138,7 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
   const done = () => { shut(); onDone(); };
   const apply = () => {
     const next = snapRange(draft.from, draft.to, snap);
-    const r = checkRange(next.from, next.to, { min, max, labels });
+    const r = checkRange(next.from, next.to, { min, max, labels, locale });
     setDraft(next);
     setErrors(r.errors);
     if (r.ok) { shut(); onApply(next); }
@@ -159,6 +166,8 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
     </div>
   );
 
+  const HeadingTag: 'h2' | 'h3' | 'h4' = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
+
   return (
     <dialog
       ref={ref}
@@ -176,13 +185,13 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
         <>
           <div className="grab" aria-hidden="true" />
           <div className="bd">
-            <h4 id={`${id}-t`}>{labels.customTitle}</h4>
+            <HeadingTag id={`${id}-t`} className="hd-title">{labels.customTitle}</HeadingTag>
             {fields}
           </div>
         </>
       ) : (
         <div className="bd">
-          <h4 id={`${id}-t`}>{labels.customTitle}</h4>
+          <HeadingTag id={`${id}-t`} className="hd-title">{labels.customTitle}</HeadingTag>
           <button type="button" className="btn btn-ghost icon" aria-label={labels.close} onClick={done}>{CLOSE}</button>
           {fields}
         </div>
@@ -204,7 +213,7 @@ function CustomDialog({ kind, id, initial, labels, min, max, snap, onApply, onDo
  */
 export function DateRange({
   variant = 'segmented', presets, value, onChange, custom = false, compare = false, snap, min, max, zone,
-  formatRange = rangeText, formatCustom, labels, disabled = false, id, className,
+  formatRange, formatCustom, locale, labels, disabled = false, id, headingLevel = 4, className,
 }: DateRangeProps) {
   const L: DateRangeLabels = { ...DATE_RANGE_LABELS, ...labels };
   const autoId = React.useId();
@@ -214,7 +223,8 @@ export function DateRange({
   const chosen = chosenPreset(presets, value);
   const isCustom = custom && chosen < 0;
   const lo = limit(min), hi = limit(max);
-  const check = (d: Draft) => checkRange(d.from, d.to, { min: lo, max: hi, labels: L });
+  const check = (d: Draft) => checkRange(d.from, d.to, { min: lo, max: hi, labels: L, locale });
+  const fmtRange = formatRange ?? ((from: string, to: string) => rangeText(from, to, locale));
 
   /* A field shows the host's value, except while the user is mid-edit in it: `edit` holds only
      what was typed and not yet committed. A valid commit clears it, so a change the host
@@ -298,10 +308,10 @@ export function DateRange({
     if (next.from !== value.from || next.to !== value.to) onChange({ ...value, range: CUSTOM_RANGE, from: next.from, to: next.to });
   };
 
-  const line = formatRange(value.from, value.to);
+  const line = fmtRange(value.from, value.to);
   const versus = compare && value.compare ? ` · ${L.vsPrevious}` : '';
   const sheet = dialog && (
-    <CustomDialog kind={dialog} id={`${uid}-d`} initial={{ from: value.from, to: value.to }} labels={L} min={lo} max={hi} snap={snap} onApply={applyDialog} onDone={closeDialog} />
+    <CustomDialog kind={dialog} id={`${uid}-d`} initial={{ from: value.from, to: value.to }} labels={L} min={lo} max={hi} snap={snap} locale={locale} headingLevel={headingLevel} onApply={applyDialog} onDone={closeDialog} />
   );
 
   if (variant === 'menu') {
@@ -352,7 +362,7 @@ export function DateRange({
             {presets.map((p, i) => (
               <button key={`${i}-${p.value}`} type="button" className="menu-item" role="menuitemradio" aria-checked={i === chosen} tabIndex={-1} data-v={p.value} onClick={() => { close(true); pickPreset(p); }}>
                 <span>{p.label}</span>
-                <span className="metaline">{formatRange(p.from, p.to)}</span>
+                <span className="metaline">{fmtRange(p.from, p.to)}</span>
                 {TICK}
               </button>
             ))}
@@ -398,7 +408,7 @@ export function DateRange({
     const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
     const at = list.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
-    const to = moveIndex(e.key, at, list.length);
+    const to = moveIndex(e.key, at, list.length, isRtl(e.currentTarget));
     const el = to === null ? undefined : list[to];
     if (to === null || !el) return;
     e.preventDefault();

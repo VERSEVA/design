@@ -2,6 +2,8 @@
 // bar, and the On this page rail with scroll-spy.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, fireEvent, act, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
 import { filterCommands } from '../../react/command-state';
 import { App } from '../src/App';
 import { navigate } from '../src/shell/router';
@@ -19,6 +21,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/');
   delete root.dataset.rail;
   delete root.dataset.navShut;
+  root.removeAttribute('dir');
 });
 
 describe('sidebar, expanded', () => {
@@ -85,27 +88,34 @@ describe('icon rail', () => {
     for (const el of rail.querySelectorAll('.railbtn')) expect(el.querySelector('svg')).not.toBeNull();
   });
 
-  it('shows a tooltip on focus', async () => {
+  it('shows a tooltip on focus and dismisses it on Escape (WCAG 1.4.13)', async () => {
     const { container } = render(<App />);
     const a = container.querySelector<HTMLAnchorElement>('.side-rail a.railbtn[aria-label="Foundations"]')!;
     await act(async () => { fireEvent.focus(a); });
     const tip = container.querySelector('.railtip')!;
     expect(tip.hasAttribute('hidden')).toBe(false);
     expect(tip.textContent).toBe('Foundations');
+    await act(async () => { fireEvent.keyDown(document, { key: 'Escape' }); });
+    expect(tip.hasAttribute('hidden')).toBe(true);
   });
 
-  it('flyout: focus shows it, arrows move, Enter follows, Esc returns focus', async () => {
+  it('flyout: focus shows label tip only, ArrowRight/Enter/Space/click opens, arrows move, Esc returns focus (VD-06)', async () => {
     const { container } = render(<App />);
     const btn = container.querySelector<HTMLButtonElement>('.side-rail button.railbtn[aria-label="Chapters"]')!;
     const fly = container.querySelector<HTMLElement>(`#${btn.getAttribute('aria-controls')}`)!;
+    const tip = container.querySelector('.railtip')!;
     expect(fly.hasAttribute('hidden')).toBe(true);
-    btn.focus();
-    await act(async () => { fireEvent.focus(btn); });
-    expect(fly.hasAttribute('hidden')).toBe(false);
-    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    await act(async () => { btn.focus(); });
+    expect(fly.hasAttribute('hidden')).toBe(true);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(tip.hasAttribute('hidden')).toBe(false);
+    expect(tip.textContent).toBe('Chapters');
     const links = [...fly.querySelectorAll<HTMLAnchorElement>('a')];
     expect(links.map((l) => l.textContent)).toEqual(NAV.find((g) => g.id === 'chapters')!.items.map((i) => i.label));
     await act(async () => { fireEvent.keyDown(btn, { key: 'ArrowRight' }); });
+    expect(fly.hasAttribute('hidden')).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(tip.hasAttribute('hidden')).toBe(true);
     expect(document.activeElement).toBe(links[0]);
     await act(async () => { fireEvent.keyDown(links[0], { key: 'ArrowDown' }); });
     expect(document.activeElement).toBe(links[1]);
@@ -114,11 +124,66 @@ describe('icon rail', () => {
     await act(async () => { fireEvent.keyDown(links[links.length - 1], { key: 'Escape' }); });
     expect(document.activeElement).toBe(btn);
     expect(fly.hasAttribute('hidden')).toBe(true);
+    await act(async () => { fireEvent.keyDown(btn, { key: ' ' }); });
+    expect(fly.hasAttribute('hidden')).toBe(false);
+    expect(document.activeElement).toBe(links[0]);
+    await act(async () => { fireEvent.keyDown(links[0], { key: 'Escape' }); });
     await act(async () => { fireEvent.keyDown(btn, { key: 'Enter' }); });
     expect(document.activeElement).toBe(links[0]);
     await act(async () => { fireEvent.click(links[0], { button: 0 }); });
     expect(window.location.pathname).toBe(links[0].getAttribute('href'));
     expect(fly.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('StudioSelect holds arrow-key browsing until Enter/Go while pointer selection navigates immediately (VD-02)', async () => {
+    const { container } = render(<App />);
+    const sel = container.querySelector<HTMLSelectElement>('.studio-select select')!;
+    expect(window.location.pathname).toBe('/');
+    await act(async () => {
+      fireEvent.keyDown(sel, { key: 'ArrowDown' });
+      fireEvent.change(sel, { target: { value: '/foundations' } });
+    });
+    expect(window.location.pathname).toBe('/');
+    expect(sel.value).toBe('/foundations');
+    expect(container.querySelector('.studio-select button[type="submit"]')?.textContent).toBe('Go');
+    await act(async () => { fireEvent.keyDown(sel, { key: 'Escape' }); });
+    expect(sel.value).toBe('/');
+    expect(container.querySelector('.studio-select button[type="submit"]')).toBeNull();
+    await act(async () => {
+      fireEvent.keyDown(sel, { key: 'ArrowDown' });
+      fireEvent.change(sel, { target: { value: '/foundations' } });
+      fireEvent.keyDown(sel, { key: 'Enter' });
+    });
+    expect(window.location.pathname).toBe('/foundations');
+    await act(async () => {
+      fireEvent.pointerDown(sel);
+      fireEvent.change(sel, { target: { value: '/motion' } });
+    });
+    expect(window.location.pathname).toBe('/motion');
+  });
+
+  it('uses logical directional properties in studio.css and RTL inline-start geometry + arrow keys in StudioSidebar (VD-19)', async () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../src/studio.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/(?:^|[;\s{])(?:left|right|margin-left|margin-right|padding-left|padding-right|border-left(?:-color)?|border-right(?:-color)?)\s*:/m);
+    expect(css).not.toMatch(/text-align:\s*(?:left|right)\b/);
+    root.setAttribute('dir', 'rtl');
+    const { container } = render(<App />);
+    const btn = container.querySelector<HTMLButtonElement>('.side-rail button.railbtn[aria-label="Chapters"]')!;
+    const fly = container.querySelector<HTMLElement>(`#${btn.getAttribute('aria-controls')}`)!;
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({ left: 960, right: 1004, top: 120, bottom: 164, width: 44, height: 44, x: 960, y: 120, toJSON() {} } as DOMRect);
+    await act(async () => { btn.focus(); });
+    const tip = container.querySelector<HTMLElement>('.railtip')!;
+    expect(tip.style.getPropertyValue('--rt-x')).toBe(`${window.innerWidth - 960 + 8}px`);
+    await act(async () => { fireEvent.keyDown(btn, { key: 'ArrowLeft' }); });
+    expect(fly.hasAttribute('hidden')).toBe(false);
+    expect(fly.style.getPropertyValue('--rt-x')).toBe(`${window.innerWidth - 960 + 8}px`);
+    const first = fly.querySelector<HTMLAnchorElement>('a')!;
+    expect(document.activeElement).toBe(first);
+    await act(async () => { fireEvent.keyDown(first, { key: 'ArrowRight' }); });
+    expect(fly.hasAttribute('hidden')).toBe(true);
+    expect(document.activeElement).toBe(btn);
+    vi.restoreAllMocks();
+    root.removeAttribute('dir');
   });
 });
 

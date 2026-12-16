@@ -175,3 +175,27 @@ test('RECIPE: gate:studio passes --no-advisory (the source scan already covers s
   assert.match(pkg.scripts['gate:studio'], /^node bin\/verseva-gate\.mjs --no-advisory /);
   assert.doesNotMatch(pkg.scripts.gate, /--no-advisory/);
 });
+
+test('--strict-recipe promotes recipe findings to exit 1 and --json returns unified { ok, gates, findings }', () => {
+  const rStrict = runIn(loud(), [...shipped, '--strict-recipe', recipeFx('red.html')]);
+  assert.equal(rStrict.code, 1, rStrict.stdout + rStrict.stderr);
+  assert.match(rStrict.stderr, /gate failed: recipe/);
+
+  const rJson = runIn(loud(), [...shipped, '--json', recipeFx('red.html')]);
+  assert.equal(rJson.code, 0, rJson.stdout + rJson.stderr);
+  const j = JSON.parse(rJson.stdout);
+  assert.equal(j.ok, true);
+  for (const g of ['hex', 'contrast', 'spacing', 'type', 'recipe', 'a11y-craft']) {
+    assert.ok(j.gates[g], `missing gate ${g}`);
+  }
+  assert.equal(j.gates.recipe.advisory, true);
+  assert.equal(j.gates['a11y-craft'].advisory, true);
+  assert.ok(j.findings.some((f) => f.gate === 'recipe' && f.fixHint.length > 0));
+
+  const rFailJson = runIn(loud(), [...shipped, '--strict-recipe', '--json', recipeFx('red.html')]);
+  assert.equal(rFailJson.code, 1, rFailJson.stdout + rFailJson.stderr);
+  const jf = JSON.parse(rFailJson.stdout);
+  assert.equal(jf.ok, false);
+  assert.equal(jf.gates.recipe.advisory, false);
+  assert.equal(jf.gates.recipe.ok, false);
+});

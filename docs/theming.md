@@ -22,9 +22,18 @@ Partner theme files stay under partner org paths. Never conflate ownership.
 2. Re-value only. Fill accent, functional set, faces, weights, radius mapping (`--r-*`,
    `--r-btn`), elevation. Check every value against the contrast floors before ratification;
    mark unratified values **PROPOSED** in the register.
-3. **Bans must null.** A theme that bans a material (e.g. no glass, no bloom) overrides the
-   material tokens to inert values (`--glass-blur:0`, `--accent-bloom:none`, …). Values agreeing
-   while materials disagree is the recorded failure mode.
+   - **Data-viz `--data-alt` hue separation:** when a brand's `--accent` sits near the default blue
+     `--data-alt` (`#3B82C4` dark / `#1D6FD8` light, roughly within +-45 degrees of blue), the theme
+     must re-value `--data-alt` in both modes (for example warm ochre `#D99B38` dark / `#B4690E`
+     light, as shipped in `themes/cobalt.css` and `themes/slate.css`) so two-series charts keep
+     unmistakable hue separation.
+3. **Bans must null.** A theme that bans a material (e.g. no glass, no bloom, or flat buttons)
+   overrides the material tokens to inert values: `--glass-blur: 0px`, `--glass-sat: 1`,
+   `--surface-body: none`, `--glass-inset: none`, `--glass-rim: none`, `--accent-bloom: none`; and for flat themes that
+   ban matte button gradients or bevels, `--accent-fill: var(--accent)`,
+   `--accent-fill-hover: var(--accent-hover)`, `--btn-inset: none`, `--btn-shadow: none`, and
+   `--sec-fill: var(--surface)` (holding `--sec-border` at >=3:1 or a clear fill boundary per
+   Law 11). Values agreeing while materials disagree is the recorded failure mode.
 4. **Deviation is a decision.** Every departure from the signature carries a stated reason in
    the register (posture, material, faces). Silence means inherited unchanged; say so with an
    "inherited roles" table so an unmentioned role is distinguishable from an overlooked one.
@@ -69,13 +78,15 @@ themes, so a brand theme file passed via `--tokens` is measured, not trusted:
 
 Ratified exceptions carry `hex-ok` on the line with a reason in the adjacent comment.
 
-`verseva-gate` also runs `verseva-recipe-gate` after the four, as advisory: findings print
-under an `advisory:` heading and never change the exit code, even on an error or a hang (it is
-stopped after 60 seconds); `--no-advisory` skips it. It flags contract-owned elements
-(button, table, field, select, dialog) built without contract classes, and a project with no
-material use. Run it alone with `--strict` to fail on findings. Waive one element with
-`recipe-ok: <reason>`; in `verseva.json`, `recipeAllow` lists path substrings to skip and
-`material: "none"` skips the census for a surface that carries no glass:
+`verseva-gate` also runs two advisory gates after the four enforcing gates: `verseva-recipe-gate`
+and `verseva-a11y-craft-gate`. Their findings print under an `advisory:` heading and never change
+the exit code, even on an error or a hang (stopped after 60 seconds); `--no-advisory` skips them,
+`--strict-recipe` promotes recipe to enforcing, and `--json` emits machine-readable diagnostics.
+`verseva-recipe-gate` flags contract-owned elements (button, table, field, select, dialog,
+`role="alertdialog"`) built without contract classes, and a project with no material use. Run it
+alone with `--strict` to fail on findings. Waive one element with `recipe-ok: <reason>`; in
+`verseva.json`, `recipeAllow` lists path substrings to skip and `material: "none"` skips the
+census for a surface that carries no glass:
 
 ```json
 { "recipeAllow": ["src/legacy/"], "material": "full" }

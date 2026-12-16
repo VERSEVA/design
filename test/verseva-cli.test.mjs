@@ -89,7 +89,7 @@ test('asset-heavy blocks refuse with a pointer to the repo', () => {
 });
 
 test('blocks/ cannot drift from site/examples/ (byte-identical)', () => {
-  for (const name of ['console', 'quote-tool', 'landing', 'three-hero', 'pulse', 'launch']) {
+  for (const name of ['console', 'quote-tool', 'landing', 'three-hero', 'pulse', 'launch', 'pricing', 'crud-detail', 'system-states']) {
     const a = fs.readFileSync(path.join(here, '..', 'blocks', `${name}.html`), 'utf8');
     const b = fs.readFileSync(path.join(here, '..', 'site', 'examples', `${name}.html`), 'utf8');
     assert.equal(a, b, `${name}.html drifted between blocks/ and site/examples/`);
@@ -264,4 +264,144 @@ test("registry deps match each component's ./ imports", () => {
     assert.deepEqual({ missing, extra }, { missing: [], extra: [] }, `${c.name}: deps drifted from ./ imports`);
     for (const d of c.deps) assert.ok(names.has(d), `${c.name}: dep "${d}" is not a registry component`);
   }
+});
+
+test('add installs full transitive deps for account-capsule and funnel, and refuses cycles cleanly', () => {
+  const cwd1 = tmp();
+  const r1 = run(['add', 'account-capsule'], cwd1);
+  assert.equal(r1.code, 0, r1.out);
+  const dir1 = path.join(cwd1, 'src', 'components', 'verseva');
+  assert.deepEqual(fs.readdirSync(dir1).sort(), ['account-capsule.tsx', 'console-state.ts', 'cx.ts', 'menu.tsx']);
+
+  const cwd2 = tmp();
+  const r2 = run(['add', 'funnel'], cwd2);
+  assert.equal(r2.code, 0, r2.out);
+  const dir2 = path.join(cwd2, 'src', 'components', 'verseva');
+  assert.deepEqual(fs.readdirSync(dir2).sort(), ['bounded-state.ts', 'cx.ts', 'funnel.tsx', 'inert.ts', 'labels.ts', 'viz.tsx']);
+
+  const cwd3 = tmp();
+  fs.writeFileSync(path.join(cwd3, 'a.json'), JSON.stringify({
+    name: 'a', kind: 'component', deps: ['./b.json'],
+    files: [{ path: 'a.ts', content: 'export const a = 1;\n' }],
+  }));
+  fs.writeFileSync(path.join(cwd3, 'b.json'), JSON.stringify({
+    name: 'b', kind: 'component', deps: ['./a.json'],
+    files: [{ path: 'b.ts', content: 'export const b = 2;\n' }],
+  }));
+  const r3 = run(['add', './a.json'], cwd3);
+  assert.equal(r3.code, 1, r3.out);
+  assert.match(r3.out, /cycle/);
+  assert.equal(fs.existsSync(path.join(cwd3, 'src', 'components', 'verseva')), false);
+});
+
+test('add refuses a symlinked target ancestor directory and leaves outside dir untouched', () => {
+  const root = tmp();
+  const cwd = path.join(root, 'proj');
+  const outside = path.join(root, 'outside');
+  fs.mkdirSync(path.join(cwd, 'src'), { recursive: true });
+  fs.mkdirSync(outside, { recursive: true });
+  fs.symlinkSync(outside, path.join(cwd, 'src', 'components'));
+  const r = run(['add', 'button'], cwd);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /refused: .*symlink/);
+  assert.deepEqual(fs.readdirSync(outside), []);
+});
+
+test('add pre-flights all files atomically so a bad extension or symlink target leaves zero partial writes', () => {
+  const cwd1 = tmp();
+  fs.writeFileSync(path.join(cwd1, 'mixed.json'), JSON.stringify({
+    name: 'mixed', kind: 'component', deps: [],
+    files: [
+      { path: 'good.ts', content: 'export const ok = 1;\n' },
+      { path: 'evil.sh', content: 'echo pwned\n' },
+    ],
+  }));
+  const r1 = run(['add', './mixed.json'], cwd1);
+  assert.equal(r1.code, 1, r1.out);
+  assert.match(r1.out, /not an installable type/);
+  assert.equal(fs.existsSync(path.join(cwd1, 'src', 'components', 'verseva')), false);
+
+  const cwd2 = tmp();
+  const dir2 = path.join(cwd2, 'src', 'components', 'verseva');
+  fs.mkdirSync(dir2, { recursive: true });
+  const outside = path.join(cwd2, 'precious.tsx');
+  fs.symlinkSync(outside, path.join(dir2, 'account-capsule.tsx'));
+  const r2 = run(['add', 'account-capsule', '--force'], cwd2);
+  assert.equal(r2.code, 1, r2.out);
+  assert.match(r2.out, /symlink/);
+  assert.equal(fs.existsSync(outside), false);
+  assert.deepEqual(fs.readdirSync(dir2), ['account-capsule.tsx'], 'no deps written when later file is a symlink');
+});
+
+test('localItem refuses a symlinked source file inside the package', () => {
+  const pkgRoot = path.resolve(here, '..');
+  const pkg = tmp();
+  for (const d of ['bin', 'react']) fs.cpSync(path.join(pkgRoot, d), path.join(pkg, d), { recursive: true });
+  fs.copyFileSync(path.join(pkgRoot, 'registry.json'), path.join(pkg, 'registry.json'));
+  const outside = path.join(tmp(), 'secret.tsx');
+  fs.writeFileSync(outside, 'OUTSIDE-SECRET\n');
+  fs.rmSync(path.join(pkg, 'react', 'badge.tsx'));
+  fs.symlinkSync(outside, path.join(pkg, 'react', 'badge.tsx'));
+  const cwd = tmp();
+  let r;
+  try {
+    const stdout = execFileSync(process.execPath, [path.join(pkg, 'bin', 'verseva.mjs'), 'add', 'badge'], { encoding: 'utf8', cwd });
+    r = { code: 0, out: stdout };
+  } catch (e) {
+    r = { code: e.status, out: `${e.stdout ?? ''}${e.stderr ?? ''}` };
+  }
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /refused: registry file react\/badge\.tsx is a symlink/);
+  assert.equal(fs.existsSync(path.join(cwd, 'src', 'components', 'verseva')), false);
+});
+
+test('init --framework next|vite|astro auto-wires stylesheet imports (with Tailwind bridge detection), gate script, and .mcp.json', () => {
+  /* Next.js with existing Tailwind v4 globals.css: Verseva imports go AFTER @import "tailwindcss"; */
+  const nextDir = tmp();
+  fs.mkdirSync(path.join(nextDir, 'src', 'app'), { recursive: true });
+  fs.writeFileSync(path.join(nextDir, 'package.json'), '{}\n');
+  fs.writeFileSync(path.join(nextDir, 'src', 'app', 'globals.css'), '@import "tailwindcss";\n\nbody { color: inherit; }\n');
+  const rNext = run(['init', '--framework', 'next'], nextDir);
+  assert.equal(rNext.code, 0, rNext.out);
+  const globals = fs.readFileSync(path.join(nextDir, 'src', 'app', 'globals.css'), 'utf8');
+  const ixTw = globals.indexOf('@import "tailwindcss";');
+  const ixBridge = globals.indexOf('@import "@verseva/design/tailwind.css";');
+  const ixComp = globals.indexOf('@import "@verseva/design/components.css";');
+  const ixBody = globals.indexOf('body { color: inherit; }');
+  assert.ok(ixTw >= 0 && ixBridge > ixTw && ixComp > ixBridge && ixBody > ixComp, globals);
+  const mcpCfg = JSON.parse(fs.readFileSync(path.join(nextDir, '.mcp.json'), 'utf8'));
+  assert.equal(mcpCfg.mcpServers.verseva.command, 'npx');
+  const vCfg = JSON.parse(fs.readFileSync(path.join(nextDir, 'verseva.json'), 'utf8'));
+  assert.equal(vCfg.framework, 'next');
+  /* Running again is idempotent */
+  assert.equal(run(['init', '--framework', 'next'], nextDir).code, 0);
+  assert.equal(fs.readFileSync(path.join(nextDir, 'src', 'app', 'globals.css'), 'utf8'), globals);
+
+  /* Tailwind v3 (@tailwind base;): Verseva imports go AFTER @tailwind base; */
+  const tw3Dir = tmp();
+  fs.mkdirSync(path.join(tw3Dir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(tw3Dir, 'package.json'), '{}\n');
+  fs.writeFileSync(path.join(tw3Dir, 'src', 'index.css'), '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n');
+  assert.equal(run(['init', '--framework', 'vite'], tw3Dir).code, 0);
+  const tw3Css = fs.readFileSync(path.join(tw3Dir, 'src', 'index.css'), 'utf8');
+  const ixBase = tw3Css.indexOf('@tailwind base;');
+  const ixTw3Bridge = tw3Css.indexOf('@import "@verseva/design/tailwind.css";');
+  const ixTw3Comp = tw3Css.indexOf('@import "@verseva/design/components.css";');
+  assert.ok(ixBase >= 0 && ixTw3Bridge > ixBase && ixTw3Comp > ixTw3Bridge, tw3Css);
+
+  /* Vite and Astro default stylesheets */
+  const viteDir = tmp();
+  fs.writeFileSync(path.join(viteDir, 'package.json'), '{}\n');
+  assert.equal(run(['init', '--framework', 'vite'], viteDir).code, 0);
+  assert.match(fs.readFileSync(path.join(viteDir, 'src', 'index.css'), 'utf8'), /@import "@verseva\/design\/tokens\.css";/);
+
+  const astroDir = tmp();
+  fs.writeFileSync(path.join(astroDir, 'package.json'), '{}\n');
+  assert.equal(run(['init', '--framework', 'astro'], astroDir).code, 0);
+  assert.match(fs.readFileSync(path.join(astroDir, 'src', 'styles', 'global.css'), 'utf8'), /@import "@verseva\/design\/tokens\.css";/);
+
+  /* Unknown framework exits 1 */
+  const bad = run(['init', '--framework', 'svelte'], tmp());
+  assert.equal(bad.code, 1);
+  assert.match(bad.out, /unknown framework: svelte/);
 });

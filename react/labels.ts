@@ -40,6 +40,8 @@ export interface VizLabels {
   floor: string;
   /** The note a windowed LineChart shows, and adds to its table caption: n is the points kept. */
   window: (n: number) => string;
+  /** Join word between two series names in a LineChart accessible name or caption. */
+  vs: string;
 }
 
 export const VIZ_LABELS: VizLabels = {
@@ -49,6 +51,7 @@ export const VIZ_LABELS: VizLabels = {
   other: 'Other',
   floor: '<5',
   window: (n) => `Last ${n}`,
+  vs: 'vs',
 };
 /** The privacy floor: an Other whose own total is under this is suppressed. */
 export const VIZ_FLOOR = 5;
@@ -117,4 +120,84 @@ export const SECRET_FIELD_LABELS: SecretFieldLabels = {
   saving: 'Saving',
   saved: 'Saved',
   error: 'Not saved. Check the value and try again.',
+};
+
+export interface ToastLabels {
+  dismiss: string;
+}
+
+export const TOAST_LABELS: ToastLabels = {
+  dismiss: 'Dismiss',
+};
+
+export interface CalloutLabels {
+  dismiss: string;
+}
+
+export const CALLOUT_LABELS: CalloutLabels = {
+  dismiss: 'Dismiss',
+};
+
+export interface CopyButtonLabels {
+  copy: string;
+  copied: string;
+  failed: string;
+}
+
+export const COPY_BUTTON_LABELS: CopyButtonLabels = {
+  copy: 'Copy',
+  copied: 'Copied',
+  failed: 'Copy failed',
+};
+
+export interface PaginationLabels {
+  nav: string;
+  prev: string;
+  next: string;
+  page: (n: number) => string;
+}
+
+export const PAGINATION_LABELS: PaginationLabels = {
+  nav: 'Pagination',
+  prev: 'Previous',
+  next: 'Next',
+  page: (n) => `Page ${n}`,
+};
+
+export interface DataTableLabels {
+  selectAll: string;
+  selectRow: (label: string) => string;
+  selected: (count: number) => string;
+  clearSelection: string;
+  allPageSelected: (count: number) => string;
+  selectAllMatching: (total: number) => string;
+  allMatchingSelected: (total: number) => string;
+  empty: string;
+}
+
+export const DATA_TABLE_LABELS: DataTableLabels = {
+  selectAll: 'Select all rows',
+  selectRow: (label) => `Select ${label}`,
+  selected: (n) => `${n} selected`,
+  clearSelection: 'Clear selection',
+  allPageSelected: (count) => `All ${count} on this page selected.`,
+  selectAllMatching: (total) => `Select all ${total} matching`,
+  allMatchingSelected: (total) => `All ${total} matching items selected.`,
+  empty: 'No rows',
+};
+
+export interface FormErrorSummaryLabels {
+  title: (count: number) => string;
+}
+
+export const FORM_ERROR_SUMMARY_LABELS: FormErrorSummaryLabels = {
+  title: (n) => (n === 1 ? 'Fix 1 issue before continuing' : `Fix ${n} issues before continuing`),
+};
+
+export interface OverlayLabels {
+  close: string;
+}
+
+export const OVERLAY_LABELS: OverlayLabels = {
+  close: 'Close',
 };

@@ -22,7 +22,7 @@
 
   .doc-page { max-width: var(--container-prose); margin: 0 auto; padding: var(--s-9) var(--s-5) var(--s-10); }
   .doc-page h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
-  .doc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-top: var(--s-4); color: var(--text-2); font-size: 14px; }
+  .doc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-top: var(--s-4); padding-bottom: var(--s-5); border-bottom: 1px solid var(--hairline); color: var(--text-2); font-size: 14px; }
   .doc-meta .doc-print { margin-left: auto; }
   @media (max-width: 767.98px) {
     .doc-meta .doc-print { margin-left: 0; }
@@ -34,10 +34,10 @@
   .doc-section > ol { padding-left: var(--s-5); display: grid; gap: var(--s-2); }
   .doc-block { padding-top: var(--s-5); }
 
-  /* Labelled numbers: label above value, the class of number under it. */
+  /* Labelled numbers: components.css stacks .lbl above .num; document scale and resting elevation here. */
   .doc-page .statrow { gap: var(--s-4); }
-  .doc-page .stat { display: flex; flex-direction: column; gap: var(--s-2); }
-  .doc-page .stat .lbl { order: -1; margin: 0; font-size: 14px; color: var(--text-2); }
+  .doc-page .stat { gap: var(--s-2); box-shadow: var(--e-1); }
+  .doc-page .stat .lbl { font-size: 14px; }
   .doc-page .stat .num small { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
   .doc-page .badge { align-self: flex-start; }
 
@@ -74,6 +74,8 @@
     html, body { background: none; }
     body { font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .doc-page { max-width: none; padding: 0; }
+    .doc-meta { padding-bottom: 0; border-bottom: 0; }
+    .doc-page .stat { box-shadow: none; }
     .doc-section { padding-top: var(--s-6); }
     .doc-section.doc-break { break-before: page; padding-top: 0; }
     .doc-section h2, .doc-section h2 + * { break-after: avoid; }
@@ -100,9 +102,9 @@
     <p>New accounts wait 14&nbsp;days before their first use. Running data import and access review side by side brings that to 7&nbsp;days for two weeks of engineering.</p>
     <div class="doc-block">
       <div class="statrow">
-        <div class="stat"><div class="num">14<small>&nbsp;days</small></div><div class="lbl">Time to first use today</div><span class="badge neutral">Fact</span></div>
-        <div class="stat"><div class="num">7<small>&nbsp;days</small></div><div class="lbl">Time to first use after the change</div><span class="badge neutral">Estimate</span></div>
-        <div class="stat"><div class="num">2<small>&nbsp;weeks</small></div><div class="lbl">Engineering cost</div><span class="badge neutral">Estimate</span></div>
+        <div class="stat"><div class="lbl">Time to first use today</div><div class="num">14<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
+        <div class="stat"><div class="lbl">Time to first use after the change</div><div class="num">7<small>&nbsp;days</small></div><span class="badge neutral">Estimate</span></div>
+        <div class="stat"><div class="lbl">Engineering cost</div><div class="num">2<small>&nbsp;weeks</small></div><span class="badge neutral">Estimate</span></div>
       </div>
     </div>
     <details class="doc-src"><summary class="btn btn-ghost sm">Sources</summary><ul><li>Onboarding log, accounts opened January to June.</li><li>Estimate: the longer of the two parallel steps, import at 5&nbsp;days, plus 2&nbsp;days of setup.</li></ul></details>

@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, act } from '@testing-library/react';
+import { render, act, fireEvent } from '@testing-library/react';
 import { FoundationsPage, SECTIONS } from '../src/foundations/FoundationsPage';
+import { easePath } from '../src/foundations/MotionSection';
+import { PAIRS } from '../../bin/contrast-pairs.mjs';
 import tokens from '../src/data/tokens.json';
 
 const size = (...families: string[]) => tokens.filter((t) => families.includes(t.family)).length;
@@ -46,15 +48,30 @@ describe('foundations page', () => {
       expect(n, id).toBeGreaterThan(0);
       expect(container.querySelectorAll(`#${id} [data-token]`).length, id).toBe(n);
     }
-    expect(container.querySelectorAll('[data-token]').length).toBe(80);
+    expect(container.querySelectorAll('[data-token]').length).toBe(tokens.length);
   });
 
-  it('draws one curve per ease token with a replay control', () => {
+  it('draws one curve per ease token with a replay control and parses linear() springs', () => {
     const { container, getByRole } = render(<FoundationsPage />);
     const eases = tokens.filter((t) => t.name.startsWith('--ease-'));
-    expect(eases).toHaveLength(6);
-    expect(container.querySelectorAll('#motion svg path[data-ease]').length).toBe(6);
+    expect(eases).toHaveLength(8);
+    expect(container.querySelectorAll('#motion svg path[data-ease]').length).toBe(8);
     expect(getByRole('button', { name: 'Replay' })).toBeTruthy();
+    expect(easePath('linear(0, 0.246 7.5%, 0.998 86%, 1)')).toBe('M0 100 L7.5 75.4 L86 0.2 L100 0');
+  });
+
+  it('updates the interactive concentric corners specimen live between floor and exact radii (VD-22)', () => {
+    const { container, getByLabelText } = render(<FoundationsPage />);
+    const read = () => container.querySelector('[data-concentric-inner]')!.textContent;
+    expect(read()).toBe('11px');
+    expect(container.querySelector('#radius .fd-conc-read .badge.neutral')!.textContent).toBe('floor');
+    fireEvent.change(getByLabelText('Inner padding'), { target: { value: '4' } });
+    expect(read()).toBe('17px');
+    expect(container.querySelector('#radius .fd-conc-read .badge.ok')!.textContent).toBe('exact');
+    fireEvent.change(getByLabelText('Outer radius'), { target: { value: '16' } });
+    fireEvent.change(getByLabelText('Inner padding'), { target: { value: '12' } });
+    expect(read()).toBe('8px');
+    expect(container.querySelector('#radius .fd-conc-read .badge.neutral')!.textContent).toBe('floor');
   });
 
   it('reads token values live and re-reads on vsv-theme', async () => {
@@ -66,14 +83,16 @@ describe('foundations page', () => {
     expect(bg()).toContain('rgb(1, 2, 3)');
   });
 
-  it('tables every contrast pair with ratio, floor and a status badge', async () => {
+  it('tables every contrast pair with ratio, APCA Lc pill, floor and a status badge', async () => {
     const { container } = render(<FoundationsPage />);
     const rows = container.querySelectorAll('#contrast tbody tr');
-    expect(rows).toHaveLength(22);
+    expect(rows).toHaveLength(PAIRS.length);
     const first = rows[0].textContent!;
-    expect(first).toContain('17.84');
+    expect(first).toContain('16.28');
+    expect(first).toMatch(/Lc [+-]?\d+\.\d/);
     expect(first).toContain('4.5');
-    expect(container.querySelectorAll('#contrast .badge.ok')).toHaveLength(22);
+    expect(container.querySelectorAll('#contrast .badge.ok')).toHaveLength(PAIRS.length);
+    expect(container.querySelectorAll('#contrast .badge.neutral')).toHaveLength(PAIRS.length);
     document.documentElement.style.setProperty('--text-3', 'var(--bg)');
     await flipTheme();
     expect(container.querySelectorAll('#contrast .badge.err').length).toBeGreaterThan(0);

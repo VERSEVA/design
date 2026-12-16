@@ -14,7 +14,7 @@
       "file": "react/inert.ts",
       "kind": "util",
       "deps": [],
-      "description": "inert props that type-check and render the same on React 18 and 19"
+      "description": "inert props for React 18 and 19, plus hasOpenModal, inertSiblings, isRtl and readMotionToken helpers"
     },
     {
       "name": "labels",
@@ -53,7 +53,7 @@
         7,
         10
       ],
-      "contract": "badge-badge--toast-toast--modal-modal",
+      "contract": "badge-badge",
       "description": "Status word on a tint; never a dot alone"
     },
     {
@@ -78,7 +78,8 @@
       "file": "react/field.tsx",
       "kind": "component",
       "deps": [
-        "cx"
+        "cx",
+        "labels"
       ],
       "laws": [
         2,
@@ -87,7 +88,7 @@
         11
       ],
       "contract": "input--field-field",
-      "description": "Label + input + help with a fix-it error state, wired for a11y"
+      "description": "Field, SelectField, TextareaField, Fieldset and FormErrorSummary with persistent help and fix-it error states"
     },
     {
       "name": "secret-field",
@@ -126,14 +127,15 @@
         11
       ],
       "contract": "selection-controls-sel-switch",
-      "description": "Switch + Checkbox; the word carries the state"
+      "description": "Switch, Checkbox (with indeterminate and two-line description) and RadioGroup; the word carries the state"
     },
     {
       "name": "segmented",
       "file": "react/segmented.tsx",
       "kind": "component",
       "deps": [
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -144,7 +146,7 @@
         12
       ],
       "contract": "segmented-seg--filter-chips-fchip--search-searchbox",
-      "description": "Segmented control; aria-selected carries it"
+      "description": "Segmented control; radiogroup by default or tablist with panelId, roving tabindex and RTL-aware arrow keys"
     },
     {
       "name": "chips",
@@ -168,15 +170,19 @@
       "name": "toast",
       "file": "react/toast.tsx",
       "kind": "component",
-      "deps": [],
+      "deps": [
+        "labels",
+        "cx",
+        "inert"
+      ],
       "laws": [
         1,
         2,
         7,
         10
       ],
-      "contract": "badge-badge--toast-toast--modal-modal",
-      "description": "ToastProvider + useToast; one at a time, bottom-right"
+      "contract": "toast-toast",
+      "description": "ToastProvider + useToast; persistent live regions, queued toasts, Undo action, hover/focus pause, Escape dismiss"
     },
     {
       "name": "modal",
@@ -191,8 +197,28 @@
         7,
         8
       ],
-      "contract": "badge-badge--toast-toast--modal-modal",
-      "description": "Dialog at r-lg with escape/overlay close"
+      "contract": "modal-modal",
+      "description": "Native dialog at r-lg with top-right Close, focus restore, alertdialog mode and dirty close guard"
+    },
+    {
+      "name": "confirm-dialog",
+      "file": "react/confirm-dialog.tsx",
+      "kind": "component",
+      "deps": [
+        "modal",
+        "button",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        10
+      ],
+      "contract": "confirm-dialog-confirmdialog-erasedialog",
+      "description": "ConfirmDialog (verb + object, Cancel default-focused when destructive) and EraseDialog (typed-phrase confirmation)"
     },
     {
       "name": "stat",
@@ -210,7 +236,7 @@
         10
       ],
       "contract": "stat-tile-stat",
-      "description": "Display-face numeral over a quiet label"
+      "description": "Quiet label above a display-face numeral"
     },
     {
       "name": "skeleton",
@@ -340,7 +366,9 @@
       "deps": [
         "menu",
         "console-state",
-        "cx"
+        "cx",
+        "inert",
+        "sheet"
       ],
       "laws": [
         2,
@@ -352,7 +380,7 @@
         12
       ],
       "contract": "console-shell-cshell-cside-switcher-capsule-tbar-drawer",
-      "description": "Console top bar: breadcrumb, search with the K chord, notifications with a count, guides menu"
+      "description": "Console top bar: breadcrumb, search with the K chord, notifications with a count, guides menu and <900px mobile switcher sheet"
     },
     {
       "name": "whats-new",
@@ -360,7 +388,8 @@
       "kind": "component",
       "deps": [
         "console-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -381,6 +410,7 @@
       "deps": [
         "console-state",
         "cx",
+        "inert",
         "tenant-dock"
       ],
       "laws": [
@@ -427,15 +457,16 @@
       "file": "react/tabs.tsx",
       "kind": "component",
       "deps": [
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         3,
         7,
         11
       ],
-      "contract": "global-floor-every-component",
-      "description": "In-page section tabs; accent underline, never a hairline"
+      "contract": "tabs-tabbar",
+      "description": "In-page section tabs; accent underline, never a hairline; RTL-aware keyboard navigation"
     },
     {
       "name": "menu",
@@ -468,7 +499,7 @@
         7,
         11
       ],
-      "contract": "global-floor-every-component",
+      "contract": "accordion-acc",
       "description": "Content accordion on native details/summary"
     },
     {
@@ -482,7 +513,7 @@
         2,
         7
       ],
-      "contract": "global-floor-every-component",
+      "contract": "tooltip-tip",
       "description": "Hover/focus label on the inverse ground"
     },
     {
@@ -492,7 +523,8 @@
       "deps": [
         "labels",
         "cx",
-        "bounded-state"
+        "bounded-state",
+        "inert"
       ],
       "laws": [
         2,
@@ -503,7 +535,7 @@
         11
       ],
       "contract": "charts-chartcard-bars-heat-the-data-contract",
-      "description": "The chart kit: Sparkline, LineChart (crosshair hover), Bars, HBars, Ring, ActivityStrip, Trend; numbers on marks, deltas by meaning"
+      "description": "The chart kit: Sparkline, LineChart (crosshair hover, RTL + locale), Bars, HBars, Ring, ActivityStrip, Trend; numbers on marks, deltas by meaning"
     },
     {
       "name": "funnel",
@@ -535,8 +567,8 @@
         5,
         8
       ],
-      "contract": "global-floor-every-component",
-      "description": "The motion kit: Stagger, Reveal (masked lines), Spotlight (group), Magnetic, NumberRoll; enter on entrance, settle on back, reduced-motion honored"
+      "contract": "motion-kit-stagger-reveal-spotlight-magnetic-numberroll",
+      "description": "The motion kit: Stagger, Reveal (masked lines), Spotlight (group), Magnetic, NumberRoll and useViewTransition; enter on entrance, settle on back, reduced-motion honored"
     },
     {
       "name": "widget-state",
@@ -551,7 +583,8 @@
       "kind": "component",
       "deps": [
         "widget-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -615,7 +648,8 @@
       "deps": [
         "command-state",
         "console-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         1,
@@ -642,7 +676,8 @@
       "kind": "component",
       "deps": [
         "date-range-state",
-        "cx"
+        "cx",
+        "inert"
       ],
       "laws": [
         2,
@@ -653,7 +688,192 @@
         11
       ],
       "contract": "date-range-range-ctl-range-fields-18",
-      "description": "Date range control: host presets as a segmented radiogroup or one menu trigger, Compare, custom dates snapped on blur and in a sheet on a phone; controlled, never touches the URL"
+      "description": "Date range control: host presets as a segmented radiogroup or one menu trigger, Compare, custom dates snapped on blur and in a sheet on a phone; controlled, RTL + locale aware"
+    },
+    {
+      "name": "combobox-state",
+      "file": "react/combobox-state.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Combobox logic and built-in words: multi-word filtering, wrapping index moves, multi-select toggling and tag helpers; pure, so server code can read it"
+    },
+    {
+      "name": "combobox",
+      "file": "react/combobox.tsx",
+      "kind": "component",
+      "deps": [
+        "combobox-state",
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        4,
+        7,
+        10,
+        11
+      ],
+      "contract": "combobox-combo",
+      "description": "Searchable single- or multi-select combobox with .tchip tags, aria-activedescendant, loading/empty/error states and Backspace tag removal"
+    },
+    {
+      "name": "popover",
+      "file": "react/popover.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx",
+        "inert"
+      ],
+      "laws": [
+        1,
+        2,
+        7,
+        8
+      ],
+      "contract": "popover-popover",
+      "description": "Anchored popover on surface-3 with optional Whisper-Glass, aria-haspopup dialog, optional modal focus trap and <560px bottom-sheet fallback"
+    },
+    {
+      "name": "drawer",
+      "file": "react/drawer.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        7,
+        8
+      ],
+      "contract": "drawer-drawer",
+      "description": "Native <dialog> side drawer with surface-3 or Whisper-Glass option, dirty close guard, focus restoration and 44px Close control"
+    },
+    {
+      "name": "sheet",
+      "file": "react/sheet.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        7,
+        8
+      ],
+      "contract": "sheet-sheet",
+      "description": "Native <dialog> bottom sheet with grab handle, 44px Close control, dirty close guard and focus restoration"
+    },
+    {
+      "name": "callout",
+      "file": "react/callout.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        7,
+        10
+      ],
+      "contract": "callout-callout",
+      "description": "Inline status callout (ok, warn, err, info, neutral) with optional title, trailing action and dismiss button"
+    },
+    {
+      "name": "state-view",
+      "file": "react/state-view.tsx",
+      "kind": "component",
+      "deps": [
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        6,
+        7,
+        10
+      ],
+      "contract": "state-view-state-view",
+      "description": "Structured five-type state view (empty, filtered, error, denied, offline) with semantic iconography and recovery actions"
+    },
+    {
+      "name": "data-table",
+      "file": "react/data-table.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        10,
+        11
+      ],
+      "contract": "data-table-datatable-bulkbar",
+      "description": "DataTable and BulkBar: sortable button headers with aria-sort, pinned sticky headers, row selection with indeterminate header checkbox and page-vs-all bulk scope"
+    },
+    {
+      "name": "copy-button",
+      "file": "react/copy-button.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        7,
+        10
+      ],
+      "contract": "copy-button-copy-btn",
+      "description": "Inline copy button with Clipboard API, execCommand fallback, permission-denied handling and live-region confirmation"
+    },
+    {
+      "name": "pagination",
+      "file": "react/pagination.tsx",
+      "kind": "component",
+      "deps": [
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        5,
+        7,
+        11
+      ],
+      "contract": "pagination-pager",
+      "description": "Pagination bar inside a named nav landmark with neutral aria-current page, Prev/Next and deterministic ellipsis"
+    },
+    {
+      "name": "progress",
+      "file": "react/progress.tsx",
+      "kind": "component",
+      "deps": [
+        "cx"
+      ],
+      "laws": [
+        2,
+        3,
+        5,
+        7,
+        10
+      ],
+      "contract": "progress-progress",
+      "description": "Progress bar driven by GPU scaleX(--progress) with indeterminate mode, visible label and tabular numeric readout"
     }
   ],
   "themes": [
@@ -716,6 +936,24 @@
       "description": "Launch landing: the motion kit assembled: line reveal, spotlight, magnetic CTA, rolling stats, theme wipe"
     },
     {
+      "name": "pricing",
+      "file": "blocks/pricing.html",
+      "assets": false,
+      "description": "SaaS pricing page: 3-tier anchored comparison, monthly/annual toggle, feature matrix, FAQ accordion and validating checkout dialog"
+    },
+    {
+      "name": "crud-detail",
+      "file": "blocks/crud-detail.html",
+      "assets": false,
+      "description": "Master-detail CRUD console: pinned sortable table, page-vs-all bulk scope bar with Undo and slide-over drawer inspector"
+    },
+    {
+      "name": "system-states",
+      "file": "blocks/system-states.html",
+      "assets": false,
+      "description": "System state gallery: interactive switcher for 404, 500, offline/reconnecting banner, 403 denied and maintenance views"
+    },
+    {
       "name": "deck",
       "file": "templates/deck.html",
       "kind": "template",
@@ -728,6 +966,13 @@
       "kind": "template",
       "assets": false,
       "description": "Document template: print with a running header, a page per section and repeating table headers"
+    },
+    {
+      "name": "email",
+      "file": "templates/email.html",
+      "kind": "template",
+      "assets": false,
+      "description": "Transactional email template: table-based layout on VERSEVA tokens with dark-mode support and 44px primary CTA"
     },
     {
       "name": "store",

@@ -4,6 +4,7 @@ import { buildSections, firstSelectable, isAsyncIterable, moveSelection, resultC
 import type { BarOption } from './command-state';
 import { isSearchShortcut, shortcutLabel, withDefaults } from './console-state';
 import { cx } from './cx';
+import { hasOpenModal, inertSiblings } from './inert';
 import { COMMAND_BAR_LABELS } from './command-state';
 
 export interface Command {
@@ -36,6 +37,8 @@ export interface CommandBarProps {
   commands: Command[];
   /** Without it there is no Ask row: unmatched queries show the no-results state. */
   onAsk?: (question: string, ctx: { signal: AbortSignal }) => AskResult | Promise<AskResult>;
+  /** Called when the user presses the Stop button while an Ask response is loading or streaming. */
+  onStopAsk?: () => void;
   /** Shows "Pin to Home" under an answer that carries a widget. */
   onPin?: (answer: { question: string; text: string; widget: React.ReactNode }) => void;
   /** Controlled open state; leave undefined to let the bar own it. */
@@ -78,10 +81,9 @@ function composing(e: React.KeyboardEvent): boolean {
   return e.nativeEvent.isComposing || e.keyCode === 229;
 }
 
-/** Another aria-modal dialog is open (not this bar): the shortcut stands down. */
+/** Another modal dialog (native <dialog open> or aria-modal) is open (not this bar): the shortcut stands down. */
 function otherModalOpen(self: Element | null): boolean {
-  if (typeof document === 'undefined') return false;
-  return [...document.querySelectorAll('[aria-modal="true"]:not([hidden])')].some((el) => el !== self);
+  return hasOpenModal(self);
 }
 
 export interface CommandBarTriggerProps {
@@ -121,7 +123,7 @@ export function CommandBarTrigger({ onOpen, label = 'Search or ask', shortcut = 
  * a scrim click closes and focus returns to what opened it.
  */
 export function CommandBar({
-  commands, onAsk, onPin, open, defaultOpen = false, onOpenChange, shortcut = true, labels, className,
+  commands, onAsk, onStopAsk, onPin, open, defaultOpen = false, onOpenChange, shortcut = true, labels, className,
 }: CommandBarProps) {
   const L = withDefaults(COMMAND_BAR_LABELS, labels);
   const [innerOpen, setInnerOpen] = React.useState(defaultOpen);
@@ -131,6 +133,7 @@ export function CommandBar({
   const [ask, setAsk] = React.useState<AskState | null>(null);
   const [selState, setSelState] = React.useState({ key: '', i: -1 });
   const baseId = React.useId();
+  const overlayRef = React.useRef<HTMLDivElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -168,6 +171,8 @@ export function CommandBar({
     restoreFocus();
     setOpen(false);
   };
+  const closeRef = React.useRef(close);
+  closeRef.current = close;
 
   // Open: remember what had focus, start clean, focus the field. Closed from outside: put focus back if it fell to the page.
   React.useEffect(() => {
@@ -182,7 +187,11 @@ export function CommandBar({
     setForced(false);
     setAsk(null);
     inputRef.current?.focus();
-    return cancelAsk;
+    const releaseInert = inertSiblings(overlayRef.current);
+    return () => {
+      releaseInert();
+      cancelAsk();
+    };
   }, [isOpen]);
 
   // Meta+K / Ctrl+K toggles, also while typing elsewhere; stands down under another modal.
@@ -190,14 +199,14 @@ export function CommandBar({
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
       if (!isSearchShortcut(e)) return;
-      if (isOpen) { e.preventDefault(); close(); return; }
-      if (otherModalOpen(null)) return;
+      if (otherModalOpen(isOpen ? dialogRef.current : null)) return;
       e.preventDefault();
-      setOpen(true);
+      if (isOpen) closeRef.current();
+      else setOpen(true);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  });
+  }, [shortcut, isOpen, setOpen]);
 
   // Keep the active option in view.
   React.useEffect(() => {
@@ -293,7 +302,7 @@ export function CommandBar({
   };
 
   return (
-    <div className="cmdk-ovl" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div ref={overlayRef} className="cmdk-ovl" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div
         ref={dialogRef}
         className={cx('cmdk', className)}
@@ -376,6 +385,22 @@ export function CommandBar({
               </div>
             ) : (
               <p className="cmdk-a">{ask.text}<span className="cmdk-caret" aria-hidden="true" /></p>
+            )}
+            {busy && (
+              <div className="cmdk-acts">
+                <button
+                  type="button"
+                  className="btn btn-secondary sm"
+                  onClick={() => {
+                    cancelAsk();
+                    setAsk((cur) => (cur ? { ...cur, text: cur.text || L.stopped, status: 'done' } : null));
+                    onStopAsk?.();
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {L.stop}
+                </button>
+              </div>
             )}
             {ask.status === 'done' && ask.widget && <div className="cmdk-widget">{ask.widget}</div>}
             {ask.status === 'done' && (

@@ -93,11 +93,13 @@ export function Spotlight({ className, children, onPointerMove, ...rest }: Spotl
   React.useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     onPointerMove?.(e);
+    if (reduced()) return;
     last.current = { x: e.clientX, y: e.clientY };
     const host = e.currentTarget;
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
+      if (reduced()) return;
       const p = last.current;
       if (!p) return;
       for (const card of host.querySelectorAll<HTMLElement>('.spot')) {
@@ -188,4 +190,60 @@ export function NumberRoll({ value, className, ...rest }: NumberRollProps) {
       <span className="sr-only">{String(value)}</span>
     </span>
   );
+}
+
+export interface ViewTransitionController {
+  /** True when the browser supports document.startViewTransition and reduced motion is off. */
+  supported: boolean;
+  /** Runs `update` inside document.startViewTransition when supported and motion is allowed; otherwise runs directly. */
+  start: (update: () => void | Promise<void>) => Promise<void>;
+}
+
+/**
+ * Wraps the View Transitions API safely: bypasses transitions on SSR, unsupported
+ * browsers, or when prefers-reduced-motion: reduce is active.
+ */
+export function useViewTransition(): ViewTransitionController {
+  const [supported, setSupported] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const hasApi = typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === 'function';
+    const sync = () => setSupported(hasApi && !reduced());
+    sync();
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  const start = React.useCallback(async (update: () => void | Promise<void>): Promise<void> => {
+    if (typeof document === 'undefined' || reduced()) {
+      await update();
+      return;
+    }
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void | Promise<void>) => {
+        updateCallbackDone?: Promise<unknown>;
+        finished?: Promise<unknown>;
+      };
+    };
+    if (typeof doc.startViewTransition !== 'function') {
+      await update();
+      return;
+    }
+    let ran = false;
+    const runUpdate = () => {
+      ran = true;
+      return update();
+    };
+    try {
+      const vt = doc.startViewTransition(runUpdate);
+      await (vt?.updateCallbackDone ?? vt?.finished);
+    } catch {
+      if (!ran) await update();
+    }
+  }, []);
+
+  return { supported, start };
 }

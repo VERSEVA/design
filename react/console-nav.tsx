@@ -29,26 +29,31 @@ export interface ConsoleNavProps {
   collapsed?: boolean;
   /** false hides item icons in the expanded state; the rail always shows them. Default true. */
   icons?: boolean;
+  /** Accessible name for the wrapping <nav> landmark. Default "Navigation". */
+  label?: string;
 }
 
 const letter = (label: string) => (Array.from(label.trim())[0] ?? '').toUpperCase();
 
 /**
- * Console navigation, both variants (law 12). Accordion mechanics ported from
- * the Fieldwork rail: collapse is the HTML hidden attribute (never a height
+ * Console navigation, both variants (law 12). Accordion mechanics:
+ * collapse is the HTML hidden attribute (never a height
  * animation), the only motion is the chevron, and the group holding the
  * active item always refuses to collapse. collapsed renders the 72px rail
  * rows: every group open, labels kept in .nl for the visually hidden name.
  */
-export function ConsoleNav({ groups, activeHref, accordion = false, storageKey = 'verseva.nav.shut', renderLink, collapsed = false, icons = true }: ConsoleNavProps) {
-  const [shut, setShut] = React.useState<ReadonlySet<string>>(() => {
+export function ConsoleNav({ groups, activeHref, accordion = false, storageKey = 'verseva.nav.shut', renderLink, collapsed = false, icons = true, label = 'Navigation' }: ConsoleNavProps) {
+  const baseId = React.useId();
+  const [shut, setShut] = React.useState<ReadonlySet<string>>(() => new Set());
+
+  React.useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey);
-      return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
+      setShut(raw ? new Set(JSON.parse(raw) as string[]) : new Set());
     } catch {
-      return new Set();
+      setShut(new Set());
     }
-  });
+  }, [storageKey]);
 
   const matches = (href: string) => activeHref === href || activeHref.startsWith(`${href}/`);
   const best = groups
@@ -88,28 +93,29 @@ export function ConsoleNav({ groups, activeHref, accordion = false, storageKey =
   const heads = accordion && !collapsed;
 
   return (
-    <>
-      {groups.map((g) => {
+    <nav aria-label={label}>
+      {groups.map((g, gi) => {
         const open = !heads || !shut.has(g.label) || holdsActive(g);
-        const id = `snav-${g.label.replace(/\W+/g, '-').toLowerCase()}`;
+        const id = `${baseId}-g${gi}`;
+        const labelId = `${id}-label`;
         return (
           <div className="sgroup" key={g.label} data-open={open}>
             {heads ? (
               <button type="button" className="sgroup-head" aria-expanded={open} aria-controls={id} onClick={() => toggle(g.label)}>
-                <span className="grouplabel">{g.label}</span>
+                <span className="grouplabel" id={labelId}>{g.label}</span>
                 <svg className="sgroup-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
             ) : (
-              <div className="grouplabel">{g.label}</div>
+              <div className="grouplabel" id={labelId}>{g.label}</div>
             )}
-            <nav className="snav" id={id} aria-label={g.label} hidden={!open}>
+            <div className="snav" role="group" id={id} aria-labelledby={labelId} hidden={!open}>
               {g.items.map(link)}
-            </nav>
+            </div>
           </div>
         );
       })}
-    </>
+    </nav>
   );
 }

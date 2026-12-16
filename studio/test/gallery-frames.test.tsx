@@ -15,7 +15,11 @@ import { Page as Gallery } from '../src/chapters/pages/gallery';
 import { SOURCE_SLUGS, loadSource } from '../src/gallery/sources';
 
 const repo = path.resolve(__dirname, '../..');
-const served = (slug: string) => fs.readFileSync(path.join(repo, 'site/examples', `${slug}.html`), 'utf8');
+const BLOCK_EXAMPLES = ['pricing', 'crud-detail', 'system-states'];
+const served = (slug: string) => {
+  const inSite = path.join(repo, 'site/examples', `${slug}.html`);
+  return fs.readFileSync(fs.existsSync(inSite) ? inSite : path.join(repo, 'blocks', `${slug}.html`), 'utf8');
+};
 
 /* jsdom loads no subresources: give a frame an empty document to work on. */
 function frameDoc(f: HTMLIFrameElement) {
@@ -189,7 +193,8 @@ describe('a source chunk that fails on a client visit', () => {
 describe('gallery sources', () => {
   beforeAll(() => Promise.all(SOURCE_SLUGS.map(loadSource)));
   it('loads one source per site/examples/*.html, byte for byte the file assemble serves at /examples', async () => {
-    const files = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html')).sort();
+    const siteFiles = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html'));
+    const files = [...new Set([...siteFiles, ...BLOCK_EXAMPLES.filter((s) => fs.existsSync(path.join(repo, 'blocks', `${s}.html`))).map((s) => `${s}.html`)])].sort();
     expect(SOURCE_SLUGS.map((s) => `${s}.html`)).toEqual(files);
     for (const slug of SOURCE_SLUGS) expect(await loadSource(slug), slug).toBe(served(slug));
     expect(await loadSource('nope')).toBeUndefined();

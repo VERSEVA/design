@@ -57,6 +57,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { walk } from './gate-walk.mjs';
 import { contractClasses, contractParts, contractRoots, definesMaterial, materialClasses, materialSelectors, MATERIAL_RE, OWNED } from './contract-classes.mjs';
 
@@ -100,16 +101,18 @@ function parseArgs(argv) {
   const exclude = [];
   const paths = [];
   let strict = false;
+  let json = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--') { paths.push(...argv.slice(i + 1)); break; }
     if (argv[i] === '--allow') allow.push(argv[++i]);
     else if (argv[i] === '--tokens') tokens.push(argv[++i]);
     else if (argv[i] === '--exclude') exclude.push(argv[++i]);
     else if (argv[i] === '--strict') strict = true;
+    else if (argv[i] === '--json') json = true;
     else if (argv[i].startsWith('-')) fail(`${NAME}: unknown option: ${argv[i]}`);
     else paths.push(argv[i]);
   }
-  return { tokens, allow, exclude, paths, strict };
+  return { tokens, allow, exclude, paths, strict, json };
 }
 
 function readConfig() {
@@ -377,6 +380,7 @@ const classList = (attr) => (attr?.literal ?? []).flatMap((s) => s.split(/\s+/))
 function ownedKind(tag, attrs) {
   const role = attrs.get('role')?.literal?.[0];
   if (role === 'button' || role === 'dialog') return { tag: role, kind: role, label: `<${tag} role="${role}">` };
+  if (role === 'alertdialog') return { tag: 'dialog', kind: 'dialog', label: `<${tag} role="alertdialog">` };
   if (!OWNED.includes(tag)) return null;
   if (tag === 'input') {
     const type = (attrs.get('type')?.literal?.[0] ?? '').toLowerCase();
@@ -464,7 +468,7 @@ function scan(text, jsx, roots, parts) {
 /* Material uses in one file: var() references outside comments, plus each material selector some
    element satisfies (every compound's classes on one element). A stylesheet that defines the
    material (a vendored components.css) is a definition and counts nothing. */
-function materialUses(text, ext, elements, selectors) {
+function materialUses(text, ext, elements, selectors, materialSet) {
   let src;
   if (CODE_EXT.has(ext)) {
     /* A .ts or .js file: its string literals only, each read as one element's class list. */
@@ -472,7 +476,7 @@ function materialUses(text, ext, elements, selectors) {
     src = literals.join('\n');
     elements = literals.map((s) => s.split(/\s+/).filter(Boolean));
   } else if (ext === '.css') {
-    if (definesMaterial(text, material)) return 0;
+    if (definesMaterial(text, materialSet)) return 0;
     src = text.replace(/\/\*[\s\S]*?\*\//g, blank);
   } else if (JSX_EXT.has(ext)) src = readableJsx(text);
   else src = text.replace(/<!--[\s\S]*?-->/g, blank).replace(/\/\*[\s\S]*?\*\//g, blank);
@@ -480,66 +484,132 @@ function materialUses(text, ext, elements, selectors) {
   return (src.match(MATERIAL_USE_RE)?.length ?? 0) + selectors.filter((sel) => sel.every(on)).length;
 }
 
-const { tokens, allow, exclude, paths, strict } = parseArgs(process.argv.slice(2));
-for (const [flag, vals] of [['--tokens', tokens], ['--allow', allow], ['--exclude', exclude]]) {
-  if (vals.includes(undefined)) fail(`${NAME}: ${flag} needs a value`);
+/** Scan one inline snippet (used by MCP audit_snippet) and return structured findings. */
+export function scanRecipeText(text, file, { strict = false } = {}) {
+  const ext = path.extname(file).toLowerCase();
+  if (!SCAN_EXT.has(ext)) return [];
+  const roots = contractRoots();
+  const parts = contractParts();
+  const severity = strict ? 'error' : 'warning';
+  const res = scan(text, JSX_EXT.has(ext), roots, parts);
+  return res.found.map((f) => ({
+    gate: 'recipe',
+    severity,
+    file,
+    line: f.line,
+    rule: 'hand-built-element',
+    message: `Hand-built ${f.label} without contract class (${f.section})`,
+    fixHint: `Apply the contract root/parent class from docs/component-contract.md (${f.section}), or waive with "recipe-ok: <reason>".`,
+  }));
 }
-if (paths.length === 0) fail(`usage: ${NAME} [--allow <substr>] [--exclude <dir>] [--strict] [--] <paths...>`);
-for (const p of paths) {
-  if (!fs.existsSync(p)) fail(`${NAME}: no such file: ${p}`);
-}
-const config = readConfig();
-const skip = [...allow, ...config.recipeAllow];
 
-const classes = contractClasses();
-const roots = contractRoots();
-const parts = contractParts();
-const material = materialClasses();
-const selectors = materialSelectors();
-const findings = [];
-let checked = 0;
-let files = 0;
-let uses = 0;
-const seen = new Set(); // absolute paths already read: overlapping scan paths count a file once
-for (const root of paths) {
-  for (const file of walk(root, { exts: CENSUS_EXT, exclude, sort: true })) {
-    const abs = path.resolve(file);
-    if (seen.has(abs)) continue;
-    seen.add(abs);
-    if (skip.some((a) => abs.includes(a))) continue;
-    if (config.dir && abs.startsWith(config.dir + path.sep)) continue;
-    const ext = path.extname(file);
-    const text = fs.readFileSync(file, 'utf8');
-    files++;
-    let used = [];
-    if (ext !== '.css' && !CODE_EXT.has(ext)) {
-      const res = scan(text, JSX_EXT.has(ext), roots, parts);
-      checked += res.checked;
-      used = res.used;
-      for (const f of res.found) findings.push(`${file}:${f.line}  ${f.label}  ${f.section}`);
-    }
-    if (config.material === 'full') uses += materialUses(text, ext, used, selectors);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const { tokens, allow, exclude, paths, strict, json } = parseArgs(process.argv.slice(2));
+  for (const [flag, vals] of [['--tokens', tokens], ['--allow', allow], ['--exclude', exclude]]) {
+    if (vals.includes(undefined)) fail(`${NAME}: ${flag} needs a value`);
   }
-}
+  if (paths.length === 0) fail(`usage: ${NAME} [--allow <substr>] [--exclude <dir>] [--strict] [--json] [--] <paths...>`);
+  for (const p of paths) {
+    if (!fs.existsSync(p)) fail(`${NAME}: no such file: ${p}`);
+  }
+  const config = readConfig();
+  const skip = [...allow, ...config.recipeAllow];
 
-const s = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const bare = config.material === 'full' && files > 0 && uses === 0;
-const log = strict && (findings.length || bare) ? console.error : console.log;
-const advisory = strict ? '' : ' (advisory)';
-if (findings.length) {
-  log(`${NAME}: ${findings.length} hand-built element${findings.length === 1 ? '' : 's'}${advisory}\n`);
-  for (const f of findings) log(`  ${f}`);
-  log('\nBuild each from its section of docs/component-contract.md, or mark a ratified exception with "recipe-ok: <reason>".');
-} else {
-  log(`${NAME}: ${bare ? 'no hand-built elements' : 'clean'} (${s(checked, 'contract-owned element')}, ${classes.size} root part classes)`);
+  const classes = contractClasses();
+  const roots = contractRoots();
+  const parts = contractParts();
+  const material = materialClasses();
+  const selectors = materialSelectors();
+  const findings = [];
+  const structured = [];
+  const severity = strict ? 'error' : 'warning';
+  let checked = 0;
+  let files = 0;
+  let uses = 0;
+  const seen = new Set(); // absolute paths already read: overlapping scan paths count a file once
+  for (const root of paths) {
+    for (const file of walk(root, { exts: CENSUS_EXT, exclude, sort: true })) {
+      const abs = path.resolve(file);
+      if (seen.has(abs)) continue;
+      seen.add(abs);
+      if (skip.some((a) => abs.includes(a))) continue;
+      if (config.dir && abs.startsWith(config.dir + path.sep)) continue;
+      const ext = path.extname(file);
+      const text = fs.readFileSync(file, 'utf8');
+      files++;
+      let used = [];
+      if (ext !== '.css' && !CODE_EXT.has(ext)) {
+        const res = scan(text, JSX_EXT.has(ext), roots, parts);
+        checked += res.checked;
+        used = res.used;
+        for (const f of res.found) {
+          findings.push(`${file}:${f.line}  ${f.label}  ${f.section}`);
+          structured.push({
+            gate: 'recipe',
+            severity,
+            file,
+            line: f.line,
+            rule: 'hand-built-element',
+            message: `${f.label}  ${f.section}`,
+            fixHint: `Build from docs/component-contract.md (${f.section}) or add "recipe-ok: <reason>".`,
+          });
+        }
+      }
+      if (config.material === 'full') uses += materialUses(text, ext, used, selectors, material);
+    }
+  }
+
+  const s = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const bare = config.material === 'full' && files > 0 && uses === 0;
+  if (bare) {
+    structured.push({
+      gate: 'recipe',
+      severity,
+      file: 'project',
+      line: null,
+      rule: 'material-census',
+      message: `no material consumed in ${s(files, 'file')}  Glass panel: .glass`,
+      fixHint: `Consume --glass-*, --nav-* or --accent-bloom, or a material class (${[...material].sort().join(', ')}), or set "material": "none" in verseva.json.`,
+    });
+  }
+
+  if (json) {
+    const summary = findings.length
+      ? `${findings.length} hand-built element${findings.length === 1 ? '' : 's'}${bare ? ', no material consumed' : ''}`
+      : bare
+        ? 'no hand-built elements, no material consumed'
+        : `clean (${s(checked, 'contract-owned element')}, ${s(uses, 'material use')})`;
+    process.stdout.write(`${JSON.stringify({
+      ok: !(findings.length || bare),
+      gate: 'recipe',
+      advisory: !strict,
+      summary,
+      checked,
+      materialUses: uses,
+      filesScanned: files,
+      findings: structured,
+    }, null, 2)}\n`);
+    process.exit(strict && (findings.length || bare) ? 1 : 0);
+  }
+
+  const log = strict && (findings.length || bare) ? console.error : console.log;
+  const advisory = strict ? '' : ' (advisory)';
+  if (findings.length) {
+    log(`${NAME}: ${findings.length} hand-built element${findings.length === 1 ? '' : 's'}${advisory}\n`);
+    for (const f of findings) log(`  ${f}`);
+    log('\nBuild each from its section of docs/component-contract.md, or mark a ratified exception with "recipe-ok: <reason>".');
+  } else {
+    log(`${NAME}: ${bare ? 'no hand-built elements' : 'clean'} (${s(checked, 'contract-owned element')}, ${classes.size} root part classes)`);
+  }
+  if (config.material === 'none') {
+    log(`${NAME}: material census skipped (material: none)`);
+  } else if (bare) {
+    log(`${NAME}: material census: no material consumed${advisory}\n`);
+    log(`  project  no material consumed in ${s(files, 'file')}  Glass panel: .glass`);
+    log(`\nConsume --glass-*, --nav-* or --accent-bloom, or a material class (${[...material].sort().join(', ')}), or declare "material": "none" in verseva.json.`);
+  } else {
+    log(`${NAME}: material census: ${s(uses, 'use')} in ${s(files, 'file')}`);
+  }
+  process.exit(strict && (findings.length || bare) ? 1 : 0);
 }
-if (config.material === 'none') {
-  log(`${NAME}: material census skipped (material: none)`);
-} else if (bare) {
-  log(`${NAME}: material census: no material consumed${advisory}\n`);
-  log(`  project  no material consumed in ${s(files, 'file')}  Glass panel: .glass`);
-  log(`\nConsume --glass-*, --nav-* or --accent-bloom, or a material class (${[...material].sort().join(', ')}), or declare "material": "none" in verseva.json.`);
-} else {
-  log(`${NAME}: material census: ${s(uses, 'use')} in ${s(files, 'file')}`);
-}
-process.exit(strict && (findings.length || bare) ? 1 : 0);

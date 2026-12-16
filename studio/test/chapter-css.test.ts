@@ -79,7 +79,6 @@ const LEFT_BEHIND: Record<string, string> = {
 /* What native.css says that site.css does not, and why. Keyed by media|selector. */
 const ADDED: Record<string, { decls: string[]; why: string }> = {
   '|.chap': { decls: ['max-width: var(--container-content)', 'margin: 0 auto', 'padding: 0 var(--s-5) var(--s-9)', 'color: var(--text-1)', 'font-family: var(--font-sans)', 'font-size: 15px', 'line-height: 1.6'], why: 'the legacy body and .shell, as the port root' },
-  '|[id]': { decls: ['scroll-margin-top: var(--studio-scroll-pad)'], why: 'the embed markers scrolled clear of the sticky studio header; the pad is its real height' },
   '|.docgrid': { decls: ['grid-template-columns: minmax(0, 1fr)'], why: 'the embed fold collapsed the docnav column; ports strip the docnav' },
   '|.swatch': { decls: ['flex: initial'], why: 'studio.css .swatch sets flex: none' },
   '@media (max-width: 760px)|.seg button': { decls: ['min-height: auto'], why: 'studio.css raises shell .seg buttons to 44px on phones' },
@@ -171,7 +170,7 @@ const both = (a: string, b: string) => { try { return legacyEls.some((el) => el.
 
 describe('the .chap scope against components.css', () => {
   it('never flips a winner on a legacy element: a components.css rule that beat site.css still beats the port, and vice versa', () => {
-    const comp = rules(read('components.css'), ['property']);
+    const comp = rules(read('components.css'), ['property', 'starting-style']);
     const native = rules(read('studio/src/chapters/native.css'));
     const flips: string[] = [];
     for (const n of native) for (const scoped of n.selectors) {

@@ -65,31 +65,33 @@ export function StudioHeader() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <header className="tbar studio-head" onPointerOver={intent} onFocusCapture={intent}>
-      <div className="tbar-start">
-        <a href="/" className="lockup" onClick={onStudioLink} aria-label="VERSEVA Design home">
-          <span className="mark" dangerouslySetInnerHTML={{ __html: EMBLEM }} />
-          <b>VERSEVA</b><span className="sub">Design</span>
-          <span className="badge neutral">{version}</span>
-        </a>
-      </div>
-      <SearchTrigger onOpen={open} label="Search" />
-      <div className="tbar-end">
-        <button type="button" className="ibtn searchbtn" aria-label="Search" aria-haspopup="dialog" onClick={(e) => { e.currentTarget.focus(); open(); }}>
-          <SearchIcon />
-        </button>
-        <ColorPopover />
-        <ModeButton />
-        <button type="button" className="ibtn" aria-pressed={paused} aria-label="Pause motion" onClick={() => setMotionPaused(!paused)}>
-          {paused
-            ? <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z" /></svg>
-            : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>}
-        </button>
-        <a className="ibtn" href="https://github.com/verseva/design" aria-label="GitHub">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d={GH} /></svg>
-        </a>
-      </div>
+    <>
+      <header className="tbar studio-head" onPointerOver={intent} onFocusCapture={intent}>
+        <div className="tbar-start">
+          <a href="/" className="lockup" onClick={onStudioLink} aria-label="VERSEVA Design home">
+            <span className="mark" dangerouslySetInnerHTML={{ __html: EMBLEM }} />
+            <b>VERSEVA</b><span className="sub">Design</span>
+            <span className="badge neutral">{version}</span>
+          </a>
+        </div>
+        <SearchTrigger onOpen={open} label="Search" />
+        <div className="tbar-end">
+          <button type="button" className="ibtn searchbtn" aria-label="Search" aria-haspopup="dialog" onClick={(e) => { e.currentTarget.focus(); open(); }}>
+            <SearchIcon />
+          </button>
+          <ColorPopover />
+          <ModeButton />
+          <button type="button" className="ibtn" aria-pressed={paused} aria-label="Pause motion" onClick={() => setMotionPaused(!paused)}>
+            {paused
+              ? <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z" /></svg>
+              : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>}
+          </button>
+          <a className="ibtn" href="https://github.com/verseva/design" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d={GH} /></svg>
+          </a>
+        </div>
+      </header>
       <LazyCommandBar commandsFailed={status === 'failed'} onRetryCommands={retryCommands} commands={commands} open={searchOpen} onOpenChange={setSearchOpen} shortcut={false} labels={BAR_LABELS} />
-    </header>
+    </>
   );
 }

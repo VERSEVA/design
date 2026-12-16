@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { InstallGuardError, preflightTargetFiles, validatePackageSource } from './cmd-add.mjs';
 
 const binDir = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.join(binDir, '..');
@@ -25,7 +26,7 @@ const valueOf = (flag) => {
   const ix = args.indexOf(flag);
   return ix !== -1 ? args[ix + 1] : null;
 };
-const flagValueIxs = new Set(['--dir', '--output', '--client'].map((f) => {
+const flagValueIxs = new Set(['--dir', '--output', '--client', '--framework'].map((f) => {
   const ix = args.indexOf(f);
   return ix === -1 ? -1 : ix + 1;
 }));
@@ -50,44 +51,53 @@ if (fs.lstatSync('verseva.json', { throwIfNoEntry: false })?.isSymbolicLink()) {
 }
 const config = fs.existsSync('verseva.json') ? readJson('verseva.json') : {};
 
-/** Containment: written filenames flatten to basenames, extensions are
-    allowlisted, and an existing symlink destination is refused outright
-    (a symlink would carry the write outside the target directory). */
-const ALLOWED_EXT = new Set(['.tsx', '.ts', '.jsx', '.js', '.css', '.html']);
-
+/** Containment: written filenames flatten to basenames, extensions are allowlisted,
+    and symlinked ancestors or destinations are refused before any directory or file write. */
 function writeFileInto(destDir, name, content) {
-  const base = path.basename(name);
-  if (!ALLOWED_EXT.has(path.extname(base))) {
-    console.error(`refused: ${base} (${path.extname(base) || 'no extension'} is not an installable type; allowed: ${[...ALLOWED_EXT].join(' ')})`);
-    process.exit(1);
+  let entry;
+  try {
+    const { entries } = preflightTargetFiles(destDir, [name], { displayDir: destDir });
+    entry = entries[0];
+  } catch (e) {
+    if (e instanceof InstallGuardError) {
+      console.error(e.message);
+      process.exit(1);
+    }
+    throw e;
   }
-  fs.mkdirSync(destDir, { recursive: true });
-  const dest = path.join(destDir, base);
-  let existing = null;
-  try { existing = fs.lstatSync(dest); } catch { /* new file */ }
-  if (existing?.isSymbolicLink()) {
-    console.error(`refused: ${dest} is a symlink; will not write through it`);
-    process.exit(1);
+  const { absDest, shownDest, exists } = entry;
+  if (exists && !flags.force) {
+    console.log(`  kept    ${shownDest} (exists; --force overwrites)`);
+    return shownDest;
   }
-  if (existing && !flags.force) {
-    console.log(`  kept    ${dest} (exists; --force overwrites)`);
-    return dest;
-  }
-  fs.writeFileSync(dest, content);
-  console.log(`  wrote   ${dest}`);
-  return dest;
+  fs.mkdirSync(path.dirname(absDest), { recursive: true });
+  fs.writeFileSync(absDest, content);
+  console.log(`  wrote   ${shownDest}`);
+  return shownDest;
 }
 
 const rewriteBlockHrefs = (html) => html
   .replace(/href="(?:\.\.\/)+tokens\.css[^"]*"/g, 'href="node_modules/@verseva/design/tokens.css"')
   .replace(/href="(?:\.\.\/)+components\.css[^"]*"/g, 'href="node_modules/@verseva/design/components.css"');
 
+function readPackageFile(relPath) {
+  let src;
+  try { src = validatePackageSource(pkgRoot, relPath); } catch (e) {
+    if (e instanceof InstallGuardError) {
+      console.error(e.message);
+      process.exit(1);
+    }
+    throw e;
+  }
+  return fs.readFileSync(src, 'utf8');
+}
+
 /* A template installs as one file that opens from file://: each link to the package's
    tokens.css or components.css becomes a <style> holding that file, in the link's place.
    A function replacer, so a "$" in the CSS is never read as a replacement pattern. */
 function inlineTemplate(html) {
   return html.replace(/<link rel="stylesheet" href="(?:\.\.\/)+(tokens|components)\.css(?:\?[^"]*)?">/g,
-    (_, name) => `<style>\n${fs.readFileSync(path.join(pkgRoot, `${name}.css`), 'utf8').trim()}\n</style>`);
+    (_, name) => `<style>\n${readPackageFile(`${name}.css`).trim()}\n</style>`);
 }
 
 /* A registry block with kind "template", as an installable item with its CSS inlined. */
@@ -99,7 +109,7 @@ function templateItem(name) {
     kind: 'template',
     description: block.description,
     deps: [],
-    files: [{ path: `${block.name}.html`, content: inlineTemplate(fs.readFileSync(path.join(pkgRoot, block.file), 'utf8')) }],
+    files: [{ path: `${block.name}.html`, content: inlineTemplate(readPackageFile(block.file)) }],
   };
 }
 
@@ -107,17 +117,12 @@ function templateItem(name) {
 function localItem(name) {
   const comp = registry.components.find((c) => c.name === name);
   if (!comp) return templateItem(name);
-  const src = path.resolve(pkgRoot, comp.file);
-  if (!src.startsWith(path.resolve(pkgRoot) + path.sep)) {
-    console.error(`refused: registry file ${comp.file} resolves outside the package`);
-    process.exit(1);
-  }
   return {
     name: comp.name,
     kind: comp.kind,
     description: comp.description,
     deps: comp.deps,
-    files: [{ path: comp.file, content: fs.readFileSync(src, 'utf8') }],
+    files: [{ path: comp.file, content: readPackageFile(comp.file) }],
   };
 }
 

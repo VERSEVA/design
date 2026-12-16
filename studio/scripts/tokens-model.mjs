@@ -7,16 +7,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const FAMILIES = [
-  { id: 'canvas', label: 'Canvas and text', match: /^(bg|surface(-\d+)?|hairline(-soft|-strong)?|text-\d+)$/ },
+  { id: 'canvas', label: 'Canvas and text', match: /^(bg|surface(-\d+|-sunken)?|scrim|hairline(-soft|-strong)?|text-\d+|wash-(hover|active)|selected-bg|disabled-(bg|ink|border|opacity)|sec-(fill|border))$/ },
   { id: 'accent', label: 'Accent', match: /^(accent(-[\w-]+)?|focus|highlight)$/ },
-  { id: 'status', label: 'Status', match: /^(success|warn|danger)(-bg)?$/ },
-  { id: 'data', label: 'Data', match: /^(data|chart)-[\w-]+$/ },
-  { id: 'material', label: 'Material and elevation', match: /^(glass-[\w-]+|surface-body|e-\d+)$/ },
-  { id: 'radius', label: 'Radius', match: /^r-[\w-]+$/ },
-  { id: 'spacing', label: 'Spacing', match: /^s-\d+$/ },
-  { id: 'type', label: 'Type', match: /^(font|display|heading|btn)-[\w-]+$/ },
-  { id: 'motion', label: 'Motion', match: /^(dur|ease)-[\w-]+$/ },
-  { id: 'layout', label: 'Layout', match: /^(nav|container)-[\w-]+$/ },
+  { id: 'status', label: 'Status', match: /^(success|warn|danger|info)(-(bg|border|solid|ink))?$/ },
+  { id: 'data', label: 'Data', match: /^(data|chart|cat|div)-[\w-]+$/ },
+  { id: 'material', label: 'Material and elevation', match: /^(glass-[\w-]+|surface-body|e-\d+|btn-(inset|shadow))$/ },
+  { id: 'radius', label: 'Radius', match: /^(r-[\w-]+|bw-outer|pad-outer)$/ },
+  { id: 'spacing', label: 'Spacing', match: /^(s-\d+|pad-(card|cell-[xy])|(row|control)-h)$/ },
+  { id: 'type', label: 'Type', match: /^(font-[\w-]+|(display|heading|btn)-weight|(fs|lh|ls)-[\w-]+)$/ },
+  { id: 'motion', label: 'Motion', match: /^(dur|ease|motion|stagger)-[\w-]+$/ },
+  { id: 'layout', label: 'Layout', match: /^((nav|container|z|ratio)-[\w-]+|dir)$/ },
 ];
 
 export function familyOf(name) {
@@ -66,6 +66,7 @@ export function buildTokens(tokensCss, themes) {
   const base = {};
   const light = {};
   for (const { selector, props } of blocksOf(tokensCss)) {
+    if (selector.startsWith('@') || /\[data-density|:dir\(|\[dir=/.test(selector)) continue;
     if (/\[data-theme="light"\]/.test(selector)) Object.assign(light, props);
     else if (selector.includes(':root')) Object.assign(base, props);
   }

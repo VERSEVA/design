@@ -8,12 +8,18 @@ export function Card({ className, ...rest }: React.HTMLAttributes<HTMLDivElement
 
 const isText = (n: React.ReactNode) => typeof n === 'string' || typeof n === 'number';
 
-export function CardHeader({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-  // Text-only titles (including interpolated ones like `Invoices {count}`) become the h4 heading.
+export interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Heading level when children is plain text. Default 4. */
+  headingLevel?: 2 | 3 | 4;
+}
+
+export function CardHeader({ headingLevel = 4, className, children, ...rest }: CardHeaderProps) {
+  // Text-only titles (including interpolated ones like `Invoices {count}`) become the heading.
   const text = Array.isArray(children) ? children.length > 0 && children.every(isText) : isText(children);
+  const HeadingTag: 'h2' | 'h3' | 'h4' = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
   return (
     <div className={cx('hd', className)} {...rest}>
-      {text ? <h4>{children}</h4> : children}
+      {text ? <HeadingTag className="hd-title">{children}</HeadingTag> : children}
     </div>
   );
 }

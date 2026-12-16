@@ -3,6 +3,7 @@ import * as React from 'react';
 import { sizeOptions } from './widget-state';
 import type { Columns, WidgetSize } from './widget-state';
 import { cx } from './cx';
+import { inertSiblings } from './inert';
 import type { WidgetGalleryLabels } from './widget-state';
 import { WIDGET_GALLERY_LABELS } from './widget-state';
 
@@ -24,6 +25,8 @@ export interface WidgetGalleryProps {
   /** Sizes that do not fit stay listed with aria-disabled. Default 4. */
   columns?: Columns;
   labels?: Partial<WidgetGalleryLabels>;
+  /** Heading level for the drawer title. Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -37,9 +40,10 @@ const X = (
  * its sizes as add buttons. Focus moves to Close, Tab cycles inside, and Escape, Close or the scrim
  * return focus to whatever opened it.
  */
-export function WidgetGallery({ open, onClose, entries, onAdd, columns = 4, labels, className }: WidgetGalleryProps) {
+export function WidgetGallery({ open, onClose, entries, onAdd, columns = 4, labels, headingLevel = 4, className }: WidgetGalleryProps) {
   const L = { ...WIDGET_GALLERY_LABELS, ...labels };
   const titleId = React.useId();
+  const scrimRef = React.useRef<HTMLDivElement>(null);
   const drawerRef = React.useRef<HTMLElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const onCloseRef = React.useRef(onClose);
@@ -49,6 +53,7 @@ export function WidgetGallery({ open, onClose, entries, onAdd, columns = 4, labe
   React.useEffect(() => {
     if (!open) return;
     const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const releaseInert = inertSiblings(drawerRef.current, scrimRef.current);
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); return; }
@@ -65,18 +70,21 @@ export function WidgetGallery({ open, onClose, entries, onAdd, columns = 4, labe
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
+      releaseInert();
       if (returnTo?.isConnected) returnTo.focus();
     };
   }, [open]);
 
   if (!open) return null;
 
+  const HeadingTag: 'h2' | 'h3' | 'h4' = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
+
   return (
     <>
-      <div className="scrim" aria-hidden="true" onClick={onClose} />
+      <div ref={scrimRef} className="scrim" aria-hidden="true" onClick={onClose} /> {/* craft-ok: aria-hidden backdrop scrim; keyboard closes via Escape or Close */}
       <aside ref={drawerRef} className={cx('drawer', className)} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="drawer-hd">
-          <h4 id={titleId}>{L.title}</h4>
+          <HeadingTag id={titleId} className="hd-title">{L.title}</HeadingTag>
           <button ref={closeRef} type="button" className="ibtn" aria-label={L.close} onClick={onClose}>{X}</button>
         </div>
         <div className="drawer-bd">

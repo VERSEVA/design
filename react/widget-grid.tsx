@@ -8,7 +8,7 @@ import {
 import type { Columns, LayoutItem, Removed, RowMove, WidgetSize, WidgetSpec } from './widget-state';
 import { WidgetGallery } from './widget-gallery';
 import { cx } from './cx';
-import { inert } from './inert';
+import { hasOpenModal, inert, isRtl, readMotionToken } from './inert';
 import type { WidgetGridLabels } from './widget-state';
 import { WIDGET_GRID_LABELS } from './widget-state';
 
@@ -87,10 +87,6 @@ const UNDO_MS = 6000;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
-function inOpenModal(): boolean {
-  return typeof document !== 'undefined' && document.querySelector('[aria-modal="true"]:not([hidden])') !== null;
-}
-
 function matches(q: string): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(q).matches;
 }
@@ -124,13 +120,6 @@ export function useWidgetColumns(forced?: Columns, container?: React.RefObject<E
     return () => { four.removeEventListener?.('change', on); two.removeEventListener?.('change', on); };
   }, [forced, container]);
   return cols;
-}
-
-function durationMs(el: Element | null, token: string, fallback: number): number {
-  if (!el || typeof getComputedStyle !== 'function') return fallback;
-  const v = getComputedStyle(el).getPropertyValue(token).trim();
-  const n = parseFloat(v);
-  return Number.isFinite(n) ? (v.endsWith('ms') ? n : n * 1000) : fallback;
 }
 
 function DefaultSkeleton({ size }: { size: WidgetSize }) {
@@ -226,15 +215,18 @@ export function WidgetGrid({
       (target ?? grid.querySelector<HTMLElement>('.wgrid-add, .wgrid-empty .btn') ?? grid).focus();
     }
     if (!before || !grid) return;
-    const dur = durationMs(grid, '--dur-4', 480);
+    const dur = readMotionToken('--dur-4', 480, grid);
     for (const el of grid.querySelectorAll<HTMLElement>('.wtile[data-id]')) {
+      el.getAnimations?.().forEach((a) => {
+        if (!('animationName' in a)) a.cancel();
+      });
       const from = before.get(el.dataset.id as string);
       if (!from || typeof el.animate !== 'function') continue;
       const to = el.getBoundingClientRect();
       const dx = from.left - to.left;
       const dy = from.top - to.top;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { id: 'wtile-flip', duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
     }
   });
 
@@ -242,7 +234,7 @@ export function WidgetGrid({
   React.useEffect(() => {
     if (!editing) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || inOpenModal()) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || hasOpenModal()) return;
       // Scoped: only from inside the grid, the Edit toggle, or nowhere (after a long-press with the mouse).
       const at = document.activeElement;
       const grid = gridRef.current;
@@ -263,6 +255,12 @@ export function WidgetGrid({
     return () => clearTimeout(t);
   }, [undo, undoHeld]);
 
+  const sizeLabelOf = (s: WidgetSize) => L.sizes?.[s] ?? SIZE_LABEL[s];
+  const movedOf = L.moved ?? movedMessage;
+  const resizedOf = L.resized ?? resizedMessage;
+  const removedOf = L.removed ?? removedMessage;
+  const addedOf = L.added ?? addedMessage;
+
   const remove = (id: string) => {
     const it = layout.find((x) => x.id === id);
     const r = removeWidget(layout, id);
@@ -270,7 +268,7 @@ export function WidgetGrid({
     pendingFocus.current = nextFocusId(r.layout, r.removed.index) ?? '';
     commit(r.layout);
     setUndo(r.removed);
-    announce(removedMessage(nameOf(it)));
+    announce(removedOf(nameOf(it)));
   };
 
   const doUndo = () => {
@@ -289,14 +287,14 @@ export function WidgetGrid({
     pendingControl.current = control;
     commit(next, row);
     const i = next.findIndex((x) => x.id === id);
-    announce(movedMessage(nameOf(next[i]), i, next.length));
+    announce(movedOf(nameOf(next[i]), i, next.length));
   };
 
   const resize = (id: string, size: WidgetSize) => {
     const next = resizeWidget(layout, id, size, definitions);
     if (next === layout) return;
     commit(next);
-    announce(resizedMessage(nameOf(next.find((x) => x.id === id)), size));
+    announce(resizedOf(nameOf(next.find((x) => x.id === id)), size));
   };
 
   const add = (kind: string, size: WidgetSize) => {
@@ -305,7 +303,7 @@ export function WidgetGrid({
     setGalleryOpen(false);
     if (it) pendingFocus.current = it.id;
     commit(next);
-    announce(addedMessage(defs.get(kind)?.name ?? kind));
+    announce(addedOf(defs.get(kind)?.name ?? kind));
   };
 
   // Long-press enters edit mode.
@@ -333,7 +331,7 @@ export function WidgetGrid({
     setDragId(null);
     const cur = layoutRef.current;
     const i = cur.findIndex((x) => x.id === id);
-    if (i >= 0) announce(movedMessage(nameOf(cur[i]), i, cur.length));
+    if (i >= 0) announce(movedOf(nameOf(cur[i]), i, cur.length));
   };
 
   const tiles = layout.map((it, index) => {
@@ -369,7 +367,7 @@ export function WidgetGrid({
         data-size={size}
         data-focus={isFocus ? '' : undefined}
         data-dragging={dragId === it.id ? '' : undefined}
-        aria-label={`${def.name}, ${SIZE_LABEL[size]}`}
+        aria-label={`${def.name}, ${sizeLabelOf(size)}`}
         aria-busy={st.loading ? true : undefined}
         aria-disabled={st.disabled ? true : undefined}
         tabIndex={editing ? 0 : undefined}
@@ -377,7 +375,7 @@ export function WidgetGrid({
         draggable={editing || undefined}
         onKeyDown={(e) => {
           if (!editing || e.target !== e.currentTarget) return;
-          const dir = moveDirection(e);
+          const dir = moveDirection(e, isRtl(e.currentTarget));
           if (!dir) return;
           e.preventDefault();
           if (dir === 'up' || dir === 'down') {
@@ -428,7 +426,7 @@ export function WidgetGrid({
                     <button
                       key={o.size}
                       type="button"
-                      aria-label={SIZE_LABEL[o.size]}
+                      aria-label={sizeLabelOf(o.size)}
                       aria-pressed={o.size === size}
                       aria-disabled={o.fits ? undefined : true}
                       onClick={() => { if (o.fits) resize(it.id, o.size); }}
@@ -467,7 +465,7 @@ export function WidgetGrid({
         <div className="wgrid-undo" onMouseEnter={() => setUndoHeld(true)} onMouseLeave={() => setUndoHeld(false)} onFocus={() => setUndoHeld(true)} onBlur={() => setUndoHeld(false)}>
           <div className="toast ok">
             <span className="dot" aria-hidden="true" />
-            <span>{removedMessage(nameOf(undo.item))}</span>
+            <span>{removedOf(nameOf(undo.item))}</span>
             <button type="button" className="btn btn-ghost sm" onClick={doUndo}>{L.undo}</button>
           </div>
         </div>

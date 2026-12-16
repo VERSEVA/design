@@ -69,6 +69,8 @@ test('--json is the documented shape, alone on stdout', () => {
     latest: '1.7.0',
     lag: { major: 0, minor: 2, patch: 0 },
     state: 'behind',
+    gateWired: false,
+    copiedDrift: [],
     overrides: [OVERRIDE],
     skipped: [],
   });
@@ -348,4 +350,52 @@ test('doctor is listed in the help', () => {
     out = e.stdout;
   }
   assert.match(out, /npx verseva doctor \[--json\] \[--strict\]/);
+});
+
+test('reads installed version from node_modules (pnpm/yarn/bun parity), scans .scss, detects copiedDrift and gateWired', () => {
+  const cwd = tmp();
+  fs.mkdirSync(path.join(cwd, 'node_modules', '.pnpm', 'vd@1.10.0', 'node_modules', '@verseva', 'design'), { recursive: true });
+  fs.writeFileSync(
+    path.join(cwd, 'node_modules', '.pnpm', 'vd@1.10.0', 'node_modules', '@verseva', 'design', 'package.json'),
+    JSON.stringify({ name: '@verseva/design', version: '1.10.0' }),
+  );
+  fs.mkdirSync(path.join(cwd, 'node_modules', '@verseva'), { recursive: true });
+  fs.symlinkSync(
+    path.join(cwd, 'node_modules', '.pnpm', 'vd@1.10.0', 'node_modules', '@verseva', 'design'),
+    path.join(cwd, 'node_modules', '@verseva', 'design'),
+  );
+  fs.writeFileSync(path.join(cwd, 'package.json'), JSON.stringify({
+    dependencies: { '@verseva/design': '^1.10.0' },
+    scripts: { gate: 'verseva-gate --tokens node_modules/@verseva/design/tokens.css src' },
+  }));
+  fs.writeFileSync(path.join(cwd, 'verseva.json'), JSON.stringify({ dir: 'src/components/verseva' }));
+  fs.mkdirSync(path.join(cwd, 'src', 'components', 'verseva'), { recursive: true });
+  const pkgRoot = path.join(here, '..');
+  fs.copyFileSync(path.join(pkgRoot, 'react', 'badge.tsx'), path.join(cwd, 'src', 'components', 'verseva', 'badge.tsx'));
+  fs.writeFileSync(path.join(cwd, 'src', 'components', 'verseva', 'button.tsx'), '// locally customized\n');
+  fs.writeFileSync(path.join(cwd, 'src', 'theme.scss'), '// .card { color: red; }\n.checkout .btn { color: red; }\n');
+
+  const r = doctor(cwd, ['--json'], { latest: '1.10.0' });
+  assert.equal(r.code, 0, r.err);
+  const report = JSON.parse(r.out);
+  assert.equal(report.installed, '1.10.0');
+  assert.equal(report.installedFrom, 'node_modules');
+  assert.equal(report.state, 'current');
+  assert.equal(report.gateWired, true);
+  assert.deepEqual(report.overrides, [{ file: 'src/theme.scss', line: 2, selector: '.checkout .btn', classes: ['btn'] }]);
+  assert.deepEqual(report.copiedDrift, [
+    { file: 'src/components/verseva/badge.tsx', component: 'badge', status: 'unchanged' },
+    { file: 'src/components/verseva/button.tsx', component: 'button', status: 'modified' },
+  ]);
+
+  /* A node_modules symlink escaping root is never trusted. */
+  const outside = tmp();
+  fs.writeFileSync(path.join(outside, 'package.json'), JSON.stringify({ name: '@verseva/design', version: '9.9.9' }));
+  const cwdEsc = tmp();
+  fs.mkdirSync(path.join(cwdEsc, 'node_modules', '@verseva'), { recursive: true });
+  fs.symlinkSync(outside, path.join(cwdEsc, 'node_modules', '@verseva', 'design'));
+  fs.writeFileSync(path.join(cwdEsc, 'package.json'), JSON.stringify({ dependencies: { '@verseva/design': '^1.10.0' } }));
+  const esc = doctor(cwdEsc, ['--json'], { latest: '1.10.0' });
+  assert.equal(esc.code, 0, esc.err);
+  assert.equal(JSON.parse(esc.out).installed, null);
 });

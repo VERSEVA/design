@@ -52,7 +52,7 @@ export function Page() {
                     <span className="swatch sw-t3"></span>
                   </td>
                   <td>Primary, secondary, hints</td>
-                  <td>4.5 / 4.5 / 3</td>
+                  <td>4.5 / 4.5 / 4.5</td>
                 </tr>
                 <tr>
                   <td>--accent</td>
@@ -98,7 +98,7 @@ export function Page() {
                 <tr>
                   <td>--font-display</td>
                   <td>Archivo 650</td>
-                  <td>Short statements, tight tracking, accent full stop</td>
+                  <td>Short statements, tight tracking</td>
                 </tr>
                 <tr>
                   <td>--font-sans</td>

@@ -11,7 +11,15 @@ enforce, binding by engagement contract rather than by gate.
    glass (light, translucency, air), lit by ONE overhead light source: bright catch-light
    top/left, shaded hairline bottom/right. Richness comes from material, light, edge, and curve,
    NOT gradients. Dark = light-on-dark translucent fills; light = white translucency + soft
-   neutral-grey shadow, no color in shadows.
+   neutral-grey shadow, no color in shadows. (Amended 2026-12-16: `@media (prefers-reduced-transparency: reduce)`
+   nulls glass tokens to solid `--surface` / `--nav-main`, drops `--glass-blur` to `0px`, and
+   clears `backdrop-filter`; `@media (forced-colors: active)` restores system `CanvasText`
+   borders, `Highlight`/`HighlightText` selection states, `GrayText` disabled states at
+   `opacity: 1`, and visible focus outlines.) (Amended 2026-12-16, Sculpted Whisper-Glass:
+   floating chrome surfaces carry the specular rim token `--glass-rim` paired with
+   `--glass-inset`, while content cards `.card` stay razor-clean matte surfaces on `--surface` so
+   chrome depth never competes with data legibility; `@media (prefers-reduced-transparency: reduce)`
+   and banned-glass themes null `--glass-rim: none` alongside `--glass-blur` and `--glass-inset`.)
 2. **Color is a ladder system.** Canvas, hairline, and text ladders; roles, never ad-hoc grays.
    A surface needing a step between two ladder values is a design smell.
 3. **One accent, matte.** A single accent; its saturation is the brand's choice, its
@@ -28,7 +36,10 @@ enforce, binding by engagement contract rather than by gate.
    **Budget (amended 2026-10-31, operator ruling):** per view the accent appears on the ONE primary action and on the
    active nav item or tab (the bloom, with no outer glow: `--accent-active-glow` is `none`). Content selection (filter chips,
    segmented pressed states), counts and info badges are neutral. Danger and status keep their own roles. The org mark in
-   the switcher is identity, not spend.
+   the switcher is identity, not spend. (Amended 2026-12-16: matte button dimensionality is tokenized
+   via `--accent-fill` / `--accent-fill-hover`, `--btn-inset`, `--btn-shadow`, `--sec-fill`, and
+   `--sec-border` so opaque themes can null it cleanly; dark signature `--accent` is `#D92B24` with
+   `#FFFFFF` `--accent-ink` holding both WCAG AA 4.86:1 and APCA Lc -77.4.)
 4. **TYPE LAW: mono is for machines.** Mono only for machine artifacts (IDs, codes, SKUs,
    payloads, code inputs), live timers/stage displays, chart-internal microlabels ≤10px, and
    pure-number identity chips. Everything a human reads is body. Never uppercase tracked-out
@@ -44,17 +55,37 @@ enforce, binding by engagement contract rather than by gate.
    (`--r-lg`); sheets 26–30; chips pill; decorative and data marks (skeletons, bar fills,
    heat cells, kbd) 4–8 and never on a control. One posture per brand; a theme re-postures
    consciously. (Amended 2026-08-31, tokens-win ruling: the shipped contract is canon; the
-   former 9–13 controls / 20–26 cards band described the pre-package standard.)
+   former 9–13 controls / 20–26 cards band described the pre-package standard.) (Amended 2026-12-16:
+   **Concentric Nested Corners**, ratified 2026-12-06: nested radii follow
+   `inner = outer - border - padding` with a floor at `outer / 2`, easing back toward the
+   element's natural radius as padding reaches `2 * outer`; tokenized via `--r-inner: max(calc(var(--r-outer) / 2), calc(var(--r-outer) - var(--bw-outer) - var(--pad-outer)))`.)
 8. **Hierarchy comes from FILL, not size.** Primary/secondary pairs sit equal-sized;
    accent-filled vs surface-filled. Press feedback at `--dur-1`/`--ease-standard`: `.btn` and
    full-width bar controls sit down (`translateY(1px)`); navshell tabs and icon-only controls
    compress (scale .92–.97). (Amended 2026-08-31, tokens-win ruling: the shipped contract's
-   press idioms are canon.)
+   press idioms are canon.) (Amended 2026-12-16: **Card & Compact Surface Hierarchy**, ratified
+   2026-10-31: metrics stack label over value, media sits proportioned to text, text blocks are
+   left-aligned, one clear primary label leads, body holds >=4.5:1 and earns its length, one
+   primary action leads, and containers hug content with no dead space. **Confirmation Modals**,
+   ratified 2026-10-31: verb + object sentence-case title, 1–2 line consequence body, left-aligned
+   blocks, 44px top-right `×` close button, Cancel first with default focus on destructive
+   dialogs, primary button repeats the title's verb, full-width primary-on-top stack on mobile,
+   and Escape or scrim click cancels.) (Amended 2026-12-16, Precision Spring: interactive
+   transitions use physics-derived zero-overshoot `linear()` spring curves (`--ease-spring-snappy`
+   for tactile controls and reveals, `--ease-spring-gentle` for large overlays and drawers, backed
+   by `@supports` cubic-bezier fallbacks) with `--stagger-step: 40ms` capped at `--stagger-max: 240ms`.)
 9. **Themes are one flip block; accent is a separate axis.** Light and dark re-value the SAME
    tokens in one scoped block; nothing per-screen. Consumer surfaces boot LIGHT by default;
    consoles carry both. Appearance and accent are independent axes.
 10. **Status is ambient.** Live dots, word-carrying chips, real counts, readiness rings. Small
-    text on tints still clears 4.5:1 (lifted values, not raw hues).
+    text on tints still clears 4.5:1 (lifted values, not raw hues). (Amended 2026-12-16:
+    **Perceived Speed**, ratified 2026-10-31: `<100ms` responds instantaneously; `150–400ms`
+    uses optimistic UI for likely, reversible actions with visible rollback and retry, or
+    width-locked loading controls; `1–10s` shows real-layout skeletons and `.media`
+    aspect-reserved blurred previews that fade in without layout shift; `>10s` shows honest
+    determinate progress or live work instead of a bare spinner; start uploads, prefetches and
+    validation early and discard silently on back-out; never optimistic on payments, sends,
+    deletes, or any irreversible action.)
 11. **Hairlines are decoration.** The hairline ladder sits near 1.3–1.6:1 by construction and
     never bounds a control or carries meaning in a diagram; contract-bearing boundaries come
     from the text ladder (`--text-3`+) or a fill.
@@ -74,7 +105,15 @@ enforce, binding by engagement contract rather than by gate.
     file and enforced at the pipeline (the gate suite: hex, contrast, spacing, type); when a
     law generalizes, it lands here, not in one brand's theme. (Amended 2026-11-27: a fifth
     gate, recipe, runs in the suite as advisory: it reports and never fails the build.
-    Promotion to enforcing is a later ruling.)
+    Promotion to enforcing is a later ruling.) (Amended 2026-12-16: a sixth gate,
+    `verseva-a11y-craft-gate`, runs as advisory for static accessibility and craft checks,
+    `--strict-recipe` promotes recipe to enforcing, and all gates support `--json` structured
+    diagnostics. **D12 Native Platform Boundary (ratified 2026-12-16):** craft laws (color
+    ladders, contrast floors, accent budget, type hierarchy, seams, states, and confirmation
+    rules) are platform-invariant across Web and Apple platforms (`bin/emit-swift-tokens.mjs`
+    emits Swift 6 tokens from `bin/token-resolver.mjs`), while web CSS material mechanics
+    (`--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay web-only so native Apple
+    surfaces inherit system Liquid Glass chrome.)
 14. **Signature carriage.** Named engagements carry the credit line ("Built on VERSEVA
     Design.") by default; white-label surfaces carry the craft only, no credit, unless the
     contract says otherwise. Public naming of any client engagement still requires that

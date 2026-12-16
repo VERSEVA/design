@@ -1,0 +1,236 @@
+// Stage A UX/UI Complete CSS & Token Invariants:
+// A1 Sculpted Whisper-Glass, A2 Precision Spring Motion (VD-25),
+// Wave 4 RTL & Logical CSS (VD-19), Multilingual / Density / High-Contrast /
+// Hover Guards / Safe Areas / Container Queries (VD-20, VD-21),
+// and Stage B Primitive CSS (VD-15, VD-16, VD-17).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+const TOKENS = read('tokens.css');
+const CSS = read('components.css');
+const CSS_CLEAN = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+const TW4 = read('tailwind.css');
+const TW3 = require(path.join(root, 'tailwind.preset.cjs'));
+
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a, b) {
+  const la = lum(a);
+  const lb = lum(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+test('A1 Sculpted Whisper-Glass: --glass-rim defined, nulled in reduced-transparency, applied to chrome/glass only (cards stay matte)', () => {
+  assert.match(TOKENS, /--glass-rim:\s*inset 0 1px 0 0 rgba\(255,\s*255,\s*255,/);
+  const lightBlock = TOKENS.slice(TOKENS.indexOf('[data-theme="light"]'));
+  assert.match(lightBlock, /--glass-rim:\s*inset 0 1px 0 0 rgba\(255,\s*255,\s*255,/);
+  const rtBlock = TOKENS.slice(TOKENS.indexOf('@media (prefers-reduced-transparency: reduce)'));
+  assert.match(rtBlock, /--glass-rim:\s*none;/);
+
+  for (const sel of ['.navshell', '.cside', '.glass', '.bulkbar', '.wtile', '.lact', '.cmdk', '.popover.glass']) {
+    const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(CSS_CLEAN, new RegExp(`(?:^|\\n)${escaped}\\{[^}]*var\\(--glass-rim\\)`), `${sel} consumes --glass-rim`);
+  }
+  const cardRule = CSS_CLEAN.match(/(?:^|\n)\.card\{([^}]*)\}/);
+  assert.ok(cardRule, '.card rule present');
+  assert.doesNotMatch(cardRule[1], /backdrop-filter|--glass-/, '.card remains matte surface, never glass');
+  const rtCss = CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-transparency:reduce)'));
+  assert.match(rtCss, /\.navshell,\.bulkbar,\.lact,\.popover\.glass\{-webkit-backdrop-filter:none;backdrop-filter:none\}/);
+});
+
+test('A2 Precision Spring Motion (VD-25): critically damped linear() springs, stagger tokens, optical button padding, scroll fade, indeterminate progress', () => {
+  assert.match(TOKENS, /--ease-spring-snappy:\s*cubic-bezier/);
+  assert.match(TOKENS, /--ease-spring-gentle:\s*cubic-bezier/);
+  assert.match(TOKENS, /--stagger-step:\s*40ms;/);
+  assert.match(TOKENS, /--stagger-max:\s*240ms;/);
+  const supAt = TOKENS.indexOf('@supports (transition-timing-function: linear(0, 1))');
+  assert.ok(supAt > 0, '@supports linear() block present in tokens.css');
+  const supBlock = TOKENS.slice(supAt, TOKENS.indexOf('/* ====', supAt));
+  for (const token of ['--ease-spring-snappy', '--ease-spring-gentle']) {
+    const m = supBlock.match(new RegExp(`${token}:\\s*linear\\(([^)]+)\\)`));
+    assert.ok(m, `${token} linear() defined`);
+    const outputs = m[1].split(',').map((stop) => parseFloat(stop.trim().split(/\s+/)[0]));
+    assert.ok(outputs.every((v) => v >= 0 && v <= 1), `${token} has zero sloppy overshoot: ${outputs}`);
+  }
+  const rmTok = TOKENS.slice(TOKENS.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(rmTok, /--stagger-step:\s*0ms;/);
+  assert.match(rmTok, /--stagger-max:\s*0ms;/);
+
+  assert.match(CSS_CLEAN, /hanging-punctuation:first last/);
+  assert.match(CSS_CLEAN, /\.btn:not\(\.icon\):has\(>svg:first-child\)\{padding-inline-start:var\(--s-3\)\}/);
+  assert.match(CSS_CLEAN, /\.btn:not\(\.icon\):has\(>svg:last-child\)\{padding-inline-end:var\(--s-3\)\}/);
+  assert.match(CSS_CLEAN, /\.scroll-fade-x\{[^}]*mask-image:linear-gradient/);
+  assert.match(CSS_CLEAN, /\.searchblock \.chiprow\{[^}]*mask-image:linear-gradient/);
+  assert.match(CSS_CLEAN, /\.tbar\[data-scrolled\]\{box-shadow:var\(--e-1\)\}/);
+  assert.match(CSS_CLEAN, /\.progress\[data-indeterminate\] \.fill\{[^}]*animation:dc-progress-indet/);
+  assert.match(CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-motion:reduce)')), /\.progress\[data-indeterminate\] \.fill\{animation:none/);
+
+  // Tailwind v4 and v3 mappings
+  for (const k of ['--ease-spring-snappy', '--ease-spring-gentle', '--stagger-step', '--stagger-max', '--spacing-pad-card', '--spacing-control-h']) {
+    assert.ok(TW4.includes(`${k}:`), `tailwind.css maps ${k}`);
+  }
+  assert.equal(TW3.theme.extend.transitionTimingFunction['spring-snappy'], 'var(--ease-spring-snappy)');
+  assert.equal(TW3.theme.extend.transitionTimingFunction['spring-gentle'], 'var(--ease-spring-gentle)');
+  assert.equal(TW3.theme.extend.transitionDuration['stagger-step'], 'var(--stagger-step)');
+  assert.equal(TW3.theme.extend.spacing['pad-card'], 'var(--pad-card)');
+  assert.equal(TW3.theme.extend.spacing['control-h'], 'var(--control-h)');
+});
+
+test('VD-19 Full RTL & Logical CSS: zero physical directional properties, zero asymmetric 4-value shorthands, --dir variable wired', () => {
+  const physRe = /(^|[;{\s])(margin|padding|border)-(left|right)\s*:|border-(top|bottom)-(left|right)-radius\s*:|(^|[;{\s])(left|right)\s*:|text-align\s*:\s*(left|right)|transform-origin\s*:\s*(left|right)/gi;
+  const physHits = CSS_CLEAN.match(physRe) ?? [];
+  assert.deepEqual(physHits, [], `physical directional properties found: ${physHits.join(', ')}`);
+
+  const asym = [];
+  for (const m of CSS_CLEAN.matchAll(/(?:^|[;{\s])(padding|margin)\s*:\s*([^;{}]+)/g)) {
+    const parts = [];
+    let d = 0;
+    let cur = '';
+    for (const ch of m[2].trim()) {
+      if (ch === '(') d++;
+      else if (ch === ')') d--;
+      if (d === 0 && /\s/.test(ch)) {
+        if (cur) { parts.push(cur); cur = ''; }
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) parts.push(cur);
+    if (parts.length === 4 && parts[1] !== parts[3]) asym.push(`${m[1]}:${m[2]}`);
+  }
+  assert.deepEqual(asym, [], `asymmetric 4-value shorthands found: ${asym.join('; ')}`);
+
+  assert.match(TOKENS, /--dir:\s*1;/);
+  assert.match(TOKENS, /:dir\(rtl\),\s*\[dir="rtl"\]\s*\{\s*--dir:\s*-1;/);
+  assert.match(CSS_CLEAN, /\.icon-dir\{transform:scaleX\(var\(--dir\)\)\}/);
+  assert.match(CSS_CLEAN, /\.sel input:checked\+\.switch::after\{transform:translateX\(calc\(18px \* var\(--dir\)\)\)/);
+  assert.match(CSS_CLEAN, /\.sgroup\[data-open="false"\] \.sgroup-chev\{transform:rotate\(calc\(-90deg \* var\(--dir\)\)\)\}/);
+  assert.match(CSS_CLEAN, /\.drawer\[hidden\]\{transform:translateX\(calc\(16px \* var\(--dir\) \* var\(--motion-dist\)\)\)\}/);
+  assert.match(CSS_CLEAN, /\.wstack-page\[data-pos="next"\]\{[^}]*translateX\(calc\(18px \* var\(--dir\)\)\)/);
+  assert.match(CSS_CLEAN, /\.lact-bar i\{[^}]*transform-origin:calc\(50% - 50% \* var\(--dir\)\) 50%/);
+  assert.match(CSS_CLEAN, /\.progress \.fill\{[^}]*transform-origin:calc\(50% - 50% \* var\(--dir\)\) 50%/);
+});
+
+test('VD-20 + VD-21 Multilingual, Compact Density, High-Contrast AAA, Hover Guards, Safe Areas & Safe Container Queries', () => {
+  // Multilingual non-Latin script guards & flexible widths
+  assert.match(CSS_CLEAN, /:lang\(ar\),:lang\(fa\),:lang\(ur\),:lang\(he\)\{letter-spacing:0;line-height:1\.65\}/);
+  assert.match(CSS_CLEAN, /:lang\(zh\),:lang\(ja\),:lang\(ko\)\{line-height:1\.6\}/);
+  assert.match(CSS_CLEAN, /:lang\(ko\)\{word-break:keep-all\}/);
+  assert.match(CSS_CLEAN, /\.drawer \.chg \.k\{[^}]*min-width:66px/);
+  assert.match(CSS_CLEAN, /\.hbar \.hlabel\{[^}]*clamp\(/);
+
+  // Compact density tokens declared and consumed
+  for (const tok of ['--pad-card', '--pad-cell-y', '--pad-cell-x', '--row-h', '--control-h']) {
+    assert.match(TOKENS, new RegExp(`${tok}:`), `${tok} in tokens.css`);
+    assert.match(CSS_CLEAN, new RegExp(`var\\(${tok}\\)`), `${tok} consumed in components.css`);
+  }
+  assert.match(TOKENS, /\[data-density="compact"\]\s*\{[\s\S]*--pad-card:[\s\S]*--control-h:/);
+
+  // High-contrast AAA >= 7:1 text and >= 3:1 hairline
+  const hcStart = TOKENS.indexOf('@media (prefers-contrast: more)');
+  assert.ok(hcStart > 0, '@media (prefers-contrast: more) present');
+  const hc = TOKENS.slice(hcStart);
+  const darkHc = hc.slice(hc.indexOf(':root'), hc.indexOf('[data-theme="light"]'));
+  const lightHc = hc.slice(hc.indexOf('[data-theme="light"]'));
+  const pick = (block, name) => block.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1];
+  for (const [label, block, bgs] of [
+    ['dark', darkHc, ['#0B0D10', '#111318', '#16181F', '#1C2029']],
+    ['light', lightHc, ['#F4F5F8', '#FFFFFF', '#F1F2F6']],
+  ]) {
+    for (const t of ['text-1', 'text-2', 'text-3']) {
+      const hex = pick(block, t);
+      assert.ok(hex, `${label} prefers-contrast:more --${t}`);
+      for (const bg of bgs) {
+        assert.ok(contrast(hex, bg) >= 7.0, `${label} --${t} (${hex}) on ${bg} clears 7:1 AAA`);
+      }
+    }
+    const hl = pick(block, 'hairline');
+    assert.ok(hl, `${label} prefers-contrast:more --hairline`);
+    for (const bg of bgs) {
+      assert.ok(contrast(hl, bg) >= 3.0, `${label} --hairline (${hl}) on ${bg} clears 3:1`);
+    }
+  }
+
+  // Zero unguarded :hover rules outside @media (hover:hover) and (pointer:fine) or forced-colors
+  const unguarded = [];
+  let depth = 0;
+  let inGuard = false;
+  for (const [idx, line] of CSS.split('\n').entries()) {
+    const c = line.replace(/\/\*.*?\*\//g, '');
+    if (/@media\s*\(hover:hover\)\s*and\s*\(pointer:fine\)|@media\s*\(forced-colors:active\)/.test(c)) inGuard = true;
+    const opens = (c.match(/\{/g) || []).length;
+    const closes = (c.match(/\}/g) || []).length;
+    if (/:hover\b/.test(c) && !inGuard) unguarded.push(`${idx + 1}: ${line.trim()}`);
+    depth += opens - closes;
+    if (depth <= 0) { depth = 0; inGuard = false; }
+  }
+  assert.deepEqual(unguarded, [], `unguarded :hover rules found:\n${unguarded.join('\n')}`);
+
+  // Zero non-dvh vh units, safe-area insets present
+  assert.deepEqual(CSS_CLEAN.match(/\d+vh\b/g) ?? [], [], 'no raw vh units remain (use dvh)');
+  assert.match(CSS_CLEAN, /\.navshell\{[^}]*env\(safe-area-inset-bottom/);
+  assert.match(CSS_CLEAN, /\.drawer\{[^}]*env\(safe-area-inset-top/);
+  assert.match(CSS_CLEAN, /dialog\.sheet\{[^}]*env\(safe-area-inset-bottom/);
+  assert.match(CSS_CLEAN, /\.cmdk\{[^}]*env\(safe-area-inset-bottom/);
+
+  // Safe container queries (never on width:max-content .bulkbar)
+  for (const sel of ['.cq-wrap', '.range-ctl', '.hbars', '.modal']) {
+    assert.match(CSS_CLEAN, new RegExp(`\\${sel}\\{[^}]*container-type:inline-size`), `${sel} enables inline-size container queries`);
+  }
+  const bulkRule = CSS_CLEAN.match(/(?:^|\n)\.bulkbar\{([^}]*)\}/);
+  assert.ok(bulkRule, '.bulkbar rule present');
+  assert.doesNotMatch(bulkRule[1], /container-type/, '.bulkbar (width:max-content) never sets container-type');
+});
+
+test('Stage B primitive CSS (VD-15, VD-16, VD-17): banner, netbar, bulkscope, stepper, combobox, popover, field-summary, state-view, copy-btn', () => {
+  for (const pat of [
+    /\.banner,\.netbar\{/,
+    /\.netbar\{[^}]*position:sticky[^}]*z-index:var\(--z-chrome\)/,
+    /\.bulkscope\{/,
+    /\.bulkscope-btn\{/,
+    /\.stepper\{[^}]*container-type:inline-size/,
+    /\.stepper-item\[aria-current="step"\] \.stepper-num\{/,
+    /\.combo\{/,
+    /\.combo-box:has\(\.combo-input:focus-visible\)\{[^}]*outline:2px solid var\(--focus\)/,
+    /\.combo-tags\{/,
+    /\.combo-list\{[^}]*z-index:var\(--z-popover\)/,
+    /\.combo-list\[hidden\]\{[^}]*pointer-events:none/,
+    /\.combo-opt\[aria-selected="true"\]\{/,
+    /\.popover\{[^}]*background:var\(--surface-3\)[^}]*z-index:var\(--z-popover\)/,
+    /\.popover\[hidden\]\{[^}]*pointer-events:none/,
+    /\.field-summary\{[^}]*background:var\(--danger-bg\)/,
+    /\.state-view\{/,
+    /\.state-view\[data-kind="empty"\]\{/,
+    /\.state-view\[data-kind="error"\]/,
+    /\.state-view\[data-kind="denied"\]/,
+    /\.state-view\[data-kind="offline"\]/,
+    /\.copy-btn\{/,
+    /\.copy-btn\[data-copied="true"\]\{/,
+    /\.banner\[hidden\],\.netbar\[hidden\],\.bulkscope\[hidden\],\.stepper\[hidden\],\.field-summary\[hidden\],\.state-view\[hidden\]\{display:none\}/,
+    /dialog\.drawer\{inset-inline-start:auto;height:auto;margin:0;padding:0;max-width:none;max-height:none;color:var\(--text-1\)/,
+    /dialog\.drawer:not\(\[open\]\)\{display:none\}/,
+    /dialog\.drawer\[open\]\{opacity:1;pointer-events:auto;transform:none;/,
+    /dialog\.drawer::backdrop\{background:var\(--scrim\);/,
+  ]) {
+    assert.match(CSS_CLEAN, pat, String(pat));
+  }
+  const rmTail = CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-motion:reduce)'));
+  assert.match(rmTail, /dialog\.drawer,dialog\.drawer\[open\]\{animation:none;transform:none;transition:opacity var\(--dur-fade\) linear,overlay var\(--dur-fade\) allow-discrete,display var\(--dur-fade\) allow-discrete\}/);
+  assert.match(rmTail, /dialog\.drawer::backdrop,dialog\.drawer\[open\]::backdrop\{transition:opacity var\(--dur-fade\) linear,overlay var\(--dur-fade\) allow-discrete,display var\(--dur-fade\) allow-discrete\}/);
+  const rtTail = CSS_CLEAN.slice(CSS_CLEAN.lastIndexOf('@media (prefers-reduced-transparency:reduce)'));
+  assert.match(rtTail, /dialog\.drawer::backdrop\{background:var\(--scrim\)\}/);
+});

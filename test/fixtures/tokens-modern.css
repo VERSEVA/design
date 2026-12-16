@@ -11,6 +11,8 @@
   --focus: var(--accent);
   --success: #2C6E4B; --success-bg: rgb(44 110 75 / 10%);
   --warn: #8A6512; --warn-bg: rgba(138, 101, 18, 0.1);
-  --danger: #A33D2E; --danger-bg: hsla(8, 56%, 41%, 0.1);
+  --danger: #9B1C42; --danger-bg: hsla(342, 69%, 36%, 0.1);
+  --danger-solid: #9B1C42; --danger-ink: #FFFFFF;
+  --info: #1E5AA8; --info-bg: rgb(30 90 168 / 10%);
   --data-alt: #1D6FD8;
 }

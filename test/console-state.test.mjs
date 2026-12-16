@@ -279,7 +279,7 @@ describe('counts, initials, rail tip', () => {
     assert.equal(badgeCount(99), '99');
     assert.equal(badgeCount(100), '99+');
   });
-  test('initials: two words, one word, hyphens, empty', () => {
+  test('initials: two words, one word, hyphens, empty, and grapheme clusters via Intl.Segmenter', () => {
     assert.equal(initials('Northwind Labs'), 'NL');
     assert.equal(initials('kai webb'), 'KW');
     assert.equal(initials('Orbit'), 'OR');
@@ -287,10 +287,16 @@ describe('counts, initials, rail tip', () => {
     assert.equal(initials('  '), '?');
     assert.equal(initials(''), '?');
     assert.equal(initials('émile zola'), 'ÉZ');
+    assert.equal(initials('e\u0301mile zola'), 'E\u0301Z');
+    assert.equal(initials('istanbul', 'tr-TR'), 'İS');
   });
-  test('railTipPosition sits the tip beside the anchor, vertically centred', () => {
+  test('railTipPosition sits the tip beside the anchor in LTR and mirrors inline-start in RTL', () => {
     assert.deepEqual(railTipPosition({ top: 100, right: 72, height: 40 }), { x: 84, y: 120 });
     assert.deepEqual(railTipPosition({ top: 0, right: 60, height: 20 }, 4), { x: 64, y: 10 });
+    assert.deepEqual(
+      railTipPosition({ top: 100, left: 1128, right: 1200, height: 40 }, 12, { rtl: true, viewportWidth: 1200 }),
+      { x: 84, y: 120 },
+    );
   });
 });
 

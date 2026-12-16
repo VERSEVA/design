@@ -78,7 +78,7 @@ test('capsule: hover, open, focus-visible, press, disabled, loading, done, error
     '.lact[data-state="done"] .lact-ti', '.lact[data-state="error"] .lact-ti', '.lact-ring', '.lact-track', '.lact-arc', '.lact-tx', '.lact-name', '.lact-pc', '.lact-more',
   ]), []);
   assert.match(bodyOf('.lact:focus-visible'), /outline:2px solid var\(--focus\)/);
-  assert.match(bodyOf('.lact:disabled'), /opacity:\.45/);
+  assert.match(bodyOf('.lact:disabled'), /opacity:(?:\.45|var\(--disabled-opacity\))/);
   assert.match(bodyOf('.lact[hidden]'), /display:none/);
 });
 
@@ -119,7 +119,7 @@ test('reduced motion: transitions, the press and both loading animations are off
 test('phone: a bottom sheet under 900px that beats the notifications panel rule; 44px on touch; the name is read, not shown, under 600px', () => {
   const m900 = '@media (max-width:899.98px)';
   const sheet = bodyOf('.tbar .lact-wrap .menu-list.lact-panel', m900);
-  assert.match(sheet, /position:fixed;top:auto;bottom:0;left:0;right:0;width:auto/);
+  assert.match(sheet, /position:fixed;top:auto;bottom:0;inset-inline:0;width:auto/);
   assert.match(sheet, /env\(safe-area-inset-bottom\)/);
   assert.ok(RAW.indexOf(HEAD) > RAW.indexOf('.tbar .menu .menu-list.panel{position:fixed'), 'the sheet rule follows the console shell rule it overrides');
   assert.match(bodyOf('.lact', '@media (pointer:coarse)'), /height:44px/);

@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
+import { isRtl } from './inert';
 import { VIZ_LABELS, VIZ_FLOOR, type VizLabels } from './labels';
 import { chartCap } from './bounded-state';
 
@@ -111,6 +112,16 @@ const gaps = (p: readonly (Pt | null)[], w: number, pad: number) => {
  * The bands under the gaps, drawn over the plot's frame in percent: withheld, not zero and not a rendering
  * fault. They are HTML, not part of the stretched svg, so the hatch keeps the bar stub's angle and height.
  */
+function localeNumber(locale?: string): (v: number) => string {
+  if (!locale) return String;
+  try {
+    const nf = new Intl.NumberFormat(locale);
+    return (v: number) => nf.format(v);
+  } catch {
+    return String;
+  }
+}
+
 const gapBands = (series: readonly (readonly (Pt | null)[])[], w: number, h: number, base: number, pad: number) => {
   /* One row per chart: stretches that touch or overlap across series become one band, so the hatch never doubles. */
   const merged: [number, number][] = [];
@@ -121,7 +132,7 @@ const gapBands = (series: readonly (readonly (Pt | null)[])[], w: number, h: num
   }
   return merged.map(([x1, x2]) => (
     <i key={x1} className="vizgap" aria-hidden="true"
-      style={{ left: `${(x1 / w) * 100}%`, width: `${((x2 - x1) / w) * 100}%`, '--vizband-base': `${(base / h) * 100}%`, '--vizband-top': `${((base + BAND_GAP) / h) * 100}%` } as React.CSSProperties} />
+      style={{ insetInlineStart: `${(x1 / w) * 100}%`, width: `${((x2 - x1) / w) * 100}%`, '--vizband-base': `${(base / h) * 100}%`, '--vizband-top': `${((base + BAND_GAP) / h) * 100}%` } as React.CSSProperties} />
   ));
 };
 
@@ -171,13 +182,16 @@ export interface SparklineProps {
   table?: boolean;
   /** Copy: the word an all-null sparkline shows, and the table's value header. */
   vizLabels?: Partial<VizLabels>;
+  /** Optional BCP 47 locale for formatting table numbers. */
+  locale?: string;
   className?: string;
 }
 
 /** Trend-at-a-glance: line + last-point dot, optional soft area. */
-export function Sparkline({ values, max, area = true, label, table = true, vizLabels, className }: SparklineProps) {
+export function Sparkline({ values, max, area = true, label, table = true, vizLabels, locale, className }: SparklineProps) {
   const id = React.useId();
   const L = { ...VIZ_LABELS, ...vizLabels };
+  const fmt = localeNumber(locale);
   const W = 140;
   const H = 40;
   const gapped = hasGap(values);
@@ -207,7 +221,7 @@ export function Sparkline({ values, max, area = true, label, table = true, vizLa
   return (
     <span className={cx('spark', className)}>
       {gapped ? <span className="vizframe">{plot}{gapBands([p], W, H, base, 4)}{gapWord([p], L.withheld)}</span> : plot}
-      {table && spanTable(label ?? L.table, [L.value], values.map((v, i) => [String(i + 1), [known(v) ? String(v) : '']]))}
+      {table && spanTable(label ?? L.table, [L.value], values.map((v, i) => [String(i + 1), [known(v) ? fmt(v) : '']]))}
     </span>
   );
 }
@@ -219,8 +233,10 @@ export interface LineChartProps {
   /** A dashed reference line (an average, a target) with its mono tag. */
   reference?: { value: number; label: string };
   height?: number;
-  /** Formats the hover readout; defaults to the raw number. */
+  /** Formats the hover readout; defaults to the raw number (or locale formatter when `locale` is set). */
   format?: (v: number) => string;
+  /** Optional BCP 47 locale for default number formatting when `format` is not provided. */
+  locale?: string;
   /** The time window: keeps the newest `cap` points of every series and drops the oldest. Absent draws them all. */
   cap?: number;
   /** Caption of the hidden data table. */
@@ -237,11 +253,15 @@ export interface LineChartProps {
  * Series two rides --data-alt AND a dash, so identity survives print and
  * CVD. Hover is the default layer: crosshair + readout.
  */
-export function LineChart({ labels: every, series: whole, reference, height = 140, format = String, cap, label, table = true, vizLabels, className }: LineChartProps) {
+export function LineChart({ labels: every, series: whole, reference, height = 140, format, locale, cap, label, table = true, vizLabels, className }: LineChartProps) {
   const id = React.useId();
+  const plotRef = React.useRef<HTMLDivElement>(null);
+  const [rtl, setRtl] = React.useState(false);
   const L = { ...VIZ_LABELS, ...vizLabels };
+  const fmt = format ?? localeNumber(locale);
   const W = 320;
   const pad = 6;
+  React.useEffect(() => { setRtl(isRtl(plotRef.current)); }, []);
   /* The window: one index range from the labels, so a short series stays aligned; the oldest points go. */
   const keep = chartCap(cap);
   const from = keep !== undefined && every.length > keep ? every.length - keep : 0;
@@ -260,14 +280,19 @@ export function LineChart({ labels: every, series: whole, reference, height = 14
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * W;
+    const dirRtl = isRtl(e.currentTarget);
+    const relX = dirRtl ? box.right - e.clientX : e.clientX - box.left;
+    const x = (relX / box.width) * W;
     const n = labels.length;
     setHover(Math.max(0, Math.min(n - 1, Math.round(((x - pad) / (W - pad * 2)) * (n - 1)))));
   };
 
+  const seriesTitle = shown.map((s) => s.name).join(` ${L.vs} `);
+
   const plot = (
       <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none"
-        {...(table ? { 'aria-hidden': 'true' as const } : { role: 'img', 'aria-label': shown.map((s) => s.name).join(' vs ') })}
+        style={rtl ? { transform: 'scaleX(-1)' } : undefined}
+        {...(table ? { 'aria-hidden': 'true' as const } : { role: 'img', 'aria-label': seriesTitle })}
         onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {reference && <line className="refline" x1={pad} y1={refY} x2={W - pad} y2={refY} />}
         {all.map((p, si) => {
@@ -317,17 +342,17 @@ export function LineChart({ labels: every, series: whole, reference, height = 14
   );
 
   return (
-    <div className={cx('vizplot', className)}>
+    <div ref={plotRef} className={cx('vizplot', className)}>
       {gapped ? <span className="vizframe">{plot}{gapBands(all, W, height, base, pad)}{gapWord(all, L.withheld)}</span> : plot}
       {reference && <span className="reftag" style={{ top: `${(refY / height) * 100}%` }} aria-hidden={table ? 'true' : undefined}>{reference.label}</span>}
       {hover !== null && (
-        <div className="viztip" role="status">
+        <div className="viztip">
           <b>{labels[hover]}</b>
           {shown.map((s) => {
             const v = s.values[hover];
             if (v === undefined) return null;
             return known(v)
-              ? <span key={s.name}>{s.name} {format(v)}</span>
+              ? <span key={s.name}>{s.name} {fmt(v)}</span>
               : <span key={s.name} data-withheld="">{s.name} {L.withheld}</span>;
           })}
         </div>
@@ -345,8 +370,8 @@ export function LineChart({ labels: every, series: whole, reference, height = 14
           {windowed && <span>{L.window(labels.length)}</span>}
         </div>
       )}
-      {table && dataTable(caption(label ?? shown.map((s) => s.name).join(' vs '), windowed ? L.window(labels.length) : undefined), shown.map((s) => s.name),
-        labels.map((x, i) => [x, shown.map((s) => { const v = s.values[i]; return v === undefined ? '' : known(v) ? format(v) : L.withheld; })]))}
+      {table && dataTable(caption(label ?? seriesTitle, windowed ? L.window(labels.length) : undefined), shown.map((s) => s.name),
+        labels.map((x, i) => [x, shown.map((s) => { const v = s.values[i]; return v === undefined ? '' : known(v) ? fmt(v) : L.withheld; })]))}
     </div>
   );
 }
@@ -411,12 +436,15 @@ export interface BarsProps {
   table?: boolean;
   /** Copy: the word a suppressed item with no display carries in its title and table cell; the value header; Other and its floor label. */
   vizLabels?: Partial<VizLabels>;
+  /** Optional BCP 47 locale for formatting numeric values. */
+  locale?: string;
   className?: string;
 }
 
 /** Vertical bars, numbers on the marks, no axis. */
-export function Bars({ data: given, showValues = true, height = 120, cap, label, table = true, vizLabels, className }: BarsProps) {
+export function Bars({ data: given, showValues = true, height = 120, cap, label, table = true, vizLabels, locale, className }: BarsProps) {
   const L = { ...VIZ_LABELS, ...vizLabels };
+  const fmt = localeNumber(locale);
   warnMissingDisplay('Bars', given);
   const data = foldOther(given, cap, L);
   const top = Math.max(...data.filter((d) => !d.suppressed).map((d) => d.value), 1);
@@ -434,7 +462,7 @@ export function Bars({ data: given, showValues = true, height = 120, cap, label,
               </div>
             );
           }
-          const shown = d.display ?? d.value;
+          const shown = d.display ?? (locale ? fmt(d.value) : d.value);
           return (
           <div className="bar" key={d.fold ? FOLD_KEY : d.label} title={`${d.label}: ${shown}`}>
             {showValues && <span className="vlab">{shown}</span>}
@@ -444,7 +472,7 @@ export function Bars({ data: given, showValues = true, height = 120, cap, label,
           );
         })}
       </div>
-      {table && dataTable(label ?? L.table, [L.value], data.map((d) => [d.label, [d.suppressed ? (d.display ?? L.withheld) : String(d.display ?? d.value)]]))}
+      {table && dataTable(label ?? L.table, [L.value], data.map((d) => [d.label, [d.suppressed ? (d.display ?? L.withheld) : String(d.display ?? (locale ? fmt(d.value) : d.value))]]))}
     </div>
   );
 }
@@ -453,6 +481,8 @@ export interface HBarsProps {
   /** `format` never sees a suppressed value. */
   data: HBarsItem[];
   format?: (v: number) => string;
+  /** Optional BCP 47 locale for default number formatting when `format` is not provided. */
+  locale?: string;
   /** Rows drawn before the fold: items past it become one Other row, last, on the alt fill. Other is extra: `cap` does not count it, so `cap={3}` draws 4 rows. Absent draws every item. */
   cap?: number;
   /** Caption of the hidden data table. */
@@ -465,14 +495,15 @@ export interface HBarsProps {
 }
 
 /** Label / track / mono count rows: the axis-free distribution. */
-export function HBars({ data: given, format = String, cap, label, table = true, vizLabels, className }: HBarsProps) {
+export function HBars({ data: given, format, locale, cap, label, table = true, vizLabels, className }: HBarsProps) {
   const L = { ...VIZ_LABELS, ...vizLabels };
+  const fmt = format ?? localeNumber(locale);
   warnMissingDisplay('HBars', given);
   const data = foldOther(given, cap, L);
   const top = Math.max(...data.filter((d) => !d.suppressed).map((d) => d.value), 1);
   const hidden = table ? 'true' : undefined;
   /* Formatted once, for the row and its table cell; never for a suppressed item. */
-  const printed = data.map((d) => (d.suppressed ? undefined : d.display ?? format(d.value)));
+  const printed = data.map((d) => (d.suppressed ? undefined : d.display ?? fmt(d.value)));
   return (
     <div className={cx('hbars', className)}>
       {data.map((d, k) => {

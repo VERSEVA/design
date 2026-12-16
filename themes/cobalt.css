@@ -6,10 +6,12 @@
   --accent-hover: #6FB1FF;
   --accent-ink: #06101C;
   --focus: #4D9FFF;
+  --data-alt: #D99B38;
 }
 [data-brand="cobalt"][data-theme="light"] {
   --accent: #1D4ED8;
   --accent-hover: #1A3FB0;
   --accent-ink: #FFFFFF;
   --focus: #1D4ED8;
+  --data-alt: #B4690E;
 }

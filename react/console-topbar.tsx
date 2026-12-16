@@ -4,6 +4,8 @@ import { Menu } from './menu';
 import type { MenuItemDef } from './menu';
 import { badgeCount, displayVersion, isSearchShortcut, safeHref, shortcutLabel, unreadCount, withDefaults } from './console-state';
 import { cx } from './cx';
+import { hasOpenModal } from './inert';
+import { Sheet } from './sheet';
 import { CONSOLE_TOPBAR_LABELS } from './console-state';
 
 export interface Crumb { label: string; href?: string }
@@ -44,9 +46,19 @@ export interface ConsoleTopbarProps {
   whatsNew?: { version: string; unread: boolean; onOpen: () => void };
   /** Extra actions before the bell. */
   end?: React.ReactNode;
+  /** Content shown inside a bottom <Sheet> below 900px when the sidebar is hidden (org/tenant/account switchers). */
+  mobileSwitcher?: React.ReactNode;
+  /** Title for the mobile switcher sheet. Default labels.mobileSwitcher. */
+  mobileSwitcherTitle?: string;
+  /** Custom icon/avatar rendered inside the mobile switcher button. */
+  mobileSwitcherTrigger?: React.ReactNode;
+  /** Optional custom handler for the <900px mobile switcher trigger (if host renders its own sheet). */
+  onMobileSwitcherOpen?: () => void;
   renderLink?: (crumb: Crumb, children: React.ReactNode) => React.ReactNode;
   /** Built-in words; English defaults in CONSOLE_TOPBAR_LABELS. */
   labels?: Partial<ConsoleTopbarLabels>;
+  /** Heading level for the notifications panel title. Default 4. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }
 
@@ -55,11 +67,6 @@ export {
   CONSOLE_TOPBAR_LABELS,
 };
 export type ConsoleTopbarLabels = typeof CONSOLE_TOPBAR_LABELS;
-
-/** True while an aria-modal dialog (What's new or any app modal) is open: page shortcuts stand down. */
-function inOpenModal(): boolean {
-  return typeof document !== 'undefined' && document.querySelector('[aria-modal="true"]:not([hidden])') !== null;
-}
 
 export interface ConsoleSearchProps {
   placeholder: string;
@@ -81,6 +88,8 @@ const SEARCH = icon(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /
 const BELL = icon(<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>);
 const HELP = icon(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01" /></>);
 const SPARKLE = icon(<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />);
+const SWITCHER = icon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>);
+const MOBILE_QUERY = '(max-width: 899.98px)';
 
 function isApplePlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -98,7 +107,7 @@ export function ConsoleSearch({ placeholder, label = 'Search', value, defaultVal
   React.useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isSearchShortcut(e) || inOpenModal()) return;
+      if (!isSearchShortcut(e) || hasOpenModal()) return;
       e.preventDefault();
       ref.current?.focus();
       ref.current?.select();
@@ -136,11 +145,12 @@ interface NotificationsProps {
   onOpen?: (id: string) => void;
   onMarkAllRead?: () => void;
   onViewAll?: () => void;
+  headingLevel: 2 | 3 | 4;
   L: ConsoleTopbarLabels;
 }
 
 /** Bell + a non-modal dialog panel. Escape returns focus to the bell; Tab out or an outside pointer closes. */
-function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, onViewAll, L }: NotificationsProps) {
+function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, onViewAll, headingLevel, L }: NotificationsProps) {
   const [open, setOpen] = React.useState(false);
   const panelId = React.useId();
   const titleId = React.useId();
@@ -209,7 +219,11 @@ function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, 
       </button>
       <div className="menu-list panel" id={panelId} role="dialog" aria-labelledby={titleId} tabIndex={-1} hidden={!open} ref={panelRef}>
         <div className="panel-hd">
-          <h4 id={titleId}>{L.notifications}</h4>
+          {headingLevel === 2
+            ? <h2 id={titleId} className="hd-title">{L.notifications}</h2>
+            : headingLevel === 3
+              ? <h3 id={titleId} className="hd-title">{L.notifications}</h3>
+              : <h4 id={titleId} className="hd-title">{L.notifications}</h4>}
           {onMarkAllRead && (
             <button type="button" disabled={unread === 0} onClick={() => { onMarkAllRead(); panelRef.current?.focus(); }}>
               {L.markAllRead}
@@ -247,10 +261,23 @@ function Notifications({ items, loading, error, onRetry, onOpen, onMarkAllRead, 
  */
 export function ConsoleTopbar({
   crumbs, search, notifications, notificationsLoading = false, notificationsError, onNotificationsRetry, onNotificationOpen, onMarkAllRead,
-  onViewAllNotifications, guides, whatsNew, end, renderLink, labels, className,
+  onViewAllNotifications, guides, whatsNew, end, mobileSwitcher, mobileSwitcherTitle, mobileSwitcherTrigger, onMobileSwitcherOpen,
+  renderLink, labels, headingLevel = 4, className,
 }: ConsoleTopbarProps) {
   const L = withDefaults(CONSOLE_TOPBAR_LABELS, labels);
   const last = crumbs.length - 1;
+  const hasMobileSwitcher = Boolean(mobileSwitcher || onMobileSwitcherOpen);
+  const [narrow, setNarrow] = React.useState(false);
+  const [switcherOpen, setSwitcherOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!hasMobileSwitcher || typeof matchMedia !== 'function') return;
+    const mq = matchMedia(MOBILE_QUERY);
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, [hasMobileSwitcher]);
 
   const guideItems: (MenuItemDef | 'separator')[] = [];
   if (whatsNew) {
@@ -286,6 +313,22 @@ export function ConsoleTopbar({
       </nav>
       {search}
       <div className="tbar-end">
+        {hasMobileSwitcher && narrow && (
+          <button
+            type="button"
+            className="ibtn"
+            data-mobile-switcher=""
+            aria-label={mobileSwitcherTitle ?? L.mobileSwitcher}
+            aria-haspopup="dialog"
+            aria-expanded={mobileSwitcher ? switcherOpen : undefined}
+            onClick={() => {
+              if (onMobileSwitcherOpen) onMobileSwitcherOpen();
+              if (mobileSwitcher) setSwitcherOpen(true);
+            }}
+          >
+            {mobileSwitcherTrigger ?? SWITCHER}
+          </button>
+        )}
         {end}
         {notifications && (
           <Notifications
@@ -294,6 +337,7 @@ export function ConsoleTopbar({
             error={notificationsError}
             onRetry={onNotificationsRetry}
             L={L}
+            headingLevel={headingLevel}
             onOpen={onNotificationOpen}
             onMarkAllRead={onMarkAllRead}
             onViewAll={onViewAllNotifications}
@@ -313,6 +357,16 @@ export function ConsoleTopbar({
           />
         )}
       </div>
+      {mobileSwitcher && (
+        <Sheet
+          open={switcherOpen}
+          onClose={() => setSwitcherOpen(false)}
+          title={mobileSwitcherTitle ?? L.mobileSwitcher}
+          headingLevel={headingLevel}
+        >
+          {mobileSwitcher}
+        </Sheet>
+      )}
     </header>
   );
 }

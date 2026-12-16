@@ -13,7 +13,7 @@ const TOKENS_RAW = read('tokens.css');
 const THEMES = ['cobalt', 'forest', 'slate', 'violet'];
 const SECTION_HEAD = "/* ---- Console shell (1.3.0): glass sidebar, rail, top bar, What's new ---- */";
 const NEXT_HEAD = '/* ---- Stat tile / KPI ---- */';
-const LOCAL_VARS = ['accent-fill', 'accent-fill-hover', 'attn-scroll', 'd', 'dc-angle', 'mx', 'my', 'sticky-bottom', 'sticky-top', 'rt-x', 'rt-y', 'vizband-base', 'vizband-top'];
+const LOCAL_VARS = ['accent-fill', 'accent-fill-hover', 'attn-scroll', 'd', 'dc-angle', 'mx', 'my', 'progress', 'sticky-bottom', 'sticky-top', 'rt-x', 'rt-y', 'vizband-base', 'vizband-top'];
 
 // ---- CSS reading ----
 function splitSelectors(prelude) {
@@ -195,10 +195,10 @@ test('rail keeps every name: visually hidden, never display:none', () => {
 });
 
 test('stacking order matches the contract', () => {
-  const z = (sel) => (bodyOf(sel).match(/z-index:(\d+)/) ?? [])[1];
+  const z = (sel) => (bodyOf(sel).match(/z-index:([^;]+)/) ?? [])[1];
   assert.deepEqual(
     { tbar: z('.tbar'), cside: z('.cside'), railtip: z('.railtip'), scrim: z('.scrim'), drawer: z('.drawer'), skip: z('.cshell .skip:focus') },
-    { tbar: '12', cside: '13', railtip: '15', scrim: '16', drawer: '17', skip: '18' },
+    { tbar: 'var(--z-chrome)', cside: 'var(--z-rail)', railtip: 'var(--z-tooltip)', scrim: 'var(--z-scrim)', drawer: 'var(--z-overlay)', skip: 'var(--z-skip)' },
   );
 });
 
@@ -241,14 +241,16 @@ test('contrast: the What\'s new "New" tag (.badge.bloom) sits on the text ladder
   assert.deepEqual(eachScene((s) => ratio(s.text1, s.surface2)), []);
 });
 
+const HOVER = '@media (hover:hover) and (pointer:fine)';
+
 test('contrast: the org role lifts to --text-2 on the switcher hover wash', () => {
-  assert.match(bodyOf('.switcher:hover .oname small'), /color:var\(--text-2\)/);
+  assert.match(bodyOf('.switcher:hover .oname small', HOVER), /color:var\(--text-2\)/);
   assert.match(bodyOf('.switcher[aria-expanded="true"] .oname small'), /color:var\(--text-2\)/);
   assert.deepEqual(eachScene((s) => ratio(s.text2, over(s.text1, 0.06, s.surface2))), []);
 });
 
 test('contrast: the account email lifts to --text-2 on the capsule hover wash', () => {
-  assert.match(bodyOf('button.acct:hover .who small'), /color:var\(--text-2\)/);
+  assert.match(bodyOf('button.acct:hover .who small', HOVER), /color:var\(--text-2\)/);
   assert.match(bodyOf('.acct[aria-expanded="true"] .who small'), /color:var\(--text-2\)/);
   assert.deepEqual(eachScene((s) => ratio(s.text2, over(s.text1, 0.06, s.surface2))), []);
 });

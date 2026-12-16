@@ -2,6 +2,7 @@
 // with arrow keys, and for Custom a hue control and a hex field, derived for both modes and
 // gated live (shell/accent.ts), with Copy theme.
 import { useEffect, useId, useRef, useState } from 'react';
+import { isRtl } from '../../../react/inert';
 import tokens from '../data/tokens.json';
 import { BRANDS, applyTheme, resolveMode, useTheme, type Brand } from '../theme';
 import { applyCustom, storedCustom } from './accent-store';
@@ -142,7 +143,8 @@ export default function ColorPanel({ id, onClose }: { id: string; onClose: () =>
   };
 
   const onRadioKey = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    const dir = isRtl(group.current) ? -1 : 1;
+    const step = e.key === 'ArrowRight' ? dir : e.key === 'ArrowLeft' ? -dir : e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     const to = e.key === 'Home' ? 0 : e.key === 'End' ? OPTIONS.length - 1 : step ? (i + step + OPTIONS.length) % OPTIONS.length : -1;
     if (to < 0) return;
     e.preventDefault();
