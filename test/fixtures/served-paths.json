@@ -7,6 +7,7 @@
     "/DEPLOY.md": "file",
     "/LICENSE": "file",
     "/README.md": "file",
+    "/assets": "redirect",
     "/bin/a11y-craft-gate.mjs": "file",
     "/bin/board-bans.mjs": "file",
     "/bin/board-client.js": "file",

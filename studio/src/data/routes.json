@@ -4,7 +4,7 @@
     "label": "Overview",
     "group": "Studio",
     "title": "VERSEVA Design: tokens, components and widgets",
-    "description": "VERSEVA Design: an open design system with tokens, components, widgets, motion and an asset library. MIT licensed on npm as @verseva/design."
+    "description": "VERSEVA Design: an open design system with Spatial Glass tokens, components, widgets, data viz and motion. MIT licensed on npm as @verseva/design."
   },
   {
     "path": "/foundations",
@@ -12,13 +12,6 @@
     "group": "Studio",
     "title": "Foundations: color, type, radius and motion tokens",
     "description": "Every token in the signature: color ladders, status, data colors, glass material, radius and spacing, type, motion and live contrast ratios."
-  },
-  {
-    "path": "/assets",
-    "label": "Asset Library",
-    "group": "Studio",
-    "title": "Asset Library: 3D objects and loops",
-    "description": "Open 3D objects and motion loops, themed to the signature, ready to download and drop into a surface."
   },
   {
     "path": "/widgets",

@@ -362,6 +362,28 @@ export default function ColorPanel({ id, onClose }: { id: string; onClose: () =>
         </div>
       </div>
 
+      <div className="cpop-group cpop-material">
+        <span className="grouplabel">Material</span>
+        <div className="seg cpop-seg" role="group" aria-label="Material">
+          <button
+            type="button"
+            aria-pressed={!prefs.reducedTransparency}
+            className={!prefs.reducedTransparency ? 'on' : undefined}
+            onClick={() => applySurfacePrefs({ ...prefs, reducedTransparency: false })}
+          >
+            Spatial Glass
+          </button>
+          <button
+            type="button"
+            aria-pressed={prefs.reducedTransparency}
+            className={prefs.reducedTransparency ? 'on' : undefined}
+            onClick={() => applySurfacePrefs({ ...prefs, reducedTransparency: true })}
+          >
+            Reduced
+          </button>
+        </div>
+      </div>
+
       <div className="cpop-prefs">
         <div className="cpop-group">
           <span className="grouplabel">Density</span>
@@ -385,47 +407,25 @@ export default function ColorPanel({ id, onClose }: { id: string; onClose: () =>
           </div>
         </div>
         <div className="cpop-group">
-          <span className="grouplabel">Material</span>
-          <div className="seg cpop-seg" role="group" aria-label="Material">
+          <span className="grouplabel">Gaze optics</span>
+          <div className="seg cpop-seg" role="group" aria-label="Gaze optics">
             <button
               type="button"
-              aria-pressed={!prefs.reducedTransparency}
-              className={!prefs.reducedTransparency ? 'on' : undefined}
-              onClick={() => applySurfacePrefs({ ...prefs, reducedTransparency: false })}
+              aria-pressed={!prefs.gazeOff}
+              className={!prefs.gazeOff ? 'on' : undefined}
+              onClick={() => applySurfacePrefs({ ...prefs, gazeOff: false })}
             >
-              Spatial Glass
+              On
             </button>
             <button
               type="button"
-              aria-pressed={prefs.reducedTransparency}
-              className={prefs.reducedTransparency ? 'on' : undefined}
-              onClick={() => applySurfacePrefs({ ...prefs, reducedTransparency: true })}
+              aria-pressed={!!prefs.gazeOff}
+              className={prefs.gazeOff ? 'on' : undefined}
+              onClick={() => applySurfacePrefs({ ...prefs, gazeOff: true })}
             >
-              Reduced
+              Off
             </button>
           </div>
-        </div>
-      </div>
-
-      <div className="cpop-group">
-        <span className="grouplabel">Gaze optics</span>
-        <div className="seg cpop-seg" role="group" aria-label="Gaze optics">
-          <button
-            type="button"
-            aria-pressed={!prefs.gazeOff}
-            className={!prefs.gazeOff ? 'on' : undefined}
-            onClick={() => applySurfacePrefs({ ...prefs, gazeOff: false })}
-          >
-            On
-          </button>
-          <button
-            type="button"
-            aria-pressed={!!prefs.gazeOff}
-            className={prefs.gazeOff ? 'on' : undefined}
-            onClick={() => applySurfacePrefs({ ...prefs, gazeOff: true })}
-          >
-            Off
-          </button>
         </div>
       </div>
 

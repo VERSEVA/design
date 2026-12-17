@@ -50,7 +50,22 @@
     },
     {
       "source": "/library",
-      "destination": "/assets",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/library/:path*",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/assets",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/gallery",
       "permanent": true
     },
     {
