@@ -16,7 +16,7 @@ for (const scheme of ['dark', 'light']) for (const width of [1440, 375]) {
     await page.goto('/data-viz');
     const uses = JSON.parse(await page.evaluate(ACCENT()));
     await page.close();
-    assert.deepEqual(uses.filter((u) => u.startsWith('focus widget ')), ['focus widget lines'], uses.join('\n'));
+    assert.deepEqual(uses.filter((u) => u.startsWith('focus widget ')), ['focus widget story-transform'], uses.join('\n'));
     assert.deepEqual(uses.filter((u) => u.startsWith('main ')), [], uses.join('\n'));
     const shell = uses.filter((u) => u.startsWith('shell '));
     assert.ok(shell.length <= 1 && shell.every((u) => /aria-current|active|Data viz/.test(u)), shell.join(', '));

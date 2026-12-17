@@ -287,10 +287,26 @@ describe('Docs & PDF tiles', () => {
 });
 
 describe('Data viz tiles (law 3)', () => {
-  it('gives the data accent to one focus tile, Line + area; every other chart is on the text ladder', () => {
+  it('gives the data accent to one focus tile, Story vs clutter; every other chart is on the text ladder across 4 sections', () => {
     const root = page('data-viz');
-    expect([...root.querySelectorAll('section.stile[data-focus]')].map((t) => t.id)).toEqual(['lines']);
-    expect(root.querySelectorAll('section.stile:not([data-focus])').length).toBe(13);
+    expect([...root.querySelectorAll(':scope .chap > section.ch.dv-section')].map((s) => s.id)).toEqual(['dv-framing', 'dv-charts', 'dv-honesty', 'dv-selection']);
+    expect([...root.querySelectorAll('section.stile[data-focus]')].map((t) => t.id)).toEqual(['story-transform']);
+    expect(root.querySelectorAll('section.stile:not([data-focus])').length).toBe(18);
+    const storyTile = root.querySelector('#story-transform')!;
+    expect(storyTile.querySelector('.viz-story-title')!.textContent).toContain('74%');
+    const storyTabs = [...storyTile.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(storyTabs.map((b) => b.tabIndex)).toEqual([0, -1]);
+    fireEvent.keyDown(storyTabs[0], { key: 'ArrowRight' });
+    expect(storyTile.querySelector('.dv-story-wrap')!.getAttribute('data-mode')).toBe('clutter');
+    expect(storyTile.querySelector('.viz-story-title')!.textContent).toBe('Weekly revenue');
+    expect(storyTabs.map((b) => b.tabIndex)).toEqual([-1, 0]);
+    expect(root.querySelectorAll('#bullet .vbullet-row')).toHaveLength(4);
+    expect(root.querySelectorAll('#waterfall .vwf-col')).toHaveLength(6);
+    expect(root.querySelectorAll('#slope .vslope-line')).toHaveLength(4);
+    expect(root.querySelectorAll('#chart-guide .viz-guide-row')).toHaveLength(7);
+    const guideLink = root.querySelector<HTMLAnchorElement>('#chart-guide a[href="#bullet"]')!;
+    fireEvent.click(guideLink);
+    expect(document.activeElement).toBe(root.querySelector('#bullet'));
   });
 
   it('names no colour inline: magnitude goes through data-l, categories through series classes', () => {
@@ -397,12 +413,36 @@ describe('Motion tiles', () => {
 });
 
 describe('Decks tiles', () => {
-  it('holds the interactive 5-slide deck preview at XL above Structure and Deck template at M + M', () => {
+  it('holds the interactive 8-slide SCR deck preview and Archetypes at XL above Structure and Deck template at M + M', () => {
     const root = page('decks');
-    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([['slide-anatomy', 'xl'], ['structure', 'm'], ['deck-template', 'm']]);
+    expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
+      ['slide-anatomy', 'xl'],
+      ['archetypes', 'xl'],
+      ['structure', 'm'],
+      ['deck-template', 'm'],
+    ]);
     expect(root.querySelector('#deck-template a.btn')!.getAttribute('href')).toBe('/templates/deck.html');
     expect(root.querySelector('#deck-template pre.cmd')!.textContent).toBe('npx verseva add deck');
-    expect(root.querySelectorAll('#structure tbody tr').length).toBe(5);
+    expect(root.querySelectorAll('#structure tbody tr').length).toBe(8);
+    expect(root.querySelectorAll('#archetypes .dk-arch-card').length).toBe(8);
+    const stage = root.querySelector('#slide-anatomy .dk-stage')!;
+    expect(stage.getAttribute('data-theme')).toBe('dark');
+    const themeTabs = [...root.querySelectorAll<HTMLButtonElement>('#slide-anatomy [aria-label="Slide theme preview"] [role="tab"]')];
+    expect(themeTabs.map((b) => b.tabIndex)).toEqual([0, -1]);
+    fireEvent.keyDown(themeTabs[0], { key: 'ArrowRight' });
+    expect(stage.getAttribute('data-theme')).toBe('light');
+    expect(themeTabs.map((b) => b.tabIndex)).toEqual([-1, 0]);
+    const viewTabs = [...root.querySelectorAll<HTMLButtonElement>('#slide-anatomy [aria-label="Deck view mode"] [role="tab"]')];
+    expect(viewTabs.map((b) => b.tabIndex)).toEqual([0, -1]);
+    fireEvent.keyDown(viewTabs[0], { key: 'ArrowRight' });
+    expect(root.querySelectorAll('#slide-anatomy .dk-dd-row').length).toBe(8);
+    fireEvent.click(root.querySelectorAll('#slide-anatomy .dk-dd-btn')[4]);
+    expect(root.querySelector('#slide-anatomy .dk-slide')!.getAttribute('data-slide')).toBe('bridge');
+    expect(document.activeElement).toBe(stage);
+    fireEvent.click(viewTabs[1]);
+    fireEvent.keyDown(stage, { key: 'Escape' });
+    expect(stage.getAttribute('data-mode')).toBe('slide');
+    expect(document.activeElement).toBe(stage);
   });
 });
 

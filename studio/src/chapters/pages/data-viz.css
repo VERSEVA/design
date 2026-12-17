@@ -1,10 +1,19 @@
 /* The Data viz chapter, scoped to its page. The tiles come from tiles/tiles.css; these rules lay
-   out the specimens inside them. Law 3: only the focus tile keeps the accent ladder; every rule
-   here that paints a --data rung has its text-ladder twin for a tile without data-focus. */
+   out the 4 storytelling sections and specimens inside them. Law 3: only the focus tile keeps the
+   accent ladder; every rule here that paints a --data rung has its text-ladder twin for tiles
+   without data-focus. Never reference status hues (--success/--warn/--danger) in this stylesheet. */
+[data-chapter="data-viz"] .dv-section > h2 { display: flex; align-items: center; gap: var(--s-2); }
+[data-chapter="data-viz"] .dv-sec-count { font-family: var(--font-mono); font-size: 11px; }
 [data-chapter="data-viz"] .demo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: flex-start; }
-/* The line chart's parts each carry their own margin (the range control's is on an inline box, which
-   does not collapse), so the specimen turns the shared seam off (chapters.css). */
+
+/* Full-width specimens */
+[data-chapter="data-viz"] #story-transform .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
+[data-chapter="data-viz"] #stat .specimen { flex: 1 1 100%; min-width: 0; }
 [data-chapter="data-viz"] #lines .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
+[data-chapter="data-viz"] #bullet .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
+[data-chapter="data-viz"] #waterfall .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
+[data-chapter="data-viz"] #slope .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
+[data-chapter="data-viz"] #chart-guide .specimen { flex: 1 1 100%; min-width: 0; --specimen-seam: 0; }
 [data-chapter="data-viz"] #spark .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); --specimen-seam: 0; }
 [data-chapter="data-viz"] #bars .specimen { flex: 1 1 100%; min-width: 0; }
 [data-chapter="data-viz"] #bars .goal { width: 100%; max-width: 26rem; }
@@ -17,6 +26,69 @@
 @media (max-width: 720px) {
   [data-chapter="data-viz"] #meaning .specimen { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Story vs clutter interactive comparison (focus spotlight tile) */
+[data-chapter="data-viz"] .dv-story-wrap { width: 100%; min-width: 0; }
+[data-chapter="data-viz"] .dv-story-head { min-width: 0; flex: 1 1 18rem; }
+[data-chapter="data-viz"] .dv-st-stage { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: var(--s-3); align-items: start; }
+[data-chapter="data-viz"] .dv-story-wrap[data-mode="clutter"] .dv-st-stage { grid-template-columns: 2.75rem minmax(0, 1fr); gap: var(--s-2); }
+[data-chapter="data-viz"] .dv-st-plot-col { min-width: 0; }
+[data-chapter="data-viz"] .dv-st-yaxis { display: flex; flex-direction: column; justify-content: space-between; height: 156px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); text-align: end; padding-block: var(--s-1); font-variant-numeric: tabular-nums; }
+[data-chapter="data-viz"] .dv-st-xlabels { position: relative; }
+[data-chapter="data-viz"] .dv-st-xmid { position: absolute; inset-block-start: 0; transform: translateX(calc(-50% * var(--dir))); }
+[data-chapter="data-viz"] .dv-st-plot { position: relative; height: 156px; min-width: 0; }
+[data-chapter="data-viz"] .dv-st-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+[data-chapter="data-viz"] .dv-st-base { stroke: var(--hairline-strong); stroke-width: 1; }
+[data-chapter="data-viz"] .dv-st-event { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 3; opacity: .75; }
+[data-chapter="data-viz"] .dv-st-peer { stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .72; }
+[data-chapter="data-viz"] .dv-st-peer-dot { fill: var(--text-3); }
+[data-chapter="data-viz"] .dv-st-hero { stroke: var(--data-3); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-chapter="data-viz"] .dv-st-hero-dot { fill: var(--data-3); }
+[data-chapter="data-viz"] .wtile:not([data-focus]) .dv-st-hero { stroke: var(--text-1); }
+[data-chapter="data-viz"] .wtile:not([data-focus]) .dv-st-hero-dot { fill: var(--text-1); }
+[data-chapter="data-viz"] .dv-st-pin { position: absolute; top: var(--s-2); transform: translateX(calc(-50% * var(--dir))); pointer-events: none; }
+[data-chapter="data-viz"] .dv-st-direct { position: relative; min-width: 0; height: 156px; }
+[data-chapter="data-viz"] .dv-st-end { position: absolute; inset-inline-start: 0; transform: translateY(-50%); }
+
+/* Clutter mode: heavy gridlines, competing strokes, bottom legend box */
+[data-chapter="data-viz"] .dv-st-grid line { stroke: var(--hairline-strong); stroke-width: 1; }
+[data-chapter="data-viz"] .dv-st-clutter-1 { stroke: var(--data-alt); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+[data-chapter="data-viz"] .dv-st-clutter-2 { stroke: var(--cat-3); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+[data-chapter="data-viz"] .dv-st-clutter-3 { stroke: var(--cat-5); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+[data-chapter="data-viz"] .dv-st-clutter-dot-1 { fill: var(--data-alt); }
+[data-chapter="data-viz"] .dv-st-clutter-dot-2 { fill: var(--cat-3); }
+[data-chapter="data-viz"] .dv-st-clutter-dot-3 { fill: var(--cat-5); }
+[data-chapter="data-viz"] .dv-st-clutter-x { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); font-family: var(--font-mono); font-size: 9.5px; color: var(--text-3); text-align: center; }
+[data-chapter="data-viz"] .dv-st-clutter-leg { display: inline-flex; flex-wrap: wrap; gap: var(--s-4); padding: var(--s-2) var(--s-3); border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); background: var(--surface-2); font-size: 12px; color: var(--text-2); }
+[data-chapter="data-viz"] .dv-st-clutter-leg span { display: inline-flex; align-items: center; gap: 6px; }
+[data-chapter="data-viz"] .dv-st-clutter-leg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+[data-chapter="data-viz"] .dv-st-sw-1 { background: var(--data-alt); }
+[data-chapter="data-viz"] .dv-st-sw-2 { background: var(--cat-3); }
+[data-chapter="data-viz"] .dv-st-sw-3 { background: var(--cat-5); }
+
+@media (max-width: 639.98px) {
+  [data-chapter="data-viz"] .dv-st-stage { grid-template-columns: minmax(0, 1fr); }
+  [data-chapter="data-viz"] .dv-st-direct { height: auto; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+  [data-chapter="data-viz"] .dv-st-end { position: static; transform: none; }
+}
+
+/* Upgraded Stat tiles provenance + target row */
+[data-chapter="data-viz"] .dv-stat-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-block-end: var(--s-2); }
+[data-chapter="data-viz"] .dv-stat-ref { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* Annotated line + area direct right-edge labels */
+[data-chapter="data-viz"] .dv-lines-ctl { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
+[data-chapter="data-viz"] .dv-lines-stage { display: grid; grid-template-columns: minmax(0, 1fr) 6.75rem; gap: var(--s-3); align-items: start; }
+[data-chapter="data-viz"] .dv-lines-plot-col { min-width: 0; }
+[data-chapter="data-viz"] .dv-lines-direct { position: relative; height: 150px; min-width: 0; }
+[data-chapter="data-viz"] .dv-lines-end { position: absolute; inset-inline-start: 0; transform: translateY(-50%); }
+@media (max-width: 559.98px) {
+  [data-chapter="data-viz"] .dv-lines-stage { grid-template-columns: minmax(0, 1fr); }
+  [data-chapter="data-viz"] .dv-lines-direct { height: auto; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+  [data-chapter="data-viz"] .dv-lines-end { position: static; transform: none; }
+}
+
+/* Sparklines, Goal bars, Stacked segments, Rings, Funnel, Fold */
 [data-chapter="data-viz"] .vcard { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-4); box-shadow: var(--e-1); min-width: 0; width: 100%; }
 [data-chapter="data-viz"] .vcard .vh { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
 [data-chapter="data-viz"] .vcard .vh b { font-size: 13px; font-weight: 600; }
@@ -71,7 +143,7 @@
 [data-chapter="data-viz"] #funnel .fpanels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: var(--s-5); align-items: start; }
 [data-chapter="data-viz"] #funnel .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 559.98px) { [data-chapter="data-viz"] #funnel .wgrid { grid-template-columns: minmax(0, 1fr); } }
-/* The panels sit under the tile's h2, so their heading is an h3, set as the package sets a panel's h4. */
+/* The panels sit under the tile's h3, so their heading is an h3, set as the package sets a panel's h4. */
 [data-chapter="data-viz"] #funnel .glass > .hd h3 { margin: 0; font-size: .875rem; font-weight: 600; }
 [data-chapter="data-viz"] #fold .specimen { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s-5); align-items: start; --specimen-seam: 0; }
 [data-chapter="data-viz"] #fold .takeaway { grid-column: 1 / -1; }

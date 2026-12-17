@@ -1,20 +1,81 @@
-/* The Decks chapter, scoped to its page. Interactive 16:9 slide deck preview,
-   jumpable 5-beat structure table, and copyable template install. */
+/* The Decks chapter, scoped to its page. Interactive 16:9 Spatial Glass slide deck preview,
+   Dot-Dash storyline view, 8-card archetype switcher, 8-beat SCR structure table, and template. */
+[data-chapter="decks"] .dk-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  padding-block-end: var(--s-3);
+}
 [data-chapter="decks"] .dk-stage {
   position: relative;
   aspect-ratio: var(--ratio-video);
-  min-height: 290px;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-block: var(--s-7) var(--s-6);
+  padding-block: var(--s-7) var(--s-7);
   padding-inline: clamp(var(--s-4), 4vw, var(--s-7));
   border-radius: max(calc(var(--r-lg) / 2), calc(var(--r-lg) - 1px - var(--s-4)));
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--z0-field);
+  color: var(--text-1);
   border: 1px solid var(--hairline-strong);
   box-shadow: var(--e-2);
   overflow: hidden;
   outline: none;
+}
+[data-chapter="decks"] .dk-stage[data-mode="dot-dash"] {
+  aspect-ratio: auto;
+  justify-content: flex-start;
+  padding-block: var(--s-5);
+  overflow-y: auto;
+}
+/* Scoped Obsidian Glass dark preview so Dark works even when Studio is in Light mode,
+   preserving active [data-brand] accent while resetting dark neutrals, focus, and elevation. */
+[data-chapter="decks"] .dk-stage[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-sunken: #050607;
+  --bg: #070809;
+  --surface: #111214;
+  --surface-2: #17181B;
+  --surface-3: #1E1F23;
+  --text-1: #F4F5F7;
+  --text-2: #C6C7CA;
+  --text-3: #A0A2A5;
+  --hairline-soft: color-mix(in srgb, #FFFFFF 6%, transparent);
+  --hairline: color-mix(in srgb, #FFFFFF 8%, transparent);
+  --hairline-strong: color-mix(in srgb, #FFFFFF 16%, transparent);
+  --focus: var(--accent);
+  --data-3: var(--accent);
+  --success: #8FCEA8;
+  --selected-bg: color-mix(in srgb, var(--accent) 10%, transparent);
+  --wash-hover: color-mix(in srgb, #F4F5F7 6%, transparent);
+  --e-1: 0 1px 2px color-mix(in srgb, #000000 24%, transparent);
+  --e-2: 0 6px 20px -6px color-mix(in srgb, #000000 28%, transparent);
+  --z0-field: radial-gradient(ellipse 72% 46% at 50% -10%, color-mix(in srgb, #FFFFFF 9%, transparent) 0%, color-mix(in srgb, #F4F5F7 3%, transparent) 48%, transparent 78%);
+  --glass-z1-fill: linear-gradient(164deg, color-mix(in srgb, #1E1F23 72%, transparent) 0%, color-mix(in srgb, #111214 68%, transparent) 100%);
+  --glass-z1-border: color-mix(in srgb, #FFFFFF 18%, transparent);
+  --glass-z1-border-hover: color-mix(in srgb, #FFFFFF 28%, transparent);
+  --glass-z1-shadow: 0 0 0 1px color-mix(in srgb, #000000 76%, transparent), 0 14px 36px -14px color-mix(in srgb, #000000 82%, transparent), inset 0 1px 0 0 color-mix(in srgb, #FFFFFF 38%, transparent);
+  --glass-z1-shadow-hover: 0 0 0 1px color-mix(in srgb, #000000 82%, transparent), 0 18px 42px -14px color-mix(in srgb, #000000 86%, transparent), inset 0 1px 0 0 color-mix(in srgb, #FFFFFF 52%, transparent);
+  --glass-z2-fill: linear-gradient(164deg, color-mix(in srgb, #1E1F23 82%, transparent) 0%, color-mix(in srgb, #111214 78%, transparent) 100%);
+  --glass-z2-border: color-mix(in srgb, #FFFFFF 26%, transparent);
+  --glass-z2-shadow: 0 0 0 1px color-mix(in srgb, #000000 82%, transparent), 0 16px 40px -12px color-mix(in srgb, #000000 88%, transparent), inset 0 1px 0 0 color-mix(in srgb, #FFFFFF 54%, transparent);
+  --glass-z2-solid: #17181B;
+}
+[data-chapter="decks"] .dk-stage[data-theme="dark"][data-reduced-transparency="true"] {
+  --z0-field: none;
+  background-image: none;
+}
+[data-chapter="decks"] .dk-stage[data-reduced-transparency="true"] .dk-ctl,
+[data-chapter="decks"] .dk-stage[data-reduced-transparency="true"] .dk-platter {
+  background: var(--glass-z2-solid);
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 [data-chapter="decks"] .dk-stage:focus-visible {
   outline: 2px solid var(--focus);
@@ -45,11 +106,11 @@
   gap: var(--s-1);
   padding: var(--s-1);
   border-radius: var(--r-pill);
-  background: var(--glass-fill-3);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), var(--glass-inset), var(--glass-rim);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  background: var(--glass-z2-fill);
+  border: 1px solid var(--glass-z2-border);
+  box-shadow: var(--glass-z2-shadow);
+  -webkit-backdrop-filter: var(--glass-z2-blur);
+  backdrop-filter: var(--glass-z2-blur);
 }
 [data-chapter="decks"] .dk-count {
   min-width: 48px;
@@ -61,7 +122,7 @@
 [data-chapter="decks"] .dk-slide {
   display: grid;
   gap: var(--s-3);
-  max-width: 44rem;
+  max-width: 48rem;
 }
 [data-chapter="decks"] .dk-kicker {
   font-size: 12px;
@@ -71,20 +132,73 @@
 [data-chapter="decks"] .dk-slide h3 {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-size: clamp(20px, 2.8vw, 32px);
+  font-size: clamp(20px, 2.5vw, 30px);
   letter-spacing: -0.025em;
   line-height: 1.08;
-  max-width: 24ch;
+  max-width: 26ch;
   color: var(--text-1);
 }
 [data-chapter="decks"] .dk-sub {
   font-size: 14px;
   color: var(--text-2);
-  max-width: 52ch;
+  max-width: 54ch;
 }
 [data-chapter="decks"] .dk-body {
   padding-block-start: var(--s-2);
 }
+
+/* Spatial Glass Z1 platters inside the slide stage */
+[data-chapter="decks"] .dk-platter {
+  border-radius: var(--r-bento);
+  background: var(--glass-z1-fill);
+  border: 1px solid var(--glass-z1-border);
+  box-shadow: var(--glass-z1-shadow);
+  -webkit-backdrop-filter: var(--glass-z1-blur);
+  backdrop-filter: var(--glass-z1-blur);
+}
+[data-chapter="decks"] .dk-platter-focus {
+  border-color: var(--glass-z1-border-hover);
+  box-shadow: var(--glass-z1-shadow-hover);
+}
+
+/* SCR 3-tile bento + 3-phase roadmap */
+[data-chapter="decks"] .dk-scr,
+[data-chapter="decks"] .dk-roadmap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+[data-chapter="decks"] .dk-scr-tile,
+[data-chapter="decks"] .dk-phase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+}
+[data-chapter="decks"] .dk-scr-beat,
+[data-chapter="decks"] .dk-phase-wk {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+[data-chapter="decks"] .dk-scr-tile .badge {
+  align-self: flex-start;
+  margin-block-start: var(--s-1);
+}
+[data-chapter="decks"] .dk-phase-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+[data-chapter="decks"] .dk-phase b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--text-1);
+  padding-block-start: var(--s-1);
+}
+
+/* Big numbers KPI row */
 [data-chapter="decks"] .dk-body .statrow {
   gap: var(--s-3);
 }
@@ -93,25 +207,72 @@
   padding: var(--s-3) var(--s-4);
 }
 [data-chapter="decks"] .dk-body .stat .num {
-  font-size: clamp(24px, 3vw, 34px);
+  font-size: clamp(22px, 2.6vw, 32px);
 }
 [data-chapter="decks"] .dk-body .stat .num small {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-2);
 }
 [data-chapter="decks"] .dk-body .stat .badge {
   align-self: flex-start;
 }
+
+/* Charts: Spotlight horizontal bars + Waterfall bridge */
 [data-chapter="decks"] .dk-chart {
   padding: var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  border: 1px solid var(--hairline);
 }
 [data-chapter="decks"] .dk-chart .htrack i.dk-quiet {
-  background: var(--data-1);
+  background: var(--text-3);
 }
+[data-chapter="decks"] .dk-wf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+  align-items: end;
+}
+[data-chapter="decks"] .dk-wf-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+[data-chapter="decks"] .dk-wf-plot {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  border-block-end: 1px solid var(--hairline-strong);
+}
+[data-chapter="decks"] .dk-wf-bar {
+  position: absolute;
+  inset-inline: 20%;
+  border-radius: var(--r-sm);
+  background: var(--text-2);
+}
+[data-chapter="decks"] .dk-wf-drop {
+  background: var(--success);
+}
+[data-chapter="decks"] .dk-wf-net {
+  background: var(--data-3);
+}
+[data-chapter="decks"] .dk-wf-val {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  transform: translateY(calc(-100% - var(--s-1)));
+}
+[data-chapter="decks"] .dk-wf-lbl {
+  font-size: 11.5px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* Comparison pair + Decision Ask */
 [data-chapter="decks"] .dk-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -121,9 +282,10 @@
   display: grid;
   gap: var(--s-1);
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  border: 1px solid var(--hairline);
+}
+[data-chapter="decks"] .dk-card .badge {
+  justify-self: start;
+  margin-block-start: var(--s-1);
 }
 [data-chapter="decks"] .dk-card-lbl {
   font-size: 12.5px;
@@ -132,7 +294,7 @@
 [data-chapter="decks"] .dk-card-num {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-size: clamp(22px, 2.6vw, 30px);
+  font-size: clamp(22px, 2.5vw, 30px);
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
   color: var(--text-1);
@@ -146,11 +308,127 @@
   font-size: 12.5px;
   color: var(--text-2);
 }
+[data-chapter="decks"] .dk-ask {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+[data-chapter="decks"] .dk-ask-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+[data-chapter="decks"] .dk-ask-cell {
+  display: grid;
+  gap: 2px;
+}
+[data-chapter="decks"] .dk-ask-cell span {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+[data-chapter="decks"] .dk-ask-cell b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
 [data-chapter="decks"] .dk-ask-chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
 }
+
+/* Dot-Dash horizontal-flow storyline view */
+[data-chapter="decks"] .dk-dotdash {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+}
+[data-chapter="decks"] .dk-dd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block-end: var(--s-2);
+  border-block-end: 1px solid var(--hairline);
+}
+[data-chapter="decks"] .dk-dd-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+[data-chapter="decks"] .dk-dd-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-1);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
+}
+[data-chapter="decks"] .dk-dd-btn:hover {
+  background: var(--wash-hover);
+}
+[data-chapter="decks"] .dk-dd-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-chapter="decks"] .dk-dd-row[data-active="true"] .dk-dd-btn {
+  background: var(--selected-bg);
+  border-color: var(--hairline-strong);
+}
+[data-chapter="decks"] .dk-dd-dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+[data-chapter="decks"] .dk-dd-body {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+[data-chapter="decks"] .dk-dd-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+[data-chapter="decks"] .dk-dd-beat {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+[data-chapter="decks"] .dk-dd-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+[data-chapter="decks"] .dk-dd-dashes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+}
+[data-chapter="decks"] .dk-dd-dash {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* Stage footer + Sources */
 [data-chapter="decks"] .dk-foot {
   position: absolute;
   inset-block-end: var(--s-3);
@@ -187,6 +465,131 @@
   font-size: 12.5px;
   color: var(--text-2);
 }
+
+/* 8-card Miniature Slide Archetypes switcher grid */
+[data-chapter="decks"] .dk-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+[data-chapter="decks"] .dk-arch-card {
+  width: 100%;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text-1);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-standard), background var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-spring-snappy);
+}
+[data-chapter="decks"] .dk-arch-card:hover {
+  border-color: var(--hairline-strong);
+  background: var(--surface-3);
+}
+[data-chapter="decks"] .dk-arch-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-chapter="decks"] .dk-arch-card[data-active="true"] {
+  border-color: var(--text-1);
+  background: var(--selected-bg);
+}
+[data-chapter="decks"] .dk-arch-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--s-2);
+  row-gap: 2px;
+}
+[data-chapter="decks"] .dk-arch-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+[data-chapter="decks"] .dk-arch-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-chapter="decks"] .dk-arch-beat {
+  grid-column: 2;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* Miniature schematic wireframes inside Archetype cards */
+[data-chapter="decks"] .dk-wire {
+  aspect-ratio: var(--ratio-video);
+  padding: var(--s-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+[data-chapter="decks"] .dk-w-bar {
+  display: block;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--text-2);
+}
+[data-chapter="decks"] .dk-w-h1 { width: 76%; height: 7px; background: var(--text-1); }
+[data-chapter="decks"] .dk-w-hd { width: 64%; height: 5px; background: var(--text-2); }
+[data-chapter="decks"] .dk-w-sub { width: 48%; height: 4px; background: var(--hairline-strong); }
+[data-chapter="decks"] .dk-w-pills { display: flex; gap: 4px; padding-block-start: 2px; }
+[data-chapter="decks"] .dk-w-pills i { width: 22%; height: 6px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--hairline-strong); }
+[data-chapter="decks"] .dk-w-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1; }
+[data-chapter="decks"] .dk-w-row2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex: 1; }
+[data-chapter="decks"] .dk-w-row3 i,
+[data-chapter="decks"] .dk-w-row2 i {
+  display: block;
+  min-height: 22px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+[data-chapter="decks"] .dk-w-hi { border-color: var(--text-2); background: var(--surface-3); }
+[data-chapter="decks"] .dk-w-hbars { display: grid; gap: 4px; padding-block-start: 2px; }
+[data-chapter="decks"] .dk-w-hbars i { display: block; height: 5px; border-radius: var(--r-pill); background: var(--hairline-strong); }
+[data-chapter="decks"] .dk-w-accent { background: var(--data-3); }
+[data-chapter="decks"] .dk-w-wfcols {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex: 1;
+  min-height: 28px;
+  border-block-end: 1px solid var(--hairline-strong);
+}
+[data-chapter="decks"] .dk-w-wfc {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+[data-chapter="decks"] .dk-w-wfb {
+  position: absolute;
+  inset-inline: 0;
+  display: block;
+  border-radius: 2px;
+  background: var(--hairline-strong);
+}
+[data-chapter="decks"] .dk-w-wfdrop { background: var(--success); }
+[data-chapter="decks"] .dk-w-box {
+  height: 16px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+
+/* Structure table & Deck template */
 [data-chapter="decks"] .dk-table tbody tr {
   cursor: pointer;
   transition: background var(--dur-1) var(--ease-standard);
@@ -246,12 +649,19 @@
 [data-chapter="decks"] .dk-specs b {
   color: var(--text-1);
   font-weight: 600;
+  text-align: end;
 }
 [data-chapter="decks"] .dk-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
+}
+
+@media (max-width: 899.98px) {
+  [data-chapter="decks"] .dk-arch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 639.98px) {
@@ -261,6 +671,9 @@
     padding-block: var(--s-8) var(--s-8);
     padding-inline: var(--s-4);
   }
+  [data-chapter="decks"] .dk-scr,
+  [data-chapter="decks"] .dk-roadmap,
+  [data-chapter="decks"] .dk-ask-grid,
   [data-chapter="decks"] .dk-pair {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -271,14 +684,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-chapter="decks"] .dk-progress i,
-  [data-chapter="decks"] .dk-table tbody tr {
+  [data-chapter="decks"] .dk-table tbody tr,
+  [data-chapter="decks"] .dk-dd-btn,
+  [data-chapter="decks"] .dk-arch-card {
     transition: none;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  [data-chapter="decks"] .dk-ctl {
-    background: var(--surface);
+  [data-chapter="decks"] .dk-stage[data-theme="dark"] {
+    --z0-field: none;
+    background-image: none;
+  }
+  [data-chapter="decks"] .dk-ctl,
+  [data-chapter="decks"] .dk-platter {
+    background: var(--glass-z2-solid);
     border-color: var(--hairline-strong);
     box-shadow: var(--e-1);
     -webkit-backdrop-filter: none;
