@@ -215,12 +215,14 @@ test('/widgets, live default-mode React grid: position:sticky holds it while its
   assert.ok(r.top >= 0, `the grid is at ${r.top}px`);
 });
 
-test('the home hero is in default mode: 4 columns at a 1400px viewport, as on staging', { timeout: 60000 }, async () => {
+test('the home hero is in default mode: 3-column horizontal horizon strip at a 1400px viewport', { timeout: 60000 }, async () => {
   const hero = (await measure('/', 1400, 900)).find((g) => g.name === 'Live home');
   assert.equal(hero.wrap, null);
   assert.equal(hero.forced, null);
-  assert.equal(hero.cols, 4);
-  assert.deepEqual(hero.tiles, [['l', 290.67], ['m', 290.67], ['m', 290.67]]);
+  assert.equal(hero.cols, 3);
+  assert.deepEqual(hero.tiles.map(([size]) => size), ['l', 'm', 'm']);
+  const widths = hero.tiles.map(([, w]) => w);
+  assert.ok(widths[0] > widths[1] * 1.4 && Math.abs(widths[1] - widths[2]) <= 1, `expected 1.48fr/1fr/1fr horizon platter widths, got ${widths.join(', ')}`);
 });
 
 /* The Container specimen on /widgets, a React grid in container mode holding one XL tile, with its
