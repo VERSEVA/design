@@ -329,7 +329,9 @@ test('the shipped values land where a browser puts them', () => {
   assert.deepEqual(t.signature.dark['glass-z1-solid'], color(19, 20, 23));
   assert.deepEqual(t.signature.light['glass-z1-solid'], color(248, 249, 250));
   assert.deepEqual(t.signature.dark['glass-well'], color(6, 7, 9, 0.68));
-  assert.deepEqual(t.signature.light['glass-well'], color(15, 16, 19, 0.065));
+  assert.deepEqual(t.signature.light['glass-well'], color(255, 255, 255, 0.88));
+  assert.deepEqual(t.signature.dark['glass-well-nested'], color(6, 7, 9, 0.68));
+  assert.deepEqual(t.signature.light['glass-well-nested'], color(15, 16, 19, 0.055));
   assert.match(t.signature.dark['glass-grain'].value, /^url\("data:image\/svg\+xml,/);
   assert.match(t.signature.dark['glass-gaze-glow'].value, /50% 0%/);
   assert.match(t.signature.dark['glass-z1-blur'].value, /^blur\(20px\)/);
