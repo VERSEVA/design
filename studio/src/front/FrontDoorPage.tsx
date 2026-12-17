@@ -1,5 +1,7 @@
-// Home (/): the headline, Get started + Browse, clickable copyable install pill, a live widget
-// home on the package parts (L1), a neutral drift behind it (L2), and four entry tiles.
+// Home (/): centered editorial apex framed inside the 3D Horizon Light-Arc Cinema stage,
+// floating Z2 30px Spatial Dock command bar (Get started + Browse + copyable install pill),
+// horizontal 3-platter Z1 telemetry strip on the real WidgetGrid (L1) straddling the horizon
+// rim, neutral ambient drift (L2), and four below-the-fold entry tiles.
 // Pre-render: everything renders still; motion and ticking start after mount, and stop under
 // Pause motion (WCAG 2.2.2) and reduced motion.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -16,6 +18,7 @@ import { useHydrated, usePauseMotion } from '../theme';
 import { GALLERY } from '../gallery/examples';
 import tokens from '../data/tokens.json';
 import chapters from '../data/chapters.json';
+import { HorizonArcStage } from './HorizonArcStage';
 import './front.css';
 
 export const SECTIONS: ReadonlyArray<{ id: string; label: string }> = [];
@@ -151,11 +154,14 @@ function InstallPill() {
         // recipe-ok: copyable terminal command pill with neutral surface chrome
         type="button"
         className="cta-cmd"
+        data-copied={said === 'Copied' ? 'true' : undefined}
         onClick={onCopy}
         aria-label={`Copy ${cmd}`}
       >
-        <span className="cta-cmd-prompt" aria-hidden="true">$</span>
-        <code>{cmd}</code>
+        <span className="cta-cmd-code">
+          <span className="cta-cmd-prompt" aria-hidden="true">$</span>
+          <code>{cmd}</code>
+        </span>
         <span className="cta-cmd-state">{said || 'Copy'}</span>
       </button>
       <div className="seg cta-cmd-seg" role="group" aria-label="Install command">
@@ -186,14 +192,21 @@ export function FrontDoorPage() {
   return (
     <div className="page front" ref={gazeRef}>
       <section className="hero" data-live={live ? '' : undefined}>
-        <div className="aurora" aria-hidden="true"><i /><i /></div>
+        <div className="horizon-bg" aria-hidden="true">
+          <HorizonArcStage live={live} />
+          <div className="aurora" aria-hidden="true"><i /><i /></div>
+          <div className="horizon-scrim" />
+        </div>
         <div className="hero-copy">
           <h1 className="display">One source. Every surface</h1>
-          <div className="cta">
-            <a className="btn btn-primary lg cta-go" href={INSTALL_HREF} onClick={onStudioLink}>Get started</a>
-            <a className="btn btn-secondary lg" href="/components" onClick={onStudioLink}>Browse</a>
+          <div className="hero-dock spatial-dock glass-z2" role="region" aria-label="Quick start">
+            <div className="cta">
+              <a className="btn btn-primary lg cta-go" href={INSTALL_HREF} onClick={onStudioLink}>Get started</a>
+              <a className="btn btn-secondary lg" href="/components" onClick={onStudioLink}>Browse</a>
+            </div>
+            <span className="dock-sep" aria-hidden="true" />
+            <InstallPill />
           </div>
-          <InstallPill />
         </div>
         <div className="hero-live">
           <LiveHome live={live} />
