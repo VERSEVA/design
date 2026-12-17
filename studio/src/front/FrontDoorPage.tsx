@@ -167,7 +167,10 @@ function InstallPill() {
   );
 }
 
-const componentCount = (chapters.find((c) => c.slug === 'components')?.sections ?? []).filter((s) => s.id !== 'install').length;
+const componentsChapter = chapters.find((c) => c.slug === 'components');
+const componentCount = (componentsChapter && 'tiles' in componentsChapter && typeof componentsChapter.tiles === 'number'
+  ? componentsChapter.tiles
+  : (componentsChapter?.sections ?? []).filter((s) => s.id !== 'install').length);
 const ENTRIES: ReadonlyArray<{ href: string; label: string; n: number; sub: string; tag: string; icon: () => ReactNode }> = [
   { href: '/components', label: 'Components', n: componentCount, sub: 'parts', tag: 'States, overlays, console', icon: BookIcon },
   { href: '/widgets', label: 'Widgets', n: DEFINITIONS.length, sub: 'widgets', tag: 'S, M, L, XL grids', icon: GridIcon },

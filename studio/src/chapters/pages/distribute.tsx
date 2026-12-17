@@ -352,7 +352,7 @@ function runBrowserGates(code: string): SandboxFinding[] {
         findings.push({
           gate: 'type',
           line: lineNo,
-          message: 'Uppercase monospace violates Law 4',
+          message: 'Uppercase monospace is disallowed on UI headings and labels',
           fixHint: 'Keep monospace sentence-case for machine IDs; use var(--font-sans) for headings.',
         });
       }
@@ -501,7 +501,7 @@ function runBrowserGates(code: string): SandboxFinding[] {
             gate: 'a11y-craft',
             line: lineOf(b.offset),
             message: 'Modal/overlay Cancel must use .btn-secondary, not .btn-ghost',
-            fixHint: 'Use class="btn btn-secondary" on Cancel beside a primary or destructive CTA (Law 8).',
+            fixHint: 'Use class="btn btn-secondary" on Cancel beside a primary or destructive CTA.',
           });
         }
       }

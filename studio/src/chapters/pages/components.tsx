@@ -1,6 +1,6 @@
-// Components: interactive 3.0 component workbench with live category filter, search,
-// Worst-State Stress Switch (Breakthrough #2), live playgrounds, and full Stage-B
-// primitive coverage in a hole-free 4/2-column bento grid.
+// Components: interactive 3.1 component workbench with 8 grouped sections, flagship
+// Spatial Glass specimens, live category filter, search, Worst-State Stress Switch,
+// live playgrounds, and full Stage-B primitive coverage in hole-free 4/2-column grids.
 import type React from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../../react/button';
@@ -16,10 +16,12 @@ import { Pagination } from '../../../../react/pagination';
 import { Popover } from '../../../../react/popover';
 import { Segmented } from '../../../../react/segmented';
 import { Sheet } from '../../../../react/sheet';
+import { BentoGrid, BentoTile, CommandPill, GlassWell, SpatialDock, SpatialStage } from '../../../../react/spatial-glass';
 import { StateView, type StateViewKind } from '../../../../react/state-view';
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
 import { SpecimenGrid, SpecimenTile as BaseSpecimenTile, tileIcon, type SpecimenInspect, type SpecimenTileProps, type TileSize } from '../../tiles/SpecimenTile';
 import { EMBLEM } from '../../shell/emblem';
+import { onNavigate } from '../../shell/router';
 import './components.css';
 
 /* Legacy index order matching studio/src/chapters/pages/components.code.json (55 entries). */
@@ -35,27 +37,29 @@ const LEGACY_CODE_ORDER = [
 
 const LEGACY_CODE_INDEX = new Map<string, number>(LEGACY_CODE_ORDER.map((id, i) => [id, i]));
 
-/* Every tile on /components in default rendered page order (65 tiles; holes(4)=0, holes(2)=0). */
+/* Every tile on /components in default rendered page order (68 tiles across 8 sections; holes(4)=0, holes(2)=0). */
 export const SAMPLED = [
-  /* Controls (10) */
+  /* Spatial Glass (4) */
+  'spatial-bento', 'spatial-chrome', 'glass-well', 'glass',
+  /* Actions & Controls (10) */
   'button', 'copy-button', 'seg', 'fchip', 'search', 'spacing', 'menu', 'rowmenu', 'range', 'range-menu',
-  /* Forms (8) */
+  /* Forms & Inputs (8) */
   'field', 'form-error-summary', 'combobox', 'select', 'secret', 'switch', 'sel-two-line', 'permission-picking',
-  /* Overlays (6) */
-  'modal', 'erase', 'sheet', 'drawer', 'popover', 'tooltip',
-  /* Feedback (8) */
-  'badge', 'toast', 'banner', 'calloutdoc', 'progressdoc', 'skeleton', 'emptydoc', 'state-view',
-  /* Data (12) */
-  'card', 'rows', 'glass', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'accdoc', 'kv', 'tline',
   /* Navigation (6) */
   'crumbsdoc', 'pagerdoc', 'tabs', 'navshell', 'stepper', 'topnav',
-  /* Console (15) */
+  /* Overlays & Dialogs (6) */
+  'modal', 'erase', 'sheet', 'drawer', 'popover', 'tooltip',
+  /* Data Display (11) */
+  'card', 'rows', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'accdoc', 'kv', 'tline',
+  /* Feedback & Status (8) */
+  'badge', 'toast', 'banner', 'calloutdoc', 'progressdoc', 'skeleton', 'emptydoc', 'state-view',
+  /* Console & Workspace (15) */
   'sidenav', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'dock', 'dock-rail',
   'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states', 'live-activity', 'command-bar',
 ];
 
-export type ComponentCategory = 'All' | 'Controls' | 'Forms' | 'Overlays' | 'Feedback' | 'Data' | 'Navigation' | 'Console';
-const CATEGORIES: ReadonlyArray<ComponentCategory> = ['All', 'Controls', 'Forms', 'Overlays', 'Feedback', 'Data', 'Navigation', 'Console'];
+export type ComponentCategory = 'All' | 'Spatial Glass' | 'Controls' | 'Forms' | 'Navigation' | 'Overlays' | 'Data' | 'Feedback' | 'Console';
+const CATEGORIES: ReadonlyArray<ComponentCategory> = ['All', 'Spatial Glass', 'Controls', 'Forms', 'Navigation', 'Overlays', 'Data', 'Feedback', 'Console'];
 
 interface TileMeta {
   id: string;
@@ -66,6 +70,11 @@ interface TileMeta {
 }
 
 const TILE_CATALOG: ReadonlyArray<TileMeta> = [
+  /* Spatial Glass (4): [xl, m, m, xl] */
+  { id: 'spatial-bento', label: 'Spatial Bento', category: 'Spatial Glass', size: 'xl', keywords: 'spatial glass z0 stage bento grid tile platter frost gaze fresnel' },
+  { id: 'spatial-chrome', label: 'Spatial Dock + Pills', category: 'Spatial Glass', size: 'm', keywords: 'spatial dock z2 heavy frost command pill clear crystal capsule' },
+  { id: 'glass-well', label: 'Glass Well', category: 'Spatial Glass', size: 'm', keywords: 'inset well reading prose 65ch recessed form platter' },
+  { id: 'glass', label: 'Glass panel', category: 'Spatial Glass', size: 'xl', keywords: 'spatial glass volumetric frost requests translucent' },
   /* Controls (10): [m, m, m, m, m, m, m, m, xl, xl] */
   { id: 'button', label: 'Button', category: 'Controls', size: 'm', keywords: 'cta action primary secondary ghost destructive loading disabled' },
   { id: 'copy-button', label: 'Copy button', category: 'Controls', size: 'm', keywords: 'clipboard copy token code' },
@@ -86,6 +95,13 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
   { id: 'switch', label: 'Checkbox + switch', category: 'Forms', size: 'm', keywords: 'toggle boolean selection control' },
   { id: 'sel-two-line', label: 'Two-line choice', category: 'Forms', size: 'm', keywords: 'radio fieldset description role' },
   { id: 'permission-picking', label: 'Permission picking', category: 'Forms', size: 'xl', keywords: 'checklist roles access matrix' },
+  /* Navigation (6): [m, m, m, m, xl, xl] */
+  { id: 'crumbsdoc', label: 'Breadcrumbs', category: 'Navigation', size: 'm', keywords: 'path hierarchy ancestor links' },
+  { id: 'pagerdoc', label: 'Pagination', category: 'Navigation', size: 'm', keywords: 'pager pages next prev ellipsis' },
+  { id: 'tabs', label: 'Tabs', category: 'Navigation', size: 'm', keywords: 'tabbar tablist sections' },
+  { id: 'navshell', label: 'Navshell', category: 'Navigation', size: 'm', keywords: 'mobile bottom bar glass tab' },
+  { id: 'stepper', label: 'Stepper', category: 'Navigation', size: 'xl', keywords: 'wizard steps flow progress multi-step' },
+  { id: 'topnav', label: 'Top navigation', category: 'Navigation', size: 'xl', keywords: 'header nav bar active link' },
   /* Overlays (6): [xl, xl, m, m, m, m] */
   { id: 'modal', label: 'Modal', category: 'Overlays', size: 'xl', keywords: 'dialog confirm alertdialog split-end' },
   { id: 'erase', label: 'Confirm to erase', category: 'Overlays', size: 'xl', keywords: 'destructive typed phrase delete dialog' },
@@ -93,19 +109,9 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
   { id: 'drawer', label: 'Drawer', category: 'Overlays', size: 'm', keywords: 'side panel slide-over inspector dialog' },
   { id: 'popover', label: 'Popover', category: 'Overlays', size: 'm', keywords: 'anchored floating glass dialog' },
   { id: 'tooltip', label: 'Tooltip', category: 'Overlays', size: 'm', keywords: 'hover focus hint tipbox' },
-  /* Feedback (8): [m, m, m, m, m, m, m, m] */
-  { id: 'badge', label: 'Badge', category: 'Feedback', size: 'm', keywords: 'status chip verified pending failing draft' },
-  { id: 'toast', label: 'Toast', category: 'Feedback', size: 'm', keywords: 'notification undo snackbar status alert' },
-  { id: 'banner', label: 'Banner', category: 'Feedback', size: 'm', keywords: 'netbar offline system alert inline' },
-  { id: 'calloutdoc', label: 'Callout', category: 'Feedback', size: 'm', keywords: 'notice warning info inline' },
-  { id: 'progressdoc', label: 'Progress', category: 'Feedback', size: 'm', keywords: 'bar determinate indeterminate loading' },
-  { id: 'skeleton', label: 'Skeleton', category: 'Feedback', size: 'm', keywords: 'shimmer placeholder loading row' },
-  { id: 'emptydoc', label: 'Empty state', category: 'Feedback', size: 'm', keywords: 'zero state placeholder cta' },
-  { id: 'state-view', label: 'State view', category: 'Feedback', size: 'm', keywords: 'empty filtered error denied offline recovery' },
-  /* Data (12): [m, m, xl, xl, xl, xl, xl, xl, m, m, xl, xl] */
+  /* Data (11): [m, m, xl, xl, xl, xl, xl, m, m, xl, xl] */
   { id: 'card', label: 'Card', category: 'Data', size: 'm', keywords: 'matte surface header body footer' },
   { id: 'rows', label: 'List rows + identity', category: 'Data', size: 'm', keywords: 'lrow avatar avc avstack metaline' },
-  { id: 'glass', label: 'Glass panel', category: 'Data', size: 'xl', keywords: 'spatial glass volumetric frost requests translucent' },
   { id: 'table', label: 'Table', category: 'Data', size: 'xl', keywords: 'data-table grid rows numeric ident' },
   { id: 'table-pin', label: 'Pinned table header', category: 'Data', size: 'xl', keywords: 'sticky thead scroll box' },
   { id: 'bounded', label: 'Bounded section', category: 'Data', size: 'xl', keywords: 'cap 5 rows show all overflow' },
@@ -115,13 +121,15 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
   { id: 'accdoc', label: 'Content accordion', category: 'Data', size: 'm', keywords: 'details summary disclosure faq' },
   { id: 'kv', label: 'Read-only field list', category: 'Data', size: 'xl', keywords: 'dl dt dd key value unset' },
   { id: 'tline', label: 'Timeline', category: 'Data', size: 'xl', keywords: 'activity feed log history events' },
-  /* Navigation (6): [m, m, m, m, xl, xl] */
-  { id: 'crumbsdoc', label: 'Breadcrumbs', category: 'Navigation', size: 'm', keywords: 'path hierarchy ancestor links' },
-  { id: 'pagerdoc', label: 'Pagination', category: 'Navigation', size: 'm', keywords: 'pager pages next prev ellipsis' },
-  { id: 'tabs', label: 'Tabs', category: 'Navigation', size: 'm', keywords: 'tabbar tablist sections' },
-  { id: 'navshell', label: 'Navshell', category: 'Navigation', size: 'm', keywords: 'mobile bottom bar glass tab' },
-  { id: 'stepper', label: 'Stepper', category: 'Navigation', size: 'xl', keywords: 'wizard steps flow progress multi-step' },
-  { id: 'topnav', label: 'Top navigation', category: 'Navigation', size: 'xl', keywords: 'header nav bar active link' },
+  /* Feedback (8): [m, m, m, m, m, m, m, m] */
+  { id: 'badge', label: 'Badge', category: 'Feedback', size: 'm', keywords: 'status chip verified pending failing draft' },
+  { id: 'toast', label: 'Toast', category: 'Feedback', size: 'm', keywords: 'notification undo snackbar status alert' },
+  { id: 'banner', label: 'Banner', category: 'Feedback', size: 'm', keywords: 'netbar offline system alert inline' },
+  { id: 'calloutdoc', label: 'Callout', category: 'Feedback', size: 'm', keywords: 'notice warning info inline' },
+  { id: 'progressdoc', label: 'Progress', category: 'Feedback', size: 'm', keywords: 'bar determinate indeterminate loading' },
+  { id: 'skeleton', label: 'Skeleton', category: 'Feedback', size: 'm', keywords: 'shimmer placeholder loading row' },
+  { id: 'emptydoc', label: 'Empty state', category: 'Feedback', size: 'm', keywords: 'zero state placeholder cta' },
+  { id: 'state-view', label: 'State view', category: 'Feedback', size: 'm', keywords: 'empty filtered error denied offline recovery' },
   /* Console (15): [m, m, xl, xl, l, l, xl, xl, xl, xl, xl, xl, xl, m, m] */
   { id: 'sidenav', label: 'Console navigation · flat', category: 'Console', size: 'm', keywords: 'sidebar snav grouplabel count' },
   { id: 'accordion-nav', label: 'Console navigation · accordion', category: 'Console', size: 'm', keywords: 'collapsible sgroup sidebar' },
@@ -142,8 +150,11 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
 
 const TILE_BY_ID = new Map(TILE_CATALOG.map((t) => [t.id, t]));
 
-/* Stage-B inline HTML code samples for the 10 new tiles not present in frozen site/components.html. */
+/* Inline HTML code samples for the 13 3.x / Stage-B tiles not present in frozen site/components.html. */
 const STAGE_B_CODE: Record<string, string> = {
+  'spatial-bento': `<div class="z0-stage">\n  <div class="bento-grid" data-cols="3">\n    <div class="bento-tile glass-z1" data-span="2" data-interactive="true" data-gaze-target="">\n      <span class="grouplabel">Z1 Medium Frost</span>\n      <div class="kpi-value">99.98%</div>\n    </div>\n    <div class="bento-tile glass-z1" data-span="1" data-interactive="true" data-gaze-target="">\n      <span class="grouplabel">Platter</span>\n      <div class="kpi-value">4.4ms</div>\n    </div>\n  </div>\n</div>`,
+  'spatial-chrome': `<nav class="spatial-dock glass-z2" aria-label="Spatial workspace">\n  <button type="button" class="cmd-pill glass-pill" data-frost-tier="clear" data-active="true" aria-pressed="true">Overview</button>\n  <button type="button" class="cmd-pill glass-pill" data-frost-tier="clear" aria-pressed="false">Telemetry</button>\n  <button type="button" class="cmd-pill glass-pill" data-frost-tier="clear" aria-pressed="false">Deploy</button>\n</nav>`,
+  'glass-well': `<div class="bento-tile glass-z1" data-span="full" data-gaze-target="false">\n  <div class="glass-well glass-well-reading">\n    <span class="grouplabel">Reading well · 65ch</span>\n    <p>Stated dose beside measured assay on a calm recessed well.</p>\n  </div>\n  <div class="glass-well">\n    <div class="field">\n      <label for="env">Environment</label>\n      <input id="env" value="prod-us-west">\n    </div>\n  </div>\n</div>`,
   'copy-button': `<button type="button" class="copy-btn">\n  <span>Copy install</span>\n</button>`,
   'form-error-summary': `<div class="field-summary" role="alert" aria-labelledby="err-sum-t" tabindex="-1">\n  <div id="err-sum-t" class="field-summary-title">Fix 2 errors to continue</div>\n  <ul class="field-summary-list">\n    <li><a href="#doc-email">Work email: Enter a valid work email address.</a></li>\n    <li><a href="#doc-client">Client: Enter the legal entity name.</a></li>\n  </ul>\n</div>`,
   combobox: `<div class="field">\n  <label for="cb-region">Region</label>\n  <div class="combo">\n    <div class="combo-box">\n      <input id="cb-region" class="combo-input" role="combobox" aria-expanded="false" aria-controls="cb-region-list" aria-autocomplete="list" placeholder="Filter regions">\n    </div>\n    <ul id="cb-region-list" class="combo-list" role="listbox" hidden></ul>\n  </div>\n</div>`,
@@ -171,13 +182,14 @@ const inspectFor = (id: string) => () => (specs ??= import('./components.inspect
 
 const SpecimenTile = (props: SpecimenTileProps) => (
   <BaseSpecimenTile
+    level={props.level ?? 3}
     inspect={props.id ? inspectFor(props.id) : undefined}
     brief={props.brief ?? true}
     {...props}
   />
 );
 
-export const INSTALL = "<link rel=\"stylesheet\" href=\"node_modules/@verseva/design/tokens.css\">\n<link rel=\"stylesheet\" href=\"node_modules/@verseva/design/components.css\">\n\n<!-- consumer surfaces boot light (law 9): -->\n<html data-theme=\"light\">\n\n<!-- enforce before you ship: -->\nnpx verseva-gate --tokens node_modules/@verseva/design/tokens.css src\n\n<!-- React, source-distribution (the shadcn model): components land in\n     YOUR project as source you own -->\nnpx verseva init\nnpx verseva add button field toast console-nav\nnpx verseva block add quote-tool";
+export const INSTALL = "<link rel=\"stylesheet\" href=\"node_modules/@verseva/design/tokens.css\">\n<link rel=\"stylesheet\" href=\"node_modules/@verseva/design/components.css\">\n\n<!-- consumer surfaces boot light: -->\n<html data-theme=\"light\">\n\n<!-- enforce before you ship: -->\nnpx verseva-gate --tokens node_modules/@verseva/design/tokens.css src\n\n<!-- React, source-distribution (the shadcn model): components land in\n     YOUR project as source you own -->\nnpx verseva init\nnpx verseva add button field toast console-nav\nnpx verseva block add quote-tool";
 
 /* The secret field's six states, mirroring react/secret-field.tsx A1.3 markup verbatim. */
 const SECRET_STATES = [
@@ -459,6 +471,7 @@ const COMBO_ASSIGNEES: ReadonlyArray<ComboboxOption> = [
 
 /* One header icon per category. */
 const ICON = {
+  spatial: tileIcon(<><rect x="3" y="4" width="18" height="16" rx="4" /><path d="M8 9h8M8 14h5" /></>),
   control: tileIcon(<><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>),
   surface: tileIcon(<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 10h16" /></>),
   data: tileIcon(<><path d="M4 19h16" /><path d="M7 16v-5M12 16V7M17 16v-8" /></>),
@@ -713,6 +726,10 @@ export function Page() {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [stepIdx, setStepIdx] = useState(1);
   const [svKind, setSvKind] = useState<StateViewKind>('empty');
+  const [gazeOn, setGazeOn] = useState(true);
+  const [spatialTab, setSpatialTab] = useState<'Overview' | 'Telemetry' | 'Deploy'>('Overview');
+  const [pillStream, setPillStream] = useState(true);
+  const [pillProvenance, setPillProvenance] = useState(false);
 
   const installCmd = installKind === 'npm' ? 'npm i @verseva/design' : 'npx verseva add button';
   const anyStress = Object.values(stress).some(Boolean);
@@ -721,12 +738,13 @@ export function Page() {
   const categoryCounts = useMemo(() => {
     const counts: Record<ComponentCategory, number> = {
       All: TILE_CATALOG.length,
+      'Spatial Glass': 0,
       Controls: 0,
       Forms: 0,
-      Overlays: 0,
-      Feedback: 0,
-      Data: 0,
       Navigation: 0,
+      Overlays: 0,
+      Data: 0,
+      Feedback: 0,
       Console: 0,
     };
     for (const t of TILE_CATALOG) counts[t.category] += 1;
@@ -743,6 +761,32 @@ export function Page() {
     }
     return out;
   }, [category, query]);
+
+  const visibleByCategory = useMemo(() => {
+    const counts: Record<Exclude<ComponentCategory, 'All'>, number> = {
+      'Spatial Glass': 0,
+      Controls: 0,
+      Forms: 0,
+      Navigation: 0,
+      Overlays: 0,
+      Data: 0,
+      Feedback: 0,
+      Console: 0,
+    };
+    for (const t of TILE_CATALOG) {
+      if (visibleIds.has(t.id)) counts[t.category] += 1;
+    }
+    return counts;
+  }, [visibleIds]);
+
+  /* If a Tree-Rail TOC or deep link jumps to a hidden section/tile while filtered, clear the filter. */
+  useEffect(() => onNavigate(() => {
+    if (typeof window === 'undefined' || !window.location.hash) return;
+    const target = window.location.hash.slice(1);
+    if (!target || document.getElementById(target)) return;
+    setCategory('All');
+    setQuery('');
+  }), []);
 
   const show = (id: string) => visibleIds.has(id);
   const resetFilters = () => { setCategory('All'); setQuery(''); };
@@ -871,2354 +915,2579 @@ export function Page() {
             />
           </div>
         ) : (
-          <SpecimenGrid className="doccol">
-            {/* ================= CONTROLS (10) ================= */}
-            {show('button') && (
-              <SpecimenTile id="button" name="Button" icon={ICON.control} size={TILE_BY_ID.get('button')!.size} meta="8 variants" cli="npx verseva add button" stage code={sample('button')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <button className="btn btn-primary" type="button">{longText ? 'Issue verified quote' : 'Primary'}</button>
-                    {' '}
-                    <button className="btn btn-secondary" type="button">Secondary</button>
-                    {' '}
-                    <button className="btn btn-ghost" type="button">Ghost</button>
-                    {' '}
-                    <button className="btn btn-destructive" type="button">Delete project</button>
-                    {' '}
-                    <button className="btn btn-primary sm" type="button">Small</button>
-                    {' '}
-                    <button className="btn btn-primary lg" type="button">Large</button>
-                    {' '}
-                    <button className="btn btn-primary" type="button" disabled>Disabled</button>
-                    {' '}
-                    <button className="btn btn-secondary" type="button"><span className="spinner"></span>Working</button>
-                  </div>
-                  <div className="btn-play" aria-label="Button playground">
-                    <div className="btn-play-ctls">
-                      <Segmented
-                        options={['primary', 'secondary', 'ghost', 'destructive']}
-                        value={btnVariant}
-                        onChange={(v) => setBtnVariant(v as typeof btnVariant)}
-                        aria-label="Button variant"
-                      />
-                      <Segmented
-                        options={['sm', 'md', 'lg']}
-                        value={btnSize}
-                        onChange={(v) => setBtnSize(v as typeof btnSize)}
-                        aria-label="Button size"
-                      />
-                      <button type="button" className="fchip" aria-pressed={btnLoading || stressErr} onClick={() => setBtnLoading((v) => !v)}>Loading</button>
-                      <button type="button" className="fchip" aria-pressed={btnDisabled} onClick={() => setBtnDisabled((v) => !v)}>Disabled</button>
-                    </div>
-                    <div className="btn-play-stage">
-                      <Button
-                        variant={stressErr ? 'destructive' : btnVariant}
-                        size={btnSize}
-                        loading={btnLoading || stressErr}
-                        loadingLabel="Saving changes"
-                        disabled={btnDisabled}
-                      >
-                        {longText ? 'Export quarterly provenance ledger and audit bundle' : 'Save changes'}
-                      </Button>
-                      <span className="btn-play-note">{`${stressErr ? 'destructive' : btnVariant} · ${btnSize}`}</span>
-                    </div>
-                  </div>
+          <div className="cwb-sections">
+            {visibleByCategory["Spatial Glass"] > 0 && (
+              <section className="cwb-section" id="sec-spatial-glass" data-icon="spatial" aria-labelledby="sec-spatial-glass-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-spatial-glass-h">Spatial Glass</h2>
+                  <span className="badge neutral">{visibleByCategory["Spatial Glass"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
                 </div>
-              </SpecimenTile>
-            )}
-
-            {show('copy-button') && (
-              <SpecimenTile id="copy-button" name="Copy button" icon={ICON.control} size={TILE_BY_ID.get('copy-button')!.size} meta="3 states" cli="npx verseva add copy-button" stage code={sample('copy-button')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <CopyButton value="npm i @verseva/design" label={longText ? 'Copy full package install command' : 'Copy install'} />
-                    <CopyButton value="var(--accent)" label="Copy token" />
-                    <CopyButton value="" label="Locked" disabled />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('seg') && (
-              <SpecimenTile id="seg" name="Segmented control" icon={ICON.control} size={TILE_BY_ID.get('seg')!.size} meta="3 variants" cli="npx verseva add segmented" stage code={sample('seg')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <Segmented
-                      options={longText ? ['Current billing week', 'Trailing 30 days', 'Fiscal quarter'] : ['Week', 'Month', 'Quarter']}
-                      value={longText ? (segVal === 'Week' ? 'Current billing week' : segVal === 'Month' ? 'Trailing 30 days' : 'Fiscal quarter') : segVal}
-                      onChange={(v) => setSegVal(v.includes('week') ? 'Week' : v.includes('30') ? 'Month' : v.includes('quarter') ? 'Quarter' : v)}
-                      aria-label="Period"
-                    />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('fchip') && (
-              <SpecimenTile id="fchip" name="Filter chips" icon={ICON.control} size={TILE_BY_ID.get('fchip')!.size} meta="3 chips" cli="npx verseva add chips" stage code={sample('fchip')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <FilterChips
-                      options={[
-                        { value: 'all', label: longText ? 'All verified surfaces' : 'All', count: 6 },
-                        { value: 'dark', label: 'Dark' },
-                        { value: 'light', label: 'Light' },
-                      ]}
-                      selected={chipSel}
-                      onChange={setChipSel}
-                    />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('search') && (
-              <SpecimenTile id="search" name="Search" icon={ICON.control} size={TILE_BY_ID.get('search')!.size} cli="npx verseva add console-topbar" stage code={sample('search')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="searchbox">
-                      <svg {...STROKE}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                      <input type="search" aria-label="Search quotes and clients" placeholder={longText ? 'Search quotes, verified accounts, or lot IDs' : 'Search quotes, clients'} />
-                      <kbd>/</kbd>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('spacing') && (
-              <SpecimenTile id="spacing" name="Spacing utilities" icon={ICON.control} size={TILE_BY_ID.get('spacing')!.size} stage code={sample('spacing')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div>
-                      <div className="chiprow">
-                        <button className="fchip" type="button" aria-pressed="true">All</button>
-                        <button className="fchip" type="button" aria-pressed="false">Open</button>
-                      </div>
-                      <div className="spacing-caliper" aria-hidden="true">
-                        <span className="spacing-rule" />
-                        <span>mt-4 · 16px</span>
-                      </div>
-                      <div className="lrows mt-4">
-                        <div className="lrow">
-                          <span className="avc">KW</span>
-                          <span className="tx">
-                            <b>{longText ? 'Kai Webb · Q-2081 verified provenance ledger ready' : 'Kai Webb'}</b>
-                            <span className="metaline">Q-2081 ready for review</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('menu') && (
-              <SpecimenTile id="menu" name="Menu" icon={ICON.control} size={TILE_BY_ID.get('menu')!.size} cli="npx verseva add menu" stage code={sample('menu')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="menu">
-                      <button type="button" className="btn btn-secondary sm" aria-haspopup="menu" aria-expanded="false">Actions</button>
-                      <div className="menu-list" role="menu" hidden>
-                        <button type="button" role="menuitem" className="menu-item">Duplicate quote</button>
-                        {' '}
-                        <button type="button" role="menuitem" className="menu-item">Export PDF</button>
-                        <div className="menu-sep" role="separator"></div>
-                        <button type="button" role="menuitem" className="menu-item danger">Delete draft</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('rowmenu') && (
-              <SpecimenTile id="rowmenu" name="Row menu" icon={ICON.control} size={TILE_BY_ID.get('rowmenu')!.size} meta="2 variants" cli="npx verseva add menu" code={sample('rowmenu')}>
-                <div className="demo rowmenu-demo">
-                  <div className="specimen">
-                    <div className="menu inline">
-                      <button type="button" className="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="true">
-                        <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
-                      </button>
-                      <div className="menu-list" role="menu" aria-label="Stage">
-                        <button type="button" role="menuitemradio" aria-checked="true" className="menu-item">
-                          <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
-                          <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                            <path d="m5 12 5 5 9-10"></path>
-                          </svg>
-                        </button>
-                        {' '}
-                        <button type="button" role="menuitemradio" aria-checked="false" className="menu-item">
-                          <span className="badge neutral"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M4 2.5h3.5V6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>Contacted</span>
-                          <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                            <path d="m5 12 5 5 9-10"></path>
-                          </svg>
-                        </button>
-                        {' '}
-                        <button type="button" role="menuitemradio" aria-checked="false" className="menu-item">
-                          <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Qualified</span>
-                          <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                            <path d="m5 12 5 5 9-10"></path>
-                          </svg>
-                        </button>
-                        <div className="menu-sep" role="separator"></div>
-                        <button type="button" role="menuitemradio" aria-checked="false" className="menu-item">
-                          <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Won</span>
-                          <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                            <path d="m5 12 5 5 9-10"></path>
-                          </svg>
-                        </button>
-                        {' '}
-                        <button type="button" role="menuitemradio" aria-checked="false" className="menu-item" aria-disabled="true">
-                          <span className="badge err"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m3 3 4 4M7 3 3 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"></path></svg>Lost</span>
-                          <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                            <path d="m5 12 5 5 9-10"></path>
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="menu inline">
-                      <button type="button" className="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="false"><span className="avc">SR</span>Sofia Reyes</button>
-                      <div className="menu-list" role="menu" aria-label="Owner" hidden>
-                        <button type="button" role="menuitemradio" aria-checked="true" className="menu-item"><span className="avc">SR</span>Sofia Reyes<svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
-                        {' '}
-                        <button type="button" role="menuitemradio" aria-checked="false" className="menu-item"><span className="avc">BO</span>Ben Okafor<svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
-                        {' '}
-                        <button type="button" role="menuitemradio" aria-checked="false" className="menu-item" aria-busy="true"><span className="avc">HI</span>Hana Ito<span className="spinner" aria-hidden="true"></span></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('range') && (
-              <SpecimenTile id="range" name="Date range" icon={ICON.control} size={TILE_BY_ID.get('range')!.size} meta="5 states" cli="npx verseva add date-range" code={sample('range')}>
-                <div className="demo range-demo">
-                  <RangeSpecimen name="Default" id="rg-a" custom compare zone="UTC" />
-                  <RangeSpecimen name="Two presets" id="rg-b" presets={RANGE_PRESETS.slice(0, 2)} zone="UTC" />
-                  <RangeSpecimen name="Custom, compare on" id="rg-c" custom compare zone="UTC" start={{ range: 'custom', from: '2026-10-05', to: '2026-11-01', compare: true }} />
-                  <RangeSpecimen name="Invalid range" id="rg-d" custom compare zone="UTC" start={{ range: 'custom', from: '2026-11-02', to: '2026-11-15', compare: false }} typed="2026-10-25" />
-                  <RangeSpecimen name="Disabled" id="rg-e" custom compare zone="UTC" disabled start={{ range: '28', from: '2026-11-02', to: '2026-11-29', compare: false }} />
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('range-menu') && (
-              <SpecimenTile id="range-menu" name="Range menu" icon={ICON.control} size={TILE_BY_ID.get('range-menu')!.size} meta="5 states" cli="npx verseva add date-range" code={sample('range-menu')}>
-                <div className="demo range-demo">
-                  <RangeSpecimen name="Default" id="rm-a" variant="menu" custom compare />
-                  <RangeSpecimen name="Two presets" id="rm-b" variant="menu" presets={RANGE_PRESETS.slice(0, 2)} />
-                  <RangeSpecimen name="Custom range" id="rm-c" variant="menu" custom compare formatCustom={rangeWeeks} start={{ range: 'custom', from: '2026-10-05', to: '2026-11-01', compare: false }} />
-                  <RangeSpecimen name="Compare on" id="rm-d" variant="menu" custom compare start={{ ...RANGE_WEEK, compare: true }} />
-                  <RangeSpecimen name="Disabled" id="rm-e" variant="menu" custom compare disabled />
-                </div>
-              </SpecimenTile>
-            )}
-
-            {/* ================= FORMS (8) ================= */}
-            {show('field') && (
-              <SpecimenTile id="field" name="Field" icon={ICON.control} size={TILE_BY_ID.get('field')!.size} meta="3 states" cli="npx verseva add field" stage code={sample('field')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className={stressErr ? 'field error' : 'field'}>
-                      <label htmlFor="doc-client">{longText ? 'Legal billing entity name' : 'Client'}</label>
-                      <input
-                        id="doc-client"
-                        placeholder="Acme Bottling"
-                        aria-invalid={stressErr || undefined}
-                        aria-describedby={stressErr ? 'doc-client-err doc-client-help' : 'doc-client-help'}
-                      />
-                      <div className="help" id="doc-client-help">As it appears on the quote.</div>
-                      {stressErr && <div className="field-err" id="doc-client-err" role="alert">Enter the legal entity name before issuing.</div>}
-                    </div>
-                    <div className="field error">
-                      <label htmlFor="doc-email">Work email</label>
-                      <input
-                        id="doc-email"
-                        defaultValue={longText ? 'enterprise-billing-reconciliation@invalid-domain' : 'not-an-email'}
-                        aria-invalid="true"
-                        aria-describedby="doc-email-err doc-email-help"
-                      />
-                      <div className="help" id="doc-email-help">Use your company domain so invoices route automatically.</div>
-                      <div className="field-err" id="doc-email-err" role="alert">Enter a valid work email address.</div>
-                    </div>
-                    <div className="field">
-                      <label htmlFor="doc-account">Account ID</label>
-                      <input id="doc-account" defaultValue="NL-2081" disabled aria-describedby="doc-account-help" />
-                      <div className="help" id="doc-account-help">Assigned automatically on issue.</div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('form-error-summary') && (
-              <SpecimenTile id="form-error-summary" name="Form error summary" icon={ICON.control} size={TILE_BY_ID.get('form-error-summary')!.size} cli="npx verseva add field" stage code={sample('form-error-summary')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <FormErrorSummary
-                      autoFocus={false}
-                      errors={[
-                        { fieldId: 'doc-email', label: 'Work email', message: longText ? 'Enter a verified corporate domain email address before continuing.' : 'Enter a valid work email address.' },
-                        { fieldId: 'doc-client', label: 'Client', message: 'Enter the legal entity name.' },
-                      ]}
-                    />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('combobox') && (
-              <SpecimenTile id="combobox" name="Combobox" icon={ICON.control} size={TILE_BY_ID.get('combobox')!.size} meta="2 variants" cli="npx verseva add combobox" stage code={sample('combobox')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <Combobox
-                      id="cb-region"
-                      label={longText ? 'Primary fulfillment region' : 'Region'}
-                      options={COMBO_REGIONS}
-                      value={comboRegion}
-                      onChange={(v) => setComboRegion(String(v))}
-                      loadError={stressErr ? 'Region directory unavailable. Try again.' : undefined}
-                      placeholder="Filter regions"
-                    />
-                    <Combobox
-                      id="cb-assignees"
-                      label="Assignees"
-                      multiple
-                      options={COMBO_ASSIGNEES}
-                      value={comboAssignees}
-                      onChange={(v) => setComboAssignees(Array.isArray(v) ? v : [])}
-                      placeholder="Add team members"
-                      help="Backspace removes the last tag."
-                    />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('select') && (
-              <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size={TILE_BY_ID.get('select')!.size} meta="2 variants" cli="npx verseva add field" stage code={sample('select')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="field">
-                      <label htmlFor="doc-machine">Machine</label>
-                      <select id="doc-machine">
-                        <option>Line 12 · 500ml</option>
-                        <option>Line 14 · 1L</option>
-                      </select>
-                      <div className="help">Assignment can change until the run starts.</div>
-                    </div>
-                    <div className="field">
-                      <label htmlFor="doc-notes">Run notes</label>
-                      <textarea id="doc-notes" placeholder="Anything the operator should know" />
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('secret') && (
-              <SpecimenTile id="secret" name="Secret field" icon={ICON.control} size={TILE_BY_ID.get('secret')!.size} meta="6 states" cli="npx verseva add secret-field" code={sample('secret')}>
-                <div className="demo">
-                  {SECRET_STATES.map((s) => <SecretSpecimen key={s.id} {...s} />)}
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('switch') && (
-              <SpecimenTile id="switch" name="Checkbox + switch" icon={ICON.control} size={TILE_BY_ID.get('switch')!.size} meta="2 variants" cli="npx verseva add switch" stage code={sample('switch')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <label className="sel"><input type="checkbox" defaultChecked />{longText ? 'Include cold-chain freight surcharge on final quote' : 'Include freight'}</label>
-                    {' '}
-                    <label className="sel switch-wrap"><input className="sw" type="checkbox" defaultChecked /><span className="switch"></span>Provenance on</label>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('sel-two-line') && (
-              <SpecimenTile id="sel-two-line" name="Two-line choice" icon={ICON.control} size={TILE_BY_ID.get('sel-two-line')!.size} meta="3 variants" cli="npx verseva add switch" stage code={sample('sel-two-line')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <fieldset>
-                      <legend>Role</legend>
-                      {' '}
-                      <label className="sel two-line">
-                        <input type="radio" name="spec-role" aria-describedby="spec-r1" />
-                        <span className="tx">
-                          <span>Admin</span>
-                          <span className="metaline" id="spec-r1">Team, blogs, forms, media, codes</span>
-                        </span>
-                      </label>
-                      {' '}
-                      <label className="sel two-line">
-                        <input type="radio" name="spec-role" defaultChecked aria-describedby="spec-r2" />
-                        <span className="tx">
-                          <span>Editor</span>
-                          <span className="metaline" id="spec-r2">Blogs, media</span>
-                        </span>
-                      </label>
-                      {' '}
-                      <label className="sel two-line">
-                        <input type="radio" name="spec-role" aria-describedby="spec-r3" />
-                        <span className="tx">
-                          <span>Writer</span>
-                          <span className="metaline" id="spec-r3">Own drafts</span>
-                        </span>
-                      </label>
-                    </fieldset>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('permission-picking') && (
-              <SpecimenTile id="permission-picking" name="Permission picking" icon={ICON.control} size={TILE_BY_ID.get('permission-picking')!.size} meta="2 states" code={sample('permission-picking')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="searchblock">
-                      <div className="searchbox">
-                        <input type="search" defaultValue="export" aria-label="Search permissions" />
-                      </div>
-                      <div className="chiprow">
-                        <button className="fchip" type="button" aria-pressed="true">All areas</button>
-                        <button className="fchip" type="button" aria-pressed="false">Blogs</button>
-                        <button className="fchip" type="button" aria-pressed="false">Forms</button>
-                        <button className="fchip" type="button" aria-pressed="false">Codes</button>
-                      </div>
-                    </div>
-                    <div className="pickgroup">Forms</div>
-                    <label className="pickrow">
-                      <input type="checkbox" className="chk" defaultChecked />
-                      <span className="tx">
-                        <b>Export entries</b>
-                        <span className="key">forms.entries.export</span>
-                        <span className="metaline">Line sheet requests</span>
-                      </span>
-                      <span className="tchip on">Export finished</span>
-                    </label>
-                    {' '}
-                    <label className="pickrow">
-                      <input type="checkbox" className="chk" />
-                      <span className="tx">
-                        <b>Erase a contact</b>
-                        <span className="key">forms.contacts.erase</span>
-                      </span>
-                      <span className="tchip">{"Admin "}<span className="cnt">2</span></span>
-                    </label>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {/* ================= OVERLAYS (6) ================= */}
-            {show('modal') && (
-              <SpecimenTile
-                id="modal"
-                name="Modal"
-                icon={ICON.surface}
-                size={TILE_BY_ID.get('modal')!.size}
-                meta="2 variants"
-                cli="npx verseva add modal confirm-dialog"
-                stage
-                code={sample('modal')}
-                actions={(
-                  <>
-                    <button type="button" className="btn btn-secondary sm" onClick={() => setLiveModalOpen(true)}>Open live dialog</button>
-                    <button type="button" className="btn btn-ghost sm" onClick={() => setLiveConfirmOpen(true)}>Open confirm</button>
-                  </>
-                )}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="modal">
-                      <div className="hd">
-                        <h4>{longText ? 'Issue verified quote 2081 to Northline Foods?' : 'Issue quote 2081?'}</h4>
-                        <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
-                      </div>
-                      <div className="bd">
-                        <p>{longText ? 'Every line carries assay provenance and signed freight rates. Issuing locks line pricing and emails the client desk.' : 'Every line carries provenance. This sends it to the client.'}</p>
-                      </div>
-                      <div className="ft">
-                        <button className="btn btn-secondary" type="button">Cancel</button>
-                        <button className="btn btn-primary" type="button">Issue quote</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="modal" role="alertdialog" aria-label="Delete project preview">
-                      <div className="hd">
-                        <h4>Delete project?</h4>
-                        <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
-                      </div>
-                      <div className="bd">
-                        <p>Removes 12 deployments and audit logs. Cancel stays focused by default.</p>
-                      </div>
-                      <div className="ft">
-                        <button className="btn btn-secondary" type="button">Cancel</button>
-                        <button className="btn btn-destructive" type="button">Delete project</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {lastOverlayEvent && <p className="live-note" role="status">{lastOverlayEvent}</p>}
-              </SpecimenTile>
-            )}
-
-            {show('erase') && (
-              <SpecimenTile
-                id="erase"
-                name="Confirm to erase"
-                icon={ICON.surface}
-                size={TILE_BY_ID.get('erase')!.size}
-                meta="3 states"
-                cli="npx verseva add confirm-dialog"
-                stage
-                code={sample('erase')}
-                actions={<button type="button" className="btn btn-secondary sm" onClick={() => setLiveEraseOpen(true)}>Open live erase</button>}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="modal erase" role="alertdialog" aria-labelledby="erase-t" aria-describedby="erase-d">
-                      <div className="hd">
-                        <h4 id="erase-t">Erase Marisol Vega?</h4>
-                        <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
-                      </div>
-                      <div className="bd">
-                        <p id="erase-d">Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
-                        <div className="field">
-                          <label htmlFor="erase-in">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
-                          <input id="erase-in" data-phrase="Marisol Vega" autoComplete="off" spellCheck="false" />
-                        </div>
-                      </div>
-                      <div className="ft">
-                        <button className="btn btn-secondary" type="button">Cancel</button>
-                        <button className="btn btn-destructive" type="button" disabled>Erase contact</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="modal erase" role="alertdialog" aria-label="Erase Marisol Vega, armed">
-                      <div className="hd">
-                        <h4>Erase Marisol Vega?</h4>
-                        <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
-                      </div>
-                      <div className="bd">
-                        <p>Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
-                        <div className="field">
-                          <label htmlFor="erase-in2">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
-                          <input id="erase-in2" defaultValue="Marisol Vega" autoComplete="off" spellCheck="false" />
-                        </div>
-                      </div>
-                      <div className="ft">
-                        <button className="btn btn-secondary" type="button">Cancel</button>
-                        <button className="btn btn-destructive" type="button">Erase contact</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="modal erase" role="alertdialog" aria-label="Erase Marisol Vega, failed">
-                      <div className="hd">
-                        <h4>Erase Marisol Vega?</h4>
-                        <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
-                      </div>
-                      <div className="bd">
-                        <p>Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
-                        <div className="field">
-                          <label htmlFor="erase-in3">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
-                          <input id="erase-in3" defaultValue="Marisol Vega" autoComplete="off" spellCheck="false" />
-                        </div>
-                        <div className="callout err" role="alert">
-                          <span><b>Not erased.</b>{" The connection dropped. Try again."}</span>
-                        </div>
-                      </div>
-                      <div className="ft">
-                        <button className="btn btn-secondary" type="button">Cancel</button>
-                        <button className="btn btn-destructive" type="button">Erase contact</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('sheet') && (
-              <SpecimenTile
-                id="sheet"
-                name="Sheet"
-                icon={ICON.surface}
-                size={TILE_BY_ID.get('sheet')!.size}
-                cli="npx verseva add sheet"
-                stage
-                code={sample('sheet')}
-                actions={<button type="button" className="btn btn-secondary sm" onClick={() => setLiveSheetOpen(true)}>Open live sheet</button>}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="sheet">
-                      <div className="grab"></div>
-                      <div className="hd sheet-hd">
-                        <h4>Issue quote 2081?</h4>
-                        <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
-                      </div>
-                      <div className="bd">
-                        <p>{longText ? 'Every line carries assay provenance and verified shipping weights.' : 'Every line carries provenance.'}</p>
-                      </div>
-                      <div className="ft">
-                        <button className="btn btn-secondary" type="button">Cancel</button>
-                        <button className="btn btn-primary" type="button">Issue</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('drawer') && (
-              <SpecimenTile
-                id="drawer"
-                name="Drawer"
-                icon={ICON.surface}
-                size={TILE_BY_ID.get('drawer')!.size}
-                meta="2 variants"
-                cli="npx verseva add drawer"
-                stage
-                code={sample('drawer')}
-                actions={(
-                  <>
-                    <button type="button" className="btn btn-secondary sm" onClick={() => { setDrawerGlass(false); setLiveDrawerOpen(true); }}>Open live drawer</button>
-                    <button type="button" className="btn btn-ghost sm" onClick={() => { setDrawerGlass(true); setLiveDrawerOpen(true); }}>Glass drawer</button>
-                  </>
-                )}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="drawer-preview">
-                      <div className="drawer" role="region" aria-label="Drawer preview">
-                        <div className="drawer-hd">
-                          <h4>Quote 2081</h4>
-                          <button type="button" className="btn btn-ghost icon" aria-label="Close">×</button>
-                        </div>
-                        <div className="drawer-bd">
-                          <dl className="kv">
-                            <div><dt>Client</dt><dd>Northline Foods</dd></div>
-                            <div><dt>Total</dt><dd>48,220.00</dd></div>
-                          </dl>
-                        </div>
-                        <div className="drawer-ft">
-                          <button type="button" className="btn btn-secondary sm">Cancel</button>
-                          <button type="button" className="btn btn-primary sm">Save changes</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('popover') && (
-              <SpecimenTile id="popover" name="Popover" icon={ICON.surface} size={TILE_BY_ID.get('popover')!.size} meta="2 variants" cli="npx verseva add popover" stage code={sample('popover')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="popover-row">
-                      <Popover
-                        trigger="Filter status"
-                        title="Display filters"
-                        open={popoverOpen}
-                        onOpenChange={setPopoverOpen}
-                        footerStart={<Button variant="secondary" size="sm" onClick={() => { setPopOnlyOpen(true); setPopIncludeRush(false); }}>Reset</Button>}
-                        footer={<Button variant="primary" size="sm" onClick={() => setPopoverOpen(false)}>Apply</Button>}
-                      >
-                        <div className="popover-opts">
-                          <label className="sel"><input type="checkbox" checked={popOnlyOpen} onChange={(e) => setPopOnlyOpen(e.currentTarget.checked)} />Open quotes only</label>
-                          <label className="sel"><input type="checkbox" checked={popIncludeRush} onChange={(e) => setPopIncludeRush(e.currentTarget.checked)} />Include rush holds</label>
-                        </div>
-                      </Popover>
-                      <Popover
-                        trigger="Glass popover"
-                        title="Spatial Glass"
-                        glass
-                        open={glassPopoverOpen}
-                        onOpenChange={setGlassPopoverOpen}
-                        footerStart={<Button variant="secondary" size="sm" onClick={() => setGlassPopoverOpen(false)}>Close</Button>}
-                        footer={<Button variant="primary" size="sm" onClick={() => setGlassPopoverOpen(false)}>Done</Button>}
-                      >
-                        <p className="live-note">Z2 volumetric chrome with reduced-transparency solid fallback.</p>
-                      </Popover>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('tooltip') && (
-              <SpecimenTile id="tooltip" name="Tooltip" icon={ICON.surface} size={TILE_BY_ID.get('tooltip')!.size} cli="npx verseva add tooltip" stage code={sample('tooltip')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <span className="tip">
-                      <button className="btn btn-secondary sm" type="button">Provenance</button>
-                      <span className="tipbox" role="tooltip">{longText ? '4 verified assay sources attached to lot 2081' : '4 sources attached'}</span>
-                    </span>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {/* ================= FEEDBACK (8) ================= */}
-            {show('badge') && (
-              <SpecimenTile id="badge" name="Badge" icon={ICON.surface} size={TILE_BY_ID.get('badge')!.size} meta="4 variants" cli="npx verseva add badge" stage code={sample('badge')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <span className="badge ok">{longText ? 'Provenance verified' : 'Verified'}</span>
-                    {' '}
-                    <span className="badge warn">2 pending</span>
-                    {' '}
-                    <span className="badge err">1 failing</span>
-                    {' '}
-                    <span className="badge neutral">Draft</span>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('toast') && (
-              <SpecimenTile
-                id="toast"
-                name="Toast"
-                icon={ICON.surface}
-                size={TILE_BY_ID.get('toast')!.size}
-                meta="2 variants"
-                cli="npx verseva add toast"
-                stage
-                code={sample('toast')}
-                actions={(
-                  <>
-                    <button type="button" className="btn btn-secondary sm" onClick={fireToast}>Fire toast</button>
-                    {toasts.length < 2 && <button type="button" className="btn btn-ghost sm" onClick={restoreToasts}>Reset</button>}
-                  </>
-                )}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    {toasts.length === 0 ? (
-                      <div className="toast-empty">All toasts dismissed. Press Fire toast to replay.</div>
-                    ) : toasts.map((t) => (
-                      <div key={t.id} className={`toast ${t.tone}`}>
-                        <span className="dot" />
-                        <span>{t.text}</span>
+                <SpecimenGrid className="doccol">
+                  {show('spatial-bento') && (
+                    <SpecimenTile
+                      id="spatial-bento"
+                      name="Spatial Bento"
+                      icon={ICON.spatial}
+                      size={TILE_BY_ID.get('spatial-bento')!.size}
+                      meta="3 states"
+                      cli="npx verseva add spatial-glass"
+                      code={sample('spatial-bento')}
+                      actions={(
                         <button
                           type="button"
-                          aria-label={`Dismiss ${t.tone} toast`}
-                          onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+                          className="fchip"
+                          aria-pressed={gazeOn}
+                          onClick={() => setGazeOn((v) => !v)}
                         >
-                          ×
+                          {gazeOn ? 'Gaze on' : 'Gaze off'}
                         </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('banner') && (
-              <SpecimenTile
-                id="banner"
-                name="Banner"
-                icon={ICON.surface}
-                size={TILE_BY_ID.get('banner')!.size}
-                meta="3 variants"
-                cli="npx verseva add callout"
-                stage
-                code={sample('banner')}
-                actions={bannerDismissed ? <button type="button" className="btn btn-secondary sm" onClick={() => setBannerDismissed(false)}>Restore banner</button> : undefined}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    {!bannerDismissed && (
-                      <div className={stressErr ? 'banner err' : 'banner info'} role={stressErr ? 'alert' : 'status'}>
-                        <div className="banner-tx">
-                          <b>{stressErr ? 'Sync paused.' : 'Rate card v18 active.'}</b>{' '}
-                          {stressErr
-                            ? 'Gateway rejected batch upload. Retry without losing edits.'
-                            : (longText ? 'All new wholesale quotes inherit verified cold-chain freight tiers and updated compliance notes.' : 'New quotes inherit updated freight tiers.')}
-                        </div>
-                        <div className="banner-acts">
-                          <button type="button" className="btn btn-secondary sm" onClick={() => setBannerDismissed(true)}>Dismiss</button>
-                        </div>
-                      </div>
-                    )}
-                    <div className="banner warn" role="status">
-                      <div className="banner-tx"><b>Reconnecting.</b> Edits stay queued locally until online.</div>
-                      <div className="banner-acts">
-                        <button type="button" className="btn btn-secondary sm">Retry</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('calloutdoc') && (
-              <SpecimenTile id="calloutdoc" name="Callout" icon={ICON.surface} size={TILE_BY_ID.get('calloutdoc')!.size} meta="2 variants" cli="npx verseva add callout" stage code={sample('calloutdoc')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="callout"><b>Heads up.</b>{"\u00a0The rate card moved to v18; open quotes keep their issued rates."}</div>
-                    <div className="callout warn"><b>Rush window.</b>{"\u00a0This date is inside the 10-day floor and needs a ruling."}</div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('progressdoc') && (
-              <SpecimenTile id="progressdoc" name="Progress" icon={ICON.data} size={TILE_BY_ID.get('progressdoc')!.size} cli="npx verseva add progress" stage code={sample('progressdoc')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="field">
-                      <label htmlFor="doc-progress">Sourcing · 8 of 12 vendors confirmed</label>
-                      <div className="progress" id="doc-progress" role="progressbar" aria-valuenow={67} aria-valuemin={0} aria-valuemax={100}>
-                        <div className="fill" style={{ '--progress': 0.67 } as React.CSSProperties}></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('skeleton') && (
-              <SpecimenTile id="skeleton" name="Skeleton" icon={ICON.surface} size={TILE_BY_ID.get('skeleton')!.size} cli="npx verseva add skeleton" stage code={sample('skeleton')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="lrows" aria-hidden="true">
-                      <div className="lrow">
-                        <span className="avc"></span>
-                        <span className="tx skelstack">
-                          <span className="skel w62"></span>
-                          <span className="skel w38"></span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('emptydoc') && (
-              <SpecimenTile id="emptydoc" name="Empty state" icon={ICON.surface} size={TILE_BY_ID.get('emptydoc')!.size} cli="npx verseva add state-view" stage code={sample('emptydoc')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="empty">
-                      <b>No quotes yet</b>
-                      {' '}
-                      <span>The first one takes about four minutes.</span>
-                      {' '}
-                      <button className="btn btn-primary" type="button">New quote</button>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('state-view') && (
-              <SpecimenTile id="state-view" name="State view" icon={ICON.surface} size={TILE_BY_ID.get('state-view')!.size} meta="5 states" cli="npx verseva add state-view" stage code={sample('state-view')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="stateview-ctl">
-                      <Segmented
-                        options={['empty', 'filtered', 'error', 'denied', 'offline']}
-                        value={effectiveSvKind}
-                        onChange={(v) => setSvKind(v as StateViewKind)}
-                        aria-label="State view kind"
-                      />
-                    </div>
-                    <StateView
-                      kind={effectiveSvKind}
-                      title={longText ? `${svCopy.title} across active Northline workspaces` : svCopy.title}
-                      description={svCopy.desc}
-                      primaryAction={<Button variant="primary" size="sm">{svCopy.cta}</Button>}
-                      secondaryAction={svCopy.secondary ? <Button variant="secondary" size="sm">{svCopy.secondary}</Button> : undefined}
-                    />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {/* ================= DATA (12) ================= */}
-            {show('card') && (
-              <SpecimenTile id="card" name="Card" icon={ICON.surface} size={TILE_BY_ID.get('card')!.size} cli="npx verseva add card" stage code={sample('card')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="card">
-                      <div className="hd">
-                        <h4>{longText ? 'Quote 2081 · Northline Foods Q4' : 'Quote 2081'}</h4>
-                      </div>
-                      <div className="bd">{longText ? 'All 14 assay lots verified and reconciled against contract rate card v18. Ready for final sign-off.' : 'Provenance complete. Ready for review.'}</div>
-                      <div className="ft">
-                        <button className="btn btn-secondary sm" type="button">Open</button>
-                        <button className="btn btn-primary sm" type="button">Approve</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('rows') && (
-              <SpecimenTile id="rows" name="List rows + identity" icon={ICON.data} size={TILE_BY_ID.get('rows')!.size} meta="2 variants" stage code={sample('rows')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="lrows">
-                      <div className="lrow">
-                        <span className="avc">KW</span>
-                        <span className="tx">
-                          <b>Quote 2081 verified</b>
-                          <span className="metaline">2 minutes ago</span>
-                        </span>
-                        <span className="val">48,220.00</span>
-                      </div>
-                      <div className="lrow">
-                        <span className="avc">MR</span>
-                        <span className="tx">
-                          <b>Machine 12 recalibrated</b>
-                          <span className="metaline">1 hour ago</span>
-                        </span>
-                        <span className="badge neutral">Logged</span>
-                      </div>
-                    </div>
-                    <div className="avstack">
-                      <span className="avc">KW</span>
-                      <span className="avc">MR</span>
-                      <span className="avc">+3</span>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('glass') && (
-              <SpecimenTile id="glass" name="Glass panel" icon={ICON.surface} size={TILE_BY_ID.get('glass')!.size} meta="3 variants" stage code={sample('glass')}>
-                <div className="demo">
-                  <div className="specimen" style={{ flex: '1 1 100%' }}>
-                    <section className="glass">
-                      <div className="hd">
-                        <h4>Requests</h4>
-                        <span className="badge neutral">3</span>
-                      </div>
-                      <div className="lrows">
-                        <a className="lrow" href="#glass">
-                          <span className="avc">SR</span>
-                          <span className="tx">
-                            <b>WS-02248</b>
-                            <span className="metaline">Wholesale accounts · Sofia Reyes · 14d</span>
-                          </span>
-                          <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Qualified</span>
-                        </a>
-                        {' '}
-                        <a className="lrow" href="#glass">
-                          <span className="avc">BO</span>
-                          <span className="tx">
-                            <b>WS-02215</b>
-                            <span className="metaline">Wholesale accounts · Ben Okafor · 6d</span>
-                          </span>
-                          <span className="badge neutral"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M4 2.5h3.5V6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>Contacted</span>
-                        </a>
-                        {' '}
-                        <a className="lrow" href="#glass">
-                          <span className="avc">JP</span>
-                          <span className="tx">
-                            <b>CP-02254</b>
-                            <span className="metaline">Cafe partners · Unassigned · 18h</span>
-                          </span>
-                          <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
-                        </a>
-                      </div>
-                    </section>
-                  </div>
-                  <div className="specimen">
-                    <section className="glass">
-                      <div className="hd">
-                        <h4>Requests</h4>
-                      </div>
-                      <div className="lrows">
-                        <div className="lrow">
-                          <span className="avc"></span>
-                          <div className="tx">
-                            <div className="skel"></div>
-                            <div className="skel mt-2"></div>
-                          </div>
-                        </div>
-                        <div className="lrow">
-                          <span className="avc"></span>
-                          <div className="tx">
-                            <div className="skel"></div>
-                            <div className="skel mt-2"></div>
-                          </div>
+                      )}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <SpatialStage className="sg-stage" gaze={gazeOn} reducedTransparency={stress.reducedTransparency}>
+                            <BentoGrid columns={3} className="sg-bento">
+                              <BentoTile span={2} interactive className="sg-tile">
+                                <div className="sg-tile-hd">
+                                  <span className="grouplabel">Z1 Medium Frost</span>
+                                  <span className="badge neutral">20px</span>
+                                </div>
+                                <div className="kpi-value sg-kpi">99.98%</div>
+                                <span className="metaline">{longText ? 'Verified optical availability across 14 edge zones' : 'Availability · 30d'}</span>
+                                <div className="sg-tile-ft">
+                                  <span className="badge ok">Fresnel rim</span>
+                                  <span className="metaline">{gazeOn ? 'Pointer gaze active' : 'Static sheen'}</span>
+                                </div>
+                              </BentoTile>
+                              <BentoTile span={1} interactive className="sg-tile">
+                                <div className="sg-tile-hd">
+                                  <span className="grouplabel">Platter</span>
+                                  <span className="badge neutral">1 col</span>
+                                </div>
+                                <div className="kpi-value sg-kpi">4.4ms</div>
+                                <span className="metaline">p95 response</span>
+                              </BentoTile>
+                              <BentoTile span={1} className="sg-tile">
+                                <div className="sg-tile-hd">
+                                  <span className="grouplabel">Resting</span>
+                                  <span className="badge neutral">Static</span>
+                                </div>
+                                <div className="kpi-value sg-kpi">18</div>
+                                <span className="metaline">Open quotes</span>
+                              </BentoTile>
+                              <BentoTile span={2} interactive className="sg-tile">
+                                <div className="sg-tile-hd">
+                                  <span className="grouplabel">Meniscus edge</span>
+                                  <span className="badge neutral">2 cols</span>
+                                </div>
+                                <div className="chiprow">
+                                  <span className="badge neutral">Z0 light dome</span>
+                                  <span className="badge neutral">20px Z1 frost</span>
+                                  <span className="badge neutral">Solid fallback</span>
+                                </div>
+                              </BentoTile>
+                            </BentoGrid>
+                          </SpatialStage>
                         </div>
                       </div>
-                    </section>
-                  </div>
-                  <div className="specimen">
-                    <section className="glass">
-                      <div className="hd">
-                        <h4>Requests</h4>
-                        <span className="badge neutral">0</span>
-                      </div>
-                      <div className="empty">
-                        <b>No requests yet</b>
-                        <button className="btn btn-secondary sm" type="button">Share the form</button>
-                      </div>
-                    </section>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
+                    </SpecimenTile>
+                  )}
 
-            {show('table') && (
-              <SpecimenTile id="table" name="Table" icon={ICON.data} size={TILE_BY_ID.get('table')!.size} cli="npx verseva add data-table" code={sample('table')}>
-                <div className="demo">
-                  <div className="tscroll">
-                    <div className="specimen">
-                      <table className="table" aria-label="Identity cell specimen">
-                        <thead>
-                          <tr>
-                            <th>Member</th>
-                            <th>Role</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <span className="ident">
-                                <b>Avery Lane</b>
-                                <small>avery@example.test</small>
-                              </span>
-                            </td>
-                            <td>Admin</td>
-                          </tr>
-                          <tr>
-                            <td>
-                              <span className="ident">
-                                <b>alexandria.konstantinopoulou@long-department.example.test</b>
-                                <small>alexandria.konstantinopoulou@long-department.example.test</small>
-                              </span>
-                            </td>
-                            <td>Editor</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <table className="table">
-                        <thead>
-                          <tr>
-                            <th>Quote</th>
-                            <th>Client</th>
-                            <th>Status</th>
-                            <th className="num">Amount</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>Q-2081</td>
-                            <td>Northline Foods</td>
-                            <td>
-                              <span className="badge ok">Verified</span>
-                            </td>
-                            <td className="num">48,220.00</td>
-                          </tr>
-                          <tr>
-                            <td>Q-2080</td>
-                            <td>Harbor Botanics</td>
-                            <td>
-                              <span className="badge warn">Pending</span>
-                            </td>
-                            <td className="num">12,940.00</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('table-pin') && (
-              <SpecimenTile id="table-pin" name="Pinned table header" icon={ICON.data} size={TILE_BY_ID.get('table-pin')!.size} cli="npx verseva add data-table" code={sample('table-pin')}>
-                <div className="demo">
-                  <div className="specimen" style={{ flex: '1 1 100%', minWidth: 0 }}>
-                    <div className="pin box table-pin-box">
-                      <table className="table">
-                        <thead>
-                          <tr>
-                            <th>Quote</th>
-                            <th>Client</th>
-                            <th>Status</th>
-                            <th className="num">Amount</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr><td>Q-2081</td><td>Northline Foods</td><td><span className="badge ok">Verified</span></td><td className="num">48,220.00</td></tr>
-                          <tr><td>Q-2080</td><td>Harbor Botanics</td><td><span className="badge warn">Pending</span></td><td className="num">12,940.00</td></tr>
-                          <tr><td>Q-2079</td><td>{"Cedar & Pine"}</td><td><span className="badge ok">Verified</span></td><td className="num">7,310.00</td></tr>
-                          <tr><td>Q-2078</td><td>Ridgeway Labs</td><td><span className="badge warn">Pending</span></td><td className="num">22,105.00</td></tr>
-                          <tr><td>Q-2077</td><td>Northline Foods</td><td><span className="badge ok">Verified</span></td><td className="num">3,980.00</td></tr>
-                          <tr><td>Q-2076</td><td>Saltmarsh Co.</td><td><span className="badge ok">Verified</span></td><td className="num">15,600.00</td></tr>
-                          <tr><td>Q-2075</td><td>Harbor Botanics</td><td><span className="badge warn">Pending</span></td><td className="num">9,450.00</td></tr>
-                          <tr><td>Q-2074</td><td>Ridgeway Labs</td><td><span className="badge ok">Verified</span></td><td className="num">31,020.00</td></tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('bounded') && (
-              <SpecimenTile id="bounded" name="Bounded section" icon={ICON.data} size={TILE_BY_ID.get('bounded')!.size} meta="4 states" cli="npx verseva add bounded-section" code={sample('bounded')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <section className="bounded" aria-labelledby="bd-drafts">
-                      <h3 className="bounded-name" id="bd-drafts">Drafts</h3>
-                      <div className="empty">
-                        <b>No drafts yet</b>
-                        <button className="btn btn-secondary sm" type="button">New quote</button>
-                      </div>
-                    </section>
-                    <BoundedSpecimen id="bd-pending" name="Pending" rows={3} />
-                    <BoundedSpecimen id="bd-verified" name="Verified" rows={BOUNDED_CAP} />
-                    <BoundedSpecimen id="bd-quotes" name="Quotes" rows={BOUNDED_CAP + 40} />
-                    <section className="bounded" aria-labelledby="bd-invoices">
-                      <h3 className="bounded-name" id="bd-invoices">Invoices</h3>
-                      <table className="table">
-                        <thead>
-                          <tr>
-                            <th>Quote</th>
-                            <th>Client</th>
-                            <th className="num">Amount</th>
-                          </tr>
-                        </thead>
-                        <tbody className="bounded-rows">
-                          {QUOTES.map((q) => (
-                            <tr key={q.id}>
-                              <td>{q.id}</td>
-                              <td>{q.client}</td>
-                              <td className="num">{q.amount}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <div className="bounded-foot">
-                        <p className="bounded-more" role="status">{`+${QUOTES.length - BOUNDED_CAP} more`}</p>
-                        <button className="btn btn-secondary sm bounded-all" type="button" aria-label="Show all Invoices">Show all</button>
-                      </div>
-                    </section>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('bulk') && (
-              <SpecimenTile id="bulk" name="Bulk selection" icon={ICON.data} size={TILE_BY_ID.get('bulk')!.size} cli="npx verseva add data-table" code={sample('bulk')}>
-                <div className="demo">
-                  <div className="tscroll" style={{ flex: '1 1 100%' }}>
-                    <div className="specimen" style={{ flex: '1 1 100%' }}>
-                      <div className="glass bulk-demo">
-                        <table className="table">
-                          <thead>
-                            <tr>
-                              <th className="pick">
-                                <label>
-                                  <input type="checkbox" aria-label="Select all" data-indeterminate="" />
-                                </label>
-                              </th>
-                              <th>Quote</th>
-                              <th className="client">Client</th>
-                              <th>Status</th>
-                              <th className="num">Amount</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr aria-selected="true">
-                              <td className="pick"><label><input type="checkbox" aria-label="Select Q-2081" defaultChecked /></label></td>
-                              <td>Q-2081</td>
-                              <td className="client">Northline Foods</td>
-                              <td><span className="badge ok">Verified</span></td>
-                              <td className="num">48,220.00</td>
-                            </tr>
-                            <tr aria-selected="true">
-                              <td className="pick"><label><input type="checkbox" aria-label="Select Q-2080" defaultChecked /></label></td>
-                              <td>Q-2080</td>
-                              <td className="client">Harbor Botanics</td>
-                              <td><span className="badge warn">Pending</span></td>
-                              <td className="num">12,940.00</td>
-                            </tr>
-                            <tr>
-                              <td className="pick"><label><input type="checkbox" aria-label="Select Q-2079" /></label></td>
-                              <td>Q-2079</td>
-                              <td className="client">{"Cedar & Pine"}</td>
-                              <td><span className="badge ok">Verified</span></td>
-                              <td className="num">7,310.00</td>
-                            </tr>
-                            <tr>
-                              <td className="pick"><label><input type="checkbox" aria-label="Select Q-2078" /></label></td>
-                              <td>Q-2078</td>
-                              <td className="client">Ridgeway Labs</td>
-                              <td><span className="badge warn">Pending</span></td>
-                              <td className="num">22,105.00</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                        <div className="bulkbar" role="toolbar" aria-label="Bulk actions">
-                          <span className="count" aria-live="polite">2 selected</span>
-                          {' '}
-                          <button className="btn btn-ghost sm" type="button">Assign</button>
-                          {' '}
-                          <button className="btn btn-ghost sm" type="button">Export</button>
-                          {' '}
-                          <button className="btn btn-destructive sm" type="button">Archive</button>
-                          {' '}
-                          <button className="btn btn-ghost sm icon" type="button" aria-label="Clear selection">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                              <path d="m6 6 12 12M18 6 6 18"></path>
-                            </svg>
-                          </button>
+                  {show('spatial-chrome') && (
+                    <SpecimenTile
+                      id="spatial-chrome"
+                      name="Spatial Dock + Pills"
+                      icon={ICON.spatial}
+                      size={TILE_BY_ID.get('spatial-chrome')!.size}
+                      meta="2 variants"
+                      cli="npx verseva add spatial-glass"
+                      code={sample('spatial-chrome')}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <SpatialStage className="sg-stage" reducedTransparency={stress.reducedTransparency}>
+                            <SpatialDock as="nav" aria-label="Spatial workspace" className="sg-dock">
+                              {(['Overview', 'Telemetry', 'Deploy'] as const).map((tab) => (
+                                <CommandPill key={tab} active={spatialTab === tab} onClick={() => setSpatialTab(tab)}>
+                                  {tab}
+                                </CommandPill>
+                              ))}
+                            </SpatialDock>
+                            <div className="sg-pills" role="group" aria-label="Clear crystal toggles">
+                              <CommandPill active={pillStream} onClick={() => setPillStream((v) => !v)}>
+                                {longText ? 'Live telemetry stream' : 'Live stream'}
+                              </CommandPill>
+                              <CommandPill active={pillProvenance} onClick={() => setPillProvenance((v) => !v)}>
+                                Provenance
+                              </CommandPill>
+                              <span className="metaline">{`${spatialTab} · Z2 30px / Clear 12px`}</span>
+                            </div>
+                          </SpatialStage>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="bulkbar" role="toolbar" aria-label="Bulk actions, working" aria-busy="true">
-                      <span className="count">2 selected</span>
-                      {' '}
-                      <button className="btn btn-ghost sm" type="button" disabled>Assign</button>
-                      {' '}
-                      <button className="btn btn-ghost sm" type="button"><span className="spinner" aria-hidden="true"></span>Exporting</button>
-                      {' '}
-                      <button className="btn btn-destructive sm" type="button" disabled>Archive</button>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
+                    </SpecimenTile>
+                  )}
 
-            {show('stat') && (
-              <SpecimenTile id="stat" name="Stat tile" icon={ICON.data} size={TILE_BY_ID.get('stat')!.size} meta="3 variants" cli="npx verseva add stat" stage code={sample('stat')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="statrow">
-                      <div className="stat">
-                        <div className="num">18</div>
-                        <div className="lbl">Open quotes</div>
-                      </div>
-                      <div className="stat">
-                        <div className="num">4.4<i>ms</i></div>
-                        <div className="lbl">p95 response</div>
-                      </div>
-                      <div className="stat">
-                        <div className="num">97<i>%</i></div>
-                        <div className="lbl">Provenance complete</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('chart') && (
-              <SpecimenTile id="chart" name="Chart card" icon={ICON.data} size={TILE_BY_ID.get('chart')!.size} cli="npx verseva add viz" stage code={sample('chart')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="chartcard">
-                      <h4>Quotes closed</h4>
-                      <div className="sub">Last 4 weeks</div>
-                      <div className="bars">
-                        <div className="bar"><div className="fill" style={{ height: '40%' }}></div><span className="mlab">W1</span></div>
-                        <div className="bar"><div className="fill" style={{ height: '55%' }}></div><span className="mlab">W2</span></div>
-                        <div className="bar"><div className="fill" style={{ height: '78%' }}></div><span className="mlab">W3</span></div>
-                        <div className="bar"><div className="fill" style={{ height: '100%' }}></div><span className="mlab">W4</span></div>
-                      </div>
-                      <div className="takeaway">Throughput doubled after the provenance sweep.</div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('accdoc') && (
-              <SpecimenTile id="accdoc" name="Content accordion" icon={ICON.surface} size={TILE_BY_ID.get('accdoc')!.size} cli="npx verseva add accordion" stage code={sample('accdoc')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="acc">
-                      <details open>
-                        <summary>Every batch, assayed</summary>
-                        <div className="accbody">Stated dose vs measured dose, to two decimals, on every lot.</div>
-                      </details>
-                      <details>
-                        <summary>Dosing</summary>
-                        <div className="accbody">Consistency beats timing; the streak matters more than the clock.</div>
-                      </details>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('kv') && (
-              <SpecimenTile id="kv" name="Read-only field list" icon={ICON.data} size={TILE_BY_ID.get('kv')!.size} meta="2 variants" stage code={sample('kv')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <section className="glass">
-                      <div className="hd">
-                        <h4>Details</h4>
-                        <button className="btn btn-ghost sm" type="button">Edit</button>
-                      </div>
-                      <dl className="kv">
-                        <div>
-                          <dt>Email</dt>
-                          <dd><a href="mailto:marisol@driftwoodcafe.example.test">marisol@driftwoodcafe.example.test</a></dd>
-                        </div>
-                        <div><dt>Phone</dt><dd>+1 555 0101</dd></div>
-                        <div><dt>Company</dt><dd>Driftwood Cafe</dd></div>
-                        <div><dt>Website</dt><dd><span className="unset">Not set</span></dd></div>
-                      </dl>
-                    </section>
-                  </div>
-                  <div className="specimen">
-                    <div className="card">
-                      <dl className="kv">
-                        <div><dt>Email</dt><dd><span className="skel"></span></dd></div>
-                        <div><dt>Phone</dt><dd><span className="skel"></span></dd></div>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('tline') && (
-              <SpecimenTile id="tline" name="Timeline" icon={ICON.data} size={TILE_BY_ID.get('tline')!.size} stage code={sample('tline')}>
-                <div className="demo">
-                  <div className="specimen" style={{ flex: '1 1 100%' }}>
-                    <section className="glass">
-                      <div className="hd">
-                        <h4>Activity</h4>
-                        <span className="badge neutral">4</span>
-                      </div>
-                      <ol className="lrows tline">
-                        <li className="lrow new">
-                          <span className="avc" title="Note">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                              <path d="M5 4h14v12l-4 4H5z"></path><path d="M9 9h6M9 13h4"></path>
-                            </svg>
-                          </span>
-                          <span className="tx">
-                            <b>Second location opens in March.</b>
-                            <span className="metaline">{"Ben Okafor · "}<time dateTime="2026-10-20T09:18">Oct 20, 9:18 AM</time></span>
-                          </span>
-                        </li>
-                        <li className="lrow">
-                          <span className="avc" title="Request">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                              <path d="M4 13l3-8h10l3 8v6H4z"></path><path d="M4 13h5l1 2h4l1-2h5"></path>
-                            </svg>
-                          </span>
-                          <span className="tx">
-                            <b>WS-02203 submitted</b>
-                            <span className="metaline">{"Wholesale accounts form · "}<time dateTime="2026-10-19T08:18">Oct 19, 8:18 AM</time></span>
-                          </span>
-                          <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
-                        </li>
-                        <li className="lrow">
-                          <span className="avc" title="Stage">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                              <path d="M5 12h14M13 6l6 6-6 6"></path>
-                            </svg>
-                          </span>
-                          <span className="tx">
-                            <b>New to Qualified</b>
-                            <span className="metaline">{"Sofia Reyes · WS-02248 · "}<time dateTime="2026-10-07T18:18">Oct 7, 6:18 PM</time></span>
-                          </span>
-                          <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Qualified</span>
-                        </li>
-                        <li className="lrow">
-                          <span className="avc" title="Note">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                              <path d="M5 4h14v12l-4 4H5z"></path><path d="M9 9h6M9 13h4"></path>
-                            </svg>
-                          </span>
-                          <span className="tx">
-                            <b>Tasting booked for Thursday at the roastery.</b>
-                            <span className="metaline">{"Sofia Reyes · WS-02248 · "}<time dateTime="2026-10-15T09:18">Oct 15, 9:18 AM</time></span>
-                          </span>
-                        </li>
-                      </ol>
-                    </section>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {/* ================= NAVIGATION (6) ================= */}
-            {show('crumbsdoc') && (
-              <SpecimenTile id="crumbsdoc" name="Breadcrumbs" icon={ICON.nav} size={TILE_BY_ID.get('crumbsdoc')!.size} stage code={sample('crumbsdoc')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <nav className="crumbs" aria-label="Breadcrumb">
-                      <a href="#crumbsdoc">Operate</a>
-                      {' '}
-                      <span className="sep" aria-hidden="true">/</span>
-                      {' '}
-                      <a href="#crumbsdoc">Quotes</a>
-                      {' '}
-                      <span className="sep" aria-hidden="true">/</span>
-                      {' '}
-                      <span aria-current="page">{longText ? 'Quote 2081 · Northline Foods' : 'Quote 2081'}</span>
-                    </nav>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('pagerdoc') && (
-              <SpecimenTile id="pagerdoc" name="Pagination" icon={ICON.nav} size={TILE_BY_ID.get('pagerdoc')!.size} cli="npx verseva add pagination" stage code={sample('pagerdoc')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <Pagination page={pageNum} totalPages={7} onPageChange={setPageNum} />
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('tabs') && (
-              <SpecimenTile id="tabs" name="Tabs" icon={ICON.nav} size={TILE_BY_ID.get('tabs')!.size} cli="npx verseva add tabs" stage code={sample('tabs')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="tabbar" role="tablist">
-                      <button type="button" role="tab" aria-selected="true">Overview</button>
-                      {' '}
-                      <button type="button" role="tab" aria-selected="false">Provenance</button>
-                      {' '}
-                      <button type="button" role="tab" aria-selected="false">History</button>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('navshell') && (
-              <SpecimenTile id="navshell" name="Navshell" icon={ICON.nav} size={TILE_BY_ID.get('navshell')!.size} code={sample('navshell')}>
-                <div className="demo">
-                  <div className="phoneframe">
-                    <div className="specimen">
-                      <div className="navshell">
-                        <div className="navmain">
-                          <div className="tab on">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="8"></circle></svg>
-                            <span>Overview</span>
-                          </div>
-                          <div className="tab">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="5" width="14" height="14" rx="3"></rect></svg>
-                            <span>Quotes</span>
-                          </div>
-                          <div className="tab">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 18 L10 10 L14 14 L20 6"></path></svg>
-                            <span>Trends</span>
-                          </div>
-                          <div className="tab">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="9" r="4"></circle><path d="M5 20 C7 15, 17 15, 19 20"></path></svg>
-                            <span>You</span>
-                          </div>
+                  {show('glass-well') && (
+                    <SpecimenTile
+                      id="glass-well"
+                      name="Glass Well"
+                      icon={ICON.spatial}
+                      size={TILE_BY_ID.get('glass-well')!.size}
+                      meta="2 variants"
+                      cli="npx verseva add spatial-glass"
+                      code={sample('glass-well')}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <SpatialStage className="sg-stage" reducedTransparency={stress.reducedTransparency}>
+                            <BentoTile span="full" gazeTarget={false} className="sg-well-host">
+                              <GlassWell reading className="sg-well-item">
+                                <span className="grouplabel">Reading well · 65ch</span>
+                                <p className="sg-well-copy">
+                                  {longText
+                                    ? 'Every batch ships with stated dose beside measured assay to two decimals on a recessed well.'
+                                    : 'Stated dose beside measured assay on a calm recessed well.'}
+                                </p>
+                              </GlassWell>
+                              <GlassWell className="sg-well-item sg-well-form">
+                                <div className="sg-well-foot">
+                                  <span className="grouplabel">Form well</span>
+                                  <span className="badge ok">Concentric</span>
+                                </div>
+                                <div className={stressErr ? 'field error' : 'field'}>
+                                  <label htmlFor="sg-well-env">Environment</label>
+                                  <input id="sg-well-env" defaultValue="prod-us-west" aria-invalid={stressErr || undefined} />
+                                </div>
+                              </GlassWell>
+                            </BentoTile>
+                          </SpatialStage>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
+                    </SpecimenTile>
+                  )}
 
-            {show('stepper') && (
-              <SpecimenTile
-                id="stepper"
-                name="Stepper"
-                icon={ICON.nav}
-                size={TILE_BY_ID.get('stepper')!.size}
-                meta="4 states"
-                stage
-                code={sample('stepper')}
-                actions={(
-                  <>
-                    <button type="button" className="btn btn-secondary sm" disabled={stepIdx <= 0} onClick={() => setStepIdx((i) => Math.max(0, i - 1))}>Back</button>
-                    <button type="button" className="btn btn-secondary sm" disabled={stepIdx >= steps.length - 1} onClick={() => setStepIdx((i) => Math.min(steps.length - 1, i + 1))}>Next</button>
-                  </>
-                )}
-              >
-                <div className="demo">
-                  <div className="specimen">
-                    <ol className="stepper" aria-label="Quote workflow">
-                      {steps.map((label, i) => {
-                        const isErr = stressErr && i === stepIdx;
-                        const isDone = i < stepIdx;
-                        const isCurrent = i === stepIdx && !isErr;
-                        return (
-                          <li
-                            key={label}
-                            className="stepper-item"
-                            aria-current={isCurrent ? 'step' : undefined}
-                            data-state={isErr ? 'error' : isDone ? 'done' : undefined}
-                          >
-                            <span className="stepper-num" aria-hidden="true">{isDone ? '✓' : i + 1}</span>
-                            <span className="stepper-label">{label}</span>
-                            {i < steps.length - 1 && <span className="stepper-line" aria-hidden="true" />}
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('topnav') && (
-              <SpecimenTile id="topnav" name="Top navigation" icon={ICON.nav} size={TILE_BY_ID.get('topnav')!.size} stage code={sample('topnav')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="topnav">
-                      <nav aria-label="Primary">
-                        <a className="active" href="#overview">Overview</a>
-                      </nav>
-                      <button className="btn btn-primary sm" type="button">New quote</button>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {/* ================= CONSOLE (15) ================= */}
-            {show('sidenav') && (
-              <SpecimenTile id="sidenav" name="Console navigation · flat" icon={ICON.console} size={TILE_BY_ID.get('sidenav')!.size} cli="npx verseva add console-nav" stage code={sample('sidenav')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <button type="button" className="switcher">
-                      <span className="otile init" aria-hidden="true">AC</span>
-                      <span className="oname">{"Acme Console "}<small>Owner</small></span>
-                      <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                    </button>
-                    <div>
-                      <div className="grouplabel">Operate</div>
-                      <nav className="snav" aria-label="Operate">
-                        <a href="#overview" aria-current="page">{"Overview "}<span className="cnt">4</span></a>
-                        {' '}
-                        <a href="#quotes">{"Quotes "}<span className="cnt">18</span></a>
-                        {' '}
-                        <a href="#machines">{"Machines "}<span className="cnt">17</span></a>
-                      </nav>
-                    </div>
-                    <div>
-                      <div className="grouplabel">Manage</div>
-                      <nav className="snav" aria-label="Manage">
-                        <a href="#clients">Clients</a>
-                        {' '}
-                        <a href="#billing" aria-disabled="true">Billing</a>
-                      </nav>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('accordion-nav') && (
-              <SpecimenTile id="accordion-nav" name="Console navigation · accordion" icon={ICON.console} size={TILE_BY_ID.get('accordion-nav')!.size} cli="npx verseva add console-nav" stage code={sample('accordion-nav')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div>
-                      <div className="sgroup" data-open="true">
-                        <button type="button" className="sgroup-head" aria-expanded="true" aria-controls="acc-operate">
-                          <span className="grouplabel">Operate</span>
-                          {' '}
-                          <svg className="sgroup-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="m6 9 6 6 6-6"></path>
-                          </svg>
-                        </button>
-                        <nav className="snav" id="acc-operate" aria-label="Operate">
-                          <a className="active" href="#overview">{"Overview "}<span className="cnt">4</span></a>
-                          {' '}
-                          <a href="#quotes">{"Quotes "}<span className="cnt">18</span></a>
-                        </nav>
-                      </div>
-                      <div className="sgroup" data-open="true">
-                        <button type="button" className="sgroup-head" aria-expanded="true" aria-controls="acc-manage">
-                          <span className="grouplabel">Manage</span>
-                          {' '}
-                          <svg className="sgroup-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="m6 9 6 6 6-6"></path>
-                          </svg>
-                        </button>
-                        <nav className="snav" id="acc-manage" aria-label="Manage" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('shell') && (
-              <SpecimenTile id="shell" name="Console shell" icon={ICON.console} size={TILE_BY_ID.get('shell')!.size} cli="npx verseva add console-shell" code={sample('shell')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="shellframe">
-                      <div className="cshell">
-                        <a className="skip" href="#sh-main">Skip to content</a>
-                        <div className="cside" id="sh-side" role="region" aria-label="Sidebar">
-                          <button type="button" className="switcher" data-tip="VERSEVA">
-                            <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-sh')} />
-                            <span className="oname">{"VERSEVA "}<small>Owner</small></span>
-                            <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                          </button>
-                          <div className="cside-nav">
-                            <div className="sgroup">
-                              <div className="grouplabel">Operate</div>
-                              <nav className="snav" aria-label="Operate">
-                                <a href="#overview" aria-current="page">
-                                  <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
-                                  <span className="nl">Overview</span>
-                                </a>
-                                {' '}
-                                <a href="#quotes">
-                                  <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
-                                  <span className="nl">Quotes</span>
-                                  <span className="cnt">18</span>
-                                </a>
-                                {' '}
-                                <a href="#holds">
-                                  <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
-                                  <span className="nl">Holds</span>
-                                  <span className="cnt hot">2</span>
-                                </a>
-                              </nav>
+                  {show('glass') && (
+                    <SpecimenTile id="glass" name="Glass panel" icon={ICON.surface} size={TILE_BY_ID.get('glass')!.size} meta="3 variants" stage code={sample('glass')}>
+                      <div className="demo">
+                        <div className="specimen" style={{ flex: '1 1 100%' }}>
+                          <section className="glass">
+                            <div className="hd">
+                              <h4>Requests</h4>
+                              <span className="badge neutral">3</span>
                             </div>
-                            <div className="sgroup">
-                              <div className="grouplabel">Relations</div>
-                              <nav className="snav" aria-label="Relations">
-                                <a href="#clients">
-                                  <svg {...STROKE}><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>
-                                  <span className="nl">Clients</span>
-                                </a>
-                                {' '}
-                                <a href="#inbox">
-                                  <svg {...STROKE}><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5.5 5h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"></path></svg>
-                                  <span className="nl">Inbox</span>
-                                  <span className="cnt hot">3</span>
-                                </a>
-                              </nav>
-                            </div>
-                          </div>
-                          <div className="cside-ft">
-                            <button type="button" className="collapse-row" aria-controls="sh-side" aria-keyshortcuts="[" aria-label="Collapse sidebar" data-tip="Expand sidebar">
-                              <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
-                              <span>Collapse</span>
-                              <kbd aria-hidden="true">[</kbd>
-                            </button>
-                            <div className="capsule">
-                              <button type="button" className="acct" data-tip="Kai Webb">
-                                <span className="avc" aria-hidden="true">KW</span>
-                                <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
-                              </button>
-                              {' '}
-                              <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
-                                <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                              </button>
-                            </div>
-                            <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
-                              <span className="pmark" aria-hidden="true">
-                                <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
-                              </span>
-                              <span className="v">v0.3.0</span>
-                            </button>
-                          </div>
-                        </div>
-                        <div className="cmain">
-                          <header className="tbar">
-                            <nav className="crumbs" aria-label="Breadcrumb">
-                              <a href="#overview">Operate</a>
-                              <span className="sep" aria-hidden="true">/</span>
-                              <span aria-current="page">Overview</span>
-                            </nav>
-                            <div className="searchbox">
-                              <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                              <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
-                              <kbd aria-hidden="true">⌘K</kbd>
-                            </div>
-                            <div className="tbar-end">
-                              <button type="button" className="ibtn" aria-label="Notifications, 3 unread">
-                                <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                                <span className="num" aria-hidden="true">3</span>
-                              </button>
-                              {' '}
-                              <button type="button" className="ibtn" aria-label="Guides, What's new unread">
-                                <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
-                                <span className="dot" aria-hidden="true"></span>
-                              </button>
-                            </div>
-                          </header>
-                          <div className="cbody" id="sh-main" tabIndex={-1}>
-                            <div className="statrow">
-                              <div className="stat glass"><div className="num">18</div><div className="lbl">Open quotes</div></div>
-                              <div className="stat glass"><div className="num">2</div><div className="lbl">Holds</div></div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="railtip" aria-hidden="true" hidden></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('shell-rail') && (
-              <SpecimenTile id="shell-rail" name="Console shell · rail" icon={ICON.console} size={TILE_BY_ID.get('shell-rail')!.size} cli="npx verseva add console-shell" code={sample('shell-rail')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="shellframe">
-                      <div className="cshell">
-                        <a className="skip" href="#shr-main">Skip to content</a>
-                        <div className="cside" id="shr-side" role="region" aria-label="Sidebar" data-collapsed="">
-                          <button type="button" className="switcher" data-tip="Northwind Labs">
-                            <span className="otile" aria-hidden="true">
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg>
-                            </span>
-                            <span className="oname">{"Northwind Labs "}<small>Owner</small></span>
-                            <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                          </button>
-                          <div className="cside-nav">
-                            <div className="sgroup">
-                              <div className="grouplabel">Operate</div>
-                              <nav className="snav" aria-label="Operate">
-                                <a href="#overview" aria-current="page">
-                                  <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
-                                  <span className="nl">Overview</span>
-                                </a>
-                                {' '}
-                                <a href="#quotes">
-                                  <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
-                                  <span className="nl">Quotes</span>
-                                  <span className="cnt">18</span>
-                                </a>
-                                {' '}
-                                <a href="#holds">
-                                  <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
-                                  <span className="nl">Holds</span>
-                                  <span className="cnt hot">2</span>
-                                </a>
-                              </nav>
-                            </div>
-                            <div className="sgroup">
-                              <div className="grouplabel">Relations</div>
-                              <nav className="snav" aria-label="Relations">
-                                <a href="#clients">
-                                  <svg {...STROKE}><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>
-                                  <span className="nl">Clients</span>
-                                </a>
-                                {' '}
-                                <a href="#inbox">
-                                  <svg {...STROKE}><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5.5 5h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"></path></svg>
-                                  <span className="nl">Inbox</span>
-                                  <span className="cnt hot">3</span>
-                                </a>
-                              </nav>
-                            </div>
-                          </div>
-                          <div className="cside-ft">
-                            <button type="button" className="collapse-row" aria-controls="shr-side" aria-keyshortcuts="[" aria-label="Expand sidebar" data-tip="Expand sidebar">
-                              <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
-                              <span>Collapse</span>
-                              <kbd aria-hidden="true">[</kbd>
-                            </button>
-                            <div className="capsule">
-                              <button type="button" className="acct" data-tip="Kai Webb">
-                                <span className="avc" aria-hidden="true">KW</span>
-                                <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
-                              </button>
-                              {' '}
-                              <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
-                                <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                              </button>
-                            </div>
-                            <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
-                              <span className="pmark" aria-hidden="true">
-                                <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
-                              </span>
-                              <span className="v">v0.3.0</span>
-                            </button>
-                          </div>
-                        </div>
-                        <div className="cmain">
-                          <header className="tbar">
-                            <nav className="crumbs" aria-label="Breadcrumb">
-                              <a href="#overview">Operate</a>
-                              <span className="sep" aria-hidden="true">/</span>
-                              <span aria-current="page">Overview</span>
-                            </nav>
-                            <div className="searchbox">
-                              <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                              <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
-                              <kbd aria-hidden="true">⌘K</kbd>
-                            </div>
-                            <div className="tbar-end">
-                              <button type="button" className="ibtn" aria-label="Notifications, 3 unread">
-                                <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                                <span className="num" aria-hidden="true">3</span>
-                              </button>
-                              {' '}
-                              <button type="button" className="ibtn" aria-label="Guides, What's new unread">
-                                <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
-                                <span className="dot" aria-hidden="true"></span>
-                              </button>
-                            </div>
-                          </header>
-                          <div className="cbody" id="shr-main" tabIndex={-1}>
-                            <div className="statrow">
-                              <div className="stat glass"><div className="num">18</div><div className="lbl">Open quotes</div></div>
-                              <div className="stat glass"><div className="num">2</div><div className="lbl">Holds</div></div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="railtip" aria-hidden="true" style={{ '--rt-x': '96px', '--rt-y': '138px' } as React.CSSProperties}>Quotes · 18</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('switcher') && (
-              <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size={TILE_BY_ID.get('switcher')!.size} cli="npx verseva add org-switcher" code={sample('switcher')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="chiprow mb-4">
-                      <div>
-                        <div className="grouplabel">initials</div>
-                        <button type="button" className="switcher" data-tip="VERSEVA">
-                          <span className="otile init" aria-hidden="true">VE</span>
-                          <span className="oname">{"VERSEVA "}<small>Owner</small></span>
-                          <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                        </button>
-                      </div>
-                      <div>
-                        <div className="grouplabel">logo</div>
-                        <button type="button" className="switcher" data-tip="VERSEVA">
-                          <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-lg')} />
-                          <span className="oname">{"VERSEVA "}<small>Owner</small></span>
-                          <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                        </button>
-                      </div>
-                      <div>
-                        <div className="grouplabel">wordmark</div>
-                        <button type="button" className="switcher word" data-tip="VERSEVA">
-                          <span className="otile init" aria-hidden="true">VE</span>
-                          <span className="oword gap-2" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-wm', '<b>VERSEVA</b>')} />
-                          <span className="oname">{"VERSEVA "}<small>Owner</small></span>
-                          <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                        </button>
-                      </div>
-                    </div>
-                    <div className="shellframe side">
-                      <div className="cside" role="region" aria-label="Sidebar">
-                        <div className="menu">
-                          <button type="button" className="switcher" aria-haspopup="menu" aria-expanded="true" aria-controls="sw-org" data-tip="Northwind Labs">
-                            <span className="otile" aria-hidden="true">
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg>
-                            </span>
-                            <span className="oname">{"Northwind Labs "}<small>Owner</small></span>
-                            <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
-                          </button>
-                          <div className="menu-list full" id="sw-org" role="menu" aria-label="Organizations">
-                            <button type="button" className="menu-item" role="menuitemradio" aria-checked="true" tabIndex={-1}><span className="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg></span>Northwind Labs<svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
-                            {' '}
-                            <button type="button" className="menu-item" role="menuitemradio" aria-checked="false" tabIndex={-1}><span className="otile init" aria-hidden="true">KC</span>{"Kestrel Co "}<span className="mhint">Admin</span><svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
-                            {' '}
-                            <button type="button" className="menu-item" role="menuitemradio" aria-checked="false" tabIndex={-1}><span className="otile init" aria-hidden="true">OS</span>{"Orbit Studio "}<span className="mhint">Member</span><svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
-                            <div className="menu-sep" role="separator"></div>
-                            <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"></path></svg>Organization settings</button>
-                            {' '}
-                            <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>Members and roles</button>
-                            {' '}
-                            <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg>Billing</button>
-                            {' '}
-                            <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg>Invite people</button>
-                            <div className="menu-sep" role="separator"></div>
-                            <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 5v14M5 12h14"></path></svg>New organization</button>
-                          </div>
-                        </div>
-                        <div className="cside-nav">
-                          <div className="sgroup">
-                            <div className="grouplabel">Operate</div>
-                            <nav className="snav" aria-label="Operate">
-                              <a href="#overview" aria-current="page">
-                                <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
-                                <span className="nl">Overview</span>
+                            <div className="lrows">
+                              <a className="lrow" href="#glass">
+                                <span className="avc">SR</span>
+                                <span className="tx">
+                                  <b>WS-02248</b>
+                                  <span className="metaline">Wholesale accounts · Sofia Reyes · 14d</span>
+                                </span>
+                                <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Qualified</span>
                               </a>
                               {' '}
-                              <a href="#quotes">
-                                <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
-                                <span className="nl">Quotes</span>
-                                <span className="cnt">18</span>
+                              <a className="lrow" href="#glass">
+                                <span className="avc">BO</span>
+                                <span className="tx">
+                                  <b>WS-02215</b>
+                                  <span className="metaline">Wholesale accounts · Ben Okafor · 6d</span>
+                                </span>
+                                <span className="badge neutral"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M4 2.5h3.5V6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>Contacted</span>
                               </a>
                               {' '}
-                              <a href="#holds">
-                                <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
-                                <span className="nl">Holds</span>
-                                <span className="cnt hot">2</span>
+                              <a className="lrow" href="#glass">
+                                <span className="avc">JP</span>
+                                <span className="tx">
+                                  <b>CP-02254</b>
+                                  <span className="metaline">Cafe partners · Unassigned · 18h</span>
+                                </span>
+                                <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
                               </a>
-                            </nav>
+                            </div>
+                          </section>
+                        </div>
+                        <div className="specimen">
+                          <section className="glass">
+                            <div className="hd">
+                              <h4>Requests</h4>
+                            </div>
+                            <div className="lrows">
+                              <div className="lrow">
+                                <span className="avc"></span>
+                                <div className="tx">
+                                  <div className="skel"></div>
+                                  <div className="skel mt-2"></div>
+                                </div>
+                              </div>
+                              <div className="lrow">
+                                <span className="avc"></span>
+                                <div className="tx">
+                                  <div className="skel"></div>
+                                  <div className="skel mt-2"></div>
+                                </div>
+                              </div>
+                            </div>
+                          </section>
+                        </div>
+                        <div className="specimen">
+                          <section className="glass">
+                            <div className="hd">
+                              <h4>Requests</h4>
+                              <span className="badge neutral">0</span>
+                            </div>
+                            <div className="empty">
+                              <b>No requests yet</b>
+                              <button className="btn btn-secondary sm" type="button">Share the form</button>
+                            </div>
+                          </section>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
+            )}
+
+            {visibleByCategory["Controls"] > 0 && (
+              <section className="cwb-section" id="sec-controls" data-icon="controls" aria-labelledby="sec-controls-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-controls-h">Actions & Controls</h2>
+                  <span className="badge neutral">{visibleByCategory["Controls"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
+                </div>
+                <SpecimenGrid className="doccol">
+                  {show('button') && (
+                    <SpecimenTile id="button" name="Button" icon={ICON.control} size={TILE_BY_ID.get('button')!.size} meta="8 variants" cli="npx verseva add button" stage code={sample('button')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <button className="btn btn-primary" type="button">{longText ? 'Issue verified quote' : 'Primary'}</button>
+                          {' '}
+                          <button className="btn btn-secondary" type="button">Secondary</button>
+                          {' '}
+                          <button className="btn btn-ghost" type="button">Ghost</button>
+                          {' '}
+                          <button className="btn btn-destructive" type="button">Delete project</button>
+                          {' '}
+                          <button className="btn btn-primary sm" type="button">Small</button>
+                          {' '}
+                          <button className="btn btn-primary lg" type="button">Large</button>
+                          {' '}
+                          <button className="btn btn-primary" type="button" disabled>Disabled</button>
+                          {' '}
+                          <button className="btn btn-secondary" type="button"><span className="spinner"></span>Working</button>
+                        </div>
+                        <div className="btn-play" aria-label="Button playground">
+                          <div className="btn-play-ctls">
+                            <Segmented
+                              options={['primary', 'secondary', 'ghost', 'destructive']}
+                              value={btnVariant}
+                              onChange={(v) => setBtnVariant(v as typeof btnVariant)}
+                              aria-label="Button variant"
+                            />
+                            <Segmented
+                              options={['sm', 'md', 'lg']}
+                              value={btnSize}
+                              onChange={(v) => setBtnSize(v as typeof btnSize)}
+                              aria-label="Button size"
+                            />
+                            <button type="button" className="fchip" aria-pressed={btnLoading || stressErr} onClick={() => setBtnLoading((v) => !v)}>Loading</button>
+                            <button type="button" className="fchip" aria-pressed={btnDisabled} onClick={() => setBtnDisabled((v) => !v)}>Disabled</button>
+                          </div>
+                          <div className="btn-play-stage">
+                            <Button
+                              variant={stressErr ? 'destructive' : btnVariant}
+                              size={btnSize}
+                              loading={btnLoading || stressErr}
+                              loadingLabel="Saving changes"
+                              disabled={btnDisabled}
+                            >
+                              {longText ? 'Export quarterly provenance ledger and audit bundle' : 'Save changes'}
+                            </Button>
+                            <span className="btn-play-note">{`${stressErr ? 'destructive' : btnVariant} · ${btnSize}`}</span>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
+                    </SpecimenTile>
+                  )}
 
-            {show('capsule') && (
-              <SpecimenTile id="capsule" name="Account capsule" icon={ICON.console} size={TILE_BY_ID.get('capsule')!.size} cli="npx verseva add account-capsule" code={sample('capsule')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="shellframe side">
-                      <div className="cside" id="cap-side" role="region" aria-label="Sidebar">
-                        <div className="cside-nav">
-                          <div className="sgroup">
-                            <div className="grouplabel">Operate</div>
-                            <nav className="snav" aria-label="Operate">
-                              <a href="#overview" aria-current="page">
-                                <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
-                                <span className="nl">Overview</span>
-                              </a>
-                              {' '}
-                              <a href="#quotes">
-                                <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
-                                <span className="nl">Quotes</span>
-                                <span className="cnt">18</span>
-                              </a>
-                              {' '}
-                              <a href="#holds">
-                                <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
-                                <span className="nl">Holds</span>
-                                <span className="cnt hot">2</span>
-                              </a>
-                            </nav>
+                  {show('copy-button') && (
+                    <SpecimenTile id="copy-button" name="Copy button" icon={ICON.control} size={TILE_BY_ID.get('copy-button')!.size} meta="3 states" cli="npx verseva add copy-button" stage code={sample('copy-button')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <CopyButton value="npm i @verseva/design" label={longText ? 'Copy full package install command' : 'Copy install'} />
+                          <CopyButton value="var(--accent)" label="Copy token" />
+                          <CopyButton value="" label="Locked" disabled />
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('seg') && (
+                    <SpecimenTile id="seg" name="Segmented control" icon={ICON.control} size={TILE_BY_ID.get('seg')!.size} meta="3 variants" cli="npx verseva add segmented" stage code={sample('seg')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <Segmented
+                            options={longText ? ['Current billing week', 'Trailing 30 days', 'Fiscal quarter'] : ['Week', 'Month', 'Quarter']}
+                            value={longText ? (segVal === 'Week' ? 'Current billing week' : segVal === 'Month' ? 'Trailing 30 days' : 'Fiscal quarter') : segVal}
+                            onChange={(v) => setSegVal(v.includes('week') ? 'Week' : v.includes('30') ? 'Month' : v.includes('quarter') ? 'Quarter' : v)}
+                            aria-label="Period"
+                          />
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('fchip') && (
+                    <SpecimenTile id="fchip" name="Filter chips" icon={ICON.control} size={TILE_BY_ID.get('fchip')!.size} meta="3 chips" cli="npx verseva add chips" stage code={sample('fchip')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <FilterChips
+                            options={[
+                              { value: 'all', label: longText ? 'All verified surfaces' : 'All', count: 6 },
+                              { value: 'dark', label: 'Dark' },
+                              { value: 'light', label: 'Light' },
+                            ]}
+                            selected={chipSel}
+                            onChange={setChipSel}
+                          />
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('search') && (
+                    <SpecimenTile id="search" name="Search" icon={ICON.control} size={TILE_BY_ID.get('search')!.size} cli="npx verseva add console-topbar" stage code={sample('search')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="searchbox">
+                            <svg {...STROKE}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                            <input type="search" aria-label="Search quotes and clients" placeholder={longText ? 'Search quotes, verified accounts, or lot IDs' : 'Search quotes, clients'} />
+                            <kbd>/</kbd>
                           </div>
                         </div>
-                        <div className="cside-ft">
-                          <button type="button" className="collapse-row" aria-controls="cap-side" aria-keyshortcuts="[" aria-label="Collapse sidebar" data-tip="Expand sidebar">
-                            <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
-                            <span>Collapse</span>
-                            <kbd aria-hidden="true">[</kbd>
-                          </button>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('spacing') && (
+                    <SpecimenTile id="spacing" name="Spacing utilities" icon={ICON.control} size={TILE_BY_ID.get('spacing')!.size} stage code={sample('spacing')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div>
+                            <div className="chiprow">
+                              <button className="fchip" type="button" aria-pressed="true">All</button>
+                              <button className="fchip" type="button" aria-pressed="false">Open</button>
+                            </div>
+                            <div className="spacing-caliper" aria-hidden="true">
+                              <span className="spacing-rule" />
+                              <span>mt-4 · 16px</span>
+                            </div>
+                            <div className="lrows mt-4">
+                              <div className="lrow">
+                                <span className="avc">KW</span>
+                                <span className="tx">
+                                  <b>{longText ? 'Kai Webb · Q-2081 verified provenance ledger ready' : 'Kai Webb'}</b>
+                                  <span className="metaline">Q-2081 ready for review</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('menu') && (
+                    <SpecimenTile id="menu" name="Menu" icon={ICON.control} size={TILE_BY_ID.get('menu')!.size} cli="npx verseva add menu" stage code={sample('menu')}>
+                      <div className="demo">
+                        <div className="specimen">
                           <div className="menu">
-                            <div className="capsule">
-                              <button type="button" className="acct" aria-haspopup="menu" aria-expanded="true" aria-controls="cap-acct" data-tip="Kai Webb">
-                                <span className="avc" aria-hidden="true">KW</span>
-                                <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
-                              </button>
+                            <button type="button" className="btn btn-secondary sm" aria-haspopup="menu" aria-expanded="false">Actions</button>
+                            <div className="menu-list" role="menu" hidden>
+                              <button type="button" role="menuitem" className="menu-item">Duplicate quote</button>
                               {' '}
-                              <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
-                                <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                              </button>
-                            </div>
-                            <div className="menu-list up full" id="cap-acct" role="menu" aria-label="Account">
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profile</button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg>Appearance</button>
+                              <button type="button" role="menuitem" className="menu-item">Export PDF</button>
                               <div className="menu-sep" role="separator"></div>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Sign out</button>
+                              <button type="button" role="menuitem" className="menu-item danger">Delete draft</button>
                             </div>
                           </div>
-                          <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
-                            <span className="pmark" aria-hidden="true">
-                              <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('rowmenu') && (
+                    <SpecimenTile id="rowmenu" name="Row menu" icon={ICON.control} size={TILE_BY_ID.get('rowmenu')!.size} meta="2 variants" cli="npx verseva add menu" code={sample('rowmenu')}>
+                      <div className="demo rowmenu-demo">
+                        <div className="specimen">
+                          <div className="menu inline">
+                            <button type="button" className="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="true">
+                              <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
+                            </button>
+                            <div className="menu-list" role="menu" aria-label="Stage">
+                              <button type="button" role="menuitemradio" aria-checked="true" className="menu-item">
+                                <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
+                                <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                  <path d="m5 12 5 5 9-10"></path>
+                                </svg>
+                              </button>
+                              {' '}
+                              <button type="button" role="menuitemradio" aria-checked="false" className="menu-item">
+                                <span className="badge neutral"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M4 2.5h3.5V6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"></path></svg>Contacted</span>
+                                <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                  <path d="m5 12 5 5 9-10"></path>
+                                </svg>
+                              </button>
+                              {' '}
+                              <button type="button" role="menuitemradio" aria-checked="false" className="menu-item">
+                                <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Qualified</span>
+                                <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                  <path d="m5 12 5 5 9-10"></path>
+                                </svg>
+                              </button>
+                              <div className="menu-sep" role="separator"></div>
+                              <button type="button" role="menuitemradio" aria-checked="false" className="menu-item">
+                                <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Won</span>
+                                <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                  <path d="m5 12 5 5 9-10"></path>
+                                </svg>
+                              </button>
+                              {' '}
+                              <button type="button" role="menuitemradio" aria-checked="false" className="menu-item" aria-disabled="true">
+                                <span className="badge err"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m3 3 4 4M7 3 3 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"></path></svg>Lost</span>
+                                <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                                  <path d="m5 12 5 5 9-10"></path>
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div className="menu inline">
+                            <button type="button" className="btn btn-ghost sm" aria-haspopup="menu" aria-expanded="false"><span className="avc">SR</span>Sofia Reyes</button>
+                            <div className="menu-list" role="menu" aria-label="Owner" hidden>
+                              <button type="button" role="menuitemradio" aria-checked="true" className="menu-item"><span className="avc">SR</span>Sofia Reyes<svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
+                              {' '}
+                              <button type="button" role="menuitemradio" aria-checked="false" className="menu-item"><span className="avc">BO</span>Ben Okafor<svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
+                              {' '}
+                              <button type="button" role="menuitemradio" aria-checked="false" className="menu-item" aria-busy="true"><span className="avc">HI</span>Hana Ito<span className="spinner" aria-hidden="true"></span></button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('range') && (
+                    <SpecimenTile id="range" name="Date range" icon={ICON.control} size={TILE_BY_ID.get('range')!.size} meta="5 states" cli="npx verseva add date-range" code={sample('range')}>
+                      <div className="demo range-demo">
+                        <RangeSpecimen name="Default" id="rg-a" custom compare zone="UTC" />
+                        <RangeSpecimen name="Two presets" id="rg-b" presets={RANGE_PRESETS.slice(0, 2)} zone="UTC" />
+                        <RangeSpecimen name="Custom, compare on" id="rg-c" custom compare zone="UTC" start={{ range: 'custom', from: '2026-10-05', to: '2026-11-01', compare: true }} />
+                        <RangeSpecimen name="Invalid range" id="rg-d" custom compare zone="UTC" start={{ range: 'custom', from: '2026-11-02', to: '2026-11-15', compare: false }} typed="2026-10-25" />
+                        <RangeSpecimen name="Disabled" id="rg-e" custom compare zone="UTC" disabled start={{ range: '28', from: '2026-11-02', to: '2026-11-29', compare: false }} />
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('range-menu') && (
+                    <SpecimenTile id="range-menu" name="Range menu" icon={ICON.control} size={TILE_BY_ID.get('range-menu')!.size} meta="5 states" cli="npx verseva add date-range" code={sample('range-menu')}>
+                      <div className="demo range-demo">
+                        <RangeSpecimen name="Default" id="rm-a" variant="menu" custom compare />
+                        <RangeSpecimen name="Two presets" id="rm-b" variant="menu" presets={RANGE_PRESETS.slice(0, 2)} />
+                        <RangeSpecimen name="Custom range" id="rm-c" variant="menu" custom compare formatCustom={rangeWeeks} start={{ range: 'custom', from: '2026-10-05', to: '2026-11-01', compare: false }} />
+                        <RangeSpecimen name="Compare on" id="rm-d" variant="menu" custom compare start={{ ...RANGE_WEEK, compare: true }} />
+                        <RangeSpecimen name="Disabled" id="rm-e" variant="menu" custom compare disabled />
+                      </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
+            )}
+
+            {visibleByCategory["Forms"] > 0 && (
+              <section className="cwb-section" id="sec-forms" data-icon="forms" aria-labelledby="sec-forms-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-forms-h">Forms & Inputs</h2>
+                  <span className="badge neutral">{visibleByCategory["Forms"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
+                </div>
+                <SpecimenGrid className="doccol">
+                  {show('field') && (
+                    <SpecimenTile id="field" name="Field" icon={ICON.control} size={TILE_BY_ID.get('field')!.size} meta="3 states" cli="npx verseva add field" stage code={sample('field')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className={stressErr ? 'field error' : 'field'}>
+                            <label htmlFor="doc-client">{longText ? 'Legal billing entity name' : 'Client'}</label>
+                            <input
+                              id="doc-client"
+                              placeholder="Acme Bottling"
+                              aria-invalid={stressErr || undefined}
+                              aria-describedby={stressErr ? 'doc-client-err doc-client-help' : 'doc-client-help'}
+                            />
+                            <div className="help" id="doc-client-help">As it appears on the quote.</div>
+                            {stressErr && <div className="field-err" id="doc-client-err" role="alert">Enter the legal entity name before issuing.</div>}
+                          </div>
+                          <div className="field error">
+                            <label htmlFor="doc-email">Work email</label>
+                            <input
+                              id="doc-email"
+                              defaultValue={longText ? 'enterprise-billing-reconciliation@invalid-domain' : 'not-an-email'}
+                              aria-invalid="true"
+                              aria-describedby="doc-email-err doc-email-help"
+                            />
+                            <div className="help" id="doc-email-help">Use your company domain so invoices route automatically.</div>
+                            <div className="field-err" id="doc-email-err" role="alert">Enter a valid work email address.</div>
+                          </div>
+                          <div className="field">
+                            <label htmlFor="doc-account">Account ID</label>
+                            <input id="doc-account" defaultValue="NL-2081" disabled aria-describedby="doc-account-help" />
+                            <div className="help" id="doc-account-help">Assigned automatically on issue.</div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('form-error-summary') && (
+                    <SpecimenTile id="form-error-summary" name="Form error summary" icon={ICON.control} size={TILE_BY_ID.get('form-error-summary')!.size} cli="npx verseva add field" stage code={sample('form-error-summary')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <FormErrorSummary
+                            autoFocus={false}
+                            errors={[
+                              { fieldId: 'doc-email', label: 'Work email', message: longText ? 'Enter a verified corporate domain email address before continuing.' : 'Enter a valid work email address.' },
+                              { fieldId: 'doc-client', label: 'Client', message: 'Enter the legal entity name.' },
+                            ]}
+                          />
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('combobox') && (
+                    <SpecimenTile id="combobox" name="Combobox" icon={ICON.control} size={TILE_BY_ID.get('combobox')!.size} meta="2 variants" cli="npx verseva add combobox" stage code={sample('combobox')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <Combobox
+                            id="cb-region"
+                            label={longText ? 'Primary fulfillment region' : 'Region'}
+                            options={COMBO_REGIONS}
+                            value={comboRegion}
+                            onChange={(v) => setComboRegion(String(v))}
+                            loadError={stressErr ? 'Region directory unavailable. Try again.' : undefined}
+                            placeholder="Filter regions"
+                          />
+                          <Combobox
+                            id="cb-assignees"
+                            label="Assignees"
+                            multiple
+                            options={COMBO_ASSIGNEES}
+                            value={comboAssignees}
+                            onChange={(v) => setComboAssignees(Array.isArray(v) ? v : [])}
+                            placeholder="Add team members"
+                            help="Backspace removes the last tag."
+                          />
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('select') && (
+                    <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size={TILE_BY_ID.get('select')!.size} meta="2 variants" cli="npx verseva add field" stage code={sample('select')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="field">
+                            <label htmlFor="doc-machine">Machine</label>
+                            <select id="doc-machine">
+                              <option>Line 12 · 500ml</option>
+                              <option>Line 14 · 1L</option>
+                            </select>
+                            <div className="help">Assignment can change until the run starts.</div>
+                          </div>
+                          <div className="field">
+                            <label htmlFor="doc-notes">Run notes</label>
+                            <textarea id="doc-notes" placeholder="Anything the operator should know" />
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('secret') && (
+                    <SpecimenTile id="secret" name="Secret field" icon={ICON.control} size={TILE_BY_ID.get('secret')!.size} meta="6 states" cli="npx verseva add secret-field" code={sample('secret')}>
+                      <div className="demo">
+                        {SECRET_STATES.map((s) => <SecretSpecimen key={s.id} {...s} />)}
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('switch') && (
+                    <SpecimenTile id="switch" name="Checkbox + switch" icon={ICON.control} size={TILE_BY_ID.get('switch')!.size} meta="2 variants" cli="npx verseva add switch" stage code={sample('switch')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <label className="sel"><input type="checkbox" defaultChecked />{longText ? 'Include cold-chain freight surcharge on final quote' : 'Include freight'}</label>
+                          {' '}
+                          <label className="sel switch-wrap"><input className="sw" type="checkbox" defaultChecked /><span className="switch"></span>Provenance on</label>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('sel-two-line') && (
+                    <SpecimenTile id="sel-two-line" name="Two-line choice" icon={ICON.control} size={TILE_BY_ID.get('sel-two-line')!.size} meta="3 variants" cli="npx verseva add switch" stage code={sample('sel-two-line')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <fieldset>
+                            <legend>Role</legend>
+                            {' '}
+                            <label className="sel two-line">
+                              <input type="radio" name="spec-role" aria-describedby="spec-r1" />
+                              <span className="tx">
+                                <span>Admin</span>
+                                <span className="metaline" id="spec-r1">Team, blogs, forms, media, codes</span>
+                              </span>
+                            </label>
+                            {' '}
+                            <label className="sel two-line">
+                              <input type="radio" name="spec-role" defaultChecked aria-describedby="spec-r2" />
+                              <span className="tx">
+                                <span>Editor</span>
+                                <span className="metaline" id="spec-r2">Blogs, media</span>
+                              </span>
+                            </label>
+                            {' '}
+                            <label className="sel two-line">
+                              <input type="radio" name="spec-role" aria-describedby="spec-r3" />
+                              <span className="tx">
+                                <span>Writer</span>
+                                <span className="metaline" id="spec-r3">Own drafts</span>
+                              </span>
+                            </label>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('permission-picking') && (
+                    <SpecimenTile id="permission-picking" name="Permission picking" icon={ICON.control} size={TILE_BY_ID.get('permission-picking')!.size} meta="2 states" code={sample('permission-picking')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="searchblock">
+                            <div className="searchbox">
+                              <input type="search" defaultValue="export" aria-label="Search permissions" />
+                            </div>
+                            <div className="chiprow">
+                              <button className="fchip" type="button" aria-pressed="true">All areas</button>
+                              <button className="fchip" type="button" aria-pressed="false">Blogs</button>
+                              <button className="fchip" type="button" aria-pressed="false">Forms</button>
+                              <button className="fchip" type="button" aria-pressed="false">Codes</button>
+                            </div>
+                          </div>
+                          <div className="pickgroup">Forms</div>
+                          <label className="pickrow">
+                            <input type="checkbox" className="chk" defaultChecked />
+                            <span className="tx">
+                              <b>Export entries</b>
+                              <span className="key">forms.entries.export</span>
+                              <span className="metaline">Line sheet requests</span>
                             </span>
-                            <span className="v">v0.3.0</span>
-                          </button>
+                            <span className="tchip on">Export finished</span>
+                          </label>
+                          {' '}
+                          <label className="pickrow">
+                            <input type="checkbox" className="chk" />
+                            <span className="tx">
+                              <b>Erase a contact</b>
+                              <span className="key">forms.contacts.erase</span>
+                            </span>
+                            <span className="tchip">{"Admin "}<span className="cnt">2</span></span>
+                          </label>
                         </div>
                       </div>
-                    </div>
-                  </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
+            )}
+
+            {visibleByCategory["Navigation"] > 0 && (
+              <section className="cwb-section" id="sec-navigation" data-icon="navigation" aria-labelledby="sec-navigation-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-navigation-h">Navigation</h2>
+                  <span className="badge neutral">{visibleByCategory["Navigation"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
                 </div>
-              </SpecimenTile>
-            )}
-
-            {show('dock') && (
-              <SpecimenTile id="dock" name="Tenant dock" icon={ICON.console} size={TILE_BY_ID.get('dock')!.size} cli="npx verseva add tenant-dock" code={sample('dock')}>
-                <div className="demo"><div className="specimen"><DockSpecimen /></div></div>
-              </SpecimenTile>
-            )}
-
-            {show('dock-rail') && (
-              <SpecimenTile id="dock-rail" name="Tenant dock · rail" icon={ICON.console} size={TILE_BY_ID.get('dock-rail')!.size} cli="npx verseva add tenant-dock" code={sample('dock-rail')}>
-                <div className="demo"><div className="specimen"><DockSpecimen rail /></div></div>
-              </SpecimenTile>
-            )}
-
-            {show('topbar') && (
-              <SpecimenTile id="topbar" name="Top bar" icon={ICON.console} size={TILE_BY_ID.get('topbar')!.size} cli="npx verseva add console-topbar" code={sample('topbar')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="shellframe short">
-                      <header className="tbar">
-                        <nav className="crumbs" aria-label="Breadcrumb">
-                          <a href="#overview">Operate</a>
-                          <span className="sep" aria-hidden="true">/</span>
-                          <span aria-current="page">Overview</span>
-                        </nav>
-                        <div className="searchbox">
-                          <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                          <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
-                          <kbd aria-hidden="true">⌘K</kbd>
+                <SpecimenGrid className="doccol">
+                  {show('crumbsdoc') && (
+                    <SpecimenTile id="crumbsdoc" name="Breadcrumbs" icon={ICON.nav} size={TILE_BY_ID.get('crumbsdoc')!.size} stage code={sample('crumbsdoc')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <nav className="crumbs" aria-label="Breadcrumb">
+                            <a href="#crumbsdoc">Operate</a>
+                            {' '}
+                            <span className="sep" aria-hidden="true">/</span>
+                            {' '}
+                            <a href="#crumbsdoc">Quotes</a>
+                            {' '}
+                            <span className="sep" aria-hidden="true">/</span>
+                            {' '}
+                            <span aria-current="page">{longText ? 'Quote 2081 · Northline Foods' : 'Quote 2081'}</span>
+                          </nav>
                         </div>
-                        <div className="tbar-end">
-                          <div className="menu end">
-                            <button type="button" className="ibtn" aria-label="Notifications, 3 unread" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-notif">
-                              <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                              <span className="num" aria-hidden="true">3</span>
-                            </button>
-                            <div className="menu-list panel" id="tb-notif" role="dialog" aria-labelledby="tb-notif-title" tabIndex={-1} hidden>
-                              <div className="panel-hd">
-                                <h4 id="tb-notif-title">Notifications</h4>
-                                <button type="button">Mark all read</button>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('pagerdoc') && (
+                    <SpecimenTile id="pagerdoc" name="Pagination" icon={ICON.nav} size={TILE_BY_ID.get('pagerdoc')!.size} cli="npx verseva add pagination" stage code={sample('pagerdoc')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <Pagination page={pageNum} totalPages={7} onPageChange={setPageNum} />
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('tabs') && (
+                    <SpecimenTile id="tabs" name="Tabs" icon={ICON.nav} size={TILE_BY_ID.get('tabs')!.size} cli="npx verseva add tabs" stage code={sample('tabs')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="tabbar" role="tablist">
+                            <button type="button" role="tab" aria-selected="true">Overview</button>
+                            {' '}
+                            <button type="button" role="tab" aria-selected="false">Provenance</button>
+                            {' '}
+                            <button type="button" role="tab" aria-selected="false">History</button>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('navshell') && (
+                    <SpecimenTile id="navshell" name="Navshell" icon={ICON.nav} size={TILE_BY_ID.get('navshell')!.size} code={sample('navshell')}>
+                      <div className="demo">
+                        <div className="phoneframe">
+                          <div className="specimen">
+                            <div className="navshell">
+                              <div className="navmain">
+                                <div className="tab on">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="8"></circle></svg>
+                                  <span>Overview</span>
+                                </div>
+                                <div className="tab">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="5" width="14" height="14" rx="3"></rect></svg>
+                                  <span>Quotes</span>
+                                </div>
+                                <div className="tab">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 18 L10 10 L14 14 L20 6"></path></svg>
+                                  <span>Trends</span>
+                                </div>
+                                <div className="tab">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="9" r="4"></circle><path d="M5 20 C7 15, 17 15, 19 20"></path></svg>
+                                  <span>You</span>
+                                </div>
                               </div>
-                              <ul className="notifs">
-                                <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">MR</span><span className="tx"><b>Q-2081</b>{" verified by M. Reyes "}<span className="metaline"><time dateTime="PT2M">2 min ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
-                                <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true"><svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg></span><span className="tx">{"Machine "}<b>M-14</b>{" placed on hold "}<span className="metaline"><time dateTime="PT1H">1 hour ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
-                                <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">HB</span><span className="tx">{"Harbor Botanics replied to "}<b>Q-2080</b>{" "}<span className="metaline"><time dateTime="PT3H">3 hours ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
-                                <li><button type="button" className="notif"><span className="avc" aria-hidden="true">KC</span><span className="tx">{"You were added to Kestrel Co "}<span className="metaline"><time dateTime="P1D">Yesterday</time></span></span></button></li>
-                              </ul>
-                              <button type="button" className="panel-ft">View all</button>
-                            </div>
-                          </div>
-                          <div className="menu end">
-                            <button type="button" className="ibtn" aria-label="Guides, What's new unread" aria-haspopup="menu" aria-expanded="false" aria-controls="tb-guides">
-                              <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
-                              <span className="dot" aria-hidden="true"></span>
-                            </button>
-                            <div className="menu-list" id="tb-guides" role="menu" aria-label="Guides" hidden>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v3.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
-                              <div className="menu-sep" role="separator"></div>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5a2.5 2.5 0 0 0 0 5H20"></path></svg>Guides</button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="2" y="6" width="20" height="12" rx="2.5"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>{"Keyboard shortcuts "}<span className="mhint"><kbd>?</kbd></span></button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Documentation</button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Contact support</button>
                             </div>
                           </div>
                         </div>
-                      </header>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('stepper') && (
+                    <SpecimenTile
+                      id="stepper"
+                      name="Stepper"
+                      icon={ICON.nav}
+                      size={TILE_BY_ID.get('stepper')!.size}
+                      meta="4 states"
+                      stage
+                      code={sample('stepper')}
+                      actions={(
+                        <>
+                          <button type="button" className="btn btn-secondary sm" disabled={stepIdx <= 0} onClick={() => setStepIdx((i) => Math.max(0, i - 1))}>Back</button>
+                          <button type="button" className="btn btn-secondary sm" disabled={stepIdx >= steps.length - 1} onClick={() => setStepIdx((i) => Math.min(steps.length - 1, i + 1))}>Next</button>
+                        </>
+                      )}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <ol className="stepper" aria-label="Quote workflow">
+                            {steps.map((label, i) => {
+                              const isErr = stressErr && i === stepIdx;
+                              const isDone = i < stepIdx;
+                              const isCurrent = i === stepIdx && !isErr;
+                              return (
+                                <li
+                                  key={label}
+                                  className="stepper-item"
+                                  aria-current={isCurrent ? 'step' : undefined}
+                                  data-state={isErr ? 'error' : isDone ? 'done' : undefined}
+                                >
+                                  <span className="stepper-num" aria-hidden="true">{isDone ? '✓' : i + 1}</span>
+                                  <span className="stepper-label">{label}</span>
+                                  {i < steps.length - 1 && <span className="stepper-line" aria-hidden="true" />}
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('topnav') && (
+                    <SpecimenTile id="topnav" name="Top navigation" icon={ICON.nav} size={TILE_BY_ID.get('topnav')!.size} stage code={sample('topnav')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="topnav">
+                            <nav aria-label="Primary">
+                              <a className="active" href="#overview">Overview</a>
+                            </nav>
+                            <button className="btn btn-primary sm" type="button">New quote</button>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
             )}
 
-            {show('notifications') && (
-              <SpecimenTile id="notifications" name="Notifications" icon={ICON.console} size={TILE_BY_ID.get('notifications')!.size} cli="npx verseva add console-topbar" code={sample('notifications')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="shellframe short tall">
-                      <header className="tbar">
-                        <nav className="crumbs" aria-label="Breadcrumb">
-                          <a href="#overview">Operate</a>
-                          <span className="sep" aria-hidden="true">/</span>
-                          <span aria-current="page">Overview</span>
-                        </nav>
-                        <div className="searchbox">
-                          <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                          <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
-                          <kbd aria-hidden="true">⌘K</kbd>
+            {visibleByCategory["Overlays"] > 0 && (
+              <section className="cwb-section" id="sec-overlays" data-icon="overlays" aria-labelledby="sec-overlays-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-overlays-h">Overlays & Dialogs</h2>
+                  <span className="badge neutral">{visibleByCategory["Overlays"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
+                </div>
+                <SpecimenGrid className="doccol">
+                  {show('modal') && (
+                    <SpecimenTile
+                      id="modal"
+                      name="Modal"
+                      icon={ICON.surface}
+                      size={TILE_BY_ID.get('modal')!.size}
+                      meta="2 variants"
+                      cli="npx verseva add modal confirm-dialog"
+                      stage
+                      code={sample('modal')}
+                      actions={(
+                        <>
+                          <button type="button" className="btn btn-secondary sm" onClick={() => setLiveModalOpen(true)}>Open live dialog</button>
+                          <button type="button" className="btn btn-ghost sm" onClick={() => setLiveConfirmOpen(true)}>Open confirm</button>
+                        </>
+                      )}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="modal">
+                            <div className="hd">
+                              <h4>{longText ? 'Issue verified quote 2081 to Northline Foods?' : 'Issue quote 2081?'}</h4>
+                              <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                            </div>
+                            <div className="bd">
+                              <p>{longText ? 'Every line carries assay provenance and signed freight rates. Issuing locks line pricing and emails the client desk.' : 'Every line carries provenance. This sends it to the client.'}</p>
+                            </div>
+                            <div className="ft">
+                              <button className="btn btn-secondary" type="button">Cancel</button>
+                              <button className="btn btn-primary" type="button">Issue quote</button>
+                            </div>
+                          </div>
                         </div>
-                        <div className="tbar-end">
-                          <div className="menu end">
-                            <button type="button" className="ibtn" aria-label="Notifications, 3 unread" aria-haspopup="dialog" aria-expanded="true" aria-controls="nt-notif">
-                              <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                              <span className="num" aria-hidden="true">3</span>
-                            </button>
-                            <div className="menu-list panel" id="nt-notif" role="dialog" aria-labelledby="nt-notif-title" tabIndex={-1}>
-                              <div className="panel-hd">
-                                <h4 id="nt-notif-title">Notifications</h4>
-                                <button type="button">Mark all read</button>
+                        <div className="specimen">
+                          <div className="modal" role="alertdialog" aria-label="Delete project preview">
+                            <div className="hd">
+                              <h4>Delete project?</h4>
+                              <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                            </div>
+                            <div className="bd">
+                              <p>Removes 12 deployments and audit logs. Cancel stays focused by default.</p>
+                            </div>
+                            <div className="ft">
+                              <button className="btn btn-secondary" type="button">Cancel</button>
+                              <button className="btn btn-destructive" type="button">Delete project</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      {lastOverlayEvent && <p className="live-note" role="status">{lastOverlayEvent}</p>}
+                    </SpecimenTile>
+                  )}
+
+                  {show('erase') && (
+                    <SpecimenTile
+                      id="erase"
+                      name="Confirm to erase"
+                      icon={ICON.surface}
+                      size={TILE_BY_ID.get('erase')!.size}
+                      meta="3 states"
+                      cli="npx verseva add confirm-dialog"
+                      stage
+                      code={sample('erase')}
+                      actions={<button type="button" className="btn btn-secondary sm" onClick={() => setLiveEraseOpen(true)}>Open live erase</button>}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="modal erase" role="alertdialog" aria-labelledby="erase-t" aria-describedby="erase-d">
+                            <div className="hd">
+                              <h4 id="erase-t">Erase Marisol Vega?</h4>
+                              <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                            </div>
+                            <div className="bd">
+                              <p id="erase-d">Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
+                              <div className="field">
+                                <label htmlFor="erase-in">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
+                                <input id="erase-in" data-phrase="Marisol Vega" autoComplete="off" spellCheck="false" />
                               </div>
-                              <ul className="notifs">
-                                <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">MR</span><span className="tx"><b>Q-2081</b>{" verified by M. Reyes "}<span className="metaline"><time dateTime="PT2M">2 min ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
-                                <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true"><svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg></span><span className="tx">{"Machine "}<b>M-14</b>{" placed on hold "}<span className="metaline"><time dateTime="PT1H">1 hour ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
-                                <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">HB</span><span className="tx">{"Harbor Botanics replied to "}<b>Q-2080</b>{" "}<span className="metaline"><time dateTime="PT3H">3 hours ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
-                                <li><button type="button" className="notif"><span className="avc" aria-hidden="true">KC</span><span className="tx">{"You were added to Kestrel Co "}<span className="metaline"><time dateTime="P1D">Yesterday</time></span></span></button></li>
-                              </ul>
-                              <button type="button" className="panel-ft">View all</button>
                             </div>
-                          </div>
-                          <div className="menu end">
-                            <button type="button" className="ibtn" aria-label="Guides, What's new unread" aria-haspopup="menu" aria-expanded="false" aria-controls="nt-guides">
-                              <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
-                              <span className="dot" aria-hidden="true"></span>
-                            </button>
-                            <div className="menu-list" id="nt-guides" role="menu" aria-label="Guides" hidden>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v3.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
-                              <div className="menu-sep" role="separator"></div>
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5a2.5 2.5 0 0 0 0 5H20"></path></svg>Guides</button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="2" y="6" width="20" height="12" rx="2.5"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>{"Keyboard shortcuts "}<span className="mhint"><kbd>?</kbd></span></button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Documentation</button>
-                              {' '}
-                              <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Contact support</button>
+                            <div className="ft">
+                              <button className="btn btn-secondary" type="button">Cancel</button>
+                              <button className="btn btn-destructive" type="button" disabled>Erase contact</button>
                             </div>
                           </div>
                         </div>
-                      </header>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
+                        <div className="specimen">
+                          <div className="modal erase" role="alertdialog" aria-label="Erase Marisol Vega, armed">
+                            <div className="hd">
+                              <h4>Erase Marisol Vega?</h4>
+                              <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                            </div>
+                            <div className="bd">
+                              <p>Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
+                              <div className="field">
+                                <label htmlFor="erase-in2">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
+                                <input id="erase-in2" defaultValue="Marisol Vega" autoComplete="off" spellCheck="false" />
+                              </div>
+                            </div>
+                            <div className="ft">
+                              <button className="btn btn-secondary" type="button">Cancel</button>
+                              <button className="btn btn-destructive" type="button">Erase contact</button>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div className="modal erase" role="alertdialog" aria-label="Erase Marisol Vega, failed">
+                            <div className="hd">
+                              <h4>Erase Marisol Vega?</h4>
+                              <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                            </div>
+                            <div className="bd">
+                              <p>Removes the contact, 10 activity items and 2 requests. This cannot be undone.</p>
+                              <div className="field">
+                                <label htmlFor="erase-in3">{"Type "}<span className="phrase">Marisol Vega</span>{" to confirm"}</label>
+                                <input id="erase-in3" defaultValue="Marisol Vega" autoComplete="off" spellCheck="false" />
+                              </div>
+                              <div className="callout err" role="alert">
+                                <span><b>Not erased.</b>{" The connection dropped. Try again."}</span>
+                              </div>
+                            </div>
+                            <div className="ft">
+                              <button className="btn btn-secondary" type="button">Cancel</button>
+                              <button className="btn btn-destructive" type="button">Erase contact</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('sheet') && (
+                    <SpecimenTile
+                      id="sheet"
+                      name="Sheet"
+                      icon={ICON.surface}
+                      size={TILE_BY_ID.get('sheet')!.size}
+                      cli="npx verseva add sheet"
+                      stage
+                      code={sample('sheet')}
+                      actions={<button type="button" className="btn btn-secondary sm" onClick={() => setLiveSheetOpen(true)}>Open live sheet</button>}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="sheet">
+                            <div className="grab"></div>
+                            <div className="hd sheet-hd">
+                              <h4>Issue quote 2081?</h4>
+                              <button className="btn btn-ghost icon" type="button" aria-label="Close">×</button>
+                            </div>
+                            <div className="bd">
+                              <p>{longText ? 'Every line carries assay provenance and verified shipping weights.' : 'Every line carries provenance.'}</p>
+                            </div>
+                            <div className="ft">
+                              <button className="btn btn-secondary" type="button">Cancel</button>
+                              <button className="btn btn-primary" type="button">Issue</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('drawer') && (
+                    <SpecimenTile
+                      id="drawer"
+                      name="Drawer"
+                      icon={ICON.surface}
+                      size={TILE_BY_ID.get('drawer')!.size}
+                      meta="2 variants"
+                      cli="npx verseva add drawer"
+                      stage
+                      code={sample('drawer')}
+                      actions={(
+                        <>
+                          <button type="button" className="btn btn-secondary sm" onClick={() => { setDrawerGlass(false); setLiveDrawerOpen(true); }}>Open live drawer</button>
+                          <button type="button" className="btn btn-ghost sm" onClick={() => { setDrawerGlass(true); setLiveDrawerOpen(true); }}>Glass drawer</button>
+                        </>
+                      )}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="drawer-preview">
+                            <div className="drawer" role="region" aria-label="Drawer preview">
+                              <div className="drawer-hd">
+                                <h4>Quote 2081</h4>
+                                <button type="button" className="btn btn-ghost icon" aria-label="Close">×</button>
+                              </div>
+                              <div className="drawer-bd">
+                                <dl className="kv">
+                                  <div><dt>Client</dt><dd>Northline Foods</dd></div>
+                                  <div><dt>Total</dt><dd>48,220.00</dd></div>
+                                </dl>
+                              </div>
+                              <div className="drawer-ft">
+                                <button type="button" className="btn btn-secondary sm">Cancel</button>
+                                <button type="button" className="btn btn-primary sm">Save changes</button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('popover') && (
+                    <SpecimenTile id="popover" name="Popover" icon={ICON.surface} size={TILE_BY_ID.get('popover')!.size} meta="2 variants" cli="npx verseva add popover" stage code={sample('popover')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="popover-row">
+                            <Popover
+                              trigger="Filter status"
+                              title="Display filters"
+                              open={popoverOpen}
+                              onOpenChange={setPopoverOpen}
+                              footerStart={<Button variant="secondary" size="sm" onClick={() => { setPopOnlyOpen(true); setPopIncludeRush(false); }}>Reset</Button>}
+                              footer={<Button variant="primary" size="sm" onClick={() => setPopoverOpen(false)}>Apply</Button>}
+                            >
+                              <div className="popover-opts">
+                                <label className="sel"><input type="checkbox" checked={popOnlyOpen} onChange={(e) => setPopOnlyOpen(e.currentTarget.checked)} />Open quotes only</label>
+                                <label className="sel"><input type="checkbox" checked={popIncludeRush} onChange={(e) => setPopIncludeRush(e.currentTarget.checked)} />Include rush holds</label>
+                              </div>
+                            </Popover>
+                            <Popover
+                              trigger="Glass popover"
+                              title="Spatial Glass"
+                              glass
+                              open={glassPopoverOpen}
+                              onOpenChange={setGlassPopoverOpen}
+                              footerStart={<Button variant="secondary" size="sm" onClick={() => setGlassPopoverOpen(false)}>Close</Button>}
+                              footer={<Button variant="primary" size="sm" onClick={() => setGlassPopoverOpen(false)}>Done</Button>}
+                            >
+                              <p className="live-note">Z2 volumetric chrome with reduced-transparency solid fallback.</p>
+                            </Popover>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('tooltip') && (
+                    <SpecimenTile id="tooltip" name="Tooltip" icon={ICON.surface} size={TILE_BY_ID.get('tooltip')!.size} cli="npx verseva add tooltip" stage code={sample('tooltip')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <span className="tip">
+                            <button className="btn btn-secondary sm" type="button">Provenance</button>
+                            <span className="tipbox" role="tooltip">{longText ? '4 verified assay sources attached to lot 2081' : '4 sources attached'}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
             )}
 
-            {show('whatsnew') && (
-              <SpecimenTile id="whatsnew" name="What's new" icon={ICON.console} size={TILE_BY_ID.get('whatsnew')!.size} cli="npx verseva add whats-new" code={sample('whatsnew')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div inert className="shellframe">
-                      <div className="scrim"></div>
-                      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="wn-spec-title">
-                        <div className="drawer-hd">
-                          <h4 id="wn-spec-title">What&apos;s new</h4>
-                          <span className="vchip">v3.0.0</span>
-                          <button type="button" className="ibtn" aria-label="Close">
-                            <svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg>
-                          </button>
-                        </div>
-                        <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
-                          <section className="rel" aria-label="v3.0.0">
-                            <div className="relhead">
-                              <h5>v3.0.0</h5>
-                              <time dateTime="2026-10-23">Oct 23, 2026</time>
+            {visibleByCategory["Data"] > 0 && (
+              <section className="cwb-section" id="sec-data" data-icon="data" aria-labelledby="sec-data-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-data-h">Data Display</h2>
+                  <span className="badge neutral">{visibleByCategory["Data"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
+                </div>
+                <SpecimenGrid className="doccol">
+                  {show('card') && (
+                    <SpecimenTile id="card" name="Card" icon={ICON.surface} size={TILE_BY_ID.get('card')!.size} cli="npx verseva add card" stage code={sample('card')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="card">
+                            <div className="hd">
+                              <h4>{longText ? 'Quote 2081 · Northline Foods Q4' : 'Quote 2081'}</h4>
                             </div>
-                            <ul className="chgs">
-                              <li className="chg"><span className="k"><span className="badge bloom">New</span></span><span>Machine holds with a reason</span></li>
-                              <li className="chg"><span className="k"><span className="badge bloom">New</span></span><span>Quote history on every client</span></li>
-                              <li className="chg"><span className="k"><span className="badge bloom">New</span></span><span>Weekly summary email</span></li>
-                              <li className="chg"><span className="k"><span className="badge neutral">Improved</span></span><span>List headers stay pinned while scrolling</span></li>
-                              <li className="chg"><span className="k"><span className="badge neutral">Improved</span></span><span>Sidebar collapses to a rail</span></li>
-                              <li className="chg"><span className="k"><span className="badge ok">Fixed</span></span><span>Duplicate contacts on client pages</span></li>
-                            </ul>
+                            <div className="bd">{longText ? 'All 14 assay lots verified and reconciled against contract rate card v18. Ready for final sign-off.' : 'Provenance complete. Ready for review.'}</div>
+                            <div className="ft">
+                              <button className="btn btn-secondary sm" type="button">Open</button>
+                              <button className="btn btn-primary sm" type="button">Approve</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('rows') && (
+                    <SpecimenTile id="rows" name="List rows + identity" icon={ICON.data} size={TILE_BY_ID.get('rows')!.size} meta="2 variants" stage code={sample('rows')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="lrows">
+                            <div className="lrow">
+                              <span className="avc">KW</span>
+                              <span className="tx">
+                                <b>Quote 2081 verified</b>
+                                <span className="metaline">2 minutes ago</span>
+                              </span>
+                              <span className="val">48,220.00</span>
+                            </div>
+                            <div className="lrow">
+                              <span className="avc">MR</span>
+                              <span className="tx">
+                                <b>Machine 12 recalibrated</b>
+                                <span className="metaline">1 hour ago</span>
+                              </span>
+                              <span className="badge neutral">Logged</span>
+                            </div>
+                          </div>
+                          <div className="avstack">
+                            <span className="avc">KW</span>
+                            <span className="avc">MR</span>
+                            <span className="avc">+3</span>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('table') && (
+                    <SpecimenTile id="table" name="Table" icon={ICON.data} size={TILE_BY_ID.get('table')!.size} cli="npx verseva add data-table" code={sample('table')}>
+                      <div className="demo">
+                        <div className="tscroll">
+                          <div className="specimen">
+                            <table className="table" aria-label="Identity cell specimen">
+                              <thead>
+                                <tr>
+                                  <th>Member</th>
+                                  <th>Role</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td>
+                                    <span className="ident">
+                                      <b>Avery Lane</b>
+                                      <small>avery@example.test</small>
+                                    </span>
+                                  </td>
+                                  <td>Admin</td>
+                                </tr>
+                                <tr>
+                                  <td>
+                                    <span className="ident">
+                                      <b>alexandria.konstantinopoulou@long-department.example.test</b>
+                                      <small>alexandria.konstantinopoulou@long-department.example.test</small>
+                                    </span>
+                                  </td>
+                                  <td>Editor</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                            <table className="table">
+                              <thead>
+                                <tr>
+                                  <th>Quote</th>
+                                  <th>Client</th>
+                                  <th>Status</th>
+                                  <th className="num">Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td>Q-2081</td>
+                                  <td>Northline Foods</td>
+                                  <td>
+                                    <span className="badge ok">Verified</span>
+                                  </td>
+                                  <td className="num">48,220.00</td>
+                                </tr>
+                                <tr>
+                                  <td>Q-2080</td>
+                                  <td>Harbor Botanics</td>
+                                  <td>
+                                    <span className="badge warn">Pending</span>
+                                  </td>
+                                  <td className="num">12,940.00</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('table-pin') && (
+                    <SpecimenTile id="table-pin" name="Pinned table header" icon={ICON.data} size={TILE_BY_ID.get('table-pin')!.size} cli="npx verseva add data-table" code={sample('table-pin')}>
+                      <div className="demo">
+                        <div className="specimen" style={{ flex: '1 1 100%', minWidth: 0 }}>
+                          <div className="pin box table-pin-box">
+                            <table className="table">
+                              <thead>
+                                <tr>
+                                  <th>Quote</th>
+                                  <th>Client</th>
+                                  <th>Status</th>
+                                  <th className="num">Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr><td>Q-2081</td><td>Northline Foods</td><td><span className="badge ok">Verified</span></td><td className="num">48,220.00</td></tr>
+                                <tr><td>Q-2080</td><td>Harbor Botanics</td><td><span className="badge warn">Pending</span></td><td className="num">12,940.00</td></tr>
+                                <tr><td>Q-2079</td><td>{"Cedar & Pine"}</td><td><span className="badge ok">Verified</span></td><td className="num">7,310.00</td></tr>
+                                <tr><td>Q-2078</td><td>Ridgeway Labs</td><td><span className="badge warn">Pending</span></td><td className="num">22,105.00</td></tr>
+                                <tr><td>Q-2077</td><td>Northline Foods</td><td><span className="badge ok">Verified</span></td><td className="num">3,980.00</td></tr>
+                                <tr><td>Q-2076</td><td>Saltmarsh Co.</td><td><span className="badge ok">Verified</span></td><td className="num">15,600.00</td></tr>
+                                <tr><td>Q-2075</td><td>Harbor Botanics</td><td><span className="badge warn">Pending</span></td><td className="num">9,450.00</td></tr>
+                                <tr><td>Q-2074</td><td>Ridgeway Labs</td><td><span className="badge ok">Verified</span></td><td className="num">31,020.00</td></tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('bounded') && (
+                    <SpecimenTile id="bounded" name="Bounded section" icon={ICON.data} size={TILE_BY_ID.get('bounded')!.size} meta="4 states" cli="npx verseva add bounded-section" code={sample('bounded')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <section className="bounded" aria-labelledby="bd-drafts">
+                            <h3 className="bounded-name" id="bd-drafts">Drafts</h3>
+                            <div className="empty">
+                              <b>No drafts yet</b>
+                              <button className="btn btn-secondary sm" type="button">New quote</button>
+                            </div>
                           </section>
-                          <section className="rel seen" aria-label="v1.10.0">
-                            <div className="relhead">
-                              <h5>v1.10.0</h5>
-                              <time dateTime="2026-09-30">Sep 30, 2026</time>
+                          <BoundedSpecimen id="bd-pending" name="Pending" rows={3} />
+                          <BoundedSpecimen id="bd-verified" name="Verified" rows={BOUNDED_CAP} />
+                          <BoundedSpecimen id="bd-quotes" name="Quotes" rows={BOUNDED_CAP + 40} />
+                          <section className="bounded" aria-labelledby="bd-invoices">
+                            <h3 className="bounded-name" id="bd-invoices">Invoices</h3>
+                            <table className="table">
+                              <thead>
+                                <tr>
+                                  <th>Quote</th>
+                                  <th>Client</th>
+                                  <th className="num">Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody className="bounded-rows">
+                                {QUOTES.map((q) => (
+                                  <tr key={q.id}>
+                                    <td>{q.id}</td>
+                                    <td>{q.client}</td>
+                                    <td className="num">{q.amount}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                            <div className="bounded-foot">
+                              <p className="bounded-more" role="status">{`+${QUOTES.length - BOUNDED_CAP} more`}</p>
+                              <button className="btn btn-secondary sm bounded-all" type="button" aria-label="Show all Invoices">Show all</button>
                             </div>
-                            <ul className="chgs">
-                              <li className="chg"><span className="k"><span className="badge neutral">New</span></span><span>Client request portal</span></li>
-                              <li className="chg"><span className="k"><span className="badge neutral">New</span></span><span>Quote desk</span></li>
-                              <li className="chg"><span className="k"><span className="badge neutral">Fixed</span></span><span>Rounding on quote totals</span></li>
-                            </ul>
                           </section>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
+                    </SpecimenTile>
+                  )}
+
+                  {show('bulk') && (
+                    <SpecimenTile id="bulk" name="Bulk selection" icon={ICON.data} size={TILE_BY_ID.get('bulk')!.size} cli="npx verseva add data-table" code={sample('bulk')}>
+                      <div className="demo">
+                        <div className="tscroll" style={{ flex: '1 1 100%' }}>
+                          <div className="specimen" style={{ flex: '1 1 100%' }}>
+                            <div className="glass bulk-demo">
+                              <table className="table">
+                                <thead>
+                                  <tr>
+                                    <th className="pick">
+                                      <label>
+                                        <input type="checkbox" aria-label="Select all" data-indeterminate="" />
+                                      </label>
+                                    </th>
+                                    <th>Quote</th>
+                                    <th className="client">Client</th>
+                                    <th>Status</th>
+                                    <th className="num">Amount</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr aria-selected="true">
+                                    <td className="pick"><label><input type="checkbox" aria-label="Select Q-2081" defaultChecked /></label></td>
+                                    <td>Q-2081</td>
+                                    <td className="client">Northline Foods</td>
+                                    <td><span className="badge ok">Verified</span></td>
+                                    <td className="num">48,220.00</td>
+                                  </tr>
+                                  <tr aria-selected="true">
+                                    <td className="pick"><label><input type="checkbox" aria-label="Select Q-2080" defaultChecked /></label></td>
+                                    <td>Q-2080</td>
+                                    <td className="client">Harbor Botanics</td>
+                                    <td><span className="badge warn">Pending</span></td>
+                                    <td className="num">12,940.00</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="pick"><label><input type="checkbox" aria-label="Select Q-2079" /></label></td>
+                                    <td>Q-2079</td>
+                                    <td className="client">{"Cedar & Pine"}</td>
+                                    <td><span className="badge ok">Verified</span></td>
+                                    <td className="num">7,310.00</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="pick"><label><input type="checkbox" aria-label="Select Q-2078" /></label></td>
+                                    <td>Q-2078</td>
+                                    <td className="client">Ridgeway Labs</td>
+                                    <td><span className="badge warn">Pending</span></td>
+                                    <td className="num">22,105.00</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                              <div className="bulkbar" role="toolbar" aria-label="Bulk actions">
+                                <span className="count" aria-live="polite">2 selected</span>
+                                {' '}
+                                <button className="btn btn-ghost sm" type="button">Assign</button>
+                                {' '}
+                                <button className="btn btn-ghost sm" type="button">Export</button>
+                                {' '}
+                                <button className="btn btn-destructive sm" type="button">Archive</button>
+                                {' '}
+                                <button className="btn btn-ghost sm icon" type="button" aria-label="Clear selection">
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                                    <path d="m6 6 12 12M18 6 6 18"></path>
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div className="bulkbar" role="toolbar" aria-label="Bulk actions, working" aria-busy="true">
+                            <span className="count">2 selected</span>
+                            {' '}
+                            <button className="btn btn-ghost sm" type="button" disabled>Assign</button>
+                            {' '}
+                            <button className="btn btn-ghost sm" type="button"><span className="spinner" aria-hidden="true"></span>Exporting</button>
+                            {' '}
+                            <button className="btn btn-destructive sm" type="button" disabled>Archive</button>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('stat') && (
+                    <SpecimenTile id="stat" name="Stat tile" icon={ICON.data} size={TILE_BY_ID.get('stat')!.size} meta="3 variants" cli="npx verseva add stat" stage code={sample('stat')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="statrow">
+                            <div className="stat">
+                              <div className="num">18</div>
+                              <div className="lbl">Open quotes</div>
+                            </div>
+                            <div className="stat">
+                              <div className="num">4.4<i>ms</i></div>
+                              <div className="lbl">p95 response</div>
+                            </div>
+                            <div className="stat">
+                              <div className="num">97<i>%</i></div>
+                              <div className="lbl">Provenance complete</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('chart') && (
+                    <SpecimenTile id="chart" name="Chart card" icon={ICON.data} size={TILE_BY_ID.get('chart')!.size} cli="npx verseva add viz" stage code={sample('chart')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="chartcard">
+                            <h4>Quotes closed</h4>
+                            <div className="sub">Last 4 weeks</div>
+                            <div className="bars">
+                              <div className="bar"><div className="fill" style={{ height: '40%' }}></div><span className="mlab">W1</span></div>
+                              <div className="bar"><div className="fill" style={{ height: '55%' }}></div><span className="mlab">W2</span></div>
+                              <div className="bar"><div className="fill" style={{ height: '78%' }}></div><span className="mlab">W3</span></div>
+                              <div className="bar"><div className="fill" style={{ height: '100%' }}></div><span className="mlab">W4</span></div>
+                            </div>
+                            <div className="takeaway">Throughput doubled after the provenance sweep.</div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('accdoc') && (
+                    <SpecimenTile id="accdoc" name="Content accordion" icon={ICON.surface} size={TILE_BY_ID.get('accdoc')!.size} cli="npx verseva add accordion" stage code={sample('accdoc')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="acc">
+                            <details open>
+                              <summary>Every batch, assayed</summary>
+                              <div className="accbody">Stated dose vs measured dose, to two decimals, on every lot.</div>
+                            </details>
+                            <details>
+                              <summary>Dosing</summary>
+                              <div className="accbody">Consistency beats timing; the streak matters more than the clock.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('kv') && (
+                    <SpecimenTile id="kv" name="Read-only field list" icon={ICON.data} size={TILE_BY_ID.get('kv')!.size} meta="2 variants" stage code={sample('kv')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <section className="glass">
+                            <div className="hd">
+                              <h4>Details</h4>
+                              <button className="btn btn-ghost sm" type="button">Edit</button>
+                            </div>
+                            <dl className="kv">
+                              <div>
+                                <dt>Email</dt>
+                                <dd><a href="mailto:marisol@driftwoodcafe.example.test">marisol@driftwoodcafe.example.test</a></dd>
+                              </div>
+                              <div><dt>Phone</dt><dd>+1 555 0101</dd></div>
+                              <div><dt>Company</dt><dd>Driftwood Cafe</dd></div>
+                              <div><dt>Website</dt><dd><span className="unset">Not set</span></dd></div>
+                            </dl>
+                          </section>
+                        </div>
+                        <div className="specimen">
+                          <div className="card">
+                            <dl className="kv">
+                              <div><dt>Email</dt><dd><span className="skel"></span></dd></div>
+                              <div><dt>Phone</dt><dd><span className="skel"></span></dd></div>
+                            </dl>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('tline') && (
+                    <SpecimenTile id="tline" name="Timeline" icon={ICON.data} size={TILE_BY_ID.get('tline')!.size} stage code={sample('tline')}>
+                      <div className="demo">
+                        <div className="specimen" style={{ flex: '1 1 100%' }}>
+                          <section className="glass">
+                            <div className="hd">
+                              <h4>Activity</h4>
+                              <span className="badge neutral">4</span>
+                            </div>
+                            <ol className="lrows tline">
+                              <li className="lrow new">
+                                <span className="avc" title="Note">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M5 4h14v12l-4 4H5z"></path><path d="M9 9h6M9 13h4"></path>
+                                  </svg>
+                                </span>
+                                <span className="tx">
+                                  <b>Second location opens in March.</b>
+                                  <span className="metaline">{"Ben Okafor · "}<time dateTime="2026-10-20T09:18">Oct 20, 9:18 AM</time></span>
+                                </span>
+                              </li>
+                              <li className="lrow">
+                                <span className="avc" title="Request">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M4 13l3-8h10l3 8v6H4z"></path><path d="M4 13h5l1 2h4l1-2h5"></path>
+                                  </svg>
+                                </span>
+                                <span className="tx">
+                                  <b>WS-02203 submitted</b>
+                                  <span className="metaline">{"Wholesale accounts form · "}<time dateTime="2026-10-19T08:18">Oct 19, 8:18 AM</time></span>
+                                </span>
+                                <span className="badge warn"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"></circle></svg>New</span>
+                              </li>
+                              <li className="lrow">
+                                <span className="avc" title="Stage">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M5 12h14M13 6l6 6-6 6"></path>
+                                  </svg>
+                                </span>
+                                <span className="tx">
+                                  <b>New to Qualified</b>
+                                  <span className="metaline">{"Sofia Reyes · WS-02248 · "}<time dateTime="2026-10-07T18:18">Oct 7, 6:18 PM</time></span>
+                                </span>
+                                <span className="badge ok"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"></path></svg>Qualified</span>
+                              </li>
+                              <li className="lrow">
+                                <span className="avc" title="Note">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <path d="M5 4h14v12l-4 4H5z"></path><path d="M9 9h6M9 13h4"></path>
+                                  </svg>
+                                </span>
+                                <span className="tx">
+                                  <b>Tasting booked for Thursday at the roastery.</b>
+                                  <span className="metaline">{"Sofia Reyes · WS-02248 · "}<time dateTime="2026-10-15T09:18">Oct 15, 9:18 AM</time></span>
+                                </span>
+                              </li>
+                            </ol>
+                          </section>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
             )}
 
-            {show('panel-states') && (
-              <SpecimenTile id="panel-states" name="Notification states" icon={ICON.console} size={TILE_BY_ID.get('panel-states')!.size} meta="3 states" cli="npx verseva add console-topbar" code={sample('panel-states')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="shellframe states">
-                      <div className="menu">
-                        <button type="button" className="ibtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="true" aria-controls="ps-load">
-                          <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                        </button>
-                        <div className="menu-list panel" id="ps-load" role="dialog" aria-labelledby="ps-load-title" tabIndex={-1}>
-                          <div className="panel-hd"><h4 id="ps-load-title">Notifications</h4><button type="button" disabled>Mark all read</button></div>
-                          <div className="notifs" aria-busy="true">
-                            <span className="sr-only">Loading</span>
-                            <div className="notif" aria-hidden="true"><span className="skel"></span></div>
-                            <div className="notif" aria-hidden="true"><span className="skel"></span></div>
-                            <div className="notif" aria-hidden="true"><span className="skel"></span></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="shellframe states">
-                      <div className="menu">
-                        <button type="button" className="ibtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="true" aria-controls="ps-empty">
-                          <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                        </button>
-                        <div className="menu-list panel" id="ps-empty" role="dialog" aria-labelledby="ps-empty-title" tabIndex={-1}>
-                          <div className="panel-hd"><h4 id="ps-empty-title">Notifications</h4><button type="button" disabled>Mark all read</button></div>
-                          <div className="panel-empty">No notifications</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div className="shellframe states">
-                      <div className="menu">
-                        <button type="button" className="ibtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="true" aria-controls="ps-error">
-                          <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-                        </button>
-                        <div className="menu-list panel" id="ps-error" role="dialog" aria-labelledby="ps-error-title" tabIndex={-1}>
-                          <div className="panel-hd"><h4 id="ps-error-title">Notifications</h4><button type="button" disabled>Mark all read</button></div>
-                          <div className="panel-empty">
-                            <span>Notifications did not load</span>
-                            <button type="button" className="btn btn-secondary sm">Try again</button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+            {visibleByCategory["Feedback"] > 0 && (
+              <section className="cwb-section" id="sec-feedback" data-icon="feedback" aria-labelledby="sec-feedback-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-feedback-h">Feedback & Status</h2>
+                  <span className="badge neutral">{visibleByCategory["Feedback"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
                 </div>
-              </SpecimenTile>
-            )}
-
-            {show('drawer-states') && (
-              <SpecimenTile id="drawer-states" name="What's new states" icon={ICON.console} size={TILE_BY_ID.get('drawer-states')!.size} meta="3 states" cli="npx verseva add whats-new" code={sample('drawer-states')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div inert className="shellframe states">
-                      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-load-title">
-                        <div className="drawer-hd">
-                          <h4 id="ds-load-title">What&apos;s new</h4>
-                          <span className="vchip">v3.0.0</span>
-                          <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                <SpecimenGrid className="doccol">
+                  {show('badge') && (
+                    <SpecimenTile id="badge" name="Badge" icon={ICON.surface} size={TILE_BY_ID.get('badge')!.size} meta="4 variants" cli="npx verseva add badge" stage code={sample('badge')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <span className="badge ok">{longText ? 'Provenance verified' : 'Verified'}</span>
+                          {' '}
+                          <span className="badge warn">2 pending</span>
+                          {' '}
+                          <span className="badge err">1 failing</span>
+                          {' '}
+                          <span className="badge neutral">Draft</span>
                         </div>
-                        <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
-                          <div className="rel" aria-busy="true">
-                            <span className="sr-only">Loading</span>
-                            <div className="chg" aria-hidden="true"><span className="skel"></span></div>
-                            <div className="chg" aria-hidden="true"><span className="skel"></span></div>
-                            <div className="chg" aria-hidden="true"><span className="skel"></span></div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('toast') && (
+                    <SpecimenTile
+                      id="toast"
+                      name="Toast"
+                      icon={ICON.surface}
+                      size={TILE_BY_ID.get('toast')!.size}
+                      meta="2 variants"
+                      cli="npx verseva add toast"
+                      stage
+                      code={sample('toast')}
+                      actions={(
+                        <>
+                          <button type="button" className="btn btn-secondary sm" onClick={fireToast}>Fire toast</button>
+                          {toasts.length < 2 && <button type="button" className="btn btn-ghost sm" onClick={restoreToasts}>Reset</button>}
+                        </>
+                      )}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          {toasts.length === 0 ? (
+                            <div className="toast-empty">All toasts dismissed. Press Fire toast to replay.</div>
+                          ) : toasts.map((t) => (
+                            <div key={t.id} className={`toast ${t.tone}`}>
+                              <span className="dot" />
+                              <span>{t.text}</span>
+                              <button
+                                type="button"
+                                aria-label={`Dismiss ${t.tone} toast`}
+                                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('banner') && (
+                    <SpecimenTile
+                      id="banner"
+                      name="Banner"
+                      icon={ICON.surface}
+                      size={TILE_BY_ID.get('banner')!.size}
+                      meta="3 variants"
+                      cli="npx verseva add callout"
+                      stage
+                      code={sample('banner')}
+                      actions={bannerDismissed ? <button type="button" className="btn btn-secondary sm" onClick={() => setBannerDismissed(false)}>Restore banner</button> : undefined}
+                    >
+                      <div className="demo">
+                        <div className="specimen">
+                          {!bannerDismissed && (
+                            <div className={stressErr ? 'banner err' : 'banner info'} role={stressErr ? 'alert' : 'status'}>
+                              <div className="banner-tx">
+                                <b>{stressErr ? 'Sync paused.' : 'Rate card v18 active.'}</b>{' '}
+                                {stressErr
+                                  ? 'Gateway rejected batch upload. Retry without losing edits.'
+                                  : (longText ? 'All new wholesale quotes inherit verified cold-chain freight tiers and updated compliance notes.' : 'New quotes inherit updated freight tiers.')}
+                              </div>
+                              <div className="banner-acts">
+                                <button type="button" className="btn btn-secondary sm" onClick={() => setBannerDismissed(true)}>Dismiss</button>
+                              </div>
+                            </div>
+                          )}
+                          <div className="banner warn" role="status">
+                            <div className="banner-tx"><b>Reconnecting.</b> Edits stay queued locally until online.</div>
+                            <div className="banner-acts">
+                              <button type="button" className="btn btn-secondary sm">Retry</button>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div inert className="shellframe states">
-                      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-empty-title">
-                        <div className="drawer-hd">
-                          <h4 id="ds-empty-title">What&apos;s new</h4>
-                          <span className="vchip">v3.0.0</span>
-                          <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
-                        </div>
-                        <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
-                          <div className="empty">No release notes</div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('calloutdoc') && (
+                    <SpecimenTile id="calloutdoc" name="Callout" icon={ICON.surface} size={TILE_BY_ID.get('calloutdoc')!.size} meta="2 variants" cli="npx verseva add callout" stage code={sample('calloutdoc')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="callout"><b>Heads up.</b>{"\u00a0The rate card moved to v18; open quotes keep their issued rates."}</div>
+                          <div className="callout warn"><b>Rush window.</b>{"\u00a0This date is inside the 10-day floor and needs a ruling."}</div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="specimen">
-                    <div inert className="shellframe states">
-                      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-error-title">
-                        <div className="drawer-hd">
-                          <h4 id="ds-error-title">What&apos;s new</h4>
-                          <span className="vchip">v3.0.0</span>
-                          <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                    </SpecimenTile>
+                  )}
+
+                  {show('progressdoc') && (
+                    <SpecimenTile id="progressdoc" name="Progress" icon={ICON.data} size={TILE_BY_ID.get('progressdoc')!.size} cli="npx verseva add progress" stage code={sample('progressdoc')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="field">
+                            <label htmlFor="doc-progress">Sourcing · 8 of 12 vendors confirmed</label>
+                            <div className="progress" id="doc-progress" role="progressbar" aria-valuenow={67} aria-valuemin={0} aria-valuemax={100}>
+                              <div className="fill" style={{ '--progress': 0.67 } as React.CSSProperties}></div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('skeleton') && (
+                    <SpecimenTile id="skeleton" name="Skeleton" icon={ICON.surface} size={TILE_BY_ID.get('skeleton')!.size} cli="npx verseva add skeleton" stage code={sample('skeleton')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="lrows" aria-hidden="true">
+                            <div className="lrow">
+                              <span className="avc"></span>
+                              <span className="tx skelstack">
+                                <span className="skel w62"></span>
+                                <span className="skel w38"></span>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('emptydoc') && (
+                    <SpecimenTile id="emptydoc" name="Empty state" icon={ICON.surface} size={TILE_BY_ID.get('emptydoc')!.size} cli="npx verseva add state-view" stage code={sample('emptydoc')}>
+                      <div className="demo">
+                        <div className="specimen">
                           <div className="empty">
-                            <span>Release notes did not load</span>
-                            <button type="button" className="btn btn-secondary sm">Try again</button>
+                            <b>No quotes yet</b>
+                            {' '}
+                            <span>The first one takes about four minutes.</span>
+                            {' '}
+                            <button className="btn btn-primary" type="button">New quote</button>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
+                    </SpecimenTile>
+                  )}
 
-            {show('live-activity') && (
-              <SpecimenTile id="live-activity" name="Live activity" icon={ICON.console} size={TILE_BY_ID.get('live-activity')!.size} meta="4 states" cli="npx verseva add live-activity" stage code={sample('live-activity')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="lact-row">
-                      <button type="button" className="lact" data-state="running" aria-expanded="false">
-                        <span className="lact-ring" aria-hidden="true">
-                          <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" strokeDasharray="56.5" strokeDashoffset="20" /></svg>
-                        </span>
-                        <span className="lact-tx">
-                          <span className="lact-name">{longText ? 'Deploy verified studio bundle' : 'Deploy studio'}</span>
-                          <span className="lact-pc">64%</span>
-                        </span>
-                        <span className="lact-more">+2</span>
-                      </button>
-                      <button type="button" className="lact" data-state="pending" aria-expanded="false">
-                        <span className="lact-ring" aria-hidden="true">
-                          <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" strokeDasharray="15 42" /></svg>
-                        </span>
-                        <span className="lact-tx"><span className="lact-name">Queued</span></span>
-                      </button>
-                      <button type="button" className="lact" data-state="done" aria-expanded="false">
-                        <span className="lact-ring" aria-hidden="true">
-                          <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" /></svg>
-                          <svg className="lact-ti" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
-                        </span>
-                        <span className="lact-tx"><span className="lact-name">Published</span></span>
-                      </button>
-                      <button type="button" className="lact" data-state="error" aria-expanded="false">
-                        <span className="lact-ring" aria-hidden="true">
-                          <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" /></svg>
-                          <svg className="lact-ti" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 5l6 6M11 5l-6 6" /></svg>
-                        </span>
-                        <span className="lact-tx"><span className="lact-name">Build failed</span></span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
-            )}
-
-            {show('command-bar') && (
-              <SpecimenTile id="command-bar" name="Command bar" icon={ICON.console} size={TILE_BY_ID.get('command-bar')!.size} cli="npx verseva add command-bar" stage code={sample('command-bar')}>
-                <div className="demo">
-                  <div className="specimen">
-                    <div className="cmdk-preview">
-                      <button type="button" className="searchbox cmdk-trigger" aria-label="Command bar trigger preview">
-                        <svg {...STROKE}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                        <span>{longText ? 'Search components, tokens, or ask an engineering question...' : 'Search or ask...'}</span>
-                        <kbd className="cmdk-kbd">⌘K</kbd>
-                      </button>
-                      <div className="cmdk" inert>
-                        <div className="cmdk-field">
-                          <svg {...STROKE}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                          <span className="cmdk-input">quote 2081</span>
-                          <kbd className="cmdk-kbd">esc</kbd>
+                  {show('state-view') && (
+                    <SpecimenTile id="state-view" name="State view" icon={ICON.surface} size={TILE_BY_ID.get('state-view')!.size} meta="5 states" cli="npx verseva add state-view" stage code={sample('state-view')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="stateview-ctl">
+                            <Segmented
+                              options={['empty', 'filtered', 'error', 'denied', 'offline']}
+                              value={effectiveSvKind}
+                              onChange={(v) => setSvKind(v as StateViewKind)}
+                              aria-label="State view kind"
+                            />
+                          </div>
+                          <StateView
+                            kind={effectiveSvKind}
+                            title={longText ? `${svCopy.title} across active Northline workspaces` : svCopy.title}
+                            description={svCopy.desc}
+                            primaryAction={<Button variant="primary" size="sm">{svCopy.cta}</Button>}
+                            secondaryAction={svCopy.secondary ? <Button variant="secondary" size="sm">{svCopy.secondary}</Button> : undefined}
+                          />
                         </div>
-                        <ul className="cmdk-list" role="listbox" aria-label="Command results">
-                          <li className="cmdk-group" role="presentation">Go to</li>
-                          <li className="cmdk-opt" role="option" aria-selected="true">
-                            <span className="cmdk-label">Quote 2081 · Northline Foods</span>
-                            <span className="cmdk-hint">Verified</span>
-                          </li>
-                          <li className="cmdk-opt ask" role="option" aria-selected="false">
-                            <svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /></svg>
-                            <span className="cmdk-label">Ask about Q-2081 provenance</span>
-                            <span className="cmdk-hint">Return</span>
-                          </li>
-                        </ul>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </SpecimenTile>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
             )}
-          </SpecimenGrid>
+
+            {visibleByCategory["Console"] > 0 && (
+              <section className="cwb-section" id="sec-console" data-icon="console" aria-labelledby="sec-console-h">
+                <div className="cwb-sec-hd">
+                  <h2 id="sec-console-h">Console & Workspace</h2>
+                  <span className="badge neutral">{visibleByCategory["Console"]}</span>
+                  <span className="cwb-sec-rule" aria-hidden="true" />
+                </div>
+                <SpecimenGrid className="doccol">
+                  {show('sidenav') && (
+                    <SpecimenTile id="sidenav" name="Console navigation · flat" icon={ICON.console} size={TILE_BY_ID.get('sidenav')!.size} cli="npx verseva add console-nav" stage code={sample('sidenav')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <button type="button" className="switcher">
+                            <span className="otile init" aria-hidden="true">AC</span>
+                            <span className="oname">{"Acme Console "}<small>Owner</small></span>
+                            <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                          </button>
+                          <div>
+                            <div className="grouplabel">Operate</div>
+                            <nav className="snav" aria-label="Operate">
+                              <a href="#overview" aria-current="page">{"Overview "}<span className="cnt">4</span></a>
+                              {' '}
+                              <a href="#quotes">{"Quotes "}<span className="cnt">18</span></a>
+                              {' '}
+                              <a href="#machines">{"Machines "}<span className="cnt">17</span></a>
+                            </nav>
+                          </div>
+                          <div>
+                            <div className="grouplabel">Manage</div>
+                            <nav className="snav" aria-label="Manage">
+                              <a href="#clients">Clients</a>
+                              {' '}
+                              <a href="#billing" aria-disabled="true">Billing</a>
+                            </nav>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('accordion-nav') && (
+                    <SpecimenTile id="accordion-nav" name="Console navigation · accordion" icon={ICON.console} size={TILE_BY_ID.get('accordion-nav')!.size} cli="npx verseva add console-nav" stage code={sample('accordion-nav')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div>
+                            <div className="sgroup" data-open="true">
+                              <button type="button" className="sgroup-head" aria-expanded="true" aria-controls="acc-operate">
+                                <span className="grouplabel">Operate</span>
+                                {' '}
+                                <svg className="sgroup-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                              </button>
+                              <nav className="snav" id="acc-operate" aria-label="Operate">
+                                <a className="active" href="#overview">{"Overview "}<span className="cnt">4</span></a>
+                                {' '}
+                                <a href="#quotes">{"Quotes "}<span className="cnt">18</span></a>
+                              </nav>
+                            </div>
+                            <div className="sgroup" data-open="true">
+                              <button type="button" className="sgroup-head" aria-expanded="true" aria-controls="acc-manage">
+                                <span className="grouplabel">Manage</span>
+                                {' '}
+                                <svg className="sgroup-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                              </button>
+                              <nav className="snav" id="acc-manage" aria-label="Manage" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('shell') && (
+                    <SpecimenTile id="shell" name="Console shell" icon={ICON.console} size={TILE_BY_ID.get('shell')!.size} cli="npx verseva add console-shell" code={sample('shell')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="shellframe">
+                            <div className="cshell">
+                              <a className="skip" href="#sh-main">Skip to content</a>
+                              <div className="cside" id="sh-side" role="region" aria-label="Sidebar">
+                                <button type="button" className="switcher" data-tip="VERSEVA">
+                                  <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-sh')} />
+                                  <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                                  <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                                </button>
+                                <div className="cside-nav">
+                                  <div className="sgroup">
+                                    <div className="grouplabel">Operate</div>
+                                    <nav className="snav" aria-label="Operate">
+                                      <a href="#overview" aria-current="page">
+                                        <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                                        <span className="nl">Overview</span>
+                                      </a>
+                                      {' '}
+                                      <a href="#quotes">
+                                        <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
+                                        <span className="nl">Quotes</span>
+                                        <span className="cnt">18</span>
+                                      </a>
+                                      {' '}
+                                      <a href="#holds">
+                                        <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
+                                        <span className="nl">Holds</span>
+                                        <span className="cnt hot">2</span>
+                                      </a>
+                                    </nav>
+                                  </div>
+                                  <div className="sgroup">
+                                    <div className="grouplabel">Relations</div>
+                                    <nav className="snav" aria-label="Relations">
+                                      <a href="#clients">
+                                        <svg {...STROKE}><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>
+                                        <span className="nl">Clients</span>
+                                      </a>
+                                      {' '}
+                                      <a href="#inbox">
+                                        <svg {...STROKE}><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5.5 5h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"></path></svg>
+                                        <span className="nl">Inbox</span>
+                                        <span className="cnt hot">3</span>
+                                      </a>
+                                    </nav>
+                                  </div>
+                                </div>
+                                <div className="cside-ft">
+                                  <button type="button" className="collapse-row" aria-controls="sh-side" aria-keyshortcuts="[" aria-label="Collapse sidebar" data-tip="Expand sidebar">
+                                    <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
+                                    <span>Collapse</span>
+                                    <kbd aria-hidden="true">[</kbd>
+                                  </button>
+                                  <div className="capsule">
+                                    <button type="button" className="acct" data-tip="Kai Webb">
+                                      <span className="avc" aria-hidden="true">KW</span>
+                                      <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
+                                    </button>
+                                    {' '}
+                                    <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
+                                      <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                    </button>
+                                  </div>
+                                  <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
+                                    <span className="pmark" aria-hidden="true">
+                                      <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
+                                    </span>
+                                    <span className="v">v0.3.0</span>
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="cmain">
+                                <header className="tbar">
+                                  <nav className="crumbs" aria-label="Breadcrumb">
+                                    <a href="#overview">Operate</a>
+                                    <span className="sep" aria-hidden="true">/</span>
+                                    <span aria-current="page">Overview</span>
+                                  </nav>
+                                  <div className="searchbox">
+                                    <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                                    <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
+                                    <kbd aria-hidden="true">⌘K</kbd>
+                                  </div>
+                                  <div className="tbar-end">
+                                    <button type="button" className="ibtn" aria-label="Notifications, 3 unread">
+                                      <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                                      <span className="num" aria-hidden="true">3</span>
+                                    </button>
+                                    {' '}
+                                    <button type="button" className="ibtn" aria-label="Guides, What's new unread">
+                                      <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
+                                      <span className="dot" aria-hidden="true"></span>
+                                    </button>
+                                  </div>
+                                </header>
+                                <div className="cbody" id="sh-main" tabIndex={-1}>
+                                  <div className="statrow">
+                                    <div className="stat glass"><div className="num">18</div><div className="lbl">Open quotes</div></div>
+                                    <div className="stat glass"><div className="num">2</div><div className="lbl">Holds</div></div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="railtip" aria-hidden="true" hidden></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('shell-rail') && (
+                    <SpecimenTile id="shell-rail" name="Console shell · rail" icon={ICON.console} size={TILE_BY_ID.get('shell-rail')!.size} cli="npx verseva add console-shell" code={sample('shell-rail')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="shellframe">
+                            <div className="cshell">
+                              <a className="skip" href="#shr-main">Skip to content</a>
+                              <div className="cside" id="shr-side" role="region" aria-label="Sidebar" data-collapsed="">
+                                <button type="button" className="switcher" data-tip="Northwind Labs">
+                                  <span className="otile" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg>
+                                  </span>
+                                  <span className="oname">{"Northwind Labs "}<small>Owner</small></span>
+                                  <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                                </button>
+                                <div className="cside-nav">
+                                  <div className="sgroup">
+                                    <div className="grouplabel">Operate</div>
+                                    <nav className="snav" aria-label="Operate">
+                                      <a href="#overview" aria-current="page">
+                                        <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                                        <span className="nl">Overview</span>
+                                      </a>
+                                      {' '}
+                                      <a href="#quotes">
+                                        <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
+                                        <span className="nl">Quotes</span>
+                                        <span className="cnt">18</span>
+                                      </a>
+                                      {' '}
+                                      <a href="#holds">
+                                        <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
+                                        <span className="nl">Holds</span>
+                                        <span className="cnt hot">2</span>
+                                      </a>
+                                    </nav>
+                                  </div>
+                                  <div className="sgroup">
+                                    <div className="grouplabel">Relations</div>
+                                    <nav className="snav" aria-label="Relations">
+                                      <a href="#clients">
+                                        <svg {...STROKE}><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>
+                                        <span className="nl">Clients</span>
+                                      </a>
+                                      {' '}
+                                      <a href="#inbox">
+                                        <svg {...STROKE}><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5.5 5h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"></path></svg>
+                                        <span className="nl">Inbox</span>
+                                        <span className="cnt hot">3</span>
+                                      </a>
+                                    </nav>
+                                  </div>
+                                </div>
+                                <div className="cside-ft">
+                                  <button type="button" className="collapse-row" aria-controls="shr-side" aria-keyshortcuts="[" aria-label="Expand sidebar" data-tip="Expand sidebar">
+                                    <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
+                                    <span>Collapse</span>
+                                    <kbd aria-hidden="true">[</kbd>
+                                  </button>
+                                  <div className="capsule">
+                                    <button type="button" className="acct" data-tip="Kai Webb">
+                                      <span className="avc" aria-hidden="true">KW</span>
+                                      <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
+                                    </button>
+                                    {' '}
+                                    <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
+                                      <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                    </button>
+                                  </div>
+                                  <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
+                                    <span className="pmark" aria-hidden="true">
+                                      <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
+                                    </span>
+                                    <span className="v">v0.3.0</span>
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="cmain">
+                                <header className="tbar">
+                                  <nav className="crumbs" aria-label="Breadcrumb">
+                                    <a href="#overview">Operate</a>
+                                    <span className="sep" aria-hidden="true">/</span>
+                                    <span aria-current="page">Overview</span>
+                                  </nav>
+                                  <div className="searchbox">
+                                    <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                                    <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
+                                    <kbd aria-hidden="true">⌘K</kbd>
+                                  </div>
+                                  <div className="tbar-end">
+                                    <button type="button" className="ibtn" aria-label="Notifications, 3 unread">
+                                      <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                                      <span className="num" aria-hidden="true">3</span>
+                                    </button>
+                                    {' '}
+                                    <button type="button" className="ibtn" aria-label="Guides, What's new unread">
+                                      <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
+                                      <span className="dot" aria-hidden="true"></span>
+                                    </button>
+                                  </div>
+                                </header>
+                                <div className="cbody" id="shr-main" tabIndex={-1}>
+                                  <div className="statrow">
+                                    <div className="stat glass"><div className="num">18</div><div className="lbl">Open quotes</div></div>
+                                    <div className="stat glass"><div className="num">2</div><div className="lbl">Holds</div></div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="railtip" aria-hidden="true" style={{ '--rt-x': '96px', '--rt-y': '138px' } as React.CSSProperties}>Quotes · 18</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('switcher') && (
+                    <SpecimenTile id="switcher" name="Org switcher" icon={ICON.console} size={TILE_BY_ID.get('switcher')!.size} cli="npx verseva add org-switcher" code={sample('switcher')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="chiprow mb-4">
+                            <div>
+                              <div className="grouplabel">initials</div>
+                              <button type="button" className="switcher" data-tip="VERSEVA">
+                                <span className="otile init" aria-hidden="true">VE</span>
+                                <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                                <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                              </button>
+                            </div>
+                            <div>
+                              <div className="grouplabel">logo</div>
+                              <button type="button" className="switcher" data-tip="VERSEVA">
+                                <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-lg')} />
+                                <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                                <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                              </button>
+                            </div>
+                            <div>
+                              <div className="grouplabel">wordmark</div>
+                              <button type="button" className="switcher word" data-tip="VERSEVA">
+                                <span className="otile init" aria-hidden="true">VE</span>
+                                <span className="oword gap-2" aria-hidden="true" dangerouslySetInnerHTML={emblem('vmk-wm', '<b>VERSEVA</b>')} />
+                                <span className="oname">{"VERSEVA "}<small>Owner</small></span>
+                                <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                              </button>
+                            </div>
+                          </div>
+                          <div className="shellframe side">
+                            <div className="cside" role="region" aria-label="Sidebar">
+                              <div className="menu">
+                                <button type="button" className="switcher" aria-haspopup="menu" aria-expanded="true" aria-controls="sw-org" data-tip="Northwind Labs">
+                                  <span className="otile" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg>
+                                  </span>
+                                  <span className="oname">{"Northwind Labs "}<small>Owner</small></span>
+                                  <svg className="chev" {...STROKE}><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+                                </button>
+                                <div className="menu-list full" id="sw-org" role="menu" aria-label="Organizations">
+                                  <button type="button" className="menu-item" role="menuitemradio" aria-checked="true" tabIndex={-1}><span className="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10h-7a3 3 0 0 1-3-3z"></path></svg></span>Northwind Labs<svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
+                                  {' '}
+                                  <button type="button" className="menu-item" role="menuitemradio" aria-checked="false" tabIndex={-1}><span className="otile init" aria-hidden="true">KC</span>{"Kestrel Co "}<span className="mhint">Admin</span><svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
+                                  {' '}
+                                  <button type="button" className="menu-item" role="menuitemradio" aria-checked="false" tabIndex={-1}><span className="otile init" aria-hidden="true">OS</span>{"Orbit Studio "}<span className="mhint">Member</span><svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button>
+                                  <div className="menu-sep" role="separator"></div>
+                                  <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"></path></svg>Organization settings</button>
+                                  {' '}
+                                  <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>Members and roles</button>
+                                  {' '}
+                                  <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg>Billing</button>
+                                  {' '}
+                                  <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg>Invite people</button>
+                                  <div className="menu-sep" role="separator"></div>
+                                  <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 5v14M5 12h14"></path></svg>New organization</button>
+                                </div>
+                              </div>
+                              <div className="cside-nav">
+                                <div className="sgroup">
+                                  <div className="grouplabel">Operate</div>
+                                  <nav className="snav" aria-label="Operate">
+                                    <a href="#overview" aria-current="page">
+                                      <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                                      <span className="nl">Overview</span>
+                                    </a>
+                                    {' '}
+                                    <a href="#quotes">
+                                      <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
+                                      <span className="nl">Quotes</span>
+                                      <span className="cnt">18</span>
+                                    </a>
+                                    {' '}
+                                    <a href="#holds">
+                                      <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
+                                      <span className="nl">Holds</span>
+                                      <span className="cnt hot">2</span>
+                                    </a>
+                                  </nav>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('capsule') && (
+                    <SpecimenTile id="capsule" name="Account capsule" icon={ICON.console} size={TILE_BY_ID.get('capsule')!.size} cli="npx verseva add account-capsule" code={sample('capsule')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="shellframe side">
+                            <div className="cside" id="cap-side" role="region" aria-label="Sidebar">
+                              <div className="cside-nav">
+                                <div className="sgroup">
+                                  <div className="grouplabel">Operate</div>
+                                  <nav className="snav" aria-label="Operate">
+                                    <a href="#overview" aria-current="page">
+                                      <svg {...STROKE}><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                                      <span className="nl">Overview</span>
+                                    </a>
+                                    {' '}
+                                    <a href="#quotes">
+                                      <svg {...STROKE}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path></svg>
+                                      <span className="nl">Quotes</span>
+                                      <span className="cnt">18</span>
+                                    </a>
+                                    {' '}
+                                    <a href="#holds">
+                                      <svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>
+                                      <span className="nl">Holds</span>
+                                      <span className="cnt hot">2</span>
+                                    </a>
+                                  </nav>
+                                </div>
+                              </div>
+                              <div className="cside-ft">
+                                <button type="button" className="collapse-row" aria-controls="cap-side" aria-keyshortcuts="[" aria-label="Collapse sidebar" data-tip="Expand sidebar">
+                                  <svg {...STROKE}><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9 4v16"></path></svg>
+                                  <span>Collapse</span>
+                                  <kbd aria-hidden="true">[</kbd>
+                                </button>
+                                <div className="menu">
+                                  <div className="capsule">
+                                    <button type="button" className="acct" aria-haspopup="menu" aria-expanded="true" aria-controls="cap-acct" data-tip="Kai Webb">
+                                      <span className="avc" aria-hidden="true">KW</span>
+                                      <span className="who"><b>Kai Webb</b>{' '}<small>kai@northwind.example</small></span>
+                                    </button>
+                                    {' '}
+                                    <button type="button" className="ibtn" aria-label="Settings" data-tip="Settings">
+                                      <svg {...STROKE}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                    </button>
+                                  </div>
+                                  <div className="menu-list up full" id="cap-acct" role="menu" aria-label="Account">
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profile</button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg>Appearance</button>
+                                    <div className="menu-sep" role="separator"></div>
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Sign out</button>
+                                  </div>
+                                </div>
+                                <button type="button" className="platform" aria-label="Quarry v0.3.0, What's new" data-tip="Quarry v0.3.0">
+                                  <span className="pmark" aria-hidden="true">
+                                    <svg viewBox="0 0 22 14" aria-hidden="true"><rect width="22" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="3" y="5.3" width="16" height="3.4" rx="1.7" fill="currentColor"></rect><rect x="6" y="10.6" width="10" height="3.4" rx="1.7" fill="currentColor"></rect></svg>
+                                  </span>
+                                  <span className="v">v0.3.0</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('dock') && (
+                    <SpecimenTile id="dock" name="Tenant dock" icon={ICON.console} size={TILE_BY_ID.get('dock')!.size} cli="npx verseva add tenant-dock" code={sample('dock')}>
+                      <div className="demo"><div className="specimen"><DockSpecimen /></div></div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('dock-rail') && (
+                    <SpecimenTile id="dock-rail" name="Tenant dock · rail" icon={ICON.console} size={TILE_BY_ID.get('dock-rail')!.size} cli="npx verseva add tenant-dock" code={sample('dock-rail')}>
+                      <div className="demo"><div className="specimen"><DockSpecimen rail /></div></div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('topbar') && (
+                    <SpecimenTile id="topbar" name="Top bar" icon={ICON.console} size={TILE_BY_ID.get('topbar')!.size} cli="npx verseva add console-topbar" code={sample('topbar')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="shellframe short">
+                            <header className="tbar">
+                              <nav className="crumbs" aria-label="Breadcrumb">
+                                <a href="#overview">Operate</a>
+                                <span className="sep" aria-hidden="true">/</span>
+                                <span aria-current="page">Overview</span>
+                              </nav>
+                              <div className="searchbox">
+                                <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                                <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
+                                <kbd aria-hidden="true">⌘K</kbd>
+                              </div>
+                              <div className="tbar-end">
+                                <div className="menu end">
+                                  <button type="button" className="ibtn" aria-label="Notifications, 3 unread" aria-haspopup="dialog" aria-expanded="false" aria-controls="tb-notif">
+                                    <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                                    <span className="num" aria-hidden="true">3</span>
+                                  </button>
+                                  <div className="menu-list panel" id="tb-notif" role="dialog" aria-labelledby="tb-notif-title" tabIndex={-1} hidden>
+                                    <div className="panel-hd">
+                                      <h4 id="tb-notif-title">Notifications</h4>
+                                      <button type="button">Mark all read</button>
+                                    </div>
+                                    <ul className="notifs">
+                                      <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">MR</span><span className="tx"><b>Q-2081</b>{" verified by M. Reyes "}<span className="metaline"><time dateTime="PT2M">2 min ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
+                                      <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true"><svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg></span><span className="tx">{"Machine "}<b>M-14</b>{" placed on hold "}<span className="metaline"><time dateTime="PT1H">1 hour ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
+                                      <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">HB</span><span className="tx">{"Harbor Botanics replied to "}<b>Q-2080</b>{" "}<span className="metaline"><time dateTime="PT3H">3 hours ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
+                                      <li><button type="button" className="notif"><span className="avc" aria-hidden="true">KC</span><span className="tx">{"You were added to Kestrel Co "}<span className="metaline"><time dateTime="P1D">Yesterday</time></span></span></button></li>
+                                    </ul>
+                                    <button type="button" className="panel-ft">View all</button>
+                                  </div>
+                                </div>
+                                <div className="menu end">
+                                  <button type="button" className="ibtn" aria-label="Guides, What's new unread" aria-haspopup="menu" aria-expanded="false" aria-controls="tb-guides">
+                                    <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
+                                    <span className="dot" aria-hidden="true"></span>
+                                  </button>
+                                  <div className="menu-list" id="tb-guides" role="menu" aria-label="Guides" hidden>
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v3.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
+                                    <div className="menu-sep" role="separator"></div>
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5a2.5 2.5 0 0 0 0 5H20"></path></svg>Guides</button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="2" y="6" width="20" height="12" rx="2.5"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>{"Keyboard shortcuts "}<span className="mhint"><kbd>?</kbd></span></button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Documentation</button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Contact support</button>
+                                  </div>
+                                </div>
+                              </div>
+                            </header>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('notifications') && (
+                    <SpecimenTile id="notifications" name="Notifications" icon={ICON.console} size={TILE_BY_ID.get('notifications')!.size} cli="npx verseva add console-topbar" code={sample('notifications')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="shellframe short tall">
+                            <header className="tbar">
+                              <nav className="crumbs" aria-label="Breadcrumb">
+                                <a href="#overview">Operate</a>
+                                <span className="sep" aria-hidden="true">/</span>
+                                <span aria-current="page">Overview</span>
+                              </nav>
+                              <div className="searchbox">
+                                <svg {...STROKE}><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                                <input type="search" aria-label="Search" placeholder="Search quotes, clients" />
+                                <kbd aria-hidden="true">⌘K</kbd>
+                              </div>
+                              <div className="tbar-end">
+                                <div className="menu end">
+                                  <button type="button" className="ibtn" aria-label="Notifications, 3 unread" aria-haspopup="dialog" aria-expanded="true" aria-controls="nt-notif">
+                                    <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                                    <span className="num" aria-hidden="true">3</span>
+                                  </button>
+                                  <div className="menu-list panel" id="nt-notif" role="dialog" aria-labelledby="nt-notif-title" tabIndex={-1}>
+                                    <div className="panel-hd">
+                                      <h4 id="nt-notif-title">Notifications</h4>
+                                      <button type="button">Mark all read</button>
+                                    </div>
+                                    <ul className="notifs">
+                                      <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">MR</span><span className="tx"><b>Q-2081</b>{" verified by M. Reyes "}<span className="metaline"><time dateTime="PT2M">2 min ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
+                                      <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true"><svg {...STROKE}><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg></span><span className="tx">{"Machine "}<b>M-14</b>{" placed on hold "}<span className="metaline"><time dateTime="PT1H">1 hour ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
+                                      <li><button type="button" className="notif unread"><span className="avc" aria-hidden="true">HB</span><span className="tx">{"Harbor Botanics replied to "}<b>Q-2080</b>{" "}<span className="metaline"><time dateTime="PT3H">3 hours ago</time></span></span>{' '}<span className="sr-only">Unread</span><span className="udot" aria-hidden="true"></span></button></li>
+                                      <li><button type="button" className="notif"><span className="avc" aria-hidden="true">KC</span><span className="tx">{"You were added to Kestrel Co "}<span className="metaline"><time dateTime="P1D">Yesterday</time></span></span></button></li>
+                                    </ul>
+                                    <button type="button" className="panel-ft">View all</button>
+                                  </div>
+                                </div>
+                                <div className="menu end">
+                                  <button type="button" className="ibtn" aria-label="Guides, What's new unread" aria-haspopup="menu" aria-expanded="false" aria-controls="nt-guides">
+                                    <svg {...STROKE}><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"></path></svg>
+                                    <span className="dot" aria-hidden="true"></span>
+                                  </button>
+                                  <div className="menu-list" id="nt-guides" role="menu" aria-label="Guides" hidden>
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg>{"What's new "}<span className="mhint"><span className="ver">v3.0.0</span><span className="newdot" aria-hidden="true"></span>{" "}<span className="sr-only">Unread</span></span></button>
+                                    <div className="menu-sep" role="separator"></div>
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5a2.5 2.5 0 0 0 0 5H20"></path></svg>Guides</button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><rect x="2" y="6" width="20" height="12" rx="2.5"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>{"Keyboard shortcuts "}<span className="mhint"><kbd>?</kbd></span></button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Documentation</button>
+                                    {' '}
+                                    <button type="button" className="menu-item" role="menuitem" tabIndex={-1}><svg {...STROKE}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Contact support</button>
+                                  </div>
+                                </div>
+                              </div>
+                            </header>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('whatsnew') && (
+                    <SpecimenTile id="whatsnew" name="What's new" icon={ICON.console} size={TILE_BY_ID.get('whatsnew')!.size} cli="npx verseva add whats-new" code={sample('whatsnew')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div inert className="shellframe">
+                            <div className="scrim"></div>
+                            <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="wn-spec-title">
+                              <div className="drawer-hd">
+                                <h4 id="wn-spec-title">What&apos;s new</h4>
+                                <span className="vchip">v3.0.0</span>
+                                <button type="button" className="ibtn" aria-label="Close">
+                                  <svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                                </button>
+                              </div>
+                              <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
+                                <section className="rel" aria-label="v3.0.0">
+                                  <div className="relhead">
+                                    <h5>v3.0.0</h5>
+                                    <time dateTime="2026-10-23">Oct 23, 2026</time>
+                                  </div>
+                                  <ul className="chgs">
+                                    <li className="chg"><span className="k"><span className="badge bloom">New</span></span><span>Machine holds with a reason</span></li>
+                                    <li className="chg"><span className="k"><span className="badge bloom">New</span></span><span>Quote history on every client</span></li>
+                                    <li className="chg"><span className="k"><span className="badge bloom">New</span></span><span>Weekly summary email</span></li>
+                                    <li className="chg"><span className="k"><span className="badge neutral">Improved</span></span><span>List headers stay pinned while scrolling</span></li>
+                                    <li className="chg"><span className="k"><span className="badge neutral">Improved</span></span><span>Sidebar collapses to a rail</span></li>
+                                    <li className="chg"><span className="k"><span className="badge ok">Fixed</span></span><span>Duplicate contacts on client pages</span></li>
+                                  </ul>
+                                </section>
+                                <section className="rel seen" aria-label="v1.10.0">
+                                  <div className="relhead">
+                                    <h5>v1.10.0</h5>
+                                    <time dateTime="2026-09-30">Sep 30, 2026</time>
+                                  </div>
+                                  <ul className="chgs">
+                                    <li className="chg"><span className="k"><span className="badge neutral">New</span></span><span>Client request portal</span></li>
+                                    <li className="chg"><span className="k"><span className="badge neutral">New</span></span><span>Quote desk</span></li>
+                                    <li className="chg"><span className="k"><span className="badge neutral">Fixed</span></span><span>Rounding on quote totals</span></li>
+                                  </ul>
+                                </section>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('panel-states') && (
+                    <SpecimenTile id="panel-states" name="Notification states" icon={ICON.console} size={TILE_BY_ID.get('panel-states')!.size} meta="3 states" cli="npx verseva add console-topbar" code={sample('panel-states')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="shellframe states">
+                            <div className="menu">
+                              <button type="button" className="ibtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="true" aria-controls="ps-load">
+                                <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                              </button>
+                              <div className="menu-list panel" id="ps-load" role="dialog" aria-labelledby="ps-load-title" tabIndex={-1}>
+                                <div className="panel-hd"><h4 id="ps-load-title">Notifications</h4><button type="button" disabled>Mark all read</button></div>
+                                <div className="notifs" aria-busy="true">
+                                  <span className="sr-only">Loading</span>
+                                  <div className="notif" aria-hidden="true"><span className="skel"></span></div>
+                                  <div className="notif" aria-hidden="true"><span className="skel"></span></div>
+                                  <div className="notif" aria-hidden="true"><span className="skel"></span></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div className="shellframe states">
+                            <div className="menu">
+                              <button type="button" className="ibtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="true" aria-controls="ps-empty">
+                                <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                              </button>
+                              <div className="menu-list panel" id="ps-empty" role="dialog" aria-labelledby="ps-empty-title" tabIndex={-1}>
+                                <div className="panel-hd"><h4 id="ps-empty-title">Notifications</h4><button type="button" disabled>Mark all read</button></div>
+                                <div className="panel-empty">No notifications</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div className="shellframe states">
+                            <div className="menu">
+                              <button type="button" className="ibtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="true" aria-controls="ps-error">
+                                <svg {...STROKE}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                              </button>
+                              <div className="menu-list panel" id="ps-error" role="dialog" aria-labelledby="ps-error-title" tabIndex={-1}>
+                                <div className="panel-hd"><h4 id="ps-error-title">Notifications</h4><button type="button" disabled>Mark all read</button></div>
+                                <div className="panel-empty">
+                                  <span>Notifications did not load</span>
+                                  <button type="button" className="btn btn-secondary sm">Try again</button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('drawer-states') && (
+                    <SpecimenTile id="drawer-states" name="What's new states" icon={ICON.console} size={TILE_BY_ID.get('drawer-states')!.size} meta="3 states" cli="npx verseva add whats-new" code={sample('drawer-states')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div inert className="shellframe states">
+                            <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-load-title">
+                              <div className="drawer-hd">
+                                <h4 id="ds-load-title">What&apos;s new</h4>
+                                <span className="vchip">v3.0.0</span>
+                                <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                              </div>
+                              <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
+                                <div className="rel" aria-busy="true">
+                                  <span className="sr-only">Loading</span>
+                                  <div className="chg" aria-hidden="true"><span className="skel"></span></div>
+                                  <div className="chg" aria-hidden="true"><span className="skel"></span></div>
+                                  <div className="chg" aria-hidden="true"><span className="skel"></span></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div inert className="shellframe states">
+                            <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-empty-title">
+                              <div className="drawer-hd">
+                                <h4 id="ds-empty-title">What&apos;s new</h4>
+                                <span className="vchip">v3.0.0</span>
+                                <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                              </div>
+                              <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
+                                <div className="empty">No release notes</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="specimen">
+                          <div inert className="shellframe states">
+                            <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="ds-error-title">
+                              <div className="drawer-hd">
+                                <h4 id="ds-error-title">What&apos;s new</h4>
+                                <span className="vchip">v3.0.0</span>
+                                <button type="button" className="ibtn" aria-label="Close"><svg {...STROKE}><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                              </div>
+                              <div className="drawer-bd" tabIndex={0} role="region" aria-label="Release notes">
+                                <div className="empty">
+                                  <span>Release notes did not load</span>
+                                  <button type="button" className="btn btn-secondary sm">Try again</button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('live-activity') && (
+                    <SpecimenTile id="live-activity" name="Live activity" icon={ICON.console} size={TILE_BY_ID.get('live-activity')!.size} meta="4 states" cli="npx verseva add live-activity" stage code={sample('live-activity')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="lact-row">
+                            <button type="button" className="lact" data-state="running" aria-expanded="false">
+                              <span className="lact-ring" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" strokeDasharray="56.5" strokeDashoffset="20" /></svg>
+                              </span>
+                              <span className="lact-tx">
+                                <span className="lact-name">{longText ? 'Deploy verified studio bundle' : 'Deploy studio'}</span>
+                                <span className="lact-pc">64%</span>
+                              </span>
+                              <span className="lact-more">+2</span>
+                            </button>
+                            <button type="button" className="lact" data-state="pending" aria-expanded="false">
+                              <span className="lact-ring" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" strokeDasharray="15 42" /></svg>
+                              </span>
+                              <span className="lact-tx"><span className="lact-name">Queued</span></span>
+                            </button>
+                            <button type="button" className="lact" data-state="done" aria-expanded="false">
+                              <span className="lact-ring" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" /></svg>
+                                <svg className="lact-ti" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                              </span>
+                              <span className="lact-tx"><span className="lact-name">Published</span></span>
+                            </button>
+                            <button type="button" className="lact" data-state="error" aria-expanded="false">
+                              <span className="lact-ring" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle className="lact-track" cx="12" cy="12" r="9" /><circle className="lact-arc" cx="12" cy="12" r="9" /></svg>
+                                <svg className="lact-ti" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 5l6 6M11 5l-6 6" /></svg>
+                              </span>
+                              <span className="lact-tx"><span className="lact-name">Build failed</span></span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('command-bar') && (
+                    <SpecimenTile id="command-bar" name="Command bar" icon={ICON.console} size={TILE_BY_ID.get('command-bar')!.size} cli="npx verseva add command-bar" stage code={sample('command-bar')}>
+                      <div className="demo">
+                        <div className="specimen">
+                          <div className="cmdk-preview">
+                            <button type="button" className="searchbox cmdk-trigger" aria-label="Command bar trigger preview">
+                              <svg {...STROKE}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                              <span>{longText ? 'Search components, tokens, or ask an engineering question...' : 'Search or ask...'}</span>
+                              <kbd className="cmdk-kbd">⌘K</kbd>
+                            </button>
+                            <div className="cmdk" inert>
+                              <div className="cmdk-field">
+                                <svg {...STROKE}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                                <span className="cmdk-input">quote 2081</span>
+                                <kbd className="cmdk-kbd">esc</kbd>
+                              </div>
+                              <ul className="cmdk-list" role="listbox" aria-label="Command results">
+                                <li className="cmdk-group" role="presentation">Go to</li>
+                                <li className="cmdk-opt" role="option" aria-selected="true">
+                                  <span className="cmdk-label">Quote 2081 · Northline Foods</span>
+                                  <span className="cmdk-hint">Verified</span>
+                                </li>
+                                <li className="cmdk-opt ask" role="option" aria-selected="false">
+                                  <svg {...STROKE}><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /></svg>
+                                  <span className="cmdk-label">Ask about Q-2081 provenance</span>
+                                  <span className="cmdk-hint">Return</span>
+                                </li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </SpecimenTile>
+                  )}
+                </SpecimenGrid>
+              </section>
+            )}
+          </div>
         )}
 
         <section className="dodont-sec" aria-label="Standing rules">
