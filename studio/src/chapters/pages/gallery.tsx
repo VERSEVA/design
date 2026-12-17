@@ -1,6 +1,6 @@
-// Gallery (1.7.0 redesign, 2.0 polish): the mock sites as a bento of studio tiles (name and
-// capability tags in the header, clickable live thumbnail in the body, Live / Code / Copy CLI in
-// the footer), filtered by tag; the details and inspiration shots as tiles too.
+// Gallery (3.1.0 curation): the 6 flagship Spatial Glass example apps as a hole-free bento of
+// studio tiles (name and capability tags in the header, clickable live thumbnail in the body,
+// Live / Code / Copy CLI in the footer), filtered by tag, plus interactive detail micro-demos.
 import { useState } from 'react';
 import { CopyButton } from '../../../../react/copy-button';
 import type { TileSize } from '../../tiles/SpecimenTile';
@@ -29,7 +29,7 @@ const count = (f: string) => GALLERY.filter((g) => META[g.slug].filters.includes
 const ALERT = tileIcon(<><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></>);
 
 /* One example: a clickable sibling overlay over the inert live thumbnail, or the error with Retry
-   in the thumbnail's own box; footer exposes Live, Code, and one-click Copy CLI / path. */
+   in the thumbnail's own box; footer exposes Live, Code, and one-click Copy CLI. */
 function ExampleTile({ slug, label, size }: { slug: string; label: string; size: TileSize }) {
   const [failed, setFailed] = useState(false);
   const nameId = `g-${slug}-name`;
@@ -95,51 +95,6 @@ function MockSites() {
   );
 }
 
-const RENDERS = [
-  ['console-dark', 'Ops console', 'Concept render: dark ops console'],
-  ['landing-light', 'Landing page', 'Concept render: light landing page'],
-  ['quote-tool-dark', 'Quote tool', 'Concept render: dark quoting tool'],
-  ['mobile-dark', 'Mobile app', 'Concept render: mobile app screens'],
-] as const;
-
-/* The widths a shot is cut at: 1x is 1176 (its 16:10 box is at most 1070 wide and the 7:4 shot
-   covers it, so it is drawn up to 1171 wide), 2x is 2352. SHOT_SIZES is that drawn width by viewport. */
-const SHOT_WIDTHS = [784, 1176, 1764, 2352] as const;
-const SHOT_SIZES = '(max-width: 899.98px) calc(109.4vw - 70px), (max-width: 1199.98px) calc(109.4vw - 308px), (max-width: 1583.98px) calc(109.4vw - 562px), 1171px';
-const shot = (file: string, w: number) => `/examples/renders/${file}-${w}.webp`;
-
-/* One shot: its box reserved and holding the preview (the shot at 28px wide, in gallery.css by
-   data-shot); the shot fades in over it once loaded. Only a mounted page holds a shot back
-   (data-pending, set and taken away here, never rendered), so the pre-render and a no-script
-   visit show it. */
-function Shot({ file, alt }: { file: string; alt: string }) {
-  const hold = (el: HTMLImageElement | null) => {
-    if (!el || el.complete) return;
-    const done = () => { delete el.dataset.pending; };
-    el.dataset.pending = '';
-    el.onload = el.onerror = done;
-    return done;
-  };
-  return (
-    <span className="grender-box" data-shot={file}>
-      <img
-        ref={hold}
-        className="grender"
-        src={shot(file, 1176)}
-        srcSet={SHOT_WIDTHS.map((w) => `${shot(file, w)} ${w}w`).join(', ')}
-        sizes={SHOT_SIZES}
-        width={1176}
-        height={672}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-      />
-    </span>
-  );
-}
-
-const concept = <span className="badge neutral">concept</span>;
-
 export function Page() {
   return (
     <NativeChapter slug="gallery" script={script}>
@@ -151,6 +106,20 @@ export function Page() {
       <section className="ch">
         <h2 id="details">Details</h2>
         <SpecimenGrid className="spells">
+          <SpecimenTile level={3} size="xl" name="Spatial Glass Fresnel" meta={<span className="badge neutral">live gaze</span>}>
+            <div className="demo fresnel-stage z0-stage">
+              <div className="bento-tile fresnel-platter" id="fresneldemo" data-interactive="true" data-gaze-target="" tabIndex={0}>
+                <div className="fresnel-top">
+                  <span className="fresnel-title">Z1 volumetric platter</span>
+                  <span className="glass-pill fresnel-pill" id="fresnelcoord">50% · 0%</span>
+                </div>
+                <div className="glass-well fresnel-well">
+                  <span>20px optical frost</span>
+                  <span className="badge neutral">Fresnel rim</span>
+                </div>
+              </div>
+            </div>
+          </SpecimenTile>
           <SpecimenTile level={3} size="s" name="Press physics" meta={<span className="badge neutral">2 idioms</span>}>
             <div className="demo">
               <button className="btn btn-primary" type="button">Hold me down</button>
@@ -188,16 +157,6 @@ export function Page() {
               <label className="sel switch-wrap"><input className="sw" type="checkbox" defaultChecked id="switchdemo" /><span className="switch"></span><span id="switchword">Provenance on</span></label>
             </div>
           </SpecimenTile>
-        </SpecimenGrid>
-      </section>
-      <section className="ch">
-        <h2 id="inspiration-shots">Inspiration shots</h2>
-        <SpecimenGrid className="rendergrid">
-          {RENDERS.map(([file, name, alt]) => (
-            <SpecimenTile key={file} level={3} size="m" name={name} meta={concept}>
-              <Shot file={file} alt={alt} />
-            </SpecimenTile>
-          ))}
         </SpecimenGrid>
       </section>
       <footer className="site">

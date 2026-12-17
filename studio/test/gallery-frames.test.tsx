@@ -15,11 +15,7 @@ import { Page as Gallery } from '../src/chapters/pages/gallery';
 import { SOURCE_SLUGS, loadSource } from '../src/gallery/sources';
 
 const repo = path.resolve(__dirname, '../..');
-const BLOCK_EXAMPLES = ['pricing', 'crud-detail', 'system-states'];
-const served = (slug: string) => {
-  const inSite = path.join(repo, 'site/examples', `${slug}.html`);
-  return fs.readFileSync(fs.existsSync(inSite) ? inSite : path.join(repo, 'blocks', `${slug}.html`), 'utf8');
-};
+const served = (slug: string) => fs.readFileSync(path.join(repo, 'site/examples', `${slug}.html`), 'utf8');
 
 /* jsdom loads no subresources: give a frame an empty document to work on. */
 function frameDoc(f: HTMLIFrameElement) {
@@ -131,20 +127,20 @@ describe('gallery code route', () => {
   it('on a client visit, loads the source chunk into an empty, busy box, then shows it', async () => {
     vi.resetModules();
     const { GalleryCodePage: Fresh } = await import('../src/gallery/GalleryCodePage');
-    const { container } = render(<Fresh slug="quote-tool" />);
+    const { container } = render(<Fresh slug="pricing" />);
     const pre = container.querySelector('pre')!;
     expect([pre.textContent, pre.getAttribute('aria-busy'), container.querySelector<HTMLButtonElement>('#copysrc')!.disabled]).toEqual(['', 'true', true]);
-    await vi.waitFor(() => expect(container.querySelector('#srccode')!.textContent).toBe(served('quote-tool')));
+    await vi.waitFor(() => expect(container.querySelector('#srccode')!.textContent).toBe(served('pricing')));
     expect([pre.hasAttribute('aria-busy'), container.querySelector<HTMLButtonElement>('#copysrc')!.disabled]).toEqual([false, false]);
   });
 
   it('copies the loaded source', async () => {
-    await loadSource('landing');
+    await loadSource('launch');
     const write = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
-    const { container } = render(<GalleryCodePage slug="landing" />);
+    const { container } = render(<GalleryCodePage slug="launch" />);
     await act(async () => { fireEvent.click(container.querySelector('#copysrc')!); });
-    expect(write).toHaveBeenCalledWith(served('landing'));
+    expect(write).toHaveBeenCalledWith(served('launch'));
     expect(container.querySelector('#copysrc')!.textContent).toBe('Copied');
   });
 });
@@ -154,14 +150,14 @@ describe('a source chunk that fails on a client visit', () => {
     vi.resetModules();
     const sources = await import('../src/gallery/sources');
     const { GalleryCodePage: Fresh } = await import('../src/gallery/GalleryCodePage');
-    const ok = sources.BY_SLUG.store;
+    const ok = sources.BY_SLUG.console;
     let fail = true;
-    const chunk = vi.fn(() => (fail ? Promise.reject(new Error('500 /_s/store.js')) : ok()));
-    sources.BY_SLUG.store = chunk;
+    const chunk = vi.fn(() => (fail ? Promise.reject(new Error('500 /_s/console.js')) : ok()));
+    sources.BY_SLUG.console = chunk;
     const unhandled = vi.fn();
     process.on('unhandledRejection', unhandled);
     try {
-      const { container } = render(<Fresh slug="store" />);
+      const { container } = render(<Fresh slug="console" />);
       await vi.waitFor(() => expect(container.querySelector('.srcerr')).not.toBeNull());
       expect(container.querySelector('.srcerr[role="alert"] .wtile-errline')!.textContent).toBe('Source failed to load');
       expect(container.querySelector('pre')).toBeNull();
@@ -170,7 +166,7 @@ describe('a source chunk that fails on a client visit', () => {
       expect(unhandled).not.toHaveBeenCalled();
       fail = false;
       await act(async () => { fireEvent.click(container.querySelector('#retrysrc')!); });
-      await vi.waitFor(() => expect(container.querySelector('#srccode')?.textContent).toBe(served('store')));
+      await vi.waitFor(() => expect(container.querySelector('#srccode')?.textContent).toBe(served('console')));
       expect(chunk).toHaveBeenCalledTimes(2);
       expect(container.querySelector('.srcerr')).toBeNull();
     } finally {
@@ -193,8 +189,7 @@ describe('a source chunk that fails on a client visit', () => {
 describe('gallery sources', () => {
   beforeAll(() => Promise.all(SOURCE_SLUGS.map(loadSource)));
   it('loads one source per site/examples/*.html, byte for byte the file assemble serves at /examples', async () => {
-    const siteFiles = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html'));
-    const files = [...new Set([...siteFiles, ...BLOCK_EXAMPLES.filter((s) => fs.existsSync(path.join(repo, 'blocks', `${s}.html`))).map((s) => `${s}.html`)])].sort();
+    const files = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html')).sort();
     expect(SOURCE_SLUGS.map((s) => `${s}.html`)).toEqual(files);
     for (const slug of SOURCE_SLUGS) expect(await loadSource(slug), slug).toBe(served(slug));
     expect(await loadSource('nope')).toBeUndefined();

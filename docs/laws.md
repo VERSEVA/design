@@ -23,9 +23,10 @@ contract rather than by gate.
    and banned-glass themes null `--glass-rim: none` alongside `--glass-blur` and `--glass-inset`.)
    (Amended 2026-12-17, VERSEVA Spatial Glass: Monochrome Volumetric Glass: revises the
    2026-12-16 matte-content clause into a two-class surface contract. (a) Z0 grounds viewports in
-   a strictly achromatic studio light field (`--z0-field` on `#070809` Dark / `#E6E7EA` Mineral
-   Alabaster Light, with Dark combined peak luminance alpha capped `<= 0.19` so refraction never
-   erodes contrast). Z1 Bento and metric platters (`.glass-z1` / `.bento-tile`) float on constant
+   a calm, strictly achromatic single-dome overhead studio ambient field (`--z0-field` on `#070809`
+   Dark / `#E6E7EA` Mineral Alabaster Light, zero background grid lines and zero diagonal ribbons,
+   with Dark peak luminance alpha capped `<= 0.19` so refraction stays serene and never erodes
+   contrast). Z1 Bento and metric platters (`.glass-z1` / `.bento-tile`) float on constant
    `20px` Medium Optical Frost (`--glass-z1-blur`) with a double-edge optical meniscus (bright top
    entry rim, 2px concentric inner crystal wall, luminous bottom refractive exit bounce) and static
    cached 120px monochrome sandblast micro-grain (`--glass-grain`); Z2 floating chrome (`.glass-z2`

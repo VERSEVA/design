@@ -35,7 +35,7 @@ for (const [width, height, max] of [[375, 812, MAX.phone], [1440, 900, MAX.wide]
     await page.goto('/gallery');
     const r = JSON.parse(await page.evaluate(SCROLL));
     await page.close();
-    assert.equal(r.count, 11);
+    assert.equal(r.count, 6);
     assert.ok(r.most <= max, `${r.most} frames live at once, over ${max}`);
     assert.equal(r.seen, r.count, `only ${r.seen} of ${r.count} thumbnails ever loaded`);
   });
@@ -107,7 +107,7 @@ for (const width of [1440, 800, 375]) {
     await page.goto('/gallery');
     const r = JSON.parse(await page.evaluate(FILTER));
     await page.close();
-    assert.equal(r.length, 10);
+    assert.equal(r.length, 8);
     for (const x of r) {
       assert.equal(x.shown, x.want, `${x.f}: ${x.shown} tiles displayed, the chip says ${x.want}`);
       assert.equal(x.short, 0, `${x.f}: ${x.short} rows with a hole`);
@@ -159,8 +159,8 @@ test('on a slow network no thumbnail is an empty box: its skeleton, then its pag
   /* The first view, then each thumbnail in turn, sampled until it shows its page. */
   /* Sampled from the first paint on. */
   let s = null;
-  for (let i = 0; i < 400 && s?.length !== 11; i++) { await sleep(50); s = await sample(); }
-  assert.equal(s?.length, 11);
+  for (let i = 0; i < 400 && s?.length !== 6; i++) { await sleep(50); s = await sample(); }
+  assert.equal(s?.length, 6);
   for (let i = 0; i < s.length; i++) {
     try { await page.evaluate(`document.querySelectorAll('.gthumb')[${i}].scrollIntoView({ block: 'center' })`); } catch { /* mid-navigation */ }
     for (let k = 0; k < 400; k++) { await sleep(50); s = (await sample()) ?? s; if (s[i]?.page) break; }

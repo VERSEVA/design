@@ -5,11 +5,11 @@
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
 The signature design system of [VERSEVA](https://verseva.com): **VERSEVA Spatial Glass**
-(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.0.0`), three constant frost
-strata (`30px / 20px / 12px`), live gaze Fresnel optics, one energetic red accent, a fourteen-law
-canon, and a six-gate pipeline (four enforcing gates including composited Spatial Glass contrast
-checks, plus the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build
-step. MIT.
+(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.1.0`), three constant frost
+strata (`30px / 20px / 12px`), live gaze Fresnel optics, Data Storytelling executive charts
+(`BulletChart`, `WaterfallChart`, `SlopeChart`), one energetic red accent, a fourteen-law canon,
+and a six-gate pipeline (four enforcing gates including composited Spatial Glass contrast checks,
+plus the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build step. MIT.
 
 [![The VERSEVA Design site](https://raw.githubusercontent.com/verseva/design/main/docs/media/site-home.png)](https://design.verseva.com)
 
@@ -28,20 +28,20 @@ npm i @verseva/design
 Consumer surfaces boot light (`<html data-theme="light">`); consoles run the dark
 default. `templates/starter.html` is a working single-file starting point.
 
-## VERSEVA Spatial Glass (3.0)
+## VERSEVA Spatial Glass (3.1)
 
-`@verseva/design@3.0.0` introduces **VERSEVA Spatial Glass** (Monochrome Volumetric Glass + Modular
-Bento), evolving the signature material into three physically separated achromatic Z-planes while
-keeping 100% of CRAFT invariants intact:
+`@verseva/design@3.1.0` refines **VERSEVA Spatial Glass** (Monochrome Volumetric Glass + Modular
+Bento) with a calm, grid-free single-dome Z0 studio backdrop, sharp optical browser favicons, and
+executive Data Storytelling chart primitives while keeping 100% of CRAFT invariants intact:
 
-- **Three constant frost strata (`30px / 20px / 12px`):** Z0 grounds the viewport in a strictly
-  achromatic studio light field (`--z0-field` on `#070809` Dark / `#E6E7EA` Mineral Alabaster
-  Light, Dark combined peak alpha `<= 0.19`); Z1 Bento and metric platters (`.glass-z1` /
-  `.bento-tile`, `--r-bento: 20px` + concentric `--r-inner: 12px`) float on constant `20px` Medium
-  Optical Frost with a double-edge meniscus and static 120px monochrome sandblast micro-grain; Z2
-  floating chrome (`.glass-z2` / `.spatial-dock` / `.modal-sheet` / `.navshell`) floats on
-  constant `30px` Heavy Spatial Frost; Tier 3 Clear Crystal Capsules (`.cmd-pill` / `.glass-pill`)
-  float on constant `12px` Clear Crystal.
+- **Three constant frost strata (`30px / 20px / 12px`):** Z0 grounds the viewport in a calm,
+  strictly achromatic single-dome overhead studio ambient field (`--z0-field` on `#070809` Dark /
+  `#E6E7EA` Mineral Alabaster Light; zero background grid lines, zero diagonal ribbons); Z1 Bento
+  and metric platters (`.glass-z1` / `.bento-tile`, `--r-bento: 20px` + concentric `--r-inner:
+  12px`) float on constant `20px` Medium Optical Frost with a double-edge meniscus and static 120px
+  monochrome sandblast micro-grain; Z2 floating chrome (`.glass-z2` / `.spatial-dock` /
+  `.modal-sheet` / `.navshell`) floats on constant `30px` Heavy Spatial Frost; Tier 3 Clear Crystal
+  Capsules (`.cmd-pill` / `.glass-pill`) float on constant `12px` Clear Crystal.
 - **Calm optical wells for dense reading:** long-form editorial prose (`> 65ch`), dense
   multi-column tables, charts, and multi-field forms sit inside recessed `.glass-well` containers
   (`--glass-well`).
@@ -49,11 +49,15 @@ keeping 100% of CRAFT invariants intact:
   `--gx`/`--gy` Fresnel borders (`0.34 -> 1.0`) with zero-overshoot `linear()` spring lift
   (`translateY(-1.5px)`), constant `backdrop-filter` blur per Z-tier (zero hover blur repaint
   jank), and zero sibling opacity dimming.
+- **Data storytelling kit (`@verseva/design/react/viz`):** pairs `Sparkline`, `LineChart`, `Bars`,
+  `HBars`, `Ring`, `ActivityStrip`, and `Trend` with three executive storytelling charts
+  (`BulletChart`, `WaterfallChart`, `SlopeChart`) and framing recipes (`.viz-story-hd`,
+  `.viz-takeaway`, `.viz-callout`, `.viz-direct-lbl`, `.viz-annotation`, `.viz-guide`) built around
+  action titles, muted monochrome context + single `--data-3` spotlight, and direct labeling.
 - **Verified optics & reduced transparency:** max non-accent RGB channel delta `<= 5` across Dark
-  and Light (zero blue-slate shadows), worst-case peak-light + live-gaze WCAG AA headroom
-  (`8.46:1 / 5.46:1 / 3.61:1` Dark; `15.48:1 / 7.66:1 / 5.26:1` Light), and automatic solid
-  fallbacks (`--glass-z1-solid` / `--glass-z2-solid`) under `@media (prefers-reduced-transparency:
-  reduce)` and `[data-reduced-transparency="true"]`.
+  and Light (zero blue-slate shadows), worst-case peak-light + live-gaze WCAG AA headroom, and
+  automatic solid fallbacks (`--glass-z1-solid` / `--glass-z2-solid`) under
+  `@media (prefers-reduced-transparency: reduce)` and `[data-reduced-transparency="true"]`.
 
 ## The chapters
 
@@ -110,13 +114,9 @@ one is one command away: `npx verseva block add <name>`.
     </td>
   </tr>
   <tr>
-    <td width="50%">
-      <a href="https://design.verseva.com/gallery/store"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-store.png" alt="Storefront on the light theme with a working cart"></a>
-      <p align="center"><b>Redline Supply</b> · the light theme, a working cart</p>
-    </td>
-    <td width="50%">
-      <a href="https://design.verseva.com/gallery"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-gallery.png" alt="The gallery: eleven live mock sites with preview and code"></a>
-      <p align="center"><b>The gallery</b> · all eleven, live previews, code one click away</p>
+    <td colspan="2" align="center">
+      <a href="https://design.verseva.com/gallery"><img src="https://raw.githubusercontent.com/verseva/design/main/docs/media/site-gallery.png" alt="The gallery: 6 curated Spatial Glass examples with preview and code"></a>
+      <p align="center"><b>The gallery</b> · 6 curated Spatial Glass examples (including Northwind Cloud pricing and Kestrel Ops CRUD), live previews, code one click away</p>
     </td>
   </tr>
 </table>
@@ -131,7 +131,7 @@ on-signature, which is the part no other system does.
 npx verseva init                                     # or: npx verseva init --framework next|vite|astro
 npx verseva add button field toast confirm-dialog spatial-glass console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
 npx verseva add combobox popover drawer sheet callout state-view data-table copy-button pagination progress
-npx verseva block add pulse                          # also: pricing, crud-detail, system-states
+npx verseva block add pulse                          # also: three-hero, console, launch, pricing, crud-detail
 npx verseva add email                                # self-contained transactional email template (also: deck, document)
 npx verseva list
 npx verseva brief button   # source + the laws that bind it + its contract section

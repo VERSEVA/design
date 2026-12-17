@@ -17,8 +17,19 @@ const routeFor = (page) => (page === 'index' ? '/' : page === 'examples' ? '/gal
 const pathOf = (loc) => new URL(loc, 'https://x').pathname;
 
 test('every example in site/examples has a gallery code route', () => {
-  assert.ok(examples.length >= 8, `only ${examples.length} examples`);
+  assert.equal(examples.length, 6, `expected 6 curated examples, got ${examples.length}`);
   for (const slug of examples) assert.ok(live.has(`/gallery/${slug}/code`), `/gallery/${slug}/code is not a route`);
+});
+
+test('pruned legacy gallery slugs and their /code routes 308 permanently to /gallery', () => {
+  for (const slug of ['store', 'studio', 'landing', 'quote-tool', 'system-states']) {
+    for (const p of [`/gallery/${slug}`, `/gallery/${slug}/code`, `/code.html?f=examples/${slug}.html`, `/site/code.html?f=examples/${slug}.html`]) {
+      const r = redirectFor(p);
+      assert.ok(r, `${p} does not redirect`);
+      assert.equal(r.status, 308, p);
+      assert.equal(pathOf(r.location), '/gallery', `${p} -> ${r.location}`);
+    }
+  }
 });
 
 for (const base of ['/code.html', '/site/code.html']) {

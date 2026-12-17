@@ -49,8 +49,9 @@ Partner and white-label themes choose one of two clean postures on top of 3.0 Sp
 - **Inherit Monochrome Volumetric Glass (accent-only theme):** re-value `--accent`,
   `--accent-hover`, `--accent-active`, `--accent-ink`, `--focus`, and (when the accent sits near
   blue) `--data-alt` inside `[data-brand="<slug>"]` and `[data-brand="<slug>"][data-theme="light"]`,
-  leaving the strictly achromatic Z0/Z1/Z2 glass planes (`#070809` Dark / `#E6E7EA` Mineral
-  Alabaster Light) untouched. Because Z0/Z1/Z2 hold neutral RGB delta `<= 5`, any gate-proven
+  leaving the strictly achromatic Z0/Z1/Z2 glass planes (calm single-dome studio field on `#070809`
+  Dark / `#E6E7EA` Mineral Alabaster Light, zero grid lines or diagonal ribbons) untouched. Because
+  Z0/Z1/Z2 hold neutral RGB delta `<= 5`, any gate-proven
   brand accent reads cleanly as the sole chromatic voice. Verify Light accent and status tokens
   against both `#E6E7EA` (`--bg`) and `#FFFFFF` (`--surface`).
 - **Opt out of Spatial Glass (opaque / flat partner theme):** null all 3.0 Spatial Glass tokens

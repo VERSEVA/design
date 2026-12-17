@@ -84,48 +84,6 @@
 .gthumb-ph[data-skel="console"] > :nth-child(11) { --x: 296; --y: 342; --w: 511; --h: 258; }
 .gthumb-ph[data-skel="console"] > :nth-child(12) { --x: 823; --y: 342; --w: 425; --h: 258; }
 .gthumb-ph[data-skel="console"] > :nth-child(13) { --x: 296; --y: 624; --w: 952; --h: 308; }
-/* A tool: the title and its mode switch, the form card, the result card. The page ends there. */
-.gthumb-ph[data-skel="quote-tool"] > :nth-child(3) { --x: 152; --y: 100; --w: 300; --h: 24; }
-.gthumb-ph[data-skel="quote-tool"] > :nth-child(4) { --x: 871; --y: 89; --w: 257; --h: 43; }
-.gthumb-ph[data-skel="quote-tool"] > :nth-child(5) { --x: 152; --y: 156; --w: 499; --h: 494; }
-.gthumb-ph[data-skel="quote-tool"] > :nth-child(6) { --x: 675; --y: 156; --w: 453; --h: 517; }
-/* A product page: the mark and cart; the shot; badge, name, price, option, quantity and buy, three details; the reviews and the footer line. */
-.gthumb-ph[data-skel="store"] > :nth-child(3) { --x: 120; --y: 78; --w: 112; --h: 22; }
-.gthumb-ph[data-skel="store"] > :nth-child(4) { --x: 1081; --y: 73; --w: 79; --h: 32; }
-.gthumb-ph[data-skel="store"] > :nth-child(5) { --x: 120; --y: 153; --w: 508; --h: 653; }
-.gthumb-ph[data-skel="store"] > :nth-child(6) { --x: 676; --y: 153; --w: 141; --h: 25; }
-.gthumb-ph[data-skel="store"] > :nth-child(7) { --x: 676; --y: 198; --w: 460; --h: 36; }
-.gthumb-ph[data-skel="store"] > :nth-child(8) { --x: 676; --y: 242; --w: 360; --h: 36; }
-.gthumb-ph[data-skel="store"] > :nth-child(9) { --x: 676; --y: 300; --w: 140; --h: 30; }
-.gthumb-ph[data-skel="store"] > :nth-child(10) { --x: 676; --y: 351; --w: 94; --h: 32; }
-.gthumb-ph[data-skel="store"] > :nth-child(11) { --x: 676; --y: 402; --w: 126; --h: 42; }
-.gthumb-ph[data-skel="store"] > :nth-child(12) { --x: 814; --y: 399; --w: 346; --h: 48; }
-.gthumb-ph[data-skel="store"] > :nth-child(13) { --x: 676; --y: 463; --w: 484; --h: 48; }
-.gthumb-ph[data-skel="store"] > :nth-child(14) { --x: 676; --y: 527; --w: 484; --h: 48; }
-.gthumb-ph[data-skel="store"] > :nth-child(15) { --x: 676; --y: 592; --w: 484; --h: 48; }
-.gthumb-ph[data-skel="store"] > :nth-child(16) { --x: 120; --y: 874; --w: 300; --h: 28; }
-.gthumb-ph[data-skel="store"] > :nth-child(17) { --x: 120; --y: 921; --w: 1040; --h: 214; }
-.gthumb-ph[data-skel="store"] > :nth-child(18) { --x: 120; --y: 1199; --w: 379; --h: 21; }
-/* A portfolio: the hero image, the section line, three project covers. */
-.gthumb-ph[data-skel="studio"] > :nth-child(3) { --x: 88; --y: 56; --w: 1104; --h: 420; }
-.gthumb-ph[data-skel="studio"] > :nth-child(4) { --x: 88; --y: 534; --w: 620; --h: 32; }
-.gthumb-ph[data-skel="studio"] > :nth-child(5) { --x: 88; --y: 623; --w: 357; --h: 317; }
-.gthumb-ph[data-skel="studio"] > :nth-child(6) { --x: 461; --y: 623; --w: 357; --h: 317; }
-.gthumb-ph[data-skel="studio"] > :nth-child(7) { --x: 835; --y: 623; --w: 357; --h: 317; }
-/* A landing page: the nav action, headline, three lines of copy, two buttons, three cards, three stats. */
-.gthumb-ph[data-skel="landing"] > :nth-child(3) { --x: 1104; --y: 73; --w: 88; --h: 32; }
-.gthumb-ph[data-skel="landing"] > :nth-child(4) { --x: 88; --y: 222; --w: 640; --h: 52; }
-.gthumb-ph[data-skel="landing"] > :nth-child(5) { --x: 88; --y: 290; --w: 539; --h: 18; }
-.gthumb-ph[data-skel="landing"] > :nth-child(6) { --x: 88; --y: 320; --w: 500; --h: 18; }
-.gthumb-ph[data-skel="landing"] > :nth-child(7) { --x: 88; --y: 350; --w: 380; --h: 18; }
-.gthumb-ph[data-skel="landing"] > :nth-child(8) { --x: 88; --y: 404; --w: 121; --h: 48; }
-.gthumb-ph[data-skel="landing"] > :nth-child(9) { --x: 221; --y: 404; --w: 172; --h: 48; }
-.gthumb-ph[data-skel="landing"] > :nth-child(10) { --x: 88; --y: 532; --w: 357; --h: 159; }
-.gthumb-ph[data-skel="landing"] > :nth-child(11) { --x: 461; --y: 532; --w: 357; --h: 159; }
-.gthumb-ph[data-skel="landing"] > :nth-child(12) { --x: 835; --y: 532; --w: 357; --h: 159; }
-.gthumb-ph[data-skel="landing"] > :nth-child(13) { --x: 88; --y: 739; --w: 347; --h: 91; }
-.gthumb-ph[data-skel="landing"] > :nth-child(14) { --x: 467; --y: 739; --w: 347; --h: 91; }
-.gthumb-ph[data-skel="landing"] > :nth-child(15) { --x: 845; --y: 739; --w: 347; --h: 91; }
 /* A pricing page: nav mark and actions, hero headline and billing toggle, three tier cards, comparison table. */
 .gthumb-ph[data-skel="pricing"] > :nth-child(3) { --x: 88; --y: 78; --w: 440; --h: 24; }
 .gthumb-ph[data-skel="pricing"] > :nth-child(4) { --x: 980; --y: 73; --w: 212; --h: 34; }
@@ -145,13 +103,6 @@
 .gthumb-ph[data-skel="crud-detail"] > :nth-child(7) { --x: 272; --y: 196; --w: 968; --h: 44; }
 .gthumb-ph[data-skel="crud-detail"] > :nth-child(8) { --x: 272; --y: 260; --w: 968; --h: 460; }
 .gthumb-ph[data-skel="crud-detail"] > :nth-child(9) { --x: 272; --y: 740; --w: 968; --h: 40; }
-/* A system states switcher: mark and state tabs, centered glass stage with title and actions, metrics card. */
-.gthumb-ph[data-skel="system-states"] > :nth-child(3) { --x: 88; --y: 80; --w: 140; --h: 24; }
-.gthumb-ph[data-skel="system-states"] > :nth-child(4) { --x: 740; --y: 72; --w: 452; --h: 40; }
-.gthumb-ph[data-skel="system-states"] > :nth-child(5) { --x: 88; --y: 148; --w: 1104; --h: 440; }
-.gthumb-ph[data-skel="system-states"] > :nth-child(6) { --x: 340; --y: 272; --w: 600; --h: 36; }
-.gthumb-ph[data-skel="system-states"] > :nth-child(7) { --x: 468; --y: 416; --w: 344; --h: 44; }
-.gthumb-ph[data-skel="system-states"] > :nth-child(8) { --x: 88; --y: 620; --w: 1104; --h: 148; }
 .gthumb:not(:has(iframe:not([data-loaded]))) .gthumb-ph > .skel::after { animation: none; }
 .gthumb:has(iframe[data-loaded]) .gthumb-ph { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {

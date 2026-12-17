@@ -82,14 +82,14 @@ test('block add copies the page and rewrites css hrefs to node_modules', () => {
   assert.doesNotMatch(html, /\.\.\/\.\.\/tokens\.css/);
 });
 
-test('asset-heavy blocks refuse with a pointer to the repo', () => {
+test('unknown or pruned blocks exit 1 and point at list', () => {
   const r = run(['block', 'add', 'store'], tmp());
   assert.equal(r.code, 1);
-  assert.match(r.out, /repo/);
+  assert.match(r.out, /unknown block: store.*verseva list/);
 });
 
-test('blocks/ cannot drift from site/examples/ (byte-identical)', () => {
-  for (const name of ['console', 'quote-tool', 'landing', 'three-hero', 'pulse', 'launch', 'pricing', 'crud-detail', 'system-states']) {
+test('blocks/ cannot drift from site/examples/ (byte-identical for the 6 curated gallery examples)', () => {
+  for (const name of ['console', 'three-hero', 'pulse', 'launch', 'pricing', 'crud-detail']) {
     const a = fs.readFileSync(path.join(here, '..', 'blocks', `${name}.html`), 'utf8');
     const b = fs.readFileSync(path.join(here, '..', 'site', 'examples', `${name}.html`), 'utf8');
     assert.equal(a, b, `${name}.html drifted between blocks/ and site/examples/`);

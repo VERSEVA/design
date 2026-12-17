@@ -22,15 +22,12 @@ export const WIDTHS = [WIDTH, 371, 360];
 export const REFLOW_WIDTH = 320;
 export const REFLOW_PAGES = [
   '/__probe/reflow',
-  '/examples/landing.html',
   '/examples/console.html',
-  '/examples/quote-tool.html',
   '/examples/pulse.html',
   '/examples/launch.html',
   '/examples/three-hero.html',
   '/examples/pricing.html',
   '/examples/crud-detail.html',
-  '/examples/system-states.html',
   '/templates/starter.html',
   '/templates/deck.html',
   '/templates/document.html',
@@ -38,12 +35,11 @@ export const REFLOW_PAGES = [
 ];
 export const ZOOM_PAGES = [
   '/__probe/reflow',
-  '/examples/landing.html',
   '/examples/console.html',
-  '/examples/quote-tool.html',
+  '/examples/pulse.html',
+  '/examples/launch.html',
   '/examples/pricing.html',
   '/examples/crud-detail.html',
-  '/examples/system-states.html',
   '/templates/starter.html',
   '/templates/email.html',
 ];

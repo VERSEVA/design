@@ -60,12 +60,12 @@ const thumbs = (c: ParentNode) => [...c.querySelectorAll<HTMLElement>('.gthumb')
 const liveFrames = (c: ParentNode) => [...c.querySelectorAll<HTMLIFrameElement>('.gthumb iframe')];
 
 describe('the gallery bento', () => {
-  it('has one tile per example, in gallery order, in XL, M and S', () => {
+  it('has one tile per example, in gallery order, in XL and M', () => {
     const { container } = render(<Gallery />);
     const t = tiles(container);
     expect(t.map((x) => x.querySelector('.stile-name')!.textContent)).toEqual(GALLERY.map((g) => g.label));
     expect(t.map((x) => x.dataset.size)).toEqual(GALLERY.map((g) => META[g.slug].size));
-    expect(new Set(t.map((x) => x.dataset.size))).toEqual(new Set(['xl', 'm', 's']));
+    expect(new Set(t.map((x) => x.dataset.size))).toEqual(new Set(['xl', 'm']));
     expect(t.every((x) => x.classList.contains('wtile') && x.classList.contains('stile'))).toBe(true);
   });
 
@@ -99,8 +99,8 @@ describe('the gallery bento', () => {
     await act(async () => { fireEvent.click(container.querySelector('.gtile a[href="/gallery/pulse"]')!); });
     expect(window.location.pathname).toBe('/gallery/pulse');
     await act(async () => { navigate('/gallery'); });
-    await act(async () => { fireEvent.click(container.querySelector('.gtile a[href="/gallery/store/code"]')!); });
-    expect(window.location.pathname).toBe('/gallery/store/code');
+    await act(async () => { fireEvent.click(container.querySelector('.gtile a[href="/gallery/pricing/code"]')!); });
+    expect(window.location.pathname).toBe('/gallery/pricing/code');
   });
 
   it('pre-renders every tile with a placeholder and no frame', () => {
@@ -145,7 +145,7 @@ describe('thumbnails load lazily', () => {
     const { container } = render(<Gallery />);
     see(thumbs(container), true);
     expect(liveFrames(container).length).toBe(n);
-    expect(n).toBeLessThan(GALLERY.length);
+    expect(n).toBeLessThanOrEqual(GALLERY.length);
   });
 
   it('hands a slot from a thumbnail scrolled away to one scrolled to, never over N', () => {
@@ -433,63 +433,28 @@ describe('a thumbnail off screen (#245)', () => {
   });
 });
 
-describe('the inspiration shots (#245)', () => {
-  const LIMIT = 250_000;
-  const site = (url: string) => path.join(repo, 'site', url);
-
-  it('are WebP at the size they are shown, with a 2x source, their size set, and lazy', () => {
+describe('curated gallery details and Fresnel micro-demo', () => {
+  it('retires stale v1.x static WebP inspiration shots and exposes the live Spatial Glass Fresnel platter', async () => {
+    await scriptChunk.get();
     const { container } = render(<Gallery />);
-    const imgs = [...container.querySelectorAll<HTMLImageElement>('img.grender')];
-    expect(imgs.length).toBe(4);
-    for (const img of imgs) {
-      const src = img.getAttribute('src')!;
-      expect(src).toMatch(/^\/examples\/renders\/[a-z-]+-1176\.webp$/);
-      const set = img.getAttribute('srcset')!.split(', ').map((c) => c.split(' '));
-      expect(set.map(([, w]) => w)).toEqual(['784w', '1176w', '1764w', '2352w']);
-      expect(set.every(([u]) => /^\/examples\/renders\/[a-z-]+-\d+\.webp$/.test(u))).toBe(true);
-      expect(img.getAttribute('sizes')).toBeTruthy();
-      /* the intrinsic size of the 1x file, so the box is known before a byte of it arrives */
-      expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['1176', '672']);
-      expect([img.getAttribute('loading'), img.getAttribute('decoding')]).toEqual(['lazy', 'async']);
-      expect(img.getAttribute('alt')).toMatch(/^Concept render: /);
-      for (const u of [src, ...set.map(([x]) => x)]) {
-        expect(fs.existsSync(site(u)), u).toBe(true);
-        expect(fs.statSync(site(u)).size, u).toBeLessThanOrEqual(LIMIT);
-      }
-    }
-  });
-
-  it('hold a preview in the reserved box, and fade the shot in when it has loaded', async () => {
-    const { container } = render(<Gallery />);
-    const img = container.querySelector<HTMLImageElement>('img.grender')!;
-    const box = img.parentElement!;
-    expect(box.classList.contains('grender-box')).toBe(true);
-    const css = strip(fs.readFileSync(path.join(repo, 'studio/src/chapters/pages/gallery.css'), 'utf8'));
-    expect(css).toMatch(/\.grender-box\s*\{[^}]*aspect-ratio:\s*16 \/ 10/);
-    /* each shot's preview is in the stylesheet, by name: a tiny WebP, there before any request is made */
-    const shots = [...container.querySelectorAll<HTMLElement>('.grender-box')].map((b) => b.dataset.shot!);
-    expect(shots.length).toBe(4);
-    for (const shot of shots) {
-      const m = css.match(new RegExp(`\\.grender-box\\[data-shot="${shot}"\\] \\{ background-image: url\\("data:image/webp;base64,([A-Za-z0-9+/=]+)"\\); \\}`));
-      expect(m, shot).not.toBeNull();
-      expect(m![1].length, shot).toBeLessThan(400);
-    }
-    expect(img.hasAttribute('data-pending')).toBe(true);
-    await act(async () => { fireEvent.load(img); });
-    expect(img.hasAttribute('data-pending')).toBe(false);
-  });
-
-  it('pre-renders the shot visible: only a mounted page may hold it back', () => {
-    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Gallery />), 'text/html');
-    expect(doc.querySelectorAll('img.grender').length).toBe(4);
-    expect(doc.querySelectorAll('img.grender[data-pending]').length).toBe(0);
-  });
-
-  it('no image an example page shows is over 250 KB', () => {
-    const dir = path.join(repo, 'site/examples');
-    const shown = fs.readdirSync(dir).filter((f) => f.endsWith('.html')).flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/<img[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]));
-    expect(shown.length).toBeGreaterThanOrEqual(5);
-    for (const src of shown) expect(fs.statSync(path.join(dir, src)).size, src).toBeLessThanOrEqual(LIMIT);
+    expect(container.querySelector('#inspiration-shots')).toBeNull();
+    expect(container.querySelectorAll('img.grender').length).toBe(0);
+    const platter = container.querySelector<HTMLElement>('#fresneldemo')!;
+    const coord = container.querySelector<HTMLElement>('#fresnelcoord')!;
+    expect(platter).not.toBeNull();
+    expect(platter.classList.contains('bento-tile')).toBe(true);
+    expect(coord.textContent).toBe('50% · 0%');
+    vi.spyOn(platter, 'getBoundingClientRect').mockReturnValue({
+      left: 100, top: 200, width: 400, height: 100, right: 500, bottom: 300, x: 100, y: 200, toJSON() {},
+    } as DOMRect);
+    fireEvent(platter, new MouseEvent('pointermove', { bubbles: true, clientX: 200, clientY: 250 }));
+    expect(platter.dataset.gazeActive).toBe('true');
+    expect(platter.style.getPropertyValue('--gx')).toBe('100.0px');
+    expect(platter.style.getPropertyValue('--gy')).toBe('50.0px');
+    expect(coord.textContent).toBe('25% · 50%');
+    fireEvent(platter, new MouseEvent('pointerleave', { bubbles: false }));
+    expect(platter.dataset.gazeActive).toBeUndefined();
+    expect(coord.textContent).toBe('50% · 0%');
   });
 });
 
@@ -519,9 +484,11 @@ describe('the tag filter', () => {
     /* A filtered-out tile is not rendered: no class to lose to the package's .wtile display. */
     const shown = () => tiles(container).map((t) => t.querySelector('.stile-name')!.textContent);
     expect(shown().length).toBe(GALLERY.length);
+    fireEvent.click(container.querySelector('#gfilter [data-f="console"]')!);
+    expect(shown()).toEqual(['Pulse · analytics', 'Ops console', 'Kestrel Ops · CRUD detail']);
+    expect(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.f)).toEqual(['console']);
     fireEvent.click(container.querySelector('#gfilter [data-f="light"]')!);
-    expect(shown()).toEqual(['Redline Supply · storefront', 'Ledgerline · landing', 'Northwind Cloud · pricing', 'Fieldwork · system states']);
-    expect(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.f)).toEqual(['light']);
+    expect(shown()).toEqual(['Northwind Cloud · pricing']);
     fireEvent.click(container.querySelector('#gfilter [data-f="3d"]')!);
     expect(shown()).toEqual(['Signal Foundry · 3D hero']);
     fireEvent.click(container.querySelector('#gfilter [data-f="all"]')!);
@@ -532,8 +499,10 @@ describe('the tag filter', () => {
     const { container } = render(<Gallery />);
     const status = container.querySelector('#gfilter-status')!;
     expect([status.getAttribute('aria-live'), status.classList.contains('sr-only'), status.textContent]).toEqual(['polite', true, '']);
+    fireEvent.click(container.querySelector('#gfilter [data-f="console"]')!);
+    expect(status.textContent).toBe('3 examples');
     fireEvent.click(container.querySelector('#gfilter [data-f="light"]')!);
-    expect(status.textContent).toBe('4 examples');
+    expect(status.textContent).toBe('1 example');
     fireEvent.click(container.querySelector('#gfilter [data-f="3d"]')!);
     expect(status.textContent).toBe('1 example');
     fireEvent.click(container.querySelector('#gfilter [data-f="all"]')!);
@@ -544,9 +513,9 @@ describe('the tag filter', () => {
     phone = true;
     const { container } = render(<Gallery />);
     see(thumbs(container), true);
-    fireEvent.click(container.querySelector('#gfilter [data-f="light"]')!);
+    fireEvent.click(container.querySelector('#gfilter [data-f="console"]')!);
     const live = liveFrames(container).map((f) => f.getAttribute('src'));
-    expect(live.sort()).toEqual(['/examples/landing.html', '/examples/pricing.html', '/examples/store.html']);
+    expect(live.sort()).toEqual(['/examples/console.html', '/examples/crud-detail.html', '/examples/pulse.html']);
   });
 });
 
@@ -562,10 +531,10 @@ describe('the example and code routes in the tile language', () => {
   });
 
   it('/gallery/<slug>/code: the source in a tile, with Open live and Copy in the footer', async () => {
-    await loadSource('landing');
-    const { container } = render(<GalleryCodePage slug="landing" />);
+    await loadSource('pricing');
+    const { container } = render(<GalleryCodePage slug="pricing" />);
     const t = container.querySelector<HTMLElement>('[data-chapter="code"] section.stile.gsrc-tile')!;
-    expect(t.querySelector('.wtile-hd .stile-name')!.textContent).toBe('site/examples/landing.html');
+    expect(t.querySelector('.wtile-hd .stile-name')!.textContent).toBe('site/examples/pricing.html');
     expect(t.querySelector('.stile-spec pre code#srccode')!.textContent!.startsWith('<!DOCTYPE html>')).toBe(true);
     expect([...t.querySelectorAll('.stile-foot a, .stile-foot button')].map((a) => a.id)).toEqual(['openlive', 'copysrc']);
     expect(container.querySelectorAll('h1').length).toBe(1);

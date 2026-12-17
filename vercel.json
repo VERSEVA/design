@@ -59,6 +59,56 @@
       "permanent": true
     },
     {
+      "source": "/gallery/store",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/store/code",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/studio",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/studio/code",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/landing",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/landing/code",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/quote-tool",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/quote-tool/code",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/system-states",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/system-states/code",
+      "destination": "/gallery",
+      "permanent": true
+    },
+    {
       "source": "/code.html",
       "has": [
         {
@@ -68,18 +118,6 @@
         }
       ],
       "destination": "/gallery/console/code",
-      "permanent": true
-    },
-    {
-      "source": "/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/landing\\.html$"
-        }
-      ],
-      "destination": "/gallery/landing/code",
       "permanent": true
     },
     {
@@ -104,42 +142,6 @@
         }
       ],
       "destination": "/gallery/pulse/code",
-      "permanent": true
-    },
-    {
-      "source": "/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/quote-tool\\.html$"
-        }
-      ],
-      "destination": "/gallery/quote-tool/code",
-      "permanent": true
-    },
-    {
-      "source": "/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/store\\.html$"
-        }
-      ],
-      "destination": "/gallery/store/code",
-      "permanent": true
-    },
-    {
-      "source": "/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/studio\\.html$"
-        }
-      ],
-      "destination": "/gallery/studio/code",
       "permanent": true
     },
     {
@@ -176,18 +178,6 @@
         }
       ],
       "destination": "/gallery/crud-detail/code",
-      "permanent": true
-    },
-    {
-      "source": "/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/system-states\\.html$"
-        }
-      ],
-      "destination": "/gallery/system-states/code",
       "permanent": true
     },
     {
@@ -213,18 +203,6 @@
         {
           "type": "query",
           "key": "f",
-          "value": "^examples/landing\\.html$"
-        }
-      ],
-      "destination": "/gallery/landing/code",
-      "permanent": true
-    },
-    {
-      "source": "/site/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
           "value": "^examples/launch\\.html$"
         }
       ],
@@ -241,42 +219,6 @@
         }
       ],
       "destination": "/gallery/pulse/code",
-      "permanent": true
-    },
-    {
-      "source": "/site/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/quote-tool\\.html$"
-        }
-      ],
-      "destination": "/gallery/quote-tool/code",
-      "permanent": true
-    },
-    {
-      "source": "/site/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/store\\.html$"
-        }
-      ],
-      "destination": "/gallery/store/code",
-      "permanent": true
-    },
-    {
-      "source": "/site/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/studio\\.html$"
-        }
-      ],
-      "destination": "/gallery/studio/code",
       "permanent": true
     },
     {
@@ -313,18 +255,6 @@
         }
       ],
       "destination": "/gallery/crud-detail/code",
-      "permanent": true
-    },
-    {
-      "source": "/site/code.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "f",
-          "value": "^examples/system-states\\.html$"
-        }
-      ],
-      "destination": "/gallery/system-states/code",
       "permanent": true
     },
     {

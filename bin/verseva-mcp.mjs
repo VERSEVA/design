@@ -473,7 +473,7 @@ function callTool(name, args = {}) {
   if (name === 'get_block') {
     const block = registry.blocks.find((b) => b.name === args.name);
     if (!block) return errText(`unknown block: ${args.name}`);
-    if (block.source === 'repo') return errText(`${block.name} is repo-only (image assets): github.com/verseva/design site/examples/${block.name}.html`);
+    if (block.source === 'repo') return errText(`${block.name} is repo-only: github.com/verseva/design`);
     return text(fs.readFileSync(path.join(pkgRoot, block.file), 'utf8'));
   }
   if (name === 'get_tokens') return text(fs.readFileSync(path.join(pkgRoot, 'tokens.css'), 'utf8'));

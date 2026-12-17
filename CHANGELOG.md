@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.1.0] - 2026-12-17
+
+The **Spatial Glass Refinement & Data Storytelling** release. `@verseva/design@3.1.0` calms the Z0 studio backdrop into a single overhead ambient dome (removing background grid lines and busy diagonal ribbons), fixes browser tab favicon legibility with an optically scaled rounded obsidian squircle, ships executive Data Storytelling chart primitives (`BulletChart`, `WaterfallChart`, `SlopeChart`) and framing CSS, upgrades `/decks` and `templates/deck.html` to an 8-slide SCR Executive Presentation suite with Dot-Dash storylining, organizes `/components` into 8 clean sections (68 parts including flagship Spatial Glass specimens), and curates `/gallery` down to 6 flagship Spatial Glass example sites.
+
+### Added
+
+- **Executive Data Storytelling primitives (`react/viz.tsx`, `components.css`, `docs/component-contract.md`).** Added `BulletChart` (`BulletItem`, Stephen Few target-vs-actual qualitative bands + actual bar + vertical target tick + single `--data-3` spotlight), `WaterfallChart` (`WaterfallStep`, variance bridge from start through `--success`/`--danger` deltas to net total with direct value labels and baseline), and `SlopeChart` (`SlopeSeries`, before-vs-after slopegraph with collision-resolved direct left/right labels and optional crimson spotlight series), alongside Data Storytelling framing recipes (`.viz-story-hd`, `.viz-takeaway`, `.viz-callout`, `.viz-direct-lbl`, `.viz-annotation`, `.viz-guide`, `.viz-guide-row`), non-focus widget tile accent neutralizers, reduced-motion, coarse-pointer, and forced-colors support.
+- **8-slide SCR Executive Presentations (`/decks`, `templates/deck.html`).** Expanded the 16:9 Spatial Glass presentation stage and self-contained deck template to 8 consulting-grade SCR archetypes (Cover, SCR Summary Bento, Situation KPIs, Complication Spotlight, Root Cause Waterfall Bridge, Before-vs-After Resolution, 3-Phase Roadmap, Decision Ask) with a live `Slide | Dot-Dash Storyline` view toggle and Dark/Light slide preview switch.
+- **Flagship Spatial Glass specimens & 8-section Components hub (`/components`).** Grouped all 68 component specimens into 8 hole-free sections (`Spatial Glass`, `Actions & Controls`, `Forms & Inputs`, `Navigation`, `Overlays & Dialogs`, `Data Display`, `Feedback & Status`, `Console & Workspace`) with flagship `SpatialStage`/`BentoGrid`, `SpatialDock`/`CommandPill`, and `GlassWell` live specimens and clean top-level section navigation.
+
+### Changed
+
+- **Calm single-dome Z0 studio backdrop (`tokens.css`, `docs/laws.md`, `docs/tokens.md`, `docs/theming.md`, `README.md`).** Removed both `64px` `repeating-linear-gradient` grid layers and diagonal light ribbons from `--z0-field` in Dark and Light modes, leaving a single serene monochrome overhead ambient studio dome (`0.085` peak Dark / `0.72` soft alabaster highlight Light) behind Z1/Z2 Spatial Glass platters.
+- **Curated 6-example Spatial Glass Gallery (`/gallery`, `site/examples/`, `blocks/`).** Upgraded the 6 flagship examples (`three-hero`, `pulse`, `console`, `launch`, `pricing`, `crud-detail`) to VERSEVA Spatial Glass with hole-free Bento rows and pruned legacy matte mocks from the gallery showcase (preserving CLI block compatibility and 308 redirects).
+
+### Fixed
+
+- **Sharp VERSEVA browser tab favicon & app icons (`studio/scripts/seo-kit.mjs`, `studio/test/seo-kit.test.ts`).** Added optical `faviconPlacement()` scaling so `icon.svg` (`512x512`) renders a rounded obsidian squircle (`rx="112"`) with a subtle `0.22` contrast border ring and a crisp `#FFFFFF` emblem at 74% width (`0.72` secondary wings), `favicon.ico` (`16x16` and `32x32`) rasterizes a transparent-corner rounded squircle (subtle 1px ring at 32px) with a 74% white emblem masked strictly to the squircle boundary, app icons (`180`, `192`, `512`) render at 60%, `icon-maskable-512.png` sits cleanly inside Android's 80% safe zone at 54%, and `og.png` (`1200x630`) keeps its full 1/3 social-card clear space.
+
 ## [3.0.1] - 2026-12-17
 
 Fast-track polish patch for `@verseva/design@3.0.0` so downstream apps adopt a calmer Spatial Glass Z0 canvas and a razor-sharp browser tab emblem immediately.

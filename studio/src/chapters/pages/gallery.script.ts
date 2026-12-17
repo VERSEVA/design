@@ -1,7 +1,7 @@
-// The gallery's detail demos (bloom, count-up, skeleton to loaded, toast, switch): the legacy
-// page's inline script, scoped to the chapter root, listeners on the abort signal, and every
-// change it makes undone on cleanup. Its own chunk (gallery.tsx loads it after mount): nothing
-// above the fold needs it, and the entry chunk every visitor downloads stays under its budget.
+// The gallery's detail demos (Spatial Glass Fresnel gaze, bloom, count-up, skeleton to loaded,
+// toast, switch): scoped to the chapter root, listeners on the abort signal, and every change
+// undone on cleanup. Its own chunk (gallery.tsx loads it after mount): nothing above the fold
+// needs it, and the entry chunk every visitor downloads stays under its budget.
 import type { ChapterScript } from '../NativeChapter';
 
 export const script: ChapterScript = (root, signal, onCleanup) => {
@@ -23,6 +23,31 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
   let raf = 0;
   onCleanup(() => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); });
 
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const fresnel = $('fresneldemo');
+  const fresnelCoord = $('fresnelcoord');
+  if (fresnel && fresnelCoord) {
+    keep(fresnelCoord);
+    on(fresnel, 'pointermove', (e) => {
+      if (reduced || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
+      const r = fresnel.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const lx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+      const ly = Math.max(0, Math.min(r.height, e.clientY - r.top));
+      fresnel.style.setProperty('--gx', `${lx.toFixed(1)}px`);
+      fresnel.style.setProperty('--gy', `${ly.toFixed(1)}px`);
+      fresnel.dataset.gazeActive = 'true';
+      fresnelCoord.textContent = `${Math.round((lx / r.width) * 100)}% · ${Math.round((ly / r.height) * 100)}%`;
+    });
+    on(fresnel, 'pointerleave', () => {
+      delete fresnel.dataset.gazeActive;
+      fresnel.style.removeProperty('--gx');
+      fresnel.style.removeProperty('--gy');
+      fresnelCoord.textContent = '50% · 0%';
+    });
+  }
+
   [['bloom-a', 'bloom-b'], ['bloom-b', 'bloom-a']].forEach(([self, other]) => {
     on($(self), 'click', () => {
       $(self).classList.add('on');
@@ -30,7 +55,6 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
     });
   });
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const countTo = (el: HTMLElement, n: number) => {
     cancelAnimationFrame(raf);
     if (reduced) { el.textContent = n.toLocaleString('en-US'); return; }
