@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.2.0] - 2026-12-17
+
+The **Horizon Light-Arc Cinema & Studio Polish** release. `@verseva/design@3.2.0` debuts the procedural Three.js **Horizon Light-Arc Cinema** landing page with a unified floating Z2 `30px` Spatial Dock command bar and horizontal 3-platter Z1 Bento horizon strip, brings universal icon-prefixed **Tree-Rail** section navigation to every remaining Studio page and chapter, fixes the Settings popover `"Spatial Glass"` pill spacing, and cleanly retires the legacy Asset Library (`/library`) with permanent `308` redirects to `/gallery`.
+
+### Added
+
+- **Horizon Light-Arc Cinema 3D landing stage (`studio/src/front/HorizonArcStage.tsx`, `FrontDoorPage.tsx`, `front.css`).** Added a client-only lazy-imported Three.js + GLSL procedural Horizon Light-Arc (parabolic incandescent optical core, volumetric optical sheath, secondary counter-arc, smoked-glass Dark / sculpted mineral-quartz Light planetary horizon limb with Fresnel crescent rim, 260 deterministic bokeh dust motes, damped pointer parallax, and 2D Canvas fallback) framing the centered monumental headline, a unified floating Z2 `30px` Spatial Dock command bar (`Get started`, `Browse`, copyable `$ npm i @verseva/design` pill, `npm | CLI`), and a 3-platter horizontal Z1 Bento telemetry strip straddling the horizon line, pushing the 4 entry tiles cleanly below the first fold.
+- **Universal Tree-Rail sectioning across all Studio pages & chapters (`PageToc.tsx`, `chapters-model.mjs`, `studio.css`, 8 chapter/Studio pages).** Extended the icon-prefixed Tree-Rail navigator and `.cwb-sec-hd` visual section groups across `/motion` (4 groups), `/distribute` (3 groups), `/foundations` (4 groups wrapping all 8 preserved anchor IDs), `/web-ui` (2 groups), `/decks` (2 groups), `/docs-pdf` (2 groups), `/widgets` (4 sections with sub-anchors), and `/gallery` (2 groups).
+
+### Fixed
+
+- **Settings popover (`ColorPanel`) Spatial Glass pill clipping & spacing (`ColorPanel.tsx`, `studio.css`, `studio/test/color-panel.test.tsx`).** Moved `Material` (`Spatial Glass | Reduced`) onto its own full-width row and paired `Density` (`Default | Compact`) beside `Gaze optics` (`On | Off`) with `minmax(max-content, 1fr)` segment tracks and balanced `var(--s-3)` / `var(--s-4)` spacing so `"Spatial Glass"` never overflows or clips on desktop or mobile.
+
+### Removed
+
+- **Legacy Asset Library (`/library`, `studio/public/library/`, `studio/src/library/`, legacy Three.js stage/exporter files).** Removed 5.9 MB of superseded pre-Spatial-Glass 3D GLBs, thumbnails, and library pages/nav entries while keeping `three` + `studio/src/three/kit.ts` for the Horizon Light-Arc landing stage and adding permanent 1-hop `308` redirects from `/library` and `/library/:path*` to `/gallery` in `vercel.json`.
+
 ## [3.1.1] - 2026-12-17
 
 Surgical Light-mode `.glass-well` / `.inset-well` calibration patch (building cleanly on `3.1.0` with zero breaking changes vs `3.0.1` so downstream apps upgrade directly to `3.1.1`).
