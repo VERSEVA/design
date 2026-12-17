@@ -1,75 +1,448 @@
-/* Home (/): layout and tokens only. Tiles are the package .wgrid / .wtile recipe.
-   Accent budget (law 3): Get started, and the focus widget's chart. The drift is neutral. */
-.front {
+/* Home (/): Horizon Light-Arc Cinema layout and tokens only. Tiles are the package .wgrid / .wtile
+   recipe; dock is the Z2 .spatial-dock / .glass-z2 recipe. Accent budget (law 3): Get started, and
+   the focus widget's chart. Every atmospheric and optical channel stays strictly monochrome. */
+.page.front {
+  padding-top: var(--s-2);
   --drift: color-mix(in srgb, var(--text-1) 4%, transparent);
   --catch: color-mix(in srgb, var(--text-1) 16%, transparent);
+  --hero-bleed: var(--s-7);
 }
-:root[data-theme="light"] .front {
+:root[data-theme="light"] .page.front {
   --drift: color-mix(in srgb, var(--surface) 44%, transparent);
-  --catch: color-mix(in srgb, var(--surface) 10%, transparent);
+  --catch: color-mix(in srgb, var(--surface) 14%, transparent);
 }
 
-.front .hero { position: relative; display: grid; gap: var(--s-7); align-items: center; padding: var(--s-6) 0 var(--s-8); }
-.front .hero-copy, .front .hero-live { position: relative; z-index: 1; min-width: 0; }
-.front .hero-copy { display: grid; gap: var(--s-5); justify-items: start; }
-.front .hero .display { max-width: 13ch; }
-.front .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
-.front .cta .btn:active { transform: translateY(1px); }
+/* Full-stage Horizon Light-Arc Cinema hero: centered apex over 3-platter telemetry strip. */
+.front .hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding: var(--s-4) 0 var(--s-6);
+  isolation: isolate;
+}
+.front .hero-copy,
+.front .hero-live {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
 
-/* Clickable Tier 3 Clear Crystal terminal pill + npm/CLI switcher. */
-.front .cta-cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); max-width: 100%; }
-.front .cta-cmd { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: var(--s-2) var(--s-3); border-radius: var(--r-pill); border: 1px solid var(--glass-pill-border); background: var(--glass-pill-fill); -webkit-backdrop-filter: var(--glass-pill-blur); backdrop-filter: var(--glass-pill-blur); box-shadow: var(--glass-pill-shadow); color: var(--text-1); font-family: var(--font-mono); font-size: .8125rem; cursor: pointer; transition: border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard); }
-.front .cta-cmd:hover { border-color: var(--glass-z1-border-hover); }
-.front .cta-cmd:active { transform: scale(.98); }
-.front .cta-cmd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.front .cta-cmd-prompt { color: var(--text-3); user-select: none; }
-.front .cta-cmd-state { font-family: var(--font-sans); font-size: .75rem; color: var(--text-2); padding-inline-start: var(--s-2); border-inline-start: 1px solid var(--hairline); }
-.front .cta-cmd-seg button { min-height: 32px; padding-inline: var(--s-2); font-size: .75rem; }
+/* Seamless edge-feathered 3D horizon cinema backdrop (zero hard clip box, zero horizontal overflow). */
+.front .horizon-bg {
+  position: absolute;
+  inset: calc(var(--s-2) * -1) calc(var(--hero-bleed) * -1) 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: paint;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, var(--bg) 5%, var(--bg) 95%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, var(--bg) 4%, var(--bg) 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, var(--bg) 5%, var(--bg) 95%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, var(--bg) 4%, var(--bg) 90%, transparent 100%);
+  mask-composite: intersect;
+}
+.front .horizon-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Subtle atmospheric contrast protection behind the centered display apex + soft bottom seam fade. */
+.front .horizon-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 32% at 50% 34%, color-mix(in srgb, var(--bg) 52%, transparent) 0%, transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 22%, transparent) 0%, transparent 18%, transparent 86%, var(--bg) 100%);
+}
+:root[data-theme="light"] .front .horizon-scrim {
+  background:
+    radial-gradient(ellipse 44% 30% at 50% 34%, color-mix(in srgb, var(--bg) 44%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 16%, transparent) 0%, transparent 18%, transparent 86%, var(--bg) 100%);
+}
 
-/* Get started: matte accent body, a whisper-thin top catch-light, no outer glow.
-   The ambient sweep is a highlight band inside the body, moved by transform only. */
-.front .cta-go { position: relative; overflow: hidden; isolation: isolate; min-width: 148px; box-shadow: inset 0 1px 0 var(--catch); }
-.front .cta-go::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; inset-inline-start: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--catch), transparent); transform: translateX(-120%) skewX(-18deg); pointer-events: none; }
-.front .cta-go:focus-visible { box-shadow: inset 0 1px 0 var(--catch), 0 0 0 2px var(--bg), 0 0 0 4px var(--focus); }
-
-/* L2: the neutral drift, clipped to the hero. */
-.front .aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: paint; }
-.front .aurora i { position: absolute; width: 70%; aspect-ratio: 1.4; border-radius: 50%; background: radial-gradient(closest-side, var(--drift), transparent); }
-/* Each field fades to clear before its own box edge and stays inside the hero, so the clip never shows. */
+/* L2: neutral ambient drift living inside the horizon stage. */
+.front .aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+.front .aurora i {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1.4;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--drift), transparent);
+}
 .front .aurora i:first-child { inset-inline-start: 2%; top: 2%; width: 56%; }
 .front .aurora i:last-child { inset-inline-end: 2%; bottom: 2%; width: 52%; }
 
-/* L1: the live widget home. The job tile lets its capsule panel out of the tile. */
+/* Centered Editorial Apex framed inside the parabolic light-arc. */
+.front .hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s-5);
+  margin-block: auto;
+  padding-top: var(--s-4);
+}
+.front .hero .display {
+  max-width: 12ch;
+  text-align: center;
+  font-size: clamp(2.45rem, 5vw, 4.75rem);
+  line-height: .96;
+  letter-spacing: -.034em;
+  text-wrap: balance;
+}
+
+/* Floating Z2 30px Spatial Dock Command Bar unifying CTAs and copyable install capsule. */
+.front .hero-dock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: 6px;
+  border-radius: 30px;
+  max-width: 100%;
+  --r-outer: 30px;
+  --pad-outer: 6px;
+}
+.front .cta {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.front .hero-dock .btn.lg {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  font-size: .9375rem;
+  white-space: nowrap;
+}
+.front .hero-dock .btn-secondary {
+  border: 1px solid var(--hairline-strong);
+  background: var(--glass-well);
+  box-shadow: var(--glass-well-shadow);
+}
+@media (hover: hover) and (pointer: fine) {
+  .front .hero-dock .btn-secondary:hover {
+    border-color: var(--glass-z1-border-hover);
+    background: var(--wash-hover);
+  }
+}
+.front .cta .btn:active { transform: translateY(1px); }
+
+.front .dock-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--hairline-strong);
+  margin-inline: 2px;
+  flex: none;
+}
+
+/* Get started: matte accent body, whisper-thin top catch-light, ZERO outer glow (law 3).
+   The ambient sweep is a highlight band inside the body, moved by transform only. */
+.front .cta-go {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 140px;
+  padding-inline: var(--s-5);
+  box-shadow: inset 0 1px 0 var(--catch);
+}
+.front .cta-go::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--catch), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+.front .cta-go:focus-visible {
+  box-shadow: inset 0 1px 0 var(--catch), 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+}
+
+/* Clickable Tier 3 Clear Crystal terminal pill (12px blur) + npm/CLI segmented toggle. */
+.front .cta-cmd-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 100%;
+  min-width: 0;
+}
+.front .cta-cmd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-fill);
+  -webkit-backdrop-filter: var(--glass-pill-blur);
+  backdrop-filter: var(--glass-pill-blur);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  white-space: nowrap;
+}
+.front .cta-cmd-code {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  overflow: hidden;
+}
+.front .cta-cmd code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.front .cta-cmd:hover { border-color: var(--glass-z1-border-hover); }
+.front .cta-cmd:active { transform: scale(.98); }
+.front .cta-cmd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.front .cta-cmd-prompt { color: var(--text-3); user-select: none; flex: none; }
+.front .cta-cmd-state {
+  font-family: var(--font-sans);
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--text-2);
+  padding-inline-start: var(--s-2);
+  border-inline-start: 1px solid var(--hairline);
+  min-width: 44px;
+  text-align: center;
+  flex: none;
+}
+.front .cta-cmd[data-copied="true"] .cta-cmd-state { color: var(--success); }
+
+.front .cta-cmd-seg {
+  min-height: 44px;
+  padding: 4px;
+  background: var(--glass-well);
+  border-color: var(--glass-well-border);
+  align-items: center;
+}
+.front .cta-cmd-seg button {
+  min-height: 34px;
+  padding: 0 var(--s-3);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+/* L1: Horizontal 3-Platter Z1 Bento Telemetry Strip straddling the Horizon Rim.
+   .wtile host stays backdrop-filter: none so mobile .lact-panel escapes to viewport bottom. */
+.front .hero-live .wgrid {
+  grid-auto-rows: auto;
+  align-items: stretch;
+}
+.front .hero-live .wtile {
+  background-color: transparent;
+}
+.front .hero-live .wtile::before {
+  background-image: var(--glass-gaze-glow), var(--glass-grain), var(--glass-z1-fill);
+  background-size: 100% 100%, 120px 120px, 100% 100%, 100% 100%;
+}
+.front .hero-live .wtile[data-id="revenue"] {
+  container-type: inline-size;
+}
+.front .hero-live .wtile[data-id="live"] .wstack-page {
+  gap: var(--s-3);
+}
+.front .hero-live .wtile[data-id="live"] .wstack-page .wtile-rows {
+  margin-block: auto;
+  gap: var(--s-1);
+}
+.front .hero-live .wtile[data-id="live"] .wtile-row {
+  min-height: 34px;
+}
 .front .hero-live .wtile[data-id="job"] { z-index: 3; }
 .front .hero-live .wtile[data-id="job"] .wtile-body { overflow: visible; }
-.front .jobcap { display: flex; margin-top: auto; min-width: 0; }
+.front .jobcap {
+  display: flex;
+  align-items: center;
+  margin-block: auto;
+  padding-block: var(--s-2);
+  min-width: 0;
+}
 .front .job-foot { display: grid; gap: var(--s-2); }
 .front .job-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-1); }
 .front .job-steps i { display: block; height: 4px; border-radius: var(--r-pill); background: var(--hairline-strong); }
 .front .job-steps i.done { background: var(--text-2); }
 .front .job-steps i.cur { background: var(--text-1); }
 
-/* Entry tiles: links in the tile language of /widgets, compact with concise tags. */
-.front .entry { grid-auto-rows: auto; }
-.front .entry .wtile { text-decoration: none; min-height: 0; transition: border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard); }
+/* Entry tiles: cleanly below the first-fold horizon stage. */
+.front .entry {
+  margin-top: var(--s-6);
+  grid-auto-rows: auto;
+}
+.front .entry .wtile {
+  text-decoration: none;
+  min-height: 0;
+  transition: border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
 .front .entry .wtile:active { transform: scale(.98); }
 .front .entry .wtile-foot { align-items: baseline; }
 .front .entry-tag { font-size: .78125rem; color: var(--text-2); line-height: 1.35; }
 
-@media (min-width: 1120px) {
-  .front .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-top: var(--s-8); }
-  .front .hero .display { font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
+/* Desktop (>= 1100px): full first-fold Horizon Cinema framing + horizontal 3-platter strip. */
+@media (min-width: 1100px) {
+  .front .hero {
+    min-height: calc(100dvh - var(--studio-head-h, 66px) - var(--s-4));
+    padding: var(--s-5) 0 var(--s-6);
+    gap: var(--s-7);
+  }
+  .front .hero-live .wgrid {
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .front .hero-live .wtile[data-size] {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-num {
+    font-size: 1.95rem;
+  }
+}
+
+/* Balanced horizontal split inside Revenue focus platter when wide enough: eliminates dead voids. */
+@container (min-width: 380px) {
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--s-4);
+    row-gap: var(--s-1);
+    align-items: start;
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-hd {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: var(--s-1);
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-num {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-sub {
+    grid-column: 1;
+    grid-row: 3;
+    margin-bottom: var(--s-2);
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-rows {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: end;
+    gap: 0;
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-row {
+    min-height: 24px;
+  }
+  .front .hero-live .wtile[data-id="revenue"][data-size="l"] .wtile-body > div:has(> .bars) {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    align-self: end;
+    min-width: 0;
+  }
+}
+
+/* Tablet & Mobile breakpoints */
+@media (max-width: 1100px) {
+  .page.front { --hero-bleed: var(--s-5); }
 }
 @media (max-width: 1099.98px) {
   .front .hero-live .wtile[data-id="live"] { display: none; }
+  .front .hero-live .wtile[data-size] { grid-row: span 1; }
+}
+@media (max-width: 899.98px) {
+  .page.front { --hero-bleed: var(--s-4); }
+}
+@media (max-width: 719.98px) {
+  .front .hero {
+    gap: var(--s-5);
+    padding: var(--s-3) 0 var(--s-5);
+  }
+  .front .hero-copy {
+    gap: var(--s-4);
+    padding-top: var(--s-2);
+  }
+  .front .hero .display {
+    font-size: clamp(2.15rem, 10.5vw, 3rem);
+    line-height: .98;
+  }
+  .front .hero-dock {
+    width: 100%;
+    border-radius: var(--r-lg);
+    padding: var(--s-2);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+    --r-outer: var(--r-lg);
+    --pad-outer: var(--s-2);
+  }
+  .front .cta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .front .hero-dock .btn.lg {
+    min-width: 0;
+    justify-content: center;
+    border-radius: var(--r-md);
+    padding-inline: var(--s-3);
+  }
+  .front .dock-sep { display: none; }
+  .front .cta-cmd-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .front .cta-cmd {
+    flex: 1 1 100%;
+    border-radius: var(--r-md);
+    font-size: .75rem;
+    padding-inline: var(--s-3);
+  }
+  .front .cta-cmd-seg {
+    min-height: 40px;
+    border-radius: var(--r-md);
+  }
+  .front .cta-cmd-seg button {
+    min-height: 30px;
+    border-radius: var(--r-sm);
+  }
 }
 @media (max-width: 559.98px) {
-  .front .hero { gap: var(--s-6); padding: var(--s-2) 0 var(--s-7); }
-  .front .hero-copy { gap: var(--s-4); }
+  .front .entry { margin-top: var(--s-5); }
   .front .entry.wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Reduced motion & reduced transparency fallbacks */
 @media (prefers-reduced-motion: reduce) {
-  .front .cta .btn:active, .front .cta-cmd:active, .front .entry .wtile:active { transform: none; }
+  .front .cta .btn:active,
+  .front .cta-cmd:active,
+  .front .entry .wtile:active { transform: none; }
 }
 :root[data-reduced-transparency="true"] .front .cta-cmd,
 :root[data-sim-transparency="reduce"] .front .cta-cmd,
@@ -81,6 +454,36 @@
   border-color: var(--hairline-strong);
   box-shadow: var(--e-1);
 }
+:root[data-reduced-transparency="true"] .front .hero-dock,
+:root[data-sim-transparency="reduce"] .front .hero-dock,
+[data-reduced-transparency="true"] .front .hero-dock,
+[data-sim-transparency="reduce"] .front .hero-dock {
+  background: var(--glass-z2-solid);
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-2);
+}
+:root[data-reduced-transparency="true"] .front .hero-dock::before,
+:root[data-sim-transparency="reduce"] .front .hero-dock::before,
+[data-reduced-transparency="true"] .front .hero-dock::before,
+[data-sim-transparency="reduce"] .front .hero-dock::before {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-reduced-transparency="true"] .front .hero-live .wtile,
+:root[data-sim-transparency="reduce"] .front .hero-live .wtile,
+[data-reduced-transparency="true"] .front .hero-live .wtile,
+[data-sim-transparency="reduce"] .front .hero-live .wtile {
+  background: var(--glass-z1-solid);
+}
+:root[data-reduced-transparency="true"] .front .hero-live .wtile::before,
+:root[data-sim-transparency="reduce"] .front .hero-live .wtile::before,
+[data-reduced-transparency="true"] .front .hero-live .wtile::before,
+[data-sim-transparency="reduce"] .front .hero-live .wtile::before {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 @media (prefers-reduced-transparency: reduce) {
   .front .cta-cmd {
     background: var(--glass-z2-solid);
@@ -88,6 +491,24 @@
     backdrop-filter: none;
     border-color: var(--hairline-strong);
     box-shadow: var(--e-1);
+  }
+  .front .hero-dock {
+    background: var(--glass-z2-solid);
+    border-color: var(--hairline-strong);
+    box-shadow: var(--e-2);
+  }
+  .front .hero-dock::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .front .hero-live .wtile {
+    background: var(--glass-z1-solid);
+  }
+  .front .hero-live .wtile::before {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

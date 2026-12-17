@@ -137,6 +137,22 @@ describe('front door', () => {
     expect(pct(container)).toBe(a);
   });
 
+  it('renders the decorative Horizon Light-Arc canvas and Z2 spatial dock with zero console errors', () => {
+    const errors: unknown[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a); });
+    const { container } = render(<FrontDoorPage />);
+    const bg = container.querySelector('.hero .horizon-bg')!;
+    const canvas = bg?.querySelector('canvas.horizon-canvas');
+    expect(bg.getAttribute('aria-hidden')).toBe('true');
+    expect(canvas?.getAttribute('aria-hidden')).toBe('true');
+    const dock = container.querySelector('.hero .hero-dock.spatial-dock.glass-z2')!;
+    expect(dock).toBeTruthy();
+    expect(dock.querySelector('a.btn-primary.cta-go')?.textContent).toBe('Get started');
+    expect(dock.querySelector('a.btn-secondary')?.textContent).toBe('Browse');
+    expect(dock.querySelector('button.cta-cmd')).toBeTruthy();
+    expect(errors).toEqual([]);
+  });
+
   it('the drift field is decorative and neutral', () => {
     const { container } = render(<FrontDoorPage />);
     const aurora = container.querySelector('.hero .aurora')!;
