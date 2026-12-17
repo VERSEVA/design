@@ -2,7 +2,6 @@ import '../chapters/page-styles';
 import React from 'react';
 import { FrontDoorPage, SECTIONS as FRONT } from '../front/FrontDoorPage';
 import { FoundationsPage, SECTIONS as FOUNDATIONS } from '../foundations/FoundationsPage';
-import { AssetLibraryPage, SECTIONS as ASSETS } from '../library/AssetLibraryPage';
 import { ChapterPage } from '../chapters/ChapterPage';
 import { PAGE_SLUGS, usePage } from '../chapters/pages';
 import { WidgetsPage, SECTIONS as WIDGETS } from '../widgets/WidgetsPage';
@@ -14,7 +13,6 @@ import { GalleryCodePage } from '../gallery/GalleryCodePage';
 import { GALLERY } from '../gallery/examples';
 import { GROUPS, LIVE_ROUTES, topOf, type Group, type RouteMeta } from './routes-table';
 import tokens from '../data/tokens.json';
-import library from '../data/library.json';
 import chapters from '../data/chapters.json';
 
 export { GROUPS, topOf, type Group };
@@ -23,12 +21,9 @@ export interface Section { id: string; label: string; icon?: string; children?: 
 export interface Route extends RouteMeta { sections: ReadonlyArray<Section>; count: number | null; Page: () => React.ReactElement }
 type View = Pick<Route, 'sections' | 'count' | 'Page'>;
 
-const libCount = library.objects.length + library.loops.length;
-
 const STUDIO_VIEWS: Record<string, View> = {
   '/': { sections: FRONT, count: null, Page: FrontDoorPage },
   '/foundations': { sections: FOUNDATIONS, count: tokens.length || null, Page: FoundationsPage },
-  '/assets': { sections: ASSETS, count: libCount || null, Page: AssetLibraryPage },
   '/widgets': { sections: WIDGETS, count: null, Page: WidgetsPage },
 };
 

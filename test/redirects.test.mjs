@@ -64,12 +64,17 @@ test('every /site/*.html page 308s to its studio route, and so does its root cop
   }
 });
 
-test('/library 308s to /assets (live studio route)', () => {
-  const r = redirectFor('/library');
-  assert.ok(r, '/library does not redirect');
-  assert.equal(r.status, 308);
-  assert.equal(pathOf(r.location), '/assets');
-  assert.ok(live.has('/assets'), '/assets is not a live route');
+test('retired /library and /assets routes 308 permanently in one hop to /gallery', () => {
+  assert.equal(live.has('/library'), false, '/library is retired');
+  assert.equal(live.has('/assets'), false, '/assets is retired');
+  assert.ok(live.has('/gallery'), '/gallery is a live route');
+  for (const p of ['/library', '/library/objects', '/library/glb/VSV-001.glb', '/assets', '/assets/loops']) {
+    const r = redirectFor(p);
+    assert.ok(r, `${p} does not redirect`);
+    assert.equal(r.status, 308, p);
+    assert.equal(pathOf(r.location), '/gallery', `${p} -> ${r.location}`);
+    assert.equal(redirectFor(r.location), null, `${p} -> ${r.location} must land in one hop`);
+  }
 });
 
 test('files that keep serving as files never redirect', () => {

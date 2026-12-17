@@ -154,11 +154,13 @@ describe('color popover', () => {
     /* Preset proof is visible without entering Custom */
     expect(pop()!.querySelectorAll('[data-preset-proof]').length).toBe(2);
     expect(pop()!.querySelector('[data-preset-proof="dark"]')!.textContent).toMatch(/Lc \d+/);
-    /* Density & Material controls mutate <html> simulation attributes */
-    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Compact')!); });
-    expect(root.dataset.density).toBe('compact');
+    /* Material, Density & Gaze optics controls mutate <html> simulation attributes */
     await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Reduced')!); });
     expect(root.dataset.simTransparency).toBe('reduce');
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Compact')!); });
+    expect(root.dataset.density).toBe('compact');
+    await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Off')!); });
+    expect(root.dataset.gaze).toBe('off');
     /* Switch exporter to Tailwind v4 and Swift 6 (D12 notice) */
     await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Tailwind v4')!); });
     expect(pop()!.querySelector('.cpop-code')!.textContent).toContain('@theme');
@@ -171,6 +173,7 @@ describe('color popover', () => {
     await act(async () => { fireEvent.click([...pop()!.querySelectorAll('button')].find((b) => b.textContent === 'Reset')!); });
     expect(root.dataset.density).toBeUndefined();
     expect(root.dataset.simTransparency).toBeUndefined();
+    expect(root.dataset.gaze).toBeUndefined();
   });
 
   it('hue control: 20 steps right then 20 left returns the original pick', async () => {

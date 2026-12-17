@@ -181,8 +181,9 @@ describe('command bar', () => {
     for (const r of ROUTES) expect(cmds.some((c) => c.path === r.path), r.path).toBe(true);
     for (const r of ROUTES) for (const s of r.sections) expect(cmds.some((c) => c.path === `${r.path}#${s.id}`), `${r.path}#${s.id}`).toBe(true);
     expect(labels.has('Foundations')).toBe(true);
-    expect(filterCommands(cmds, 'loops').map((c) => c.path)).toContain('/assets#loops');
+    expect(filterCommands(cmds, 'motion').map((c) => c.path)).toContain('/foundations#motion');
     expect(filterCommands(cmds, 'pulse code').map((c) => c.path)).toContain('/gallery/pulse/code');
+    expect(cmds.some((c) => c.path.startsWith('/assets') || c.path.startsWith('/library'))).toBe(false);
   });
 
   it('opens on Ctrl K, finds a section on another page, lands on it with focus', async () => {
@@ -192,14 +193,14 @@ describe('command bar', () => {
     const input = container.querySelector<HTMLInputElement>('.cmdk-input')!;
     /* the bar focuses its field in an effect after the chunk mounts it */
     await vi.waitFor(() => expect(document.activeElement).toBe(input), { timeout: 5000 });
-    await act(async () => { fireEvent.change(input, { target: { value: 'motion foundations' } }); });
+    await act(async () => { fireEvent.change(input, { target: { value: 'radius foundations' } }); });
     /* the commands are their own chunk, loaded after mount */
     await vi.waitFor(() => { if (!container.querySelector('.cmdk-opt')) throw new Error('no options yet'); }, { timeout: 5000 });
     await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }); });
     await tick();
-    expect(window.location.pathname + window.location.hash).toBe('/foundations#motion');
+    expect(window.location.pathname + window.location.hash).toBe('/foundations#radius');
     expect(container.querySelector('.cmdk')).toBeNull();
-    expect(document.activeElement).toBe(document.getElementById('motion'));
+    expect(document.activeElement).toBe(document.getElementById('radius'));
   });
 
   it('opens on a chapter page that shows open dialog specimens, and Ctrl K again closes it', async () => {
@@ -226,20 +227,19 @@ describe('command bar', () => {
 });
 
 describe('On this page', () => {
-  it('lists the page sections on any route with more than one section (Foundations, chapters, Assets, Widgets)', async () => {
+  it('lists icon-prefixed Tree-Rail sections on every route with more than one section', async () => {
     const { container } = render(<App />);
     expect(container.querySelector('.pagetoc')).toBeNull();
-    await act(async () => { navigate('/foundations'); });
-    const toc = container.querySelector('nav.pagetoc')!;
-    expect(toc.getAttribute('aria-label')).toBe('On this page');
-    const f = ROUTES.find((r) => r.path === '/foundations')!;
-    expect([...toc.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(f.sections.map((s) => `/foundations#${s.id}`));
-    await act(async () => { navigate('/motion'); });
-    expect(container.querySelector('nav.pagetoc')).not.toBeNull();
-    await act(async () => { navigate('/assets'); });
-    expect(container.querySelector('nav.pagetoc')).not.toBeNull();
-    await act(async () => { navigate('/widgets'); });
-    expect(container.querySelector('nav.pagetoc')).not.toBeNull();
+    for (const p of ['/foundations', '/widgets', '/components', '/web-ui', '/data-viz', '/motion', '/decks', '/docs-pdf', '/distribute', '/gallery']) {
+      await act(async () => { navigate(p); });
+      const toc = container.querySelector('nav.pagetoc')!;
+      expect(toc, p).not.toBeNull();
+      expect(toc.getAttribute('aria-label'), p).toBe('On this page');
+      const r = ROUTES.find((x) => x.path === p)!;
+      const heads = [...toc.querySelectorAll<HTMLAnchorElement>('.toc.cwb-tree-nav a.cwb-tree-head')];
+      expect(heads.map((a) => a.getAttribute('href')), p).toEqual(r.sections.map((s) => `${p}#${s.id}`));
+      for (const h of heads) expect(h.querySelector('svg'), `${p} ${h.getAttribute('href')}`).not.toBeNull();
+    }
   });
 
   it('scroll-spy sets aria-current on the visible section', async () => {
@@ -249,7 +249,7 @@ describe('On this page', () => {
     const target = f.sections[2].id;
     const tops = new Map(f.sections.map((s, i) => [s.id, i <= 2 ? -100 + i : 900]));
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      const top = tops.get(this.id) ?? 0;
+      const top = tops.get(this.id) ?? 900;
       return { top, bottom: top + 10, left: 0, right: 0, width: 0, height: 10, x: 0, y: top, toJSON() {} } as DOMRect;
     });
     await act(async () => { window.dispatchEvent(new Event('scroll')); });
@@ -285,8 +285,8 @@ describe('On this page', () => {
   it('scroll-spy marks the hash target on a page too short for any section to reach the line', async () => {
     window.history.replaceState(null, '', '/decks');
     const { container } = render(<App />);
-    /* Decks at 1440x900: both tiles share the first row, below the line, and the page cannot scroll. */
-    const tops = new Map<string, number>([['slide-anatomy', 213], ['structure', 213]]);
+    /* Decks at 1440x900: sections start below the line on a short page that cannot scroll. */
+    const tops = new Map<string, number>([['dk-stage-sec', 213], ['slide-anatomy', 250], ['structure', 250]]);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const top = tops.get(this.id) ?? 900;
       return { top, bottom: top + 10, left: 0, right: 0, width: 0, height: 10, x: 0, y: top, toJSON() {} } as DOMRect;
@@ -296,12 +296,12 @@ describe('On this page', () => {
       await tick();
       return [...container.querySelectorAll('.pagetoc a[aria-current="location"]')].map((a) => a.getAttribute('href'));
     };
-    expect(await marked()).toEqual(['/decks#slide-anatomy']);
+    expect(await marked()).toEqual(['/decks#dk-stage-sec']);
     await act(async () => { navigate('/decks#structure'); });
     expect(await marked()).toEqual(['/decks#structure']);
     /* A hash below the fold does not pull the mark. */
     tops.set('structure', 2000);
-    expect(await marked()).toEqual(['/decks#slide-anatomy']);
+    expect(await marked()).toEqual(['/decks#dk-stage-sec']);
     vi.restoreAllMocks();
   });
 
@@ -349,6 +349,9 @@ describe('On this page', () => {
     window.history.replaceState(null, '', '/foundations');
     const { container } = render(<App />);
     await tick();
+    fireEvent.click(container.querySelector('.pagetoc a[href="/foundations#fd-material"]')!, { button: 0 });
+    await tick();
+    expect(document.activeElement).toBe(document.getElementById('fd-material'));
     fireEvent.click(container.querySelector('.pagetoc a[href="/foundations#motion"]')!, { button: 0 });
     await tick();
     expect(document.activeElement).toBe(document.getElementById('motion'));

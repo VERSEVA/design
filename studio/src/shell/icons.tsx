@@ -11,7 +11,6 @@ export const MonitorIcon = ({ className }: { className?: string }) => <I classNa
 export const SearchIcon = () => <I><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></I>;
 export const HomeIcon = () => <I><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z" /></I>;
 export const SwatchIcon = () => <I><circle cx="8" cy="8" r="4" /><circle cx="16" cy="8" r="4" /><circle cx="12" cy="15.5" r="4" /></I>;
-export const CubeIcon = () => <I><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /></I>;
 export const GridIcon = () => <I><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></I>;
 export const BookIcon = () => <I><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13Z" /></I>;
 export const FramesIcon = () => <I><rect x="3" y="6" width="14" height="12" rx="2" /><path d="M7 3h12a2 2 0 0 1 2 2v10M3 15l4-4 4 4 2-2 4 4" /></I>;
@@ -24,7 +23,6 @@ export const ChevronIcon = () => <svg className="sgroup-chev" viewBox="0 0 24 24
 export const PAGE_ICONS: Readonly<Record<string, () => ReactNode>> = {
   '/': HomeIcon,
   '/foundations': SwatchIcon,
-  '/assets': CubeIcon,
   '/widgets': GridIcon,
 };
 export const GROUP_ICONS: Readonly<Record<string, () => ReactNode>> = { chapters: BookIcon, gallery: FramesIcon };

@@ -14,7 +14,7 @@ const legacyFiles = () => ({
     const types: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
     server.middlewares.use((req, res, next) => {
       const url = decodeURIComponent((req.url || '/').split('?')[0]);
-      if (url === '/' || url.startsWith('/@') || url.startsWith('/src/') || url.startsWith('/node_modules/') || url.startsWith('/library/')) return next();
+      if (url === '/' || url.startsWith('/@') || url.startsWith('/src/') || url.startsWith('/node_modules/')) return next();
       for (const base of [path.join(repo, 'site'), repo]) {
         const f = path.join(base, url);
         if (f.startsWith(repo) && fs.existsSync(f) && fs.statSync(f).isFile()) {

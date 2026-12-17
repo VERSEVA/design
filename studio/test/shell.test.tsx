@@ -21,10 +21,10 @@ describe('studio shell', () => {
   });
 
   it('lists no page anchors in the sidebar (the On this page rail and the command bar carry them)', () => {
-    window.history.replaceState(null, '', '/assets');
+    window.history.replaceState(null, '', '/foundations');
     render(<App />);
     const side = screen.getByRole('navigation', { name: 'Studio' });
-    expect(side.querySelector('a[href^="/assets#"]')).toBeNull();
+    expect(side.querySelector('a[href^="/foundations#"]')).toBeNull();
   });
 
   it('offers a mobile navigation drawer carrying pages, chapters, and current page sections', async () => {
@@ -35,9 +35,11 @@ describe('studio shell', () => {
     expect(dlg).not.toBeNull();
     const hrefs = [...dlg.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/foundations');
-    expect(hrefs).toContain('/assets');
+    expect(hrefs).toContain('/widgets');
     expect(hrefs).toContain('/components');
     expect(hrefs).toContain('/gallery');
+    expect(hrefs).not.toContain('/assets');
+    expect(hrefs).not.toContain('/library');
   });
 
   it('focuses the page heading and sets the title after navigating', async () => {
