@@ -838,6 +838,95 @@ button.notif,a.notif{cursor:pointer;text-decoration:none;transition:background v
 .vizgap{position:absolute;top:max(var(--vizband-top,0px),calc(var(--vizband-base,0px) + var(--s-1)));height:var(--s-1);background:repeating-linear-gradient(135deg,var(--text-3) 0 2px,transparent 2px 5px);pointer-events:none}
 .vizgap-word{position:absolute;inset:0;display:grid;place-items:center;font-size:.75rem;color:var(--text-2);pointer-events:none}
 
+/* Data storytelling framing, annotations, BulletChart, WaterfallChart, SlopeChart & selection guide (3.1.0) */
+.viz-story-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.viz-story-hd h3,.viz-story-hd h4,.viz-story-hd .viz-story-title{margin:0;font-family:var(--font-display);font-weight:var(--heading-weight);font-size:1rem;line-height:var(--lh-h3);letter-spacing:var(--ls-h2);color:var(--text-1);text-wrap:balance}
+.viz-takeaway{margin:var(--s-1) 0 0;font-size:.8125rem;line-height:var(--lh-sm);color:var(--text-2);text-wrap:pretty}
+.viz-callout{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--r-pill);border:1px solid var(--hairline-strong);background:var(--surface-2);color:var(--text-1);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.viz-callout[data-accent="true"]{border-color:color-mix(in srgb,var(--data-3) 45%,transparent);background:color-mix(in srgb,var(--data-3) 12%,transparent)}
+.viz-direct-lbl{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--text-2);white-space:nowrap}
+.viz-direct-lbl::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:var(--text-3)}
+.viz-direct-lbl[data-accent="true"]{color:var(--text-1)}
+.viz-direct-lbl[data-accent="true"]::before{background:var(--data-3)}
+.viz-direct-lbl[data-alt="true"]::before{background:var(--data-alt)}
+.viz-annotation{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--r-sm);border:1px solid var(--hairline-strong);background:color-mix(in srgb,var(--surface-3) 92%,transparent);color:var(--text-1);font-family:var(--font-mono);font-size:.6875rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;box-shadow:var(--e-1)}
+
+/* Bullet chart: monochrome qualitative bands + actual bar + crisp vertical target tick */
+.vbullet{display:grid;gap:var(--s-3);width:100%}
+.vbullet-row{display:grid;gap:6px;min-width:0}
+.vbullet-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-2);min-width:0;font-size:.8125rem}
+.vbullet-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-1);font-weight:500}
+.vbullet-val{flex:none;font-family:var(--font-mono);font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--text-1);white-space:nowrap}
+.vbullet-val b{font-weight:600;color:var(--text-1)}
+.vbullet-tgt{color:var(--text-3);font-weight:500}
+.glass .vbullet-tgt,.wtile .vbullet-tgt,.glass-z1 .vbullet-tgt{color:var(--text-2)}
+.vbullet-track{position:relative;height:18px;border-radius:4px;background:var(--surface-sunken);overflow:visible}
+.vbullet-band{position:absolute;inset-block:0;inset-inline-start:0;border-radius:4px;pointer-events:none}
+.vbullet-band[data-band="high"]{background:color-mix(in srgb,var(--text-1) 7%,transparent)}
+.vbullet-band[data-band="mid"]{background:color-mix(in srgb,var(--text-1) 13%,transparent)}
+.vbullet-band[data-band="low"]{background:color-mix(in srgb,var(--text-1) 20%,transparent)}
+.vbullet-bar{position:absolute;top:5px;bottom:5px;inset-inline-start:0;border-radius:2px;background:var(--text-2);transition:width var(--dur-3) var(--ease-standard)}
+.vbullet-bar[data-accent="true"]{background:var(--data-3)}
+.vbullet-target{position:absolute;top:1px;bottom:1px;width:2px;border-radius:1px;background:var(--text-1);transform:translateX(calc(-1px * var(--dir)));pointer-events:none}
+
+/* Waterfall chart: start -> +pos / -neg deltas -> net total with direct value labels */
+.vwaterfall{container-type:inline-size;display:flex;align-items:stretch;width:100%;min-width:0}
+.vwf-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.vwf-plot{position:relative;width:100%;height:148px;padding-top:var(--s-5);display:flex}
+.vwf-stage{position:relative;flex:1;width:100%}
+.vwf-zero{position:absolute;inset-inline:0;height:1px;background:var(--hairline-strong);pointer-events:none}
+.vwf-bar{position:absolute;inset-inline:18%;border-radius:4px;background:var(--text-2);transition:height var(--dur-3) var(--ease-standard),bottom var(--dur-3) var(--ease-standard)}
+.vwf-bar[data-kind="start"]{background:var(--text-2)}
+.vwf-bar[data-kind="pos"]{background:var(--success)}
+.vwf-bar[data-kind="neg"]{background:var(--danger)}
+.vwf-bar[data-kind="total"]{background:var(--data-3)}
+.vwf-val{position:absolute;inset-inline:0;text-align:center;transform:translateY(-4px);font-family:var(--font-mono);font-size:.6875rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-1);white-space:nowrap;pointer-events:none}
+.vwf-val[data-kind="pos"]{color:var(--success)}
+.vwf-val[data-kind="neg"]{color:var(--danger)}
+.vwf-lbl{margin-top:var(--s-2);padding-inline:2px;max-width:100%;font-family:var(--font-mono);font-size:.625rem;color:var(--chart-label,var(--text-3));text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glass .vwf-lbl,.wtile .vwf-lbl,.glass-z1 .vwf-lbl{color:var(--text-2)}
+@container (max-width:340px){
+  .vwf-bar{inset-inline:10%}
+  .vwf-val{font-family:var(--font-mono);font-size:.625rem}
+}
+
+/* Slopegraph: before -> after with direct left/right labels and spotlight series */
+.vslope{container-type:inline-size;width:100%;min-width:0}
+.vslope-hd{display:grid;grid-template-columns:minmax(7.5rem,auto) minmax(4.5rem,1fr) minmax(3.25rem,auto);gap:var(--s-3);font-family:var(--font-mono);font-size:.625rem;font-weight:600;color:var(--text-3);margin-bottom:var(--s-2)}
+.glass .vslope-hd,.wtile .vslope-hd,.glass-z1 .vslope-hd{color:var(--text-2)}
+.vslope-hd span:first-child{grid-column:1;text-align:end}
+.vslope-hd span:last-child{grid-column:3;text-align:start}
+.vslope-body{display:grid;grid-template-columns:minmax(7.5rem,auto) minmax(4.5rem,1fr) minmax(3.25rem,auto);grid-template-rows:minmax(0,1fr);gap:var(--s-3);align-items:stretch}
+.vslope-col{position:relative;min-width:0}
+.vslope-row{position:absolute;inset-inline:0;transform:translateY(-50%);display:flex;align-items:baseline;gap:6px;font-size:.75rem;line-height:1.2;color:var(--text-2);white-space:nowrap}
+.vslope-col-start .vslope-row{justify-content:flex-end}
+.vslope-col-end .vslope-row{justify-content:flex-start}
+.vslope-row[data-highlight="true"]{color:var(--text-1);font-weight:600}
+.vslope-name{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vslope-num{flex:none;font-family:var(--font-mono);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;color:inherit}
+.vslope-canvas{position:relative;min-width:0;height:100%}
+.vslope-svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+@container (max-width:300px){
+  .vslope-hd,.vslope-body{grid-template-columns:minmax(5.5rem,auto) minmax(3.5rem,1fr) minmax(2.75rem,auto);gap:var(--s-2)}
+}
+.vslope-rail{stroke:var(--hairline);stroke-width:1}
+.vslope-line{stroke:var(--hairline-strong);stroke-width:1.75;stroke-linecap:round}
+.vslope-line[data-highlight="true"]{stroke:var(--data-3);stroke-width:2.5}
+.vslope-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--text-3);transform:translate(calc(-50% * var(--dir)),-50%);pointer-events:none}
+.vslope-dot-start{inset-inline-start:0}
+.vslope-dot-end{inset-inline-end:0;transform:translate(calc(50% * var(--dir)),-50%)}
+.vslope-dot[data-highlight="true"]{width:9px;height:9px;background:var(--data-3);box-shadow:0 0 0 2px var(--surface)}
+
+/* Question -> Chart visual selection matrix */
+.viz-guide{display:grid;border:1px solid var(--hairline);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+.glass .viz-guide,.wtile .viz-guide,.glass-z1 .viz-guide{background:transparent}
+.viz-guide-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);width:100%;min-height:40px;padding:var(--s-2) var(--s-4);border:0;border-bottom:1px solid var(--hairline);background:transparent;color:var(--text-1);font:inherit;font-size:.875rem;text-align:start;text-decoration:none;cursor:pointer;transition:background var(--dur-1) var(--ease-standard),color var(--dur-1) var(--ease-standard)}
+.viz-guide-row:last-child{border-bottom:0}
+@media (hover:hover) and (pointer:fine){.viz-guide-row:hover{background:var(--wash-hover)}}
+.viz-guide-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.viz-guide-row>span:first-child{color:var(--text-1);font-weight:500}
+.viz-guide-row>span:last-child,.viz-guide-row .badge{flex:none;color:var(--text-2);font-size:.75rem;font-weight:600}
+
 /* ---- Console recipes (1.2.0, promoted from the Studio CRM) ---- */
 
 /* Glass panel (law 1 soft-glass on a content panel): .navshell's container material
@@ -1029,6 +1118,9 @@ a.lrow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .wtile:not([data-focus]) [stroke="var(--data-3)"]{stroke:var(--text-1)}
 .wtile:not([data-focus]) [fill="var(--data-3)"]{fill:var(--text-1)}
 .wtile:not([data-focus]) [stop-color="var(--data-3)"]{stop-color:var(--text-1)}
+.wtile:not([data-focus]) .vbullet-bar[data-accent="true"],.wtile:not([data-focus]) .vwf-bar[data-kind="total"],.wtile:not([data-focus]) .vslope-dot[data-highlight="true"],.wtile:not([data-focus]) .viz-direct-lbl[data-accent="true"]::before{background:var(--text-1)}
+.wtile:not([data-focus]) .vslope-line[data-highlight="true"]{stroke:var(--text-1)}
+.wtile:not([data-focus]) .viz-callout[data-accent="true"]{border-color:var(--hairline-strong);background:var(--surface-2)}
 
 /* Smart stack: one slot, several widgets; scroll, swipe, dots or a timer with a visible pause */
 .wstack{position:relative;flex:1;min-height:0;display:flex;touch-action:pan-y}
@@ -1666,7 +1758,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 
 /* ---- Coarse pointer 44px touch targets & >=8px separation ---- */
 @media (pointer:coarse){
-  .btn,.btn.sm,.field :is(input,select),.sel,.fchip,.seg button,.tabbar button,.menu-item,.pager button,.toast button,.toast .toast-act,.panel-hd button,.sgroup-head,.topnav nav a,.crumbs a,.acc summary,.switcher,.bulkscope-btn,.combo-box,.combo-opt,.combo-clear,.copy-btn,.cmd-pill,.glass-pill{min-height:44px}
+  .btn,.btn.sm,.field :is(input,select),.sel,.fchip,.seg button,.tabbar button,.menu-item,.pager button,.toast button,.toast .toast-act,.panel-hd button,.sgroup-head,.topnav nav a,.crumbs a,.acc summary,.switcher,.bulkscope-btn,.combo-box,.combo-opt,.combo-clear,.copy-btn,.cmd-pill,.glass-pill,.viz-guide-row{min-height:44px}
   .btn.icon,.btn.sm.icon,.pager button,.toast button,.combo-clear{min-width:44px}
   .chiprow,.pager,.seg,.modal .ft,.sheet .ft,.card .ft,.drawer-ft,.form-ft,.lact-acts,.cmdk-acts,.banner-acts,.popover-ft,.state-view-acts{gap:var(--s-2)}
 }
@@ -1676,7 +1768,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
   .skel::after{animation:none}
   .spinner{animation-duration:1.4s}
   .progress[data-indeterminate] .fill{animation:none;width:100%;opacity:.55}
-  .tab,.tab span,.tab svg,.btn,.field input,.field select,.field textarea,.switch,.switch::after,.seg button,.seg-indicator,.fchip,.lrow,.snav a,.chk,.bar .fill,.tabbar button,.tabbar-indicator,.tip .tipbox,.progress .fill,.ring .ringfill,.kv dd a,.media .media-preview,.tbar,.bulkscope-btn,.combo-box,.combo-clear,.copy-btn,.glass-z1,.bento-tile,.glass-z1::before,.bento-tile::before,.glass-z1::after,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.cmd-pill,.glass-pill,[data-frost-tier="clear"]{transition:none}
+  .tab,.tab span,.tab svg,.btn,.field input,.field select,.field textarea,.switch,.switch::after,.seg button,.seg-indicator,.fchip,.lrow,.snav a,.chk,.bar .fill,.vbullet-bar,.vwf-bar,.viz-guide-row,.tabbar button,.tabbar-indicator,.tip .tipbox,.progress .fill,.ring .ringfill,.kv dd a,.media .media-preview,.tbar,.bulkscope-btn,.combo-box,.combo-clear,.copy-btn,.glass-z1,.bento-tile,.glass-z1::before,.bento-tile::before,.glass-z1::after,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.cmd-pill,.glass-pill,[data-frost-tier="clear"]{transition:none}
   .tline .lrow.new,.bulkbar{animation:none}
   .btn:active,.tab:active,.snav a:active,.switcher:active,button.acct:active,.collapse-row:active,.ibtn:active,.platform:active,.cdock-tile:active .otile,.cmdk-trigger:active,.cmdk-opt:active,.copy-btn:active,.bento-tile[data-interactive="true"]:focus-within,.bento-tile[data-interactive="true"][data-gaze-active="true"],.bento-tile[data-interactive="true"]:active,.cmd-pill:active,.glass-pill:active{transform:none}
   .mo-rise,.mo-st>*,.beam::before,.marq .mrow,.ovl.open,.modal{animation:none}
@@ -1701,16 +1793,16 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 
 @media (forced-colors:active){
   .btn:focus-visible,.sel input.sw:focus-visible+.switch,.modal.erase .ft .btn-destructive:focus-visible,.cshell .skip:focus{outline:2px solid transparent;outline-offset:2px}
-  .card,.modal,.sheet,.drawer,.cmdk,.menu-list,.toast,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well{border:1px solid CanvasText}
+  .card,.modal,.sheet,.drawer,.cmdk,.menu-list,.toast,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide{border:1px solid CanvasText}
   .glass-z1::before,.glass-z1::after,.bento-tile::before,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.wtile::after,.glass::before,.cside::before{display:none}
   .btn-primary,.tab.on,.snav a.active,.snav a[aria-current="page"],.seg button[aria-selected="true"],.seg button[aria-checked="true"],.seg button[aria-pressed="true"],.seg[data-ready="true"] button[aria-selected="true"],.seg[data-ready="true"] button[aria-checked="true"],.seg[data-ready="true"] button[aria-pressed="true"],.fchip[aria-pressed="true"],.ibtn[aria-pressed="true"],.chk:checked,.sel input:checked+.switch,.cmdk-opt[aria-selected="true"],.combo-opt[aria-selected="true"],.stepper-item[aria-current="step"] .stepper-num,.wtile-sizes button[aria-pressed="true"],.pager [aria-current="page"],.cmd-pill[aria-pressed="true"],.cmd-pill[data-active="true"],.glass-pill[aria-pressed="true"],.glass-pill[data-active="true"]{background:Highlight;color:HighlightText;border-color:Highlight;forced-color-adjust:none}
   .tab.on svg,.snav a.active svg,.snav a[aria-current="page"] svg{color:HighlightText}
   .snav a.active::before,.snav a[aria-current="page"]::before{background:HighlightText;forced-color-adjust:none}
   .seg-indicator{display:none}
   .tabbar-indicator{background:Highlight;forced-color-adjust:none}
-  .switch::after,.toast .dot,.ibtn .dot,.notif .udot,.mhint .newdot,.progress .fill,.bar .fill,.hbar .htrack i,.stat .microbar i,.lact-bar i,.wstack-dot::before{background:CanvasText;forced-color-adjust:none}
+  .switch::after,.toast .dot,.ibtn .dot,.notif .udot,.mhint .newdot,.progress .fill,.bar .fill,.hbar .htrack i,.stat .microbar i,.lact-bar i,.wstack-dot::before,.vbullet-bar,.vbullet-target,.vwf-bar,.vslope-dot,.viz-direct-lbl::before{background:CanvasText;forced-color-adjust:none}
   .sel input:checked+.switch::after,.chk:checked::after{background:HighlightText;forced-color-adjust:none}
-  .ring .ringfill,.lact-arc{stroke:CanvasText}
+  .ring .ringfill,.lact-arc,.vslope-line{stroke:CanvasText}
   .btn:disabled,.btn.is-disabled,.field input:disabled,.field select:disabled,.field textarea:disabled,.switcher:disabled,.ibtn:disabled,.ibtn[aria-disabled="true"],.menu-item:disabled,.menu-item[aria-disabled="true"],.pager button:disabled,.chk:disabled,.pick input:disabled,.cmdk-trigger:disabled,.cmdk-opt[aria-disabled="true"],.combo-opt[aria-disabled="true"],.copy-btn:disabled,.lact:disabled,.lact[aria-disabled="true"],.wtile[aria-disabled="true"],.wgrid-add[aria-disabled="true"],.wtile-x[aria-disabled="true"],.wtile-handle[aria-disabled="true"],.wtile-sizes button[aria-disabled="true"],.wtile-move button[aria-disabled="true"],.wstack-dot[aria-disabled="true"],.wstack-pause[aria-disabled="true"],.wstack-step[aria-disabled="true"],.wgal-sizes button[aria-disabled="true"],.snav a[aria-disabled="true"],.range-ctl>.seg button:disabled,.range-ctl>.fchip:disabled,.panel-hd button:disabled,.cmd-pill:disabled,.cmd-pill[aria-disabled="true"],.glass-pill:disabled,.glass-pill[aria-disabled="true"]{opacity:1;color:GrayText;border-color:GrayText}
 }
 

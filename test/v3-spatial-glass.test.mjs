@@ -1,5 +1,6 @@
-// VERSEVA Spatial Glass (3.0.0) CSS architecture, 3-tier constant frost strata,
-// 60fps locks, assistive fallbacks, React primitives, registry parity, and email achromatic tokens.
+// VERSEVA Spatial Glass (3.1.0) CSS architecture, calm single-dome Z0 studio field,
+// 3-tier constant frost strata, 60fps locks, assistive fallbacks, React & Data Storytelling
+// primitives, registry parity, and email achromatic tokens.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -67,17 +68,21 @@ const bodyOf = (sel, media = null) => RULES
   .join(';');
 
 describe('Spatial Glass 3.0: three-tier constant frost strata in tokens.css and components.css', () => {
-  test('tokens.css derives 30px Z2 / 20px Z1 / 12px Pill blur tiers from --glass-blur (20px) over a calm grid-free --z0-field', () => {
+  test('tokens.css derives 30px Z2 / 20px Z1 / 12px Pill blur tiers from --glass-blur (20px) and holds a calm single-dome Z0 field with zero grid lines', () => {
     assert.match(TOKENS, /--glass-blur:\s*20px;/);
     assert.match(TOKENS, /--glass-z1-blur:\s*blur\(var\(--glass-blur\)\)/);
     assert.match(TOKENS, /--glass-z2-blur:\s*blur\(calc\(var\(--glass-blur\)\s*\*\s*1\.5\)\)/);
     assert.match(TOKENS, /--glass-pill-blur:\s*blur\(calc\(var\(--glass-blur\)\s*\*\s*0\.6\)\)/);
-    const z0Matches = [...TOKENS.matchAll(/--z0-field:\s*([^;]+);/g)].map((m) => m[1]);
-    assert.ok(z0Matches.length >= 2, 'Dark and Light --z0-field declarations exist');
-    for (const val of z0Matches) {
-      if (val.trim() === 'none') continue;
-      assert.doesNotMatch(val, /repeating-linear-gradient/i, '--z0-field must not draw background grid lines');
-      assert.doesNotMatch(val, /linear-gradient/i, '--z0-field must remain a calm single overhead dome without diagonal ribbons');
+
+    const z0Decls = [...TOKENS.matchAll(/--z0-field:\s*([^;]+);/g)].map((m) => m[1].trim());
+    const activeZ0 = z0Decls.filter((v) => v !== 'none');
+    assert.equal(activeZ0.length, 2, 'tokens.css declares Dark and Light --z0-field');
+    for (const val of activeZ0) {
+      assert.doesNotMatch(val, /repeating-linear-gradient/i, '--z0-field contains zero repeating grid gradients');
+      assert.doesNotMatch(val, /linear-gradient/i, '--z0-field contains zero diagonal ribbons');
+      assert.doesNotMatch(val, /64px/, '--z0-field contains zero 64px calibration grid lines');
+      assert.match(val, /^radial-gradient\(/, '--z0-field is a single calm overhead radial studio dome');
+      assert.equal((val.match(/radial-gradient\(/g) ?? []).length, 1, '--z0-field uses one overhead dome only');
     }
   });
 
@@ -289,5 +294,49 @@ describe('Spatial Glass 3.0: react/spatial-glass.tsx exports, SSR safety, and re
     assert.equal(entry.contract, 'spatial-glass-z0-stage-bento-grid-bento-tile-glass-z1-glass-z2-cmd-pill-glass-well');
     assert.equal(BUILT_ITEM.name, 'spatial-glass');
     assert.equal(BUILT_ITEM.files[0].content, REACT_SRC);
+  });
+});
+
+describe('Data Storytelling 3.1: executive chart CSS recipes and React exports', () => {
+  const VIZ_SRC = read('react', 'viz.tsx');
+
+  test('components.css ships framing, BulletChart, WaterfallChart, SlopeChart, and selection guide recipes', () => {
+    for (const sel of [
+      '.viz-story-hd', '.viz-takeaway', '.viz-callout', '.viz-direct-lbl', '.viz-annotation',
+      '.vbullet', '.vbullet-row', '.vbullet-hd', '.vbullet-track', '.vbullet-band', '.vbullet-bar', '.vbullet-target',
+      '.vwaterfall', '.vwf-col', '.vwf-plot', '.vwf-bar', '.vwf-val', '.vwf-lbl',
+      '.vslope', '.vslope-hd', '.vslope-svg', '.vslope-row',
+      '.viz-guide', '.viz-guide-row',
+    ]) {
+      assert.ok(bodyOf(sel).length > 0, `components.css defines ${sel}`);
+    }
+    assert.match(bodyOf('.vbullet-bar[data-accent="true"]'), /var\(--data-3\)/);
+    assert.match(bodyOf('.vwf-bar[data-kind="pos"]'), /var\(--success\)/);
+    assert.match(bodyOf('.vwf-bar[data-kind="neg"]'), /var\(--danger\)/);
+    assert.match(bodyOf('.vwf-bar[data-kind="total"]'), /var\(--data-3\)/);
+    assert.match(bodyOf('.vslope-line[data-highlight="true"]'), /var\(--data-3\)/);
+    assert.match(bodyOf('.vslope-body'), /grid-template-rows:minmax\(0,1fr\)/);
+    assert.match(bodyOf('.vslope-svg'), /position:absolute;inset:0/);
+    assert.match(bodyOf('.wtile:not([data-focus]) .vbullet-bar[data-accent="true"]'), /var\(--text-1\)/);
+    assert.match(bodyOf('.wtile:not([data-focus]) .vslope-line[data-highlight="true"]'), /var\(--text-1\)/);
+  });
+
+  test('react/viz.tsx exports BulletChart, WaterfallChart, and SlopeChart with zero hexes or em dashes', () => {
+    assert.equal(VIZ_SRC.split('\n', 1)[0], "'use client';");
+    assert.deepEqual(clientValueExports(VIZ_SRC), [], 'no non-component/non-hook value exports');
+    assert.doesNotMatch(VIZ_SRC, /\u2014/, 'zero em dashes');
+    const allowed = loadAllowedColors([path.join(root, 'tokens.css')]);
+    assert.deepEqual(scanHexText(VIZ_SRC, 'react/viz.tsx', allowed), [], 'react/viz.tsx has zero off-token hex/rgba literals');
+
+    for (const sym of [
+      'export interface BulletItem',
+      'export function BulletChart',
+      'export interface WaterfallStep',
+      'export function WaterfallChart',
+      'export interface SlopeSeries',
+      'export function SlopeChart',
+    ]) {
+      assert.ok(VIZ_SRC.includes(sym), `react/viz.tsx exports ${sym}`);
+    }
   });
 });

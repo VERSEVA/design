@@ -1,5 +1,5 @@
 /* ============================================================================
-   @verseva/design · tokens.css (3.0.0 · VERSEVA Spatial Glass)
+   @verseva/design · tokens.css (3.1.0 · VERSEVA Spatial Glass)
    THE VERSEVA SIGNATURE. Dark default; [data-theme="light"] is the one flip
    block. Brand themes override values via [data-brand="<slug>"] blocks in
    their own theme.css (living with the brand), never by editing this file.
@@ -8,12 +8,12 @@
    · CRAFT  : roles, scales, states-bearing tokens. Brand-agnostic skeleton.
                Every surface, owned or partner, inherits these.
    · SIGNATURE: Monochrome Volumetric Glass (VERSEVA Spatial Glass). Three
-               physically separated achromatic Z-planes (Z0 studio light field,
-               Z1 20px medium optical frost platters, Z2 30px heavy spatial
-               chrome and 12px clear capsules), double-edge optical meniscus,
-               static 120px sandblast grain, and live --gx/--gy gaze optics.
-               Partner themes may re-value or null these (white-label: craft
-               yes, credit no).
+               physically separated achromatic Z-planes (Z0 calm single-dome
+               overhead studio light field, Z1 20px medium optical frost
+               platters, Z2 30px heavy spatial chrome and 12px clear capsules),
+               double-edge optical meniscus, static 120px sandblast grain, and
+               live --gx/--gy gaze optics. Partner themes may re-value or null
+               these (white-label: craft yes, credit no).
 
    Laws in force (full text: docs/laws.md): TYPE LAW (mono-is-for-machines),
    SEAM LAW (sections-must-breathe), Monochrome Volumetric Glass (Law 1,
@@ -28,6 +28,8 @@
    text/CTA ladders, 5-rung canvas, stacking scale, type ramp, assistive media.
    3.0.0 upgrade (2026-12-17): VERSEVA Spatial Glass achromatic Z-plane
    calibration, 3-tier constant frost strata, double-edge meniscus, gaze optics.
+   3.1.0 refinement (2026-12-17): calm single-dome Z0 studio backdrop (zero
+   grid lines, zero diagonal ribbons).
    ========================================================================= */
 
 :root {
@@ -197,7 +199,7 @@
   --chart-grid: var(--hairline);
   --chart-label: var(--text-3);
 
-  /* ---- SIGNATURE · VERSEVA Spatial Glass (3.0.1 Calm Monochrome Volumetric Glass, 30px / 20px / 12px) ---- */
+  /* ---- SIGNATURE · VERSEVA Spatial Glass (3.1 Monochrome Volumetric Glass, 30px / 20px / 12px) ---- */
   --z0-field: radial-gradient(ellipse 72% 46% at 50% -10%, rgba(255, 255, 255, 0.085) 0%, rgba(235, 236, 238, 0.025) 48%, transparent 78%);
   --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 30%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.03) 100%), linear-gradient(164deg, rgba(24, 25, 28, 0.68) 0%, rgba(15, 16, 19, 0.64) 56%, rgba(19, 20, 23, 0.68) 100%);
   --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(103%);
@@ -287,7 +289,7 @@
   --e-2: 0 6px 20px -6px rgba(0, 0, 0, .14);
   --e-3: 0 20px 48px -12px rgba(0, 0, 0, .20);
 
-  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over calm mineral alabaster, strictly neutral shadows */
+  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over calm mineral alabaster dome */
   --z0-field: radial-gradient(ellipse 76% 48% at 50% -10%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.22) 48%, transparent 78%);
   --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.84) 0%, rgba(251, 252, 253, 0.62) 48%, rgba(246, 247, 249, 0.66) 76%, rgba(255, 255, 255, 0.78) 100%);
   --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(102%) brightness(1.02);
