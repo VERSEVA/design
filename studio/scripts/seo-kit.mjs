@@ -2,10 +2,12 @@
 //   icon.svg, favicon.ico (16 + 32), apple-touch-icon.png (180), icon-192.png, icon-512.png,
 //   icon-maskable-512.png, og.png (1200x630), site.webmanifest, robots.txt, sitemap.xml.
 // Source: the emblem (src/shell/emblem.ts) and the dark canvas tokens in tokens.css.
-// Scale discipline (updated 2026-12-17): og.png holds full clear space (1/3 height),
-// maskable-512 sits inside the 80% safe circle (0.54), app icons hold 0.60, and browser-tab
-// favicons (icon.svg + favicon.ico) use a rounded obsidian squircle with a crisp 0.72-0.74
-// emblem and subtle glass rim so the mark stays unmistakable at 16px on dark or light tabs.
+// Optical scaling per target (3.1.0):
+//   - icon.svg (512): rounded obsidian squircle + subtle contrast ring, emblem at 74% width
+//   - favicon.ico (16 & 32): rounded squircle (subtle 1px ring at 32px), emblem at 74% width
+//   - apple-touch-icon / icon-192 / icon-512: solid dark tile, emblem at 60% width
+//   - icon-maskable-512: solid dark tile, emblem at 54% width (inside Android 80% safe circle)
+//   - og.png (1200x630): full clear space at 1/3 height (ruled 2026-11-04)
 // The rasterizer below is deliberate: no image dependency, and the emblem is four filled
 // paths with rectangular clips, which is all it has to draw.
 import fs from 'node:fs';
@@ -33,7 +35,7 @@ export function readEmblem() {
   return { svg, viewBox: [vx, vy, vw, vh], layers };
 }
 
-/** The dark canvas and its top text step: the first (dark, :root) declaration of each. */
+/** The dark canvas, top text step, and pure white ink: the first (dark, :root) declaration of each. */
 export function readTokens() {
   const css = fs.readFileSync(path.join(repo, 'tokens.css'), 'utf8');
   const pick = (name) => {
@@ -41,7 +43,7 @@ export function readTokens() {
     if (!m) throw new Error(`seo-kit: ${name} not found as a hex in tokens.css`);
     return m[1].toUpperCase();
   };
-  return { bg: pick('--bg'), ink: pick('--text-1') };
+  return { bg: pick('--bg'), ink: pick('--text-1'), pureInk: pick('--accent-ink') };
 }
 
 /* ---------- geometry ---------- */
@@ -104,11 +106,16 @@ export function inkBounds(emblem) {
   return b;
 }
 
-/** Emblem width = min(w, h) * ratio (default 1/3 for OG clear space), centred on its ink. */
-export function placement(emblem, w, h, ratio = 1 / 3) {
+/** Optical icon placement: scales emblem ink width to `ratio` of min(w, h), centred on its ink box. */
+export function faviconPlacement(emblem, w, h, ratio = 0.72) {
   const ink = inkBounds(emblem);
-  const s = Math.min(w, h) * ratio / (ink.x1 - ink.x0);
+  const s = (Math.min(w, h) * ratio) / (ink.x1 - ink.x0);
   return { s, tx: w / 2 - s * (ink.x0 + ink.x1) / 2, ty: h / 2 - s * (ink.y0 + ink.y1) / 2, ink };
+}
+
+/** Social-card full clear space: emblem width = min(w, h) / 3, centred on its ink box. */
+export function placement(emblem, w, h) {
+  return faviconPlacement(emblem, w, h, 1 / 3);
 }
 
 /* ---------- raster ---------- */
@@ -151,63 +158,81 @@ function coverage(polys, clip, w, h) {
 
 const rgb = (hex) => [1, 3, 5].map((o) => parseInt(hex.slice(o, o + 2), 16));
 
-/** Signed distance to a centred rounded rectangle (negative = inside). */
-function roundedBoxSdf(x, y, w, h, r) {
-  const qx = Math.abs(x - w / 2) - (w / 2 - r);
-  const qy = Math.abs(y - h / 2) - (h / 2 - r);
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+/** Signed distance to a rounded rectangle [0, w] x [0, h] with corner radius r (<= 0 inside). */
+function roundedRectDist(x, y, w, h, r) {
+  const dx = Math.abs(x - w / 2) - (w / 2 - r);
+  const dy = Math.abs(y - h / 2) - (h / 2 - r);
+  return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
 }
 
-/** RGBA pixels: dark canvas (optionally rounded squircle with subtle rim) + emblem layers. */
+/** RGBA pixels: opaque tile or anti-aliased rounded squircle with the emblem drawn layer by layer. */
 export function rasterize(emblem, colors, w, h, opts = {}) {
-  const { ratio = 1 / 3, rounded = false, minLayerOpacity = 0, borderOpacity = 0 } = opts;
-  const { s, tx, ty } = placement(emblem, w, h, ratio);
-  const bg = rgb(colors.bg), ink = rgb(colors.ink);
+  const {
+    ratio = 1 / 3,
+    rounded = false,
+    borderRing = false,
+    inkHex = colors.ink,
+    secondaryOpacity = null,
+  } = opts;
+  const { s, tx, ty } = faviconPlacement(emblem, w, h, ratio);
+  const bg = rgb(colors.bg), ink = rgb(inkHex), ring = rgb(colors.ink);
   const px = new Float32Array(w * h * 3);
-  for (let i = 0; i < w * h; i++) px.set(bg, i * 3);
   const alpha = new Float32Array(w * h);
-  alpha.fill(1);
+
   if (rounded) {
     const r = Math.min(w, h) * 0.22;
-    const stroke = Math.max(0.85, Math.min(w, h) * 0.04);
+    const ringOuter = -0.15;
+    const ringInner = -1.15;
+    const ringOpacity = 0.22;
+    const inv = 1 / (SUB * SUB);
     for (let py = 0; py < h; py++) {
-      for (let pxX = 0; pxX < w; pxX++) {
-        let inside = 0;
-        let rim = 0;
+      for (let px0 = 0; px0 < w; px0++) {
+        let tileHits = 0;
+        let ringHits = 0;
         for (let sy = 0; sy < SUB; sy++) {
+          const y = py + (sy + 0.5) / SUB;
           for (let sx = 0; sx < SUB; sx++) {
-            const d = roundedBoxSdf(pxX + (sx + 0.5) / SUB, py + (sy + 0.5) / SUB, w, h, r);
+            const x = px0 + (sx + 0.5) / SUB;
+            const d = roundedRectDist(x, y, w, h, r);
             if (d <= 0) {
-              inside++;
-              if (borderOpacity > 0 && d > -stroke) rim++;
+              tileHits++;
+              if (borderRing && d <= ringOuter && d >= ringInner) ringHits++;
             }
           }
         }
-        const i = py * w + pxX;
-        const cov = inside / (SUB * SUB);
-        alpha[i] = cov;
-        if (borderOpacity > 0 && rim > 0 && inside > 0) {
-          const ba = (rim / inside) * borderOpacity;
-          for (let c = 0; c < 3; c++) px[i * 3 + c] = px[i * 3 + c] * (1 - ba) + ink[c] * ba;
-        }
+        const idx = py * w + px0;
+        alpha[idx] = tileHits * inv;
+        const ra = tileHits > 0 ? (ringHits / tileHits) * ringOpacity : 0;
+        for (let c = 0; c < 3; c++) px[idx * 3 + c] = bg[c] * (1 - ra) + ring[c] * ra;
       }
     }
+  } else {
+    alpha.fill(1);
+    for (let i = 0; i < w * h; i++) px.set(bg, i * 3);
   }
+
   for (const l of emblem.layers) {
     const polys = l.polys.map((p) => p.map(([x, y]) => [x * s + tx, y * s + ty]));
     const clip = { x0: l.clip.x0 * s + tx, y0: l.clip.y0 * s + ty, x1: l.clip.x1 * s + tx, y1: l.clip.y1 * s + ty };
     const cov = coverage(polys, clip, w, h);
-    const layerOp = Math.max(l.opacity, minLayerOpacity);
+    const op = secondaryOpacity !== null && l.opacity < 1 ? secondaryOpacity : l.opacity;
     for (let i = 0; i < w * h; i++) {
-      const a = Math.min(1, cov[i]) * layerOp;
+      if (alpha[i] <= 0) continue;
+      const a = Math.min(1, cov[i]) * op;
       if (a <= 0) continue;
       for (let c = 0; c < 3; c++) px[i * 3 + c] = px[i * 3 + c] * (1 - a) + ink[c] * a;
     }
   }
+
   const out = Buffer.alloc(w * h * 4);
   for (let i = 0; i < w * h; i++) {
+    const ta = alpha[i];
+    if (ta <= 0) {
+      out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = out[i * 4 + 3] = 0;
+      continue;
+    }
     for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(px[i * 3 + c]);
-    out[i * 4 + 3] = Math.round(alpha[i] * 255);
+    out[i * 4 + 3] = Math.round(ta * 255);
   }
   return out;
 }
@@ -250,15 +275,16 @@ export function ico(images) {
   return Buffer.concat([head, ...images.map((i) => i.data)]);
 }
 
-/** The vector tab icon: bold 72% emblem inside a rounded obsidian squircle with glass rim. */
+/** The vector icon: rounded obsidian squircle + crisp contrast ring + emblem at 74% width. */
 export function iconSvg(emblem, colors) {
   const N = 512;
-  const { s, tx, ty } = placement(emblem, N, N, 0.72);
+  const { s, tx, ty } = faviconPlacement(emblem, N, N, 0.74);
+  const emblemInk = colors.pureInk ?? colors.ink;
   const inner = emblem.svg
     .replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')
-    .replace(/currentColor/g, colors.ink)
-    .replace(/opacity="\.55"/g, 'opacity=".72"');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}"><rect x="8" y="8" width="496" height="496" rx="112" fill="${colors.bg}" stroke="${colors.ink}" stroke-opacity="0.22" stroke-width="16"/><g transform="translate(${+tx.toFixed(3)} ${+ty.toFixed(3)}) scale(${+s.toFixed(6)})">${inner}</g></svg>\n`;
+    .replace(/currentColor/g, emblemInk)
+    .replace(/opacity="0?\.55"/g, 'opacity="0.72"');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}"><rect width="${N}" height="${N}" rx="112" fill="${colors.bg}"/><rect x="10" y="10" width="492" height="492" rx="102" fill="none" stroke="${colors.ink}" stroke-opacity="0.22" stroke-width="16"/><g transform="translate(${+tx.toFixed(3)} ${+ty.toFixed(3)}) scale(${+s.toFixed(6)})">${inner}</g></svg>\n`;
 }
 
 /* ---------- the kit ---------- */
@@ -293,19 +319,18 @@ export function manifest(colors) {
 export function writeSeoKit(dir, paths) {
   const emblem = readEmblem();
   const colors = readTokens();
-  const square = (n, opts) => png(rasterize(emblem, colors, n, n, opts), n, n);
+  const pureInk = colors.pureInk ?? colors.ink;
+  const appIcon = (n, ratio = 0.60) => png(rasterize(emblem, colors, n, n, { ratio, inkHex: pureInk, secondaryOpacity: 0.72 }), n, n);
+  const favFrame = (n) => png(rasterize(emblem, colors, n, n, { ratio: 0.74, rounded: true, borderRing: n >= 32, inkHex: pureInk, secondaryOpacity: 0.72 }), n, n);
   const files = {
     'icon.svg': iconSvg(emblem, colors),
-    'favicon.ico': ico([16, 32].map((size) => ({
-      size,
-      data: square(size, { ratio: 0.74, rounded: true, minLayerOpacity: 0.72, borderOpacity: size >= 32 ? 0.22 : 0.18 }),
-    }))),
-    'apple-touch-icon.png': square(180, { ratio: 0.60, minLayerOpacity: 0.65 }),
-    'icon-192.png': square(192, { ratio: 0.60, minLayerOpacity: 0.65 }),
-    'icon-512.png': square(512, { ratio: 0.60, minLayerOpacity: 0.65 }),
-    // Maskable safe zone is the centre 80% circle; 0.54 keeps clear margin inside it.
-    'icon-maskable-512.png': square(512, { ratio: 0.54, minLayerOpacity: 0.65 }),
-    'og.png': png(rasterize(emblem, colors, 1200, 630), 1200, 630),
+    'favicon.ico': ico([16, 32].map((size) => ({ size, data: favFrame(size) }))),
+    'apple-touch-icon.png': appIcon(180, 0.60),
+    'icon-192.png': appIcon(192, 0.60),
+    'icon-512.png': appIcon(512, 0.60),
+    // Android maskable safe zone is the centre 80% circle; 54% width sits cleanly inside it.
+    'icon-maskable-512.png': appIcon(512, 0.54),
+    'og.png': png(rasterize(emblem, colors, 1200, 630, { ratio: 1 / 3, inkHex: colors.ink }), 1200, 630),
     'site.webmanifest': manifest(colors),
     'robots.txt': robots(),
     'sitemap.xml': sitemap(paths),

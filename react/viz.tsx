@@ -592,3 +592,284 @@ export function Trend({ delta, judgment, className }: TrendProps) {
   const arrow = delta.trim().startsWith('−') || delta.trim().startsWith('-') ? '↓' : judgment === 'flat' ? '→' : '↑';
   return <span className={cx('trend', judgment, className)}>{arrow} {delta}</span>;
 }
+
+export interface BulletItem {
+  label: string;
+  value: number;
+  target: number;
+  max: number;
+  ranges?: [number, number, number];
+  unit?: string;
+  format?: (v: number) => string;
+  accent?: boolean;
+}
+
+export interface BulletChartProps {
+  items: ReadonlyArray<BulletItem>;
+  label?: string;
+  className?: string;
+}
+
+const clampPct = (v: number, top: number) => Math.max(0, Math.min(100, (v / top) * 100));
+
+/** Stephen Few target-vs-actual bullet chart: monochrome qualitative bands, actual bar, vertical target tick, direct readout. */
+export function BulletChart({ items, label, className }: BulletChartProps) {
+  return (
+    <div className={cx('vbullet', className)} role="list" aria-label={label ?? 'Target vs actual'}>
+      {items.map((item) => {
+        const top = Math.max(item.max, item.value, item.target, 1);
+        const rawRanges: readonly [number, number, number] = item.ranges ?? [top * 0.55, top * 0.8, top];
+        const sorted = [...rawRanges].sort((a, b) => a - b);
+        const lowPct = clampPct(sorted[0] ?? 0, top);
+        const midPct = clampPct(sorted[1] ?? 0, top);
+        const highPct = clampPct(sorted[2] ?? top, top);
+        const valPct = clampPct(item.value, top);
+        const tgtPct = clampPct(item.target, top);
+        const fmtVal = (v: number) => (item.format ? item.format(v) : item.unit ? `${v}${item.unit}` : String(v));
+        const valText = fmtVal(item.value);
+        const tgtText = fmtVal(item.target);
+        return (
+          <div
+            className="vbullet-row"
+            key={item.label}
+            role="listitem"
+            aria-label={`${item.label}: ${valText} against target ${tgtText}`}
+          >
+            <div className="vbullet-hd">
+              <span className="vbullet-lbl">{item.label}</span>
+              <span className="vbullet-val">
+                <b>{valText}</b>
+                <span className="vbullet-tgt">{` / ${tgtText}`}</span>
+              </span>
+            </div>
+            <div className="vbullet-track" aria-hidden="true">
+              <span className="vbullet-band" data-band="high" style={{ width: `${highPct}%` }} />
+              <span className="vbullet-band" data-band="mid" style={{ width: `${midPct}%` }} />
+              <span className="vbullet-band" data-band="low" style={{ width: `${lowPct}%` }} />
+              <span className="vbullet-bar" data-accent={item.accent ? 'true' : undefined} style={{ width: `${valPct}%` }} />
+              <span className="vbullet-target" style={{ insetInlineStart: `${tgtPct}%` }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface WaterfallStep {
+  label: string;
+  value: number;
+  kind?: 'start' | 'delta' | 'total';
+  display?: string;
+}
+
+export interface WaterfallChartProps {
+  steps: ReadonlyArray<WaterfallStep>;
+  format?: (v: number) => string;
+  label?: string;
+  className?: string;
+}
+
+/** Bridge/variance waterfall chart: start base, positive/negative deltas colored by meaning, spotlight net total, direct values. */
+export function WaterfallChart({ steps, format, label, className }: WaterfallChartProps) {
+  let running = 0;
+  const computed = steps.map((step, i) => {
+    const kind = step.kind ?? (i === 0 ? 'start' : 'delta');
+    let low = 0;
+    let high = 0;
+    if (kind === 'start') {
+      running = step.value;
+      low = Math.min(0, step.value);
+      high = Math.max(0, step.value);
+    } else if (kind === 'total') {
+      const totalVal = Number.isFinite(step.value) ? step.value : running;
+      running = totalVal;
+      low = Math.min(0, totalVal);
+      high = Math.max(0, totalVal);
+    } else {
+      const prev = running;
+      running = prev + step.value;
+      low = Math.min(prev, running);
+      high = Math.max(prev, running);
+    }
+    const tone =
+      kind === 'start' ? 'start'
+        : kind === 'total' ? 'total'
+          : step.value >= 0 ? 'pos'
+            : 'neg';
+    const text = step.display ?? (format ? format(step.value) : (kind === 'delta' && step.value > 0 ? `+${step.value}` : String(step.value)));
+    return { step, tone, low, high, text };
+  });
+
+  const minVal = Math.min(0, ...computed.map((c) => c.low));
+  const maxVal = Math.max(0, ...computed.map((c) => c.high));
+  const span = Math.max(maxVal - minVal, 1);
+  const toPct = (v: number) => ((v - minVal) / span) * 100;
+  const zeroPct = toPct(0);
+
+  return (
+    <div className={cx('vwaterfall', className)} role="list" aria-label={label ?? 'Variance bridge'}>
+      {computed.map((c) => {
+        const bottomPct = toPct(c.low);
+        const topPct = toPct(c.high);
+        const heightPct = Math.max(topPct - bottomPct, 2);
+        return (
+          <div
+            className="vwf-col"
+            key={c.step.label}
+            role="listitem"
+            aria-label={`${c.step.label}: ${c.text}`}
+          >
+            <div className="vwf-plot">
+              <div className="vwf-stage">
+                <span className="vwf-zero" style={{ bottom: `${zeroPct}%` }} aria-hidden="true" />
+                <span className="vwf-val" data-kind={c.tone} style={{ bottom: `${topPct}%` }}>{c.text}</span>
+                <span className="vwf-bar" data-kind={c.tone} style={{ bottom: `${bottomPct}%`, height: `${heightPct}%` }} aria-hidden="true" />
+              </div>
+            </div>
+            <span className="vwf-lbl">{c.step.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface SlopeSeries {
+  label: string;
+  start: number;
+  end: number;
+  highlight?: boolean;
+  format?: (v: number) => string;
+}
+
+export interface SlopeChartProps {
+  series: ReadonlyArray<SlopeSeries>;
+  startLabel: string;
+  endLabel: string;
+  label?: string;
+  className?: string;
+}
+
+function spreadPositions(raw: readonly number[], minGap: number, lo: number, hi: number): number[] {
+  const n = raw.length;
+  if (n === 0) return [];
+  const order = raw.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
+  const pos = order.map((o) => Math.max(lo, Math.min(hi, o.y)));
+  for (let k = 1; k < n; k++) {
+    const prev = pos[k - 1] ?? lo;
+    const cur = pos[k] ?? lo;
+    if (cur < prev + minGap) pos[k] = prev + minGap;
+  }
+  const tail = pos[n - 1] ?? hi;
+  if (tail > hi) {
+    pos[n - 1] = hi;
+    for (let k = n - 2; k >= 0; k--) {
+      const next = pos[k + 1] ?? hi;
+      const cur = pos[k] ?? lo;
+      if (cur > next - minGap) pos[k] = next - minGap;
+    }
+  }
+  const out = new Array<number>(n).fill(lo);
+  for (let k = 0; k < n; k++) {
+    const entry = order[k];
+    if (entry) out[entry.i] = Math.max(lo, Math.min(hi, pos[k] ?? lo));
+  }
+  return out;
+}
+
+/** Before-vs-after slopegraph with direct left/right labeling, muted monochrome context lines, and optional spotlight series. */
+export function SlopeChart({ series, startLabel, endLabel, label, className }: SlopeChartProps) {
+  const H = Math.max(156, series.length * 34 + 24);
+  const padY = 16;
+  const vals = series.flatMap((s) => [s.start, s.end]);
+  const minV = vals.length ? Math.min(...vals) : 0;
+  const maxV = vals.length ? Math.max(...vals) : 1;
+  const span = maxV - minV;
+  const yOf = (v: number) => (span === 0 ? H / 2 : padY + ((maxV - v) / span) * (H - padY * 2));
+  const rawStart = series.map((s) => yOf(s.start));
+  const rawEnd = series.map((s) => yOf(s.end));
+  const lblStart = spreadPositions(rawStart, 22, 12, H - 12);
+  const lblEnd = spreadPositions(rawEnd, 22, 12, H - 12);
+  const drawOrder = series
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => Number(Boolean(a.s.highlight)) - Number(Boolean(b.s.highlight)));
+
+  return (
+    <div className={cx('vslope', className)} role="group" aria-label={label ?? `${startLabel} to ${endLabel}`}>
+      <div className="vslope-hd" aria-hidden="true">
+        <span>{startLabel}</span>
+        <span>{endLabel}</span>
+      </div>
+      <div className="vslope-body" style={{ height: H }}>
+        <div className="vslope-col vslope-col-start">
+          {series.map((s, i) => {
+            const startText = s.format ? s.format(s.start) : String(s.start);
+            const endText = s.format ? s.format(s.end) : String(s.end);
+            const topPct = ((lblStart[i] ?? padY) / H) * 100;
+            return (
+              <span
+                className="vslope-row"
+                key={s.label}
+                data-highlight={s.highlight ? 'true' : undefined}
+                style={{ top: `${topPct}%` }}
+                aria-label={`${s.label}: ${startLabel} ${startText}, ${endLabel} ${endText}`}
+              >
+                <span className="vslope-name">{s.label}</span>
+                <b className="vslope-num">{startText}</b>
+              </span>
+            );
+          })}
+        </div>
+        <div className="vslope-canvas" aria-hidden="true">
+          <svg className="vslope-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line className="vslope-rail" x1="0" y1="0" x2="0" y2="100" vectorEffect="non-scaling-stroke" />
+            <line className="vslope-rail" x1="100" y1="0" x2="100" y2="100" vectorEffect="non-scaling-stroke" />
+            {drawOrder.map(({ s, i }) => {
+              const y1 = ((rawStart[i] ?? padY) / H) * 100;
+              const y2 = ((rawEnd[i] ?? padY) / H) * 100;
+              return (
+                <line
+                  key={s.label}
+                  className="vslope-line"
+                  data-highlight={s.highlight ? 'true' : undefined}
+                  x1="0"
+                  y1={y1}
+                  x2="100"
+                  y2={y2}
+                  vectorEffect="non-scaling-stroke"
+                />
+              );
+            })}
+          </svg>
+          {drawOrder.map(({ s, i }) => {
+            const y1 = ((rawStart[i] ?? padY) / H) * 100;
+            const y2 = ((rawEnd[i] ?? padY) / H) * 100;
+            return (
+              <React.Fragment key={s.label}>
+                <span className="vslope-dot vslope-dot-start" data-highlight={s.highlight ? 'true' : undefined} style={{ top: `${y1}%` }} />
+                <span className="vslope-dot vslope-dot-end" data-highlight={s.highlight ? 'true' : undefined} style={{ top: `${y2}%` }} />
+              </React.Fragment>
+            );
+          })}
+        </div>
+        <div className="vslope-col vslope-col-end" aria-hidden="true">
+          {series.map((s, i) => {
+            const endText = s.format ? s.format(s.end) : String(s.end);
+            const topPct = ((lblEnd[i] ?? padY) / H) * 100;
+            return (
+              <span
+                className="vslope-row"
+                key={s.label}
+                data-highlight={s.highlight ? 'true' : undefined}
+                style={{ top: `${topPct}%` }}
+              >
+                <b className="vslope-num">{endText}</b>
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
