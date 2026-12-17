@@ -154,6 +154,7 @@ function create2DFallback(
   }
 
   function syncLoop() {
+    if (!live) elapsed = REST_ELAPSED;
     paint();
     if (live && !raf) {
       lastTime = performance.now();
@@ -226,28 +227,36 @@ async function mountThreeStage(
   /* Strictly achromatic studio PMREM environment for smoked-glass & anodized quartz reflections. */
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
-  room.traverse((obj) => {
-    const mesh = obj as {
-      isMesh?: boolean;
-      material?: {
-        color?: { r: number; g: number; b: number; setRGB: (r: number, g: number, b: number) => void };
-        emissive?: { r: number; g: number; b: number; setRGB: (r: number, g: number, b: number) => void };
+  let envRT: ReturnType<InstanceType<typeof THREE.PMREMGenerator>['fromScene']>;
+  try {
+    room.traverse((obj) => {
+      const mesh = obj as {
+        isMesh?: boolean;
+        material?: {
+          color?: { r: number; g: number; b: number; setRGB: (r: number, g: number, b: number) => void };
+          emissive?: { r: number; g: number; b: number; setRGB: (r: number, g: number, b: number) => void };
+        };
       };
-    };
-    if (mesh.isMesh && mesh.material) {
-      const mat = mesh.material;
-      if (mat.color) {
-        const lum = mat.color.r * 0.299 + mat.color.g * 0.587 + mat.color.b * 0.114;
-        mat.color.setRGB(lum, lum, lum);
+      if (mesh.isMesh && mesh.material) {
+        const mat = mesh.material;
+        if (mat.color) {
+          const lum = mat.color.r * 0.299 + mat.color.g * 0.587 + mat.color.b * 0.114;
+          mat.color.setRGB(lum, lum, lum);
+        }
+        if (mat.emissive) {
+          const lum = mat.emissive.r * 0.299 + mat.emissive.g * 0.587 + mat.emissive.b * 0.114;
+          mat.emissive.setRGB(lum, lum, lum);
+        }
       }
-      if (mat.emissive) {
-        const lum = mat.emissive.r * 0.299 + mat.emissive.g * 0.587 + mat.emissive.b * 0.114;
-        mat.emissive.setRGB(lum, lum, lum);
-      }
-    }
-  });
-  const envRT = pmrem.fromScene(room, 0.04);
-  scene.environment = envRT.texture;
+    });
+    envRT = pmrem.fromScene(room, 0.04);
+    scene.environment = envRT.texture;
+  } catch (err) {
+    try { room.dispose(); } catch { /* ignore */ }
+    try { pmrem.dispose(); } catch { /* ignore */ }
+    try { renderer.dispose(); } catch { /* ignore */ }
+    throw err;
+  }
   room.dispose();
   pmrem.dispose();
 
@@ -280,7 +289,8 @@ async function mountThreeStage(
 
       void main() {
         vec2 p = vUv;
-        float horizonY = 0.25 - pow((p.x - 0.5) * 1.35, 2.0) * 0.14;
+        float dx = (p.x - 0.5) * 1.35;
+        float horizonY = 0.25 - (dx * dx) * 0.14;
         float distH = abs(p.y - horizonY);
         float edgeFade = smoothstep(0.03, 0.26, p.x) * smoothstep(0.97, 0.74, p.x);
 
@@ -487,7 +497,8 @@ async function mountThreeStage(
         float ndotv = clamp(dot(normalize(vNormal), normalize(vViewPos)), 0.0, 1.0);
         float fresnel = pow(1.0 - ndotv, mix(5.5, 4.6, uLightMode));
         float topMask = smoothstep(-3.6, -1.75, vWorldPos.y);
-        float centerFocus = exp(-pow((vWorldPos.x + 1.1) * 0.14, 2.0));
+        float cx = (vWorldPos.x + 1.1) * 0.14;
+        float centerFocus = exp(-(cx * cx));
         float intensity = fresnel * topMask * (0.44 + 0.78 * centerFocus);
 
         vec3 darkRim = vec3(0.96, 0.97, 0.99);

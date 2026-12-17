@@ -133,6 +133,9 @@
   font-size: .9375rem;
   white-space: nowrap;
 }
+.front .hero-dock .btn.lg.cta-go {
+  padding-inline: var(--s-5);
+}
 .front .hero-dock .btn-secondary {
   border: 1px solid var(--hairline-strong);
   background: var(--glass-well);
@@ -161,7 +164,6 @@
   overflow: hidden;
   isolation: isolate;
   min-width: 140px;
-  padding-inline: var(--s-5);
   box-shadow: inset 0 1px 0 var(--catch);
 }
 .front .cta-go::after {

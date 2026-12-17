@@ -15,7 +15,7 @@ The **Horizon Light-Arc Cinema & Studio Polish** release. `@verseva/design@3.2.0
 
 ### Removed
 
-- **Legacy Asset Library (`/library`, `studio/public/library/`, `studio/src/library/`, legacy Three.js stage/exporter files).** Removed 5.9 MB of superseded pre-Spatial-Glass 3D GLBs, thumbnails, and library pages/nav entries while keeping `three` + `studio/src/three/kit.ts` for the Horizon Light-Arc landing stage and adding permanent 1-hop `308` redirects from `/library` and `/library/:path*` to `/gallery` in `vercel.json`.
+- **Legacy Asset Library (`/library`, `studio/public/library/`, `studio/src/library/`, legacy Three.js stage/exporter files).** Removed 5.9 MB of superseded pre-Spatial-Glass 3D GLBs, thumbnails, and library pages/nav entries while keeping `three` for the Horizon Light-Arc landing stage and adding permanent 1-hop `308` redirects from `/library` and `/library/:path*` to `/gallery` in `vercel.json`.
 
 ## [3.1.1] - 2026-12-17
 
