@@ -505,7 +505,7 @@ describe('the two specimens on /components', () => {
     const order = [...c.querySelectorAll('section.stile')].map((t) => t.id);
     expect(order.slice(order.indexOf('capsule'), order.indexOf('topbar') + 1)).toEqual(['capsule', 'dock', 'dock-rail', 'topbar']);
     expect(['dock', 'dock-rail'].map((id) => c.querySelector(`#${id}`)!.getAttribute('data-size'))).toEqual(['xl', 'xl']);
-    expect(['dock', 'dock-rail'].map((id) => c.querySelector(`#${id} h2`)!.textContent)).toEqual(['Tenant dock', 'Tenant dock · rail']);
+    expect(['dock', 'dock-rail'].map((id) => c.querySelector(`#${id} .stile-name`)!.textContent)).toEqual(['Tenant dock', 'Tenant dock · rail']);
     expect(c.querySelector('#dock .cside')!.hasAttribute('data-collapsed')).toBe(false);
     expect(c.querySelector('#dock-rail .cside')!.hasAttribute('data-collapsed')).toBe(true);
     expect(c.querySelector('#dock .collapse-row')!.getAttribute('aria-label')).toBe('Collapse sidebar');

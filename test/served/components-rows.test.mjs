@@ -21,24 +21,34 @@ const PROBE = `(async () => {
   document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} });
   await sleep(300);
   const shown = (el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0.5 && r.height > 0.5; };
-  /* The grid's tracks as laid out, and the tile over each cell. A tile starts on the track its
-     box starts on; its spans are the ones the stylesheets resolved. */
-  const grid = document.querySelector('[data-chapter="components"] .wgrid.sgrid');
-  const cs = getComputedStyle(grid);
-  const cols = cs.gridTemplateColumns.split(' ').map(parseFloat), rows = cs.gridTemplateRows.split(' ').map(parseFloat);
+  /* Every section bento grid's tracks as laid out, and the tile over each cell. A tile starts on
+     the track its box starts on; its spans are the ones the stylesheets resolved. */
   const edges = (tracks, gap) => { const out = []; let at = 0; for (const t of tracks) { out.push(at); at += t + gap; } return out; };
-  const colAt = edges(cols, parseFloat(cs.columnGap)), rowAt = edges(rows, parseFloat(cs.rowGap));
   const nearest = (list, v) => list.reduce((best, x, i) => Math.abs(x - v) < Math.abs(list[best] - v) ? i : best, 0);
   const span = (a, b) => { const m = /span (\\d+)/.exec(a + ' ' + b); return m ? +m[1] : 1; };
-  const box = grid.getBoundingClientRect();
-  const cells = rows.map(() => cols.map(() => null));
-  for (const t of grid.children) {
-    if (!shown(t)) continue;
-    const r = t.getBoundingClientRect(), ts = getComputedStyle(t);
-    const c0 = nearest(colAt, r.left - box.left), r0 = nearest(rowAt, r.top - box.top);
-    const w = Math.min(cols.length, span(ts.gridColumnStart, ts.gridColumnEnd)), h = span(ts.gridRowStart, ts.gridRowEnd);
-    for (let y = r0; y < Math.min(rows.length, r0 + h); y++) for (let x = c0; x < Math.min(cols.length, c0 + w); x++) cells[y][x] = t.id;
-  }
+  const gridEls = [...document.querySelectorAll('[data-chapter="components"] .wgrid.sgrid')];
+  const grids = gridEls.map((grid, idx) => {
+    const cs = getComputedStyle(grid);
+    const cols = cs.gridTemplateColumns.split(' ').map(parseFloat), rows = cs.gridTemplateRows.split(' ').map(parseFloat);
+    const colAt = edges(cols, parseFloat(cs.columnGap)), rowAt = edges(rows, parseFloat(cs.rowGap));
+    const box = grid.getBoundingClientRect();
+    const cells = rows.map(() => cols.map(() => null));
+    for (const t of grid.children) {
+      if (!shown(t)) continue;
+      const r = t.getBoundingClientRect(), ts = getComputedStyle(t);
+      const c0 = nearest(colAt, r.left - box.left), r0 = nearest(rowAt, r.top - box.top);
+      const w = Math.min(cols.length, span(ts.gridColumnStart, ts.gridColumnEnd)), h = span(ts.gridRowStart, ts.gridRowEnd);
+      for (let y = r0; y < Math.min(rows.length, r0 + h); y++) for (let x = c0; x < Math.min(cols.length, c0 + w); x++) cells[y][x] = t.id;
+    }
+    return {
+      section: grid.closest('section.cwb-section')?.id ?? ('grid-' + idx),
+      cols: cols.length,
+      cells,
+      sizes: Object.fromEntries([...grid.children].map((t) => [t.id, t.dataset.size])),
+    };
+  });
+  const cells = grids.flatMap((g) => g.cells);
+  const sizes = Object.assign({}, ...grids.map((g) => g.sizes));
   /* Pairs of forms that share a line or a column, and how far apart they sit; then the forms row to the frame under it. */
   const forms = [...document.querySelectorAll('#switcher .specimen .chiprow > div')].filter(shown);
   const gaps = [];
@@ -55,8 +65,8 @@ const PROBE = `(async () => {
   const tile = document.querySelector('#switcher').getBoundingClientRect();
   return JSON.stringify({
     studio: !!document.querySelector('#studio-root .studio'),
-    cols: cols.length, cells,
-    sizes: Object.fromEntries([...grid.children].map((t) => [t.id, t.dataset.size])),
+    cols: grids[0]?.cols ?? 0,
+    grids, cells, sizes,
     forms: forms.map((f) => { const r = f.getBoundingClientRect(); const mark = f.querySelector('svg.vmark'); return { label: f.firstElementChild.textContent, inTile: r.left >= tile.left - 0.5 && r.right <= tile.right + 0.5, mark: mark ? mark.getBoundingClientRect().width : null }; }),
     gaps, toFrame: frame.getBoundingClientRect().top - formsRow.getBoundingClientRect().bottom,
   });
@@ -78,14 +88,17 @@ const mates = (r, id) => [...new Set(rowOf(r, id).flat())].filter((x) => x && x 
 
 /* Four columns from 1100px of viewport (components.css): both ends of the range the ticket names. */
 for (const width of [1440, 1100]) {
-  test(`/components at ${width}px: no grid row leaves a column empty`, { timeout: 120000 }, async () => {
+  test(`/components at ${width}px: no grid row leaves a column empty across all 8 sections`, { timeout: 120000 }, async () => {
     const r = await probe(width);
-    assert.equal(r.cols, 4);
-    /* The probe sees the grid: every tile the page writes covers at least one cell. */
-    const placed = new Set(r.cells.flat().filter(Boolean));
-    assert.deepEqual(Object.keys(r.sizes).filter((id) => !placed.has(id)), []);
-    const open = r.cells.flatMap((row, i) => row.includes(null) ? [`row ${i + 1}: ${row.map((id) => id ?? '(empty)').join(' | ')}`] : []);
-    assert.deepEqual(open, []);
+    assert.equal(r.grids.length, 8);
+    for (const g of r.grids) {
+      assert.equal(g.cols, 4, `${g.section}: expected 4 columns`);
+      const placed = new Set(g.cells.flat().filter(Boolean));
+      assert.deepEqual(Object.keys(g.sizes).filter((id) => !placed.has(id)), [], `${g.section}: unplaced tiles`);
+      const open = g.cells.flatMap((row, i) => row.includes(null) ? [`${g.section} row ${i + 1}: ${row.map((id) => id ?? '(empty)').join(' | ')}`] : []);
+      assert.deepEqual(open, []);
+    }
+    assert.equal(Object.keys(r.sizes).length, 68);
   });
 
   test(`/components at ${width}px: Org switcher is an L tile beside Account capsule, and Row menu an M tile with a tile beside it`, { timeout: 120000 }, async () => {

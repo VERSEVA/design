@@ -3,266 +3,335 @@
     "slug": "components",
     "file": "components.html",
     "label": "Components",
+    "tiles": 68,
     "sections": [
       {
-        "id": "button",
-        "label": "Button"
-      },
-      {
-        "id": "copy-button",
-        "label": "Copy button"
-      },
-      {
-        "id": "seg",
-        "label": "Segmented control"
-      },
-      {
-        "id": "fchip",
-        "label": "Filter chips"
-      },
-      {
-        "id": "search",
-        "label": "Search"
-      },
-      {
-        "id": "spacing",
-        "label": "Spacing utilities"
-      },
-      {
-        "id": "menu",
-        "label": "Menu"
-      },
-      {
-        "id": "rowmenu",
-        "label": "Row menu"
-      },
-      {
-        "id": "range",
-        "label": "Date range"
-      },
-      {
-        "id": "range-menu",
-        "label": "Range menu"
-      },
-      {
-        "id": "field",
-        "label": "Field"
-      },
-      {
-        "id": "form-error-summary",
-        "label": "Form error summary"
-      },
-      {
-        "id": "combobox",
-        "label": "Combobox"
-      },
-      {
-        "id": "select",
-        "label": "Select + textarea"
-      },
-      {
-        "id": "secret",
-        "label": "Secret field"
-      },
-      {
-        "id": "switch",
-        "label": "Checkbox + switch"
-      },
-      {
-        "id": "sel-two-line",
-        "label": "Two-line choice"
-      },
-      {
-        "id": "permission-picking",
-        "label": "Permission picking"
-      },
-      {
-        "id": "modal",
-        "label": "Modal"
-      },
-      {
-        "id": "erase",
-        "label": "Confirm to erase"
-      },
-      {
-        "id": "sheet",
-        "label": "Sheet"
-      },
-      {
-        "id": "drawer",
-        "label": "Drawer"
-      },
-      {
-        "id": "popover",
-        "label": "Popover"
-      },
-      {
-        "id": "tooltip",
-        "label": "Tooltip"
-      },
-      {
-        "id": "badge",
-        "label": "Badge"
-      },
-      {
-        "id": "toast",
-        "label": "Toast"
-      },
-      {
-        "id": "banner",
-        "label": "Banner"
-      },
-      {
-        "id": "calloutdoc",
-        "label": "Callout"
-      },
-      {
-        "id": "progressdoc",
-        "label": "Progress"
-      },
-      {
-        "id": "skeleton",
-        "label": "Skeleton"
-      },
-      {
-        "id": "emptydoc",
-        "label": "Empty state"
-      },
-      {
-        "id": "state-view",
-        "label": "State view"
-      },
-      {
-        "id": "card",
-        "label": "Card"
-      },
-      {
-        "id": "rows",
-        "label": "List rows + identity"
-      },
-      {
-        "id": "glass",
-        "label": "Glass panel"
-      },
-      {
-        "id": "table",
-        "label": "Table"
-      },
-      {
-        "id": "table-pin",
-        "label": "Pinned table header"
-      },
-      {
-        "id": "bounded",
-        "label": "Bounded section"
-      },
-      {
-        "id": "bulk",
-        "label": "Bulk selection"
-      },
-      {
-        "id": "stat",
-        "label": "Stat tile"
-      },
-      {
-        "id": "chart",
-        "label": "Chart card"
-      },
-      {
-        "id": "accdoc",
-        "label": "Content accordion"
-      },
-      {
-        "id": "kv",
-        "label": "Read-only field list"
-      },
-      {
-        "id": "tline",
-        "label": "Timeline"
-      },
-      {
-        "id": "crumbsdoc",
-        "label": "Breadcrumbs"
-      },
-      {
-        "id": "pagerdoc",
-        "label": "Pagination"
-      },
-      {
-        "id": "tabs",
-        "label": "Tabs"
-      },
-      {
-        "id": "navshell",
-        "label": "Navshell"
-      },
-      {
-        "id": "stepper",
-        "label": "Stepper"
-      },
-      {
-        "id": "topnav",
-        "label": "Top navigation"
-      },
-      {
-        "id": "sidenav",
-        "label": "Console navigation"
-      },
-      {
-        "id": "accordion-nav",
-        "label": "Console navigation"
-      },
-      {
-        "id": "shell",
-        "label": "Console shell"
-      },
-      {
-        "id": "shell-rail",
-        "label": "Console shell"
-      },
-      {
-        "id": "switcher",
-        "label": "Org switcher"
-      },
-      {
-        "id": "capsule",
-        "label": "Account capsule"
-      },
-      {
-        "id": "dock",
-        "label": "Tenant dock"
-      },
-      {
-        "id": "dock-rail",
-        "label": "Tenant dock"
-      },
-      {
-        "id": "topbar",
-        "label": "Top bar"
-      },
-      {
-        "id": "notifications",
-        "label": "Notifications"
-      },
-      {
-        "id": "whatsnew",
-        "label": "What's new"
-      },
-      {
-        "id": "panel-states",
-        "label": "Notification states"
-      },
-      {
-        "id": "drawer-states",
-        "label": "What's new states"
-      },
-      {
-        "id": "live-activity",
-        "label": "Live activity"
-      },
-      {
-        "id": "command-bar",
-        "label": "Command bar"
+        "id": "sec-spatial-glass",
+        "label": "Spatial Glass",
+        "icon": "spatial",
+        "children": [
+          {
+            "id": "spatial-bento",
+            "label": "Spatial Bento"
+          },
+          {
+            "id": "spatial-chrome",
+            "label": "Spatial Dock + Pills"
+          },
+          {
+            "id": "glass-well",
+            "label": "Glass Well"
+          },
+          {
+            "id": "glass",
+            "label": "Glass panel"
+          }
+        ]
+      },
+      {
+        "id": "sec-controls",
+        "label": "Actions & Controls",
+        "icon": "controls",
+        "children": [
+          {
+            "id": "button",
+            "label": "Button"
+          },
+          {
+            "id": "copy-button",
+            "label": "Copy button"
+          },
+          {
+            "id": "seg",
+            "label": "Segmented control"
+          },
+          {
+            "id": "fchip",
+            "label": "Filter chips"
+          },
+          {
+            "id": "search",
+            "label": "Search"
+          },
+          {
+            "id": "spacing",
+            "label": "Spacing utilities"
+          },
+          {
+            "id": "menu",
+            "label": "Menu"
+          },
+          {
+            "id": "rowmenu",
+            "label": "Row menu"
+          },
+          {
+            "id": "range",
+            "label": "Date range"
+          },
+          {
+            "id": "range-menu",
+            "label": "Range menu"
+          }
+        ]
+      },
+      {
+        "id": "sec-forms",
+        "label": "Forms & Inputs",
+        "icon": "forms",
+        "children": [
+          {
+            "id": "field",
+            "label": "Field"
+          },
+          {
+            "id": "form-error-summary",
+            "label": "Form error summary"
+          },
+          {
+            "id": "combobox",
+            "label": "Combobox"
+          },
+          {
+            "id": "select",
+            "label": "Select + textarea"
+          },
+          {
+            "id": "secret",
+            "label": "Secret field"
+          },
+          {
+            "id": "switch",
+            "label": "Checkbox + switch"
+          },
+          {
+            "id": "sel-two-line",
+            "label": "Two-line choice"
+          },
+          {
+            "id": "permission-picking",
+            "label": "Permission picking"
+          }
+        ]
+      },
+      {
+        "id": "sec-navigation",
+        "label": "Navigation",
+        "icon": "navigation",
+        "children": [
+          {
+            "id": "crumbsdoc",
+            "label": "Breadcrumbs"
+          },
+          {
+            "id": "pagerdoc",
+            "label": "Pagination"
+          },
+          {
+            "id": "tabs",
+            "label": "Tabs"
+          },
+          {
+            "id": "navshell",
+            "label": "Navshell"
+          },
+          {
+            "id": "stepper",
+            "label": "Stepper"
+          },
+          {
+            "id": "topnav",
+            "label": "Top navigation"
+          }
+        ]
+      },
+      {
+        "id": "sec-overlays",
+        "label": "Overlays & Dialogs",
+        "icon": "overlays",
+        "children": [
+          {
+            "id": "modal",
+            "label": "Modal"
+          },
+          {
+            "id": "erase",
+            "label": "Confirm to erase"
+          },
+          {
+            "id": "sheet",
+            "label": "Sheet"
+          },
+          {
+            "id": "drawer",
+            "label": "Drawer"
+          },
+          {
+            "id": "popover",
+            "label": "Popover"
+          },
+          {
+            "id": "tooltip",
+            "label": "Tooltip"
+          }
+        ]
+      },
+      {
+        "id": "sec-data",
+        "label": "Data Display",
+        "icon": "data",
+        "children": [
+          {
+            "id": "card",
+            "label": "Card"
+          },
+          {
+            "id": "rows",
+            "label": "List rows + identity"
+          },
+          {
+            "id": "table",
+            "label": "Table"
+          },
+          {
+            "id": "table-pin",
+            "label": "Pinned table header"
+          },
+          {
+            "id": "bounded",
+            "label": "Bounded section"
+          },
+          {
+            "id": "bulk",
+            "label": "Bulk selection"
+          },
+          {
+            "id": "stat",
+            "label": "Stat tile"
+          },
+          {
+            "id": "chart",
+            "label": "Chart card"
+          },
+          {
+            "id": "accdoc",
+            "label": "Content accordion"
+          },
+          {
+            "id": "kv",
+            "label": "Read-only field list"
+          },
+          {
+            "id": "tline",
+            "label": "Timeline"
+          }
+        ]
+      },
+      {
+        "id": "sec-feedback",
+        "label": "Feedback & Status",
+        "icon": "feedback",
+        "children": [
+          {
+            "id": "badge",
+            "label": "Badge"
+          },
+          {
+            "id": "toast",
+            "label": "Toast"
+          },
+          {
+            "id": "banner",
+            "label": "Banner"
+          },
+          {
+            "id": "calloutdoc",
+            "label": "Callout"
+          },
+          {
+            "id": "progressdoc",
+            "label": "Progress"
+          },
+          {
+            "id": "skeleton",
+            "label": "Skeleton"
+          },
+          {
+            "id": "emptydoc",
+            "label": "Empty state"
+          },
+          {
+            "id": "state-view",
+            "label": "State view"
+          }
+        ]
+      },
+      {
+        "id": "sec-console",
+        "label": "Console & Workspace",
+        "icon": "console",
+        "children": [
+          {
+            "id": "sidenav",
+            "label": "Console navigation · flat"
+          },
+          {
+            "id": "accordion-nav",
+            "label": "Console navigation · accordion"
+          },
+          {
+            "id": "shell",
+            "label": "Console shell"
+          },
+          {
+            "id": "shell-rail",
+            "label": "Console shell · rail"
+          },
+          {
+            "id": "switcher",
+            "label": "Org switcher"
+          },
+          {
+            "id": "capsule",
+            "label": "Account capsule"
+          },
+          {
+            "id": "dock",
+            "label": "Tenant dock"
+          },
+          {
+            "id": "dock-rail",
+            "label": "Tenant dock · rail"
+          },
+          {
+            "id": "topbar",
+            "label": "Top bar"
+          },
+          {
+            "id": "notifications",
+            "label": "Notifications"
+          },
+          {
+            "id": "whatsnew",
+            "label": "What's new"
+          },
+          {
+            "id": "panel-states",
+            "label": "Notification states"
+          },
+          {
+            "id": "drawer-states",
+            "label": "What's new states"
+          },
+          {
+            "id": "live-activity",
+            "label": "Live activity"
+          },
+          {
+            "id": "command-bar",
+            "label": "Command bar"
+          }
+        ]
       }
     ]
   },
@@ -293,62 +362,111 @@
     "slug": "data-viz",
     "file": "data-viz.html",
     "label": "Data viz",
+    "tiles": 19,
     "sections": [
       {
-        "id": "stat",
-        "label": "Stat tiles"
+        "id": "dv-framing",
+        "label": "Story framing",
+        "icon": "dv-framing",
+        "children": [
+          {
+            "id": "story-transform",
+            "label": "Story vs clutter"
+          },
+          {
+            "id": "stat",
+            "label": "Stat tiles"
+          },
+          {
+            "id": "spark",
+            "label": "Sparklines"
+          },
+          {
+            "id": "bars",
+            "label": "Spotlight bars"
+          }
+        ]
       },
       {
-        "id": "spark",
-        "label": "Sparklines"
+        "id": "dv-charts",
+        "label": "Executive charts",
+        "icon": "dv-charts",
+        "children": [
+          {
+            "id": "lines",
+            "label": "Annotated line + area"
+          },
+          {
+            "id": "bullet",
+            "label": "Bullet · target vs actual"
+          },
+          {
+            "id": "waterfall",
+            "label": "Waterfall · variance bridge"
+          },
+          {
+            "id": "slope",
+            "label": "Slopegraph · before vs after"
+          },
+          {
+            "id": "hbars",
+            "label": "Horizontal ranked bars"
+          },
+          {
+            "id": "stacked",
+            "label": "Stacked segments"
+          },
+          {
+            "id": "heat",
+            "label": "Intensity + calendar"
+          },
+          {
+            "id": "rings",
+            "label": "Rings"
+          },
+          {
+            "id": "gates",
+            "label": "State strips"
+          },
+          {
+            "id": "funnel",
+            "label": "Step funnel"
+          }
+        ]
       },
       {
-        "id": "lines",
-        "label": "Line + area"
+        "id": "dv-honesty",
+        "label": "Honesty & provenance",
+        "icon": "dv-honesty",
+        "children": [
+          {
+            "id": "meaning",
+            "label": "Meaning + provenance"
+          },
+          {
+            "id": "suppressed",
+            "label": "Suppressed values"
+          },
+          {
+            "id": "gaps",
+            "label": "Gaps"
+          },
+          {
+            "id": "fold",
+            "label": "Other and window"
+          }
+        ]
       },
       {
-        "id": "bars",
-        "label": "Bars"
-      },
-      {
-        "id": "stacked",
-        "label": "Stacked segments"
-      },
-      {
-        "id": "hbars",
-        "label": "Horizontal bars"
-      },
-      {
-        "id": "heat",
-        "label": "Intensity + calendar"
-      },
-      {
-        "id": "rings",
-        "label": "Rings"
-      },
-      {
-        "id": "gates",
-        "label": "State strips"
-      },
-      {
-        "id": "meaning",
-        "label": "Meaning + provenance"
-      },
-      {
-        "id": "suppressed",
-        "label": "Suppressed values"
-      },
-      {
-        "id": "gaps",
-        "label": "Gaps"
-      },
-      {
-        "id": "fold",
-        "label": "Other and window"
-      },
-      {
-        "id": "funnel",
-        "label": "Step funnel"
+        "id": "dv-selection",
+        "label": "Chart selection",
+        "icon": "dv-selection",
+        "children": [
+          {
+            "id": "chart-guide",
+            "label": "Question → chart"
+          }
+        ]
       }
     ]
   },
@@ -407,6 +525,10 @@
       {
         "id": "slide-anatomy",
         "label": "Slide anatomy"
+      },
+      {
+        "id": "archetypes",
+        "label": "Slide archetypes"
       },
       {
         "id": "structure",
@@ -484,10 +606,6 @@
       {
         "id": "details",
         "label": "Details"
-      },
-      {
-        "id": "inspiration-shots",
-        "label": "Inspiration shots"
       }
     ]
   }

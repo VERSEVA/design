@@ -18,7 +18,8 @@ import library from '../data/library.json';
 import chapters from '../data/chapters.json';
 
 export { GROUPS, topOf, type Group };
-export interface Section { id: string; label: string }
+export interface SectionChild { id: string; label: string }
+export interface Section { id: string; label: string; icon?: string; children?: ReadonlyArray<SectionChild> }
 export interface Route extends RouteMeta { sections: ReadonlyArray<Section>; count: number | null; Page: () => React.ReactElement }
 type View = Pick<Route, 'sections' | 'count' | 'Page'>;
 

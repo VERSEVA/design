@@ -43,6 +43,10 @@ export function studioCommands(go: (href: string) => void = navigate): StudioCom
   for (const r of ROUTES) for (const s of r.sections) {
     const href = `${r.path}#${s.id}`;
     out.push({ group: 'Sections', label: s.label, hint: r.label, path: href, keywords: [r.label], run: () => go(href) });
+    for (const child of s.children ?? []) {
+      const chref = `${r.path}#${child.id}`;
+      out.push({ group: 'Sections', label: child.label, hint: `${r.label} · ${s.label}`, path: chref, keywords: [r.label, s.label], run: () => go(chref) });
+    }
   }
   for (const t of tokens as ReadonlyArray<TokenRow>) {
     out.push({

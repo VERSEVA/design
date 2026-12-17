@@ -305,6 +305,46 @@ describe('On this page', () => {
     vi.restoreAllMocks();
   });
 
+  it('renders the Tree-Rail Section Navigator on /components with 8 icon-prefixed groups and expands the active group onto a vertical rail', async () => {
+    window.history.replaceState(null, '', '/components');
+    const { container } = render(<App />);
+    await tick();
+    const nav = container.querySelector('.pagetoc .toc.cwb-tree-nav')!;
+    expect(nav).not.toBeNull();
+    const heads = [...nav.querySelectorAll<HTMLAnchorElement>('a.cwb-tree-head')];
+    expect(heads.map((a) => a.getAttribute('href'))).toEqual([
+      '/components#sec-spatial-glass',
+      '/components#sec-controls',
+      '/components#sec-forms',
+      '/components#sec-navigation',
+      '/components#sec-overlays',
+      '/components#sec-data',
+      '/components#sec-feedback',
+      '/components#sec-console',
+    ]);
+    for (const h of heads) expect(h.querySelector('svg')).not.toBeNull();
+    /* First group starts expanded with its 4 child links on the indented rail. */
+    expect(heads[0].classList.contains('is-open')).toBe(true);
+    expect([...nav.querySelectorAll('.cwb-tree-rail a.cwb-tree-child')].map((a) => a.getAttribute('href'))).toEqual([
+      '/components#spatial-bento',
+      '/components#spatial-chrome',
+      '/components#glass-well',
+      '/components#glass',
+    ]);
+    /* Clicking a sibling group collapses the prior group and expands its own child links. */
+    fireEvent.click(heads[4], { button: 0 });
+    await tick();
+    expect(heads[4].classList.contains('is-open')).toBe(true);
+    expect([...nav.querySelectorAll('.cwb-tree-rail a.cwb-tree-child')].map((a) => a.getAttribute('href'))).toEqual([
+      '/components#modal',
+      '/components#erase',
+      '/components#sheet',
+      '/components#drawer',
+      '/components#popover',
+      '/components#tooltip',
+    ]);
+  });
+
   it('a click moves focus to the section', async () => {
     window.history.replaceState(null, '', '/foundations');
     const { container } = render(<App />);

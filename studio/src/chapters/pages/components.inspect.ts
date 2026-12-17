@@ -1,9 +1,38 @@
-// Lazy-loaded structured inspect specs for all 65 /components tiles (VERSEVA Design 3.0).
+// Lazy-loaded structured inspect specs for all 68 /components tiles (VERSEVA Design 3.1).
 // Loaded on first intent beside components.code.json so zero bytes enter the main chunk.
 // Every React import/prop, CSS class, token, and CLI slug is verified by studio/test/components-inspect.test.ts.
 import type { SpecimenInspect } from '../../tiles/SpecimenTile';
 
 export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
+  /* ---- Spatial Glass ---- */
+  'spatial-bento': {
+    css: `.z0-stage { background-color: var(--bg); background-image: var(--z0-field); }\n.bento-tile::before { backdrop-filter: var(--glass-z1-blur); background: var(--glass-gaze-glow), var(--glass-grain), var(--glass-z1-fill); }`,
+    react: `import { SpatialStage, BentoGrid, BentoTile } from '@verseva/design/react/spatial-glass';\n\n<SpatialStage>\n  <BentoGrid columns={3}>\n    <BentoTile span={2} interactive>...</BentoTile>\n    <BentoTile span={1} interactive>...</BentoTile>\n  </BentoGrid>\n</SpatialStage>`,
+    keys: [['Tab', 'Focus platter and light Fresnel rim'], ['Enter / Space', 'Activate interactive tile controls']],
+    aria: ['data-gaze-target=""', 'data-gaze-active="true"', 'prefers-reduced-motion disables gaze', 'prefers-reduced-transparency solid fallback'],
+    states: ['resting', 'gaze-active', 'interactive-lift', 'reduced-transparency', 'reduced-motion'],
+    cli: 'npx verseva add spatial-glass',
+    aiSpec: `part: spatial-bento\ninstall: npx verseva add spatial-glass\nclasses: .z0-stage .bento-grid .bento-tile .glass-z1 .kpi-value\ntokens: --z0-field --glass-z1-fill --glass-z1-blur --glass-z1-border --glass-z1-border-hover --glass-z1-shadow --glass-z1-shadow-hover --glass-gaze-glow --glass-fresnel-ring --r-bento\nrule: backdrop-filter lives on ::before so fixed descendants never trap`,
+  },
+  'spatial-chrome': {
+    css: `.spatial-dock::before { backdrop-filter: var(--glass-z2-blur); }\n.cmd-pill { background: var(--glass-pill-fill); backdrop-filter: var(--glass-pill-blur); border-radius: var(--r-pill); }`,
+    react: `import { SpatialDock, CommandPill } from '@verseva/design/react/spatial-glass';\n\n<SpatialDock aria-label="Workspace">\n  <CommandPill active={tab === 'overview'} onClick={() => setTab('overview')}>Overview</CommandPill>\n  <CommandPill active={tab === 'deploy'} onClick={() => setTab('deploy')}>Deploy</CommandPill>\n</SpatialDock>`,
+    keys: [['Tab', 'Move across command pills'], ['Enter / Space', 'Toggle command pill']],
+    aria: ['<nav> default landmark on SpatialDock', 'aria-pressed="true | false" on CommandPill', '44px coarse-pointer touch floor'],
+    states: ['default', 'active', 'hover', 'focus-visible', 'disabled', 'reduced-transparency'],
+    cli: 'npx verseva add spatial-glass',
+    aiSpec: `part: spatial-chrome\ninstall: npx verseva add spatial-glass\nclasses: .spatial-dock .glass-z2 .cmd-pill .glass-pill\ntokens: --glass-z2-fill --glass-z2-blur --glass-z2-border --glass-z2-shadow --glass-pill-fill --glass-pill-blur --glass-pill-border --glass-pill-shadow --r-lg --r-pill --focus`,
+  },
+  'glass-well': {
+    css: `.glass-well { background: var(--glass-well); border: 1px solid var(--glass-well-border); box-shadow: var(--glass-well-shadow); border-radius: var(--r-inner); }\n.glass-well-reading { max-width: var(--container-prose); padding: var(--s-4); }`,
+    react: `import { BentoTile, GlassWell } from '@verseva/design/react/spatial-glass';\n\n<BentoTile>\n  <GlassWell reading>Long-form prose at 65ch measure.</GlassWell>\n  <GlassWell>Dense tables and form inputs.</GlassWell>\n</BentoTile>`,
+    keys: [['Tab', 'Focus inputs nested inside the recessed well']],
+    aria: ['65ch prose measure on reading well', 'concentric --r-inner radius inside parent platter'],
+    states: ['reading', 'dense-form', 'reduced-transparency', 'high-contrast'],
+    cli: 'npx verseva add spatial-glass',
+    aiSpec: `part: glass-well\ninstall: npx verseva add spatial-glass\nclasses: .glass-well .glass-well-reading .bento-tile .glass-z1\ntokens: --glass-well --glass-well-border --glass-well-shadow --r-inner --container-prose`,
+  },
+
   /* ---- Controls ---- */
   button: {
     css: `.btn { min-height: var(--control-h); border-radius: var(--r-btn); }\n.btn:active { transform: translateY(calc(1px * var(--motion-dist))); }`,
@@ -303,7 +332,7 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     css: `.card { border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--e-1); }`,
     react: `import { Card, CardHeader, CardBody, CardFooter } from '@verseva/design/react/card';\nimport { Button } from '@verseva/design/react/button';\n\n<Card>\n  <CardHeader>Quote 2081</CardHeader>\n  <CardBody>Provenance complete. Ready for review.</CardBody>\n  <CardFooter>\n    <Button variant="secondary" size="sm">Open</Button>\n    <Button variant="primary" size="sm">Approve</Button>\n  </CardFooter>\n</Card>`,
     keys: [['Tab', 'Focus inner actions']],
-    aria: ['headingLevel={2 | 3 | 4}', 'matte surface, never glass (law 1)'],
+    aria: ['headingLevel={2 | 3 | 4}', 'matte surface, never glass'],
     states: ['default', 'compact ([data-density="compact"])'],
     cli: 'npx verseva add card',
     aiSpec: `part: card\ninstall: npx verseva add card\nclasses: .card .hd .bd .ft\ntokens: --surface --hairline --r-md --pad-card --r-inner`,

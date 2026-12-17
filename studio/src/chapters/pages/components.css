@@ -34,9 +34,36 @@
 [data-chapter="components"] .cwb-stage { min-width: 0; max-width: 100%; }
 [data-chapter="components"] .cwb-empty { margin-block-start: var(--s-4); }
 
+/* ---- Grouped sections (8 visually sectioned groups on /components) ---- */
+[data-chapter="components"] .cwb-sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding-block-start: var(--s-4); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .cwb-section:first-child { padding-block-start: var(--s-3); }
+[data-chapter="components"] .cwb-sec-hd { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+[data-chapter="components"] .cwb-sec-hd h2 { margin: 0; font-family: var(--font-display); font-weight: var(--heading-weight); font-size: 1.25rem; letter-spacing: -.015em; line-height: 1.2; color: var(--text-1); min-width: 0; }
+[data-chapter="components"] .cwb-sec-rule { flex: 1 1 auto; height: 1px; background: var(--hairline); min-width: var(--s-4); }
+
+/* ---- Flagship Spatial Glass 3.0 specimens ---- */
+[data-chapter="components"] #spatial-bento .specimen,
+[data-chapter="components"] #spatial-chrome .specimen,
+[data-chapter="components"] #glass-well .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="components"] .sg-stage { display: grid; gap: var(--s-4); padding: var(--s-4); border-radius: var(--r-md); border: 1px solid var(--hairline); min-width: 0; max-width: 100%; }
+[data-chapter="components"] .sg-bento { min-width: 0; }
+[data-chapter="components"] .sg-tile { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4); min-width: 0; }
+[data-chapter="components"] .sg-tile-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-width: 0; }
+[data-chapter="components"] .sg-kpi { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; line-height: 1.1; color: var(--text-1); }
+[data-chapter="components"] .sg-tile-ft { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-block-start: auto; padding-block-start: var(--s-2); }
+[data-chapter="components"] .sg-dock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: var(--s-2); border-radius: var(--r-pill); width: fit-content; max-width: 100%; }
+[data-chapter="components"] .sg-pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+[data-chapter="components"] .sg-well-host { display: grid; gap: var(--s-3); padding: var(--s-4); min-width: 0; }
+[data-chapter="components"] .sg-well-item { display: grid; gap: var(--s-2); min-width: 0; }
+[data-chapter="components"] .sg-well-copy { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--text-1); }
+[data-chapter="components"] .sg-well-form { padding: var(--s-3); }
+[data-chapter="components"] .sg-well-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; }
+
 /* ---- Breakthrough #2: Worst-State Stress Simulation Hooks (base [data-sim-*] tokens live in components.css) ---- */
 [data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .stile { border-color: var(--hairline-strong); }
 [data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .stile-stage { border-color: var(--hairline-strong); }
+[data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .sg-stage { border-color: var(--hairline-strong); }
 [data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .card { border-color: var(--hairline-strong); }
 [data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .modal { border-color: var(--hairline-strong); }
 [data-chapter="components"] .cwb-stage[data-sim-contrast="more"] .sheet { border-color: var(--hairline-strong); }

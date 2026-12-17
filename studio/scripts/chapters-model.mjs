@@ -46,28 +46,139 @@ export function sectionsOf(html) {
   return sections;
 }
 
-/* Extracts rail sections from a ported chapter TSX module (SpecimenTile id+name, section id+h2, or section.ch > h2 id). */
+const SECTION_ICONS = {
+  'dv-framing': 'dv-framing',
+  'dv-charts': 'dv-charts',
+  'dv-honesty': 'dv-honesty',
+  'dv-selection': 'dv-selection',
+};
+
+/* Extracts rail sections from a ported chapter TSX module:
+   - Anchored top-level <section id="...">...<h2>Title</h2> groups emit one top-level section
+     and collect any nested <SpecimenTile id="..." name="..."> inside `children` for the
+     Tree-Rail PageToc navigator instead of dumping dozens of flat tiles into the rail.
+   - <section className="ch"><h2 id="...">Title</h2> (e.g. /gallery) emits the h2 anchor.
+   - Top-level <SpecimenTile id="..." name="..."> outside an anchored section (e.g. /web-ui,
+     /decks, /motion, /distribute, /docs-pdf) emits each tile anchor as before. */
 export function sectionsOfTsx(tsx) {
   const sections = [];
   const seen = new Set();
-  const re = /<SpecimenTile\b[^>]*\bid="([^"]+)"[^>]*\bname="([^"]+)"|<section\b[^>]*\bid="([^"]+)"[^>]*>\s*<h2>([^<]+)<\/h2>|<section\b[^>]*className="ch"[^>]*>\s*<h2\b[^>]*\bid="([^"]+)"[^>]*>([^<]+)<\/h2>/g;
+  const cleanLabel = (raw, stripSuffix = true) => {
+    const cleaned = text(
+      raw
+        .replace(/<span\b[^>]*className="[^"]*\b(?:badge|sr-only)\b[^"]*"[^>]*>[\s\S]*?<\/span>/g, '')
+        .replace(/\{[^}]*\}/g, ''),
+    );
+    return stripSuffix ? cleaned.split(/\s+·(?:\s+|$)/)[0].trim() : cleaned;
+  };
+
+  const tokenRe = /<section\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/section>|<h2\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/h2>|<SpecimenTile\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+  let depth = 0;
+  let groupDepth = 0;
+  let groupId = null;
+  let groupIcon = null;
+  let groupIsCh = false;
+  let groupEntry = null;
+  let groupChildren = null;
+  let groupChildSeen = null;
   let m;
-  while ((m = re.exec(tsx))) {
-    const id = m[1] || m[3] || m[5];
-    const raw = m[2] || m[4] || m[6];
-    if (!id || !raw || seen.has(id)) continue;
-    seen.add(id);
-    sections.push({ id, label: text(raw).split(' · ')[0].trim() });
+
+  while ((m = tokenRe.exec(tsx))) {
+    const full = m[0];
+    if (full.startsWith('<section')) {
+      const attrs = m[1];
+      if (/\/\s*$/.test(attrs)) continue;
+      depth++;
+      if (groupDepth === 0) {
+        const idMatch = /\bid="([^"]+)"/.exec(attrs);
+        const clsMatch = /\bclassName="([^"]+)"/.exec(attrs);
+        const iconMatch = /\bdata-icon="([^"]+)"/.exec(attrs);
+        const isCh = Boolean(clsMatch && /\bch\b/.test(clsMatch[1]));
+        if (idMatch || isCh) {
+          groupDepth = depth;
+          groupId = idMatch ? idMatch[1] : null;
+          groupIcon = iconMatch ? iconMatch[1] : null;
+          groupIsCh = isCh;
+          groupEntry = null;
+          groupChildren = [];
+          groupChildSeen = new Set();
+        }
+      }
+      continue;
+    }
+    if (full === '</section>') {
+      if (depth === groupDepth) {
+        if (groupEntry && groupChildren && groupChildren.length > 0) {
+          groupEntry.children = groupChildren;
+        }
+        groupDepth = 0;
+        groupId = null;
+        groupIcon = null;
+        groupIsCh = false;
+        groupEntry = null;
+        groupChildren = null;
+        groupChildSeen = null;
+      }
+      if (depth > 0) depth--;
+      continue;
+    }
+    if (full.startsWith('<h2')) {
+      if (groupDepth > 0 && depth === groupDepth && !groupEntry) {
+        const h2Attrs = m[2];
+        const h2Body = m[3];
+        const h2IdMatch = /\bid="([^"]+)"/.exec(h2Attrs);
+        const id = groupId || (groupIsCh && h2IdMatch ? h2IdMatch[1] : null);
+        const label = cleanLabel(h2Body, true);
+        if (id && label && !seen.has(id)) {
+          seen.add(id);
+          const icon = groupIcon || SECTION_ICONS[id] || null;
+          groupEntry = icon ? { id, label, icon } : { id, label };
+          sections.push(groupEntry);
+        }
+      }
+      continue;
+    }
+    // <SpecimenTile ...>
+    const attrs = m[4];
+    const idMatch = /\bid="([^"]+)"/.exec(attrs);
+    const nameMatch = /\bname="([^"]+)"/.exec(attrs);
+    if (!idMatch || !nameMatch) continue;
+    const id = idMatch[1];
+    if (groupDepth === 0) {
+      const label = cleanLabel(nameMatch[1], true);
+      if (label && !seen.has(id)) {
+        seen.add(id);
+        sections.push({ id, label });
+      }
+    } else if (groupChildren && groupChildSeen && !groupChildSeen.has(id)) {
+      const label = cleanLabel(nameMatch[1], false);
+      if (label) {
+        groupChildSeen.add(id);
+        groupChildren.push({ id, label });
+      }
+    }
   }
   return sections;
+}
+
+export function tileCountOfTsx(tsx) {
+  const seen = new Set();
+  const re = /<SpecimenTile\b(?:[^>"']|"[^"]*"|'[^']*')*\bid="([^"]+)"/g;
+  let m;
+  while ((m = re.exec(tsx))) seen.add(m[1]);
+  return seen.size;
 }
 
 export function buildChapters() {
   return CHAPTERS.map((c) => {
     const tsxPath = path.join(pages, `${c.slug}.tsx`);
     if (fs.existsSync(tsxPath)) {
-      const fromTsx = sectionsOfTsx(fs.readFileSync(tsxPath, 'utf8'));
-      if (fromTsx.length > 0) return { ...c, sections: fromTsx };
+      const src = fs.readFileSync(tsxPath, 'utf8');
+      const fromTsx = sectionsOfTsx(src);
+      if (fromTsx.length > 0) {
+        const tiles = tileCountOfTsx(src);
+        return tiles > fromTsx.length ? { ...c, tiles, sections: fromTsx } : { ...c, sections: fromTsx };
+      }
     }
     return { ...c, sections: sectionsOf(fs.readFileSync(path.join(site, c.file), 'utf8')) };
   });

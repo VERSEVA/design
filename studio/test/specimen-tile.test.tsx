@@ -314,27 +314,31 @@ describe('tiles.css', () => {
 describe('Components as tiles', () => {
   const comp = chapters.find((c) => c.slug === 'components')!;
 
-  it('renders every section as a tile in one bento grid, in rail order, each named by its h2 (the rail drops a " · variant" suffix)', () => {
+  it('organizes all 68 tiles into 8 crisp sections in rail order, with h2 section headers and h3 tile titles', () => {
     const { container } = render(<Components />);
-    const tiles = [...container.querySelectorAll<HTMLElement>('.chap .wgrid.sgrid > section.stile')];
-    expect(tiles.length).toBe(65);
-    expect(tiles.map((t) => t.id)).toEqual(comp.sections.map((s) => s.id));
-    expect(tiles.map((t) => t.querySelector(':scope > .wtile-body > .wtile-hd > h2.stile-name')!.textContent!.split(' · ')[0])).toEqual(comp.sections.map((s) => s.label));
-    expect(container.querySelectorAll('.chap .wgrid.sgrid > section.stile h2.stile-name').length).toBe(65);
+    const sections = [...container.querySelectorAll<HTMLElement>('.chap section.cwb-section')];
+    expect(sections.length).toBe(8);
+    expect(sections.map((s) => s.id)).toEqual(comp.sections.map((s) => s.id));
+    expect(sections.map((s) => s.querySelector('.cwb-sec-hd h2')!.textContent)).toEqual(comp.sections.map((s) => s.label));
+    const tiles = [...container.querySelectorAll<HTMLElement>('.chap .cwb-section > .wgrid.sgrid > section.stile')];
+    expect(tiles.length).toBe(68);
+    expect(container.querySelectorAll('.chap .cwb-section > .wgrid.sgrid > section.stile h3.stile-name').length).toBe(68);
+    expect(tiles.map((t) => t.id)).toEqual(comp.sections.flatMap((s) => ('children' in s && s.children ? s.children.map((c) => c.id) : [])));
   });
 
-  it('sizes each tile to its content: button rows M, tables and consoles XL', () => {
+  it('sizes each tile to its content: Spatial Glass flagship XL/M/M/XL, button rows M, tables and consoles XL', () => {
     const { container } = render(<Components />);
     const size = (id: string) => container.querySelector(`#${id}`)!.getAttribute('data-size');
+    expect([size('spatial-bento'), size('spatial-chrome'), size('glass-well'), size('glass')]).toEqual(['xl', 'm', 'm', 'xl']);
     expect(size('button')).toBe('m');
     for (const id of ['table', 'table-pin', 'bounded', 'bulk', 'range', 'range-menu', 'shell', 'shell-rail', 'dock', 'dock-rail', 'topbar', 'notifications', 'whatsnew']) expect(size(id), id).toBe('xl');
     for (const t of container.querySelectorAll('section.stile')) expect(['s', 'm', 'l', 'xl'], t.id).toContain(t.getAttribute('data-size'));
   });
 
-  it('maps every tile in SAMPLED in page order and carries 55 legacy samples plus 10 Stage-B samples', () => {
+  it('maps every tile in SAMPLED in page order and carries 55 legacy samples plus 13 Stage-B/3.x samples', () => {
     const { container } = render(<Components />);
     expect(SAMPLED).toEqual([...container.querySelectorAll('section.stile')].filter((t) => t.querySelector('.specimen')).map((t) => t.id));
-    expect(SAMPLED.length).toBe(65);
+    expect(SAMPLED.length).toBe(68);
     expect(CODE.length).toBe(55);
   });
 
@@ -358,6 +362,53 @@ describe('Components as tiles', () => {
     }
     expect(container.querySelectorAll('.dodont-sec p')).toHaveLength(0);
     expect(container.querySelector('.dodont-sec')!.textContent).not.toContain(String.fromCharCode(0x2014));
+  });
+
+  it('packs all 8 section bento grids with zero empty holes at both 4 columns and 2 columns', () => {
+    const { container } = render(<Components />);
+    const spanOf: Record<string, Record<number, [number, number]>> = {
+      s: { 4: [1, 1], 2: [1, 1] },
+      m: { 4: [2, 1], 2: [2, 1] },
+      l: { 4: [2, 2], 2: [2, 2] },
+      xl: { 4: [4, 1], 2: [2, 1] },
+    };
+    const holes = (sizes: string[], cols: number) => {
+      const filled: boolean[][] = [];
+      const at = (r: number, c: number) => (filled[r] ??= Array(cols).fill(false))[c];
+      let r = 0, c = 0;
+      for (const s of sizes) {
+        const [w, h] = spanOf[s][cols];
+        for (;;) {
+          if (c + w > cols) { r++; c = 0; continue; }
+          let free = true;
+          for (let y = 0; y < h && free; y++) for (let x = 0; x < w && free; x++) if (at(r + y, c + x)) free = false;
+          if (free) break;
+          c++;
+        }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) filled[r + y][c + x] = true;
+        c += w;
+      }
+      return filled.reduce((n, row) => n + row.filter((x) => !x).length, 0);
+    };
+    const grids = [...container.querySelectorAll<HTMLElement>('.chap section.cwb-section > .wgrid.sgrid')];
+    expect(grids).toHaveLength(8);
+    for (const g of grids) {
+      const secId = g.closest('section.cwb-section')!.id;
+      const sizes = [...g.children].map((t) => t.getAttribute('data-size')!);
+      expect(holes(sizes, 4), `${secId} (4 cols): ${sizes.join(',')}`).toBe(0);
+      expect(holes(sizes, 2), `${secId} (2 cols): ${sizes.join(',')}`).toBe(0);
+    }
+  });
+
+  it('hides empty sections on category filter or search and shows visible per-section counts', () => {
+    const { container } = render(<Components />);
+    const spatialChip = [...container.querySelectorAll<HTMLButtonElement>('.cwb-cats button')].find((b) => b.textContent?.includes('Spatial Glass'))!;
+    expect(spatialChip).toBeTruthy();
+    fireEvent.click(spatialChip);
+    const sections = [...container.querySelectorAll<HTMLElement>('section.cwb-section')];
+    expect(sections.map((s) => s.id)).toEqual(['sec-spatial-glass']);
+    expect(sections[0].querySelector('.cwb-sec-hd .badge')!.textContent).toBe('4');
+    expect(container.querySelectorAll('section.stile')).toHaveLength(4);
   });
 
   it('keeps counts in the header meta neutral and carries no em dash', () => {
