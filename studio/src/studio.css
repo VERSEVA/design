@@ -67,6 +67,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 .cpop-material { padding-block-start: var(--s-3); border-block-start: 1px solid var(--hairline); }
 .cpop-seg { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: var(--s-1); }
 .cpop-seg button { min-height: 36px; padding-inline: var(--s-3); font-size: .78125rem; white-space: nowrap; }
+@media (pointer: coarse) { .cpop-seg button { min-height: 44px; } }
 .cpop-prefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
 .cpop-proof { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--glass-well); border: 1px solid var(--glass-well-border); box-shadow: var(--glass-well-shadow); }
 .cpop-proof-row { display: flex; align-items: center; gap: var(--s-2); font-size: .75rem; min-height: 26px; }
