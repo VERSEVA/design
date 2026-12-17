@@ -16,11 +16,25 @@ import { navigate } from '../shell/router';
 import { usePauseMotion } from '../theme';
 import './widgets.css';
 
-export const SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
-  { id: 'home', label: 'Interactive console' },
-  { id: 'sizes', label: 'Sizes' },
-  { id: 'container', label: 'Container' },
-  { id: 'states', label: 'States' },
+export const SECTIONS: ReadonlyArray<{
+  id: string;
+  label: string;
+  icon: string;
+  children?: ReadonlyArray<{ id: string; label: string }>;
+}> = [
+  { id: 'home', label: 'Interactive console', icon: 'wg-console' },
+  { id: 'sizes', label: 'Sizes', icon: 'wg-sizes' },
+  { id: 'container', label: 'Container', icon: 'wg-container' },
+  {
+    id: 'states',
+    label: 'States',
+    icon: 'wg-states',
+    children: [
+      { id: 'states-widgets', label: 'Widgets' },
+      { id: 'states-activity', label: 'Live activity' },
+      { id: 'states-command', label: 'Command bar' },
+    ],
+  },
 ];
 
 /* ---------- icons ---------- */
@@ -442,24 +456,36 @@ export function WidgetsPage() {
     <div className="page">
       <h1 className="display">Widgets</h1>
       <section className="section" id="home">
-        <h2>Interactive console</h2>
+        <header className="cwb-sec-hd">
+          <h2>Interactive console<span className="sr-only"> · </span><span className="badge neutral">{HOME.length}</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
         <HomeSpecimen />
       </section>
       <section className="section" id="sizes">
-        <h2>Sizes <span className="cnt">S M L XL</span></h2>
+        <header className="cwb-sec-hd">
+          <h2>Sizes<span className="sr-only"> · </span><span className="badge neutral">S M L XL</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
         <SizesSpecimen />
       </section>
       <section className="section" id="container">
-        <h2>Container</h2>
+        <header className="cwb-sec-hd">
+          <h2>Container<span className="sr-only"> · </span><span className="badge neutral">{BESIDE.length}</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
         <ContainerSpecimen />
       </section>
       <section className="section" id="states">
-        <h2>States</h2>
-        <h3 className="wx-sub">Widgets</h3>
+        <header className="cwb-sec-hd">
+          <h2>States<span className="sr-only"> · </span><span className="badge neutral">3</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <h3 className="wx-sub" id="states-widgets">Widgets</h3>
         <WidgetStates />
-        <h3 className="wx-sub">Live activity</h3>
+        <h3 className="wx-sub" id="states-activity">Live activity</h3>
         <ActivityStates />
-        <h3 className="wx-sub">Command bar</h3>
+        <h3 className="wx-sub" id="states-command">Command bar</h3>
         <CommandStates />
       </section>
     </div>

@@ -1,6 +1,6 @@
-// Interactive Motion Lab (/motion, v3.0): sticky Spatial Glass playback control bar
+// Interactive Motion Lab (/motion, v3.2): sticky Spatial Glass playback control bar
 // (1x / 0.25x Slow-Mo / Reduced Motion) cascading --motion-scale, --dur-*, --stagger-*,
-// and --motion-dist across CSS and JS demos inside a hole-free 10-tile bento grid.
+// and --motion-dist across CSS and JS demos in 4 grouped, hole-free bento sections.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Magnetic, NumberRoll, Reveal, Spotlight, Stagger, useViewTransition } from '../../../../react/motion';
 import { Modal } from '../../../../react/modal';
@@ -34,7 +34,7 @@ const inspectFor = (id: string) => () =>
   )).then((all) => all[id]);
 
 const SpecimenTile = (props: SpecimenTileProps) => (
-  <BaseSpecimenTile inspect={props.id ? inspectFor(props.id) : undefined} brief {...props} />
+  <BaseSpecimenTile level={props.level ?? 3} inspect={props.id ? inspectFor(props.id) : undefined} brief {...props} />
 );
 
 const ICON = tileIcon(<path d="M4 19c6 0 6-14 16-14" />);
@@ -342,16 +342,7 @@ function SpringCurveLab() {
   };
 
   return (
-    <SpecimenTile
-      id="curves"
-      name="Spring & curve lab"
-      icon={ICON}
-      size="xl"
-      meta="17 tokens"
-      cli="npx verseva add motion"
-      stage
-    >
-      <div className="mo-stack">
+    <div className="mo-stack">
         <div className="mo-curve-bar">
           <div className="mo-curve-groups">
             <button type="button" className="btn btn-primary sm" onClick={() => playRace()}>
@@ -485,7 +476,6 @@ function SpringCurveLab() {
           </div>
         </details>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -577,19 +567,10 @@ function InterruptibleLab() {
   const targetPx = +(ratioFor(target) * travel).toFixed(1);
 
   return (
-    <SpecimenTile
-      id="interruptible"
-      name="Interruptible motion"
-      icon={ICON}
-      size="xl"
-      meta="2 tracks"
-      cli="npx verseva add motion"
-      stage
-    >
-      <div className="mo-stack">
-        <div className="mo-row-between">
-          <div className="mo-row">
-            {WAYPOINTS.map((w) => (
+    <div className="mo-stack">
+      <div className="mo-row-between">
+        <div className="mo-row">
+          {WAYPOINTS.map((w) => (
               <button
                 key={w.id}
                 type="button"
@@ -659,7 +640,6 @@ function InterruptibleLab() {
           </div>
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -694,15 +674,7 @@ function OverlaysLab() {
   const panelClass = kind === 'Modal' ? 'mo-ovl-modal' : kind === 'Drawer' ? 'mo-ovl-drawer' : 'mo-ovl-sheet';
 
   return (
-    <SpecimenTile
-      id="overlays"
-      name="Overlays & sheets"
-      icon={ICON}
-      size="m"
-      meta="3 overlays"
-      cli="npx verseva add modal drawer sheet"
-      stage
-    >
+    <>
       <div className="mo-stack">
         <div className="mo-row-between">
           <Segmented
@@ -785,7 +757,7 @@ function OverlaysLab() {
       >
         <p>Moves v3.0.0-rc1 to the release archive. Existing production deployments stay intact.</p>
       </Modal>
-    </SpecimenTile>
+    </>
   );
 }
 
@@ -860,18 +832,9 @@ function ToastsLab() {
   }, [toasts.length > 0]);
 
   return (
-    <SpecimenTile
-      id="toasts"
-      name="Toast stack"
-      icon={ICON}
-      size="m"
-      meta="3 tones"
-      cli="npx verseva add toast"
-      stage
-    >
-      <div className="mo-stack">
-        <div className="mo-row">
-          <button type="button" className="btn btn-secondary sm" onClick={() => pushToast('ok')}>
+    <div className="mo-stack">
+      <div className="mo-row">
+        <button type="button" className="btn btn-secondary sm" onClick={() => pushToast('ok')}>
             Success
           </button>
           <button type="button" className="btn btn-secondary sm" onClick={() => pushToast('info')}>
@@ -951,7 +914,6 @@ function ToastsLab() {
           )}
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -981,18 +943,9 @@ function SelectionLab() {
   const [tab, setTab] = useState<string>('overview');
 
   return (
-    <SpecimenTile
-      id="selection"
-      name="Gliding selection"
-      icon={ICON}
-      size="m"
-      meta="2 controls"
-      cli="npx verseva add segmented tabs"
-      stage
-    >
-      <div className="mo-stack">
-        <div className="mo-sel-group">
-          <div className="mo-row-between">
+    <div className="mo-stack">
+      <div className="mo-sel-group">
+        <div className="mo-row-between">
             <span className="mo-caption">Segmented (.seg-indicator)</span>
             <span className="mo-meta">{SEL_WINDOW_META[win]}</span>
           </div>
@@ -1023,7 +976,6 @@ function SelectionLab() {
           </div>
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -1061,18 +1013,9 @@ function TactileLab() {
   const btnClass = phase === 'error' ? 'btn btn-destructive' : 'btn btn-primary';
 
   return (
-    <SpecimenTile
-      id="tactile"
-      name="Stateful button & press"
-      icon={ICON}
-      size="m"
-      meta="4 states"
-      cli="npx verseva add button"
-      stage
-    >
-      <div className="mo-stack">
-        <div className="mo-card mo-stack">
-          <div className="mo-row-between">
+    <div className="mo-stack">
+      <div className="mo-card mo-stack">
+        <div className="mo-row-between">
             <button
               type="button"
               className={btnClass}
@@ -1150,7 +1093,6 @@ function TactileLab() {
           <span>Disabled: 0px</span>
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -1166,22 +1108,13 @@ function DisclosureLab() {
   const visible = STAGGER_ITEMS.slice(0, count);
 
   return (
-    <SpecimenTile
-      id="disclosure"
-      name="Disclosure & stagger"
-      icon={ICON}
-      size="m"
-      meta="40ms step"
-      cli="npx verseva add motion"
-      stage
-    >
-      <div className="mo-stack">
-        <div>
-          <div className="mo-row-between">
-            <button
-              type="button"
-              className="btn btn-secondary sm"
-              aria-expanded={open}
+    <div className="mo-stack">
+      <div>
+        <div className="mo-row-between">
+          <button
+            type="button"
+            className="btn btn-secondary sm"
+            aria-expanded={open}
               aria-controls="mo-grow-body"
               onClick={() => setOpen((v) => !v)}
             >
@@ -1257,7 +1190,6 @@ function DisclosureLab() {
           })}
         </Stagger>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -1285,18 +1217,9 @@ function TransitionsLab() {
   const vtActive = vt.supported && !reduced;
 
   return (
-    <SpecimenTile
-      id="transitions"
-      name="View transitions"
-      icon={ICON}
-      size="m"
-      meta="2 demos"
-      cli="npx verseva add motion"
-      stage
-    >
-      <div className="mo-stack">
-        <div className="mo-row-between">
-          <span className={vtActive ? 'badge ok' : 'badge neutral'}>
+    <div className="mo-stack">
+      <div className="mo-row-between">
+        <span className={vtActive ? 'badge ok' : 'badge neutral'}>
             {vtActive ? 'View Transitions API' : 'Instant fallback'}
           </span>
           <span className="mo-meta">wipe {formatMs(wipeMs)}</span>
@@ -1343,7 +1266,6 @@ function TransitionsLab() {
           )}
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -1364,18 +1286,9 @@ function NumbersLab() {
   };
 
   return (
-    <SpecimenTile
-      id="numbers"
-      name="Numbers & text swap"
-      icon={ICON}
-      size="m"
-      meta="3 primitives"
-      cli="npx verseva add motion"
-      stage
-    >
-      <div className="mo-stack">
-        <div className="mo-card mo-row-between">
-          <span className="mo-statline">
+    <div className="mo-stack">
+      <div className="mo-card mo-row-between">
+        <span className="mo-statline">
             <NumberRoll value={String(val).padStart(3, '0')} />
             <span className="mo-statunit">/wk</span>
           </span>
@@ -1419,7 +1332,6 @@ function NumbersLab() {
           </button>
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -1431,17 +1343,8 @@ function PointerLab() {
   const magHome = useRef<{ cx: number; cy: number } | null>(null);
 
   return (
-    <SpecimenTile
-      id="pointer"
-      name="Pointer & loading"
-      icon={ICON}
-      size="m"
-      meta="4 primitives"
-      cli="npx verseva add motion skeleton"
-      stage
-    >
-      <div className="mo-quad">
-        <div className="mo-quad-card">
+    <div className="mo-quad">
+      <div className="mo-quad-card">
           <div className="mo-quad-hd">
             <b>Spotlight</b>
             <span className="mo-meta">{reduced ? 'Off' : '10%'}</span>
@@ -1525,7 +1428,6 @@ function PointerLab() {
           </div>
         </div>
       </div>
-    </SpecimenTile>
   );
 }
 
@@ -1595,18 +1497,71 @@ export function Page() {
           </div>
         </div>
 
-        <SpecimenGrid>
-          <SpringCurveLab />
-          <InterruptibleLab />
-          <OverlaysLab />
-          <ToastsLab />
-          <SelectionLab />
-          <TactileLab />
-          <DisclosureLab />
-          <TransitionsLab />
-          <NumbersLab />
-          <PointerLab />
-        </SpecimenGrid>
+        <section className="ch mo-section" id="mo-physics" data-icon="mo-physics">
+          <header className="cwb-sec-hd">
+            <h2>Physics &amp; springs<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="curves" name="Spring & curve lab" icon={ICON} size="xl" meta="17 tokens" cli="npx verseva add motion" stage>
+              <SpringCurveLab />
+            </SpecimenTile>
+            <SpecimenTile id="interruptible" name="Interruptible motion" icon={ICON} size="xl" meta="2 tracks" cli="npx verseva add motion" stage>
+              <InterruptibleLab />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-surfaces" data-icon="mo-surfaces">
+          <header className="cwb-sec-hd">
+            <h2>Surfaces &amp; overlays<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="overlays" name="Overlays & sheets" icon={ICON} size="m" meta="3 overlays" cli="npx verseva add modal drawer sheet" stage>
+              <OverlaysLab />
+            </SpecimenTile>
+            <SpecimenTile id="toasts" name="Toast stack" icon={ICON} size="m" meta="3 tones" cli="npx verseva add toast" stage>
+              <ToastsLab />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-controls" data-icon="mo-controls">
+          <header className="cwb-sec-hd">
+            <h2>Controls &amp; state<span className="sr-only"> · </span><span className="badge neutral">3</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="selection" name="Gliding selection" icon={ICON} size="m" meta="2 controls" cli="npx verseva add segmented tabs" stage>
+              <SelectionLab />
+            </SpecimenTile>
+            <SpecimenTile id="tactile" name="Stateful button & press" icon={ICON} size="m" meta="4 states" cli="npx verseva add button" stage>
+              <TactileLab />
+            </SpecimenTile>
+            <SpecimenTile id="disclosure" name="Disclosure & stagger" icon={ICON} size="xl" meta="40ms step" cli="npx verseva add motion" stage>
+              <DisclosureLab />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-transitions" data-icon="mo-transitions">
+          <header className="cwb-sec-hd">
+            <h2>Transitions &amp; feedback<span className="sr-only"> · </span><span className="badge neutral">3</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="transitions" name="View transitions" icon={ICON} size="m" meta="2 demos" cli="npx verseva add motion" stage>
+              <TransitionsLab />
+            </SpecimenTile>
+            <SpecimenTile id="numbers" name="Numbers & text swap" icon={ICON} size="m" meta="3 primitives" cli="npx verseva add motion" stage>
+              <NumbersLab />
+            </SpecimenTile>
+            <SpecimenTile id="pointer" name="Pointer & loading" icon={ICON} size="xl" meta="4 primitives" cli="npx verseva add motion skeleton" stage>
+              <PointerLab />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
 
         <footer className="site">
           <span>VERSEVA · open source · MIT</span>

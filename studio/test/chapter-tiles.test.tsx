@@ -113,7 +113,7 @@ describe.each(PAGES)('%s as tiles', (slug) => {
     expect(grids(root).length).toBeGreaterThan(0);
     for (const g of grids(root)) for (const t of g.children) expect(t.matches('section.wtile.stile'), t.outerHTML.slice(0, 60)).toBe(true);
     for (const kid of chap.children) expect(kid.matches('section.hero, .motion-bar, .wgrid.sgrid, section.ch, footer.site'), kid.className).toBe(true);
-    for (const s of chap.querySelectorAll(':scope > section.ch')) expect([...s.children].map((k) => k.matches('h2') || k.matches('.wgrid.sgrid'))).not.toContain(false);
+    for (const s of chap.querySelectorAll(':scope > section.ch')) expect([...s.children].map((k) => k.matches('h2, header.cwb-sec-hd, .wgrid.sgrid'))).not.toContain(false);
   });
 
   it('lands every rail anchor on a tile or a tile section, named by its rail label (a " · " suffix aside)', () => {
@@ -122,8 +122,15 @@ describe.each(PAGES)('%s as tiles', (slug) => {
       const el = root.querySelector<HTMLElement>(`[id="${s.id}"]`)!;
       expect(el, s.id).not.toBeNull();
       expect(el.matches('section.stile, section.ch'), s.id).toBe(true);
-      const h2 = el.matches('section.stile') ? el.querySelector(':scope > .wtile-body > .wtile-hd > h2.stile-name') : el.querySelector(':scope > h2');
+      const h2 = el.matches('section.stile') ? el.querySelector(':scope > .wtile-body > .wtile-hd > h2.stile-name') : el.querySelector(':scope > h2, :scope > .cwb-sec-hd > h2');
       expect(h2!.textContent!.split(' · ')[0], s.id).toBe(s.label);
+      if ('children' in s && s.children) {
+        for (const c of s.children) {
+          const childEl = root.querySelector<HTMLElement>(`[id="${c.id}"]`)!;
+          expect(childEl, c.id).not.toBeNull();
+          expect(childEl.matches('section.stile'), c.id).toBe(true);
+        }
+      }
     }
   });
 
@@ -227,10 +234,11 @@ describe('copy guard', () => {
 });
 
 describe('Web UI tiles', () => {
-  it('holds the three tables and the four contract specimens, live', () => {
+  it('holds the three tables and the four contract specimens across 2 sections, live', () => {
     const root = page('web-ui');
+    expect([...root.querySelectorAll(':scope .chap > section.ch.wu-section')].map((s) => s.id)).toEqual(['wu-system', 'contract-specimens']);
     expect([...root.querySelectorAll('section.stile')].map((t) => [t.querySelector('.stile-name')!.localName, t.getAttribute('data-size')])).toEqual([
-      ['h2', 'xl'], ['h2', 'm'], ['h2', 'm'], ['h3', 'm'], ['h3', 'm'], ['h3', 'm'], ['h3', 'm'],
+      ['h3', 'xl'], ['h3', 'm'], ['h3', 'm'], ['h3', 'm'], ['h3', 'm'], ['h3', 'm'], ['h3', 'm'],
     ]);
     expect([...root.querySelectorAll('section.stile table.ttable')].map((t) => t.querySelectorAll('tbody tr').length)).toEqual([5, 3, 6]);
     const specs = root.querySelector('#contract-specimens')!;
@@ -239,20 +247,21 @@ describe('Web UI tiles', () => {
     const radius = root.querySelector('#radius-press')!;
     expect([radius.querySelector('.stile-name')!.textContent, radius.querySelector('.wtile-meta')!.textContent]).toEqual(['Radius + press', '6 surfaces']);
     expect(specs.querySelectorAll('button.btn').length).toBeGreaterThanOrEqual(7);
-    expect(specs.querySelectorAll('.badge').length).toBe(4);
+    expect(specs.querySelectorAll('section.stile .badge').length).toBe(4);
     expect(specs.querySelector<HTMLInputElement>('#spec-name')!.labels![0].textContent).toBe('Client name');
   });
 });
 
 describe('Distribute tiles', () => {
-  it('holds the 7-tile onboarding hub: quickstarts, CLI, registries + 6 gates, 13-tool MCP, Paste-to-Prove, AI discovery, and live theme presets', () => {
+  it('holds the 7-tile onboarding hub across 3 sections: Install & CLI, Governance & gates, and AI & themes', () => {
     const root = page('distribute');
+    expect([...root.querySelectorAll(':scope .chap > section.ch.dist-section')].map((s) => s.id)).toEqual(['dist-install', 'dist-govern', 'dist-ai']);
     expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
       ['quickstart', 'xl'],
-      ['cli', 'm'],
-      ['registries', 'm'],
-      ['agents', 'xl'],
+      ['cli', 'xl'],
+      ['registries', 'xl'],
       ['paste-to-prove', 'xl'],
+      ['agents', 'xl'],
       ['ai-native', 'm'],
       ['theme-presets', 'm'],
     ]);
@@ -388,9 +397,10 @@ describe('Data viz tiles: withheld data', () => {
 });
 
 describe('Motion tiles', () => {
-  it('packs the 10-tile Interactive Motion Lab cleanly with sticky playback bar', () => {
+  it('packs the 10-tile Interactive Motion Lab across 4 hole-free sections with sticky playback bar', () => {
     const root = page('motion');
     expect(root.querySelector('.motion-bar')).not.toBeNull();
+    expect([...root.querySelectorAll(':scope .chap > section.ch.mo-section')].map((s) => s.id)).toEqual(['mo-physics', 'mo-surfaces', 'mo-controls', 'mo-transitions']);
     expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
       ['curves', 'xl'],
       ['interruptible', 'xl'],
@@ -398,10 +408,10 @@ describe('Motion tiles', () => {
       ['toasts', 'm'],
       ['selection', 'm'],
       ['tactile', 'm'],
-      ['disclosure', 'm'],
+      ['disclosure', 'xl'],
       ['transitions', 'm'],
       ['numbers', 'm'],
-      ['pointer', 'm'],
+      ['pointer', 'xl'],
     ]);
   });
 

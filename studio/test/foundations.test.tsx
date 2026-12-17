@@ -33,13 +33,21 @@ async function flipTheme() {
 describe('foundations page', () => {
   beforeEach(applyDark);
 
-  it('renders every final section id as a section with an h2', () => {
+  it('renders all 4 visual section groups and every final section id with an h2', () => {
     const { container } = render(<FoundationsPage />);
-    for (const { id } of SECTIONS) {
-      const el = container.querySelector(`section#${id}.section`);
-      expect(el, id).not.toBeNull();
-      expect(el!.querySelector('h2'), id).not.toBeNull();
+    expect(SECTIONS.map((g) => g.id)).toEqual(['fd-color', 'fd-material', 'fd-scale', 'fd-contrast']);
+    for (const group of SECTIONS) {
+      const wrap = container.querySelector(`section#${group.id}.fd-group`);
+      expect(wrap, group.id).not.toBeNull();
+      expect(wrap!.querySelector(':scope > header.cwb-sec-hd > h2'), group.id).not.toBeNull();
+      for (const { id } of group.children) {
+        const el = wrap!.querySelector(`section#${id}.section`);
+        expect(el, id).not.toBeNull();
+        expect(el!.querySelector('h2'), id).not.toBeNull();
+      }
     }
+    const finalIds = SECTIONS.flatMap((g) => g.children.map((c) => c.id));
+    expect(finalIds).toEqual(['color', 'status', 'data', 'material', 'motion', 'radius', 'type', 'contrast']);
   });
 
   it('renders one specimen per token of each section family', () => {

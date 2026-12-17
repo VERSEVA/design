@@ -1,6 +1,6 @@
 // Distribute: 7-tile onboarding, 13-tool MCP server, Paste-to-Prove browser gate sandbox,
-// tiered llms*.txt & Swift 6 discovery, and interactive contrast-proven Theme Presets.
-// Hole-free bento packing: [xl, m, m, xl, xl, m, m] -> holes(4) === 0, holes(2) === 0.
+// tiered llms*.txt & Swift 6 discovery, and interactive contrast-proven Theme Presets
+// across 3 hole-free sections ([xl, xl], [xl, xl], [xl, m, m]).
 import { useId, useMemo, useState } from 'react';
 import registry from '../../../../registry.json';
 import { PAIRS } from '../../../../bin/contrast-pairs.mjs';
@@ -561,290 +561,312 @@ export function Page() {
       <section className="hero">
         <h1>Distribute</h1>
       </section>
-      <SpecimenGrid>
-        {/* 1. #quickstart (xl) */}
-        <SpecimenTile id="quickstart" name="Framework quickstarts" icon={ICON.cli} size="xl" meta="4 frameworks">
-          <div className="ds-bar">
-            <div className="seg" role="radiogroup" aria-label="Framework">
-              {FRAMEWORKS.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={fw === item.key}
-                  onClick={() => setFw(item.key)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <span className="ds-note">{activeFw.note}</span>
-          </div>
-          <div className="ds-steps">
-            {activeFw.steps.map((step, i) => (
-              <div className="ds-step" key={step.title}>
-                <div className="ds-step-hd">
-                  <span className="ds-step-num" aria-hidden="true">{i + 1}</span>
-                  <span className="ds-step-title">{step.title}</span>
-                  <CopyButton value={step.cmd} label="Copy" aria-label={`Copy ${step.title}`} />
-                </div>
-                <pre className="cmd">{step.cmd}</pre>
-              </div>
-            ))}
-          </div>
-        </SpecimenTile>
-
-        {/* 2. #cli (m) */}
-        <SpecimenTile id="cli" name="Source CLI & diagnostics" icon={ICON.cli} size="m" meta={`${REGISTRY_COUNT} items`}>
-          <div className="ds-stats">
-            <span className="badge neutral">{`${COMPONENT_COUNT} components`}</span>
-            <span className="badge neutral">{`${BLOCK_COUNT} blocks`}</span>
-            <span className="badge neutral">{`${TEMPLATE_COUNT} templates`}</span>
-            <span className="badge neutral">{`${registry.themes.length} themes`}</span>
-          </div>
-          <div className="ds-cmdlist">
-            {CLI_COMMANDS.map((item) => (
-              <div className="ds-cmdrow" key={item.cmd}>
-                <div className="ds-cmdrow-text">
-                  <code>{item.cmd}</code>
-                  <span>{item.desc}</span>
-                </div>
-                <CopyButton value={item.cmd} label="Copy" aria-label={`Copy ${item.cmd}`} />
-              </div>
-            ))}
-          </div>
-        </SpecimenTile>
-
-        {/* 3. #registries (m) */}
-        <SpecimenTile id="registries" name="Self-hosted registry & gates" icon={ICON.shield} size="m" meta="6 gates">
-          <div className="ds-cmdrow">
-            <div className="ds-cmdrow-text">
-              <code>npx verseva build</code>
-              <span>{`Emits ${REGISTRY_COUNT} items + registry.json -> site/r`}</span>
-            </div>
-            <CopyButton value="npx verseva build" label="Copy" aria-label="Copy npx verseva build" />
-          </div>
-          <ul className="ds-gatelist">
-            {SIX_GATES.map((g) => (
-              <li className="ds-gaterow" key={g.id}>
-                <code>{g.id}</code>
-                <span>{g.desc}</span>
-                <span className="badge neutral">{g.mode}</span>
-              </li>
-            ))}
-          </ul>
-        </SpecimenTile>
-
-        {/* 4. #agents (xl) */}
-        <SpecimenTile id="agents" name="MCP server" icon={ICON.mcp} size="xl" meta="13 tools">
-          <div className="ds-mcp-cfg">
-            <div className="ds-mcp-side">
-              <div className="seg" role="radiogroup" aria-label="MCP client">
-                {MCP_CLIENTS.map((c) => (
+      <section className="ch dist-section" id="dist-install" data-icon="dist-install">
+        <header className="cwb-sec-hd">
+          <h2>Install &amp; CLI<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          {/* 1. #quickstart (xl) */}
+          <SpecimenTile id="quickstart" name="Framework quickstarts" level={3} icon={ICON.cli} size="xl" meta="4 frameworks">
+            <div className="ds-bar">
+              <div className="seg" role="radiogroup" aria-label="Framework">
+                {FRAMEWORKS.map((item) => (
                   <button
-                    key={c.key}
+                    key={item.key}
                     type="button"
                     role="radio"
-                    aria-checked={client === c.key}
-                    onClick={() => setClient(c.key)}
+                    aria-checked={fw === item.key}
+                    onClick={() => setFw(item.key)}
                   >
-                    {c.label}
+                    {item.label}
                   </button>
                 ))}
               </div>
-              {activeClient.cli && (
-                <div className="ds-cmdrow">
-                  <div className="ds-cmdrow-text">
-                    <code>{activeClient.cli}</code>
-                    <span>{`Writes ${activeClient.file}`}</span>
+              <span className="ds-note">{activeFw.note}</span>
+            </div>
+            <div className="ds-steps">
+              {activeFw.steps.map((step, i) => (
+                <div className="ds-step" key={step.title}>
+                  <div className="ds-step-hd">
+                    <span className="ds-step-num" aria-hidden="true">{i + 1}</span>
+                    <span className="ds-step-title">{step.title}</span>
+                    <CopyButton value={step.cmd} label="Copy" aria-label={`Copy ${step.title}`} />
                   </div>
-                  <CopyButton value={activeClient.cli} label="Copy" aria-label={`Copy ${activeClient.cli}`} />
+                  <pre className="cmd">{step.cmd}</pre>
                 </div>
-              )}
+              ))}
             </div>
-            <div className="ds-codebox">
-              <div className="ds-codebox-hd">
-                <code>{activeClient.file}</code>
-                <CopyButton value={activeClient.json} label="Copy JSON" aria-label={`Copy ${activeClient.label} MCP JSON`} />
-              </div>
-              <pre className="cmd">{activeClient.json}</pre>
-            </div>
-          </div>
-          <div className="tscroll">
-            <table
-              // recipe-ok: native.css chapter reference table (.ttable)
-              className="ttable ds-tools-table"
-            >
-              <thead>
-                <tr>
-                  <th>Tool</th>
-                  <th>Group</th>
-                  <th>What the agent gets</th>
-                </tr>
-              </thead>
-              <tbody>
-                {MCP_TOOLS.map((t) => (
-                  <tr key={t.name}>
-                    <td>{t.name}</td>
-                    <td><span className="badge neutral">{t.group}</span></td>
-                    <td>{t.desc}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </SpecimenTile>
+          </SpecimenTile>
 
-        {/* 5. #paste-to-prove (xl): Breakthrough #3 */}
-        <SpecimenTile id="paste-to-prove" name="Paste to prove" icon={ICON.shield} size="xl" meta="6 checks">
-          <div className="ds-bar">
-            <div className="seg" role="radiogroup" aria-label="Gate sandbox preset">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={preset === 'broken'}
-                onClick={() => loadPreset('broken')}
-              >
-                Broken AI slop
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={preset === 'clean'}
-                onClick={() => loadPreset('clean')}
-              >
-                Clean VERSEVA
-              </button>
+          {/* 2. #cli (xl) */}
+          <SpecimenTile id="cli" name="Source CLI & diagnostics" level={3} icon={ICON.cli} size="xl" meta={`${REGISTRY_COUNT} items`}>
+            <div className="ds-stats">
+              <span className="badge neutral">{`${COMPONENT_COUNT} components`}</span>
+              <span className="badge neutral">{`${BLOCK_COUNT} blocks`}</span>
+              <span className="badge neutral">{`${TEMPLATE_COUNT} templates`}</span>
+              <span className="badge neutral">{`${registry.themes.length} themes`}</span>
             </div>
-            <CopyButton
-              value={fixPrompt}
-              label="Copy Fix Prompt for AI"
-              copiedLabel="Prompt copied"
-              aria-label="Copy Fix Prompt for AI"
-            />
-          </div>
-          <div className="ds-p2p">
-            <div className="ds-p2p-input field">
-              <label htmlFor={sandboxId}>Paste HTML, CSS, or JSX snippet</label>
-              <textarea
-                id={sandboxId}
-                spellCheck={false}
-                value={snippet}
-                onChange={(e) => { setSnippet(e.target.value); setPreset('custom'); }}
-              />
-            </div>
-            <div className="ds-p2p-out" aria-live="polite">
-              <div className="ds-p2p-head">
-                <span className={`badge ${findings.length === 0 ? 'ok' : 'err'}`}>
-                  {findings.length === 0
-                    ? `${passedCount} / ${GATE_ORDER.length} checks passed`
-                    : `${findings.length} ${findings.length === 1 ? 'finding' : 'findings'} · ${passedCount}/${GATE_ORDER.length} clean`}
-                </span>
-                <div className="ds-p2p-gates">
-                  {GATE_ORDER.map((g) => {
-                    const fail = failedGates.has(g);
-                    return (
-                      <span key={g} className={`badge ${fail ? 'err' : 'ok'}`}>
-                        {`${fail ? '×' : '✓'} ${g}`}
-                      </span>
-                    );
-                  })}
+            <div className="ds-cmdlist">
+              {CLI_COMMANDS.map((item) => (
+                <div className="ds-cmdrow" key={item.cmd}>
+                  <div className="ds-cmdrow-text">
+                    <code>{item.cmd}</code>
+                    <span>{item.desc}</span>
+                  </div>
+                  <CopyButton value={item.cmd} label="Copy" aria-label={`Copy ${item.cmd}`} />
                 </div>
-              </div>
-              {findings.length === 0 ? (
-                <div className="ds-clean">
-                  <b>Clean on all 6 client checks.</b>
-                  <span>Run npx verseva-gate in CI for full multi-theme contrast proof.</span>
-                </div>
-              ) : (
-                <ul className="ds-findings">
-                  {findings.map((f, i) => (
-                    <li className="ds-finding" key={`${f.gate}-${f.line}-${i}`}>
-                      <div className="ds-finding-top">
-                        <span className="ds-finding-line">{`L${f.line}`}</span>
-                        <span className="badge err">{f.gate}</span>
-                        <span className="ds-finding-msg">{f.message}</span>
-                      </div>
-                      <span className="ds-finding-fix">{f.fixHint}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              ))}
             </div>
-          </div>
-        </SpecimenTile>
+          </SpecimenTile>
+        </SpecimenGrid>
+      </section>
 
-        {/* 6. #ai-native (m) */}
-        <SpecimenTile id="ai-native" name="AI discovery & Swift 6" icon={ICON.ai} size="m" meta="4 endpoints">
-          <div className="ds-endpoints">
-            {LLMS_ENDPOINTS.map((ep) => (
-              <a key={ep.href} className="ds-ep" href={ep.href} target="_blank" rel="noopener">
-                <div className="ds-ep-info">
-                  <code>{ep.href}</code>
-                  <span>{ep.desc}</span>
-                </div>
-                <span className="badge neutral">Open</span>
-              </a>
-            ))}
-          </div>
-          <div className="ds-swift">
-            <span className="ds-swift-lbl">Swift 6 token parity emitter</span>
+      <section className="ch dist-section" id="dist-govern" data-icon="dist-govern">
+        <header className="cwb-sec-hd">
+          <h2>Governance &amp; gates<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          {/* 3. #registries (xl) */}
+          <SpecimenTile id="registries" name="Self-hosted registry & gates" level={3} icon={ICON.shield} size="xl" meta="6 gates">
             <div className="ds-cmdrow">
               <div className="ds-cmdrow-text">
-                <code>npx verseva tokens emit --swift</code>
-                <span>Emits Tokens.generated.swift, omitting web-only glass tokens</span>
+                <code>npx verseva build</code>
+                <span>{`Emits ${REGISTRY_COUNT} items + registry.json -> site/r`}</span>
               </div>
-              <CopyButton value="npx verseva tokens emit --swift" label="Copy" aria-label="Copy Swift 6 emitter command" />
+              <CopyButton value="npx verseva build" label="Copy" aria-label="Copy npx verseva build" />
             </div>
-          </div>
-        </SpecimenTile>
+            <ul className="ds-gatelist">
+              {SIX_GATES.map((g) => (
+                <li className="ds-gaterow" key={g.id}>
+                  <code>{g.id}</code>
+                  <span>{g.desc}</span>
+                  <span className="badge neutral">{g.mode}</span>
+                </li>
+              ))}
+            </ul>
+          </SpecimenTile>
 
-        {/* 7. #theme-presets (m) */}
-        <SpecimenTile id="theme-presets" name="Theme presets" icon={ICON.theme} size="m" meta={`${registry.themes.length} presets`}>
-          <div className="ds-bar">
-            <span className="ds-note">
-              {theme.brand ? `Previewing ${theme.brand}` : 'Active: Signature'}
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary sm"
-              disabled={!theme.brand}
-              onClick={() => applyTheme({ ...theme, brand: '' })}
-            >
-              Reset
-            </button>
-          </div>
-          <div className="ds-presets">
-            {registry.themes.map((t) => {
-              const active = theme.brand === t.name;
-              const swatch = presetAccent(t.name, mode);
-              const cmd = `npx verseva theme add ${t.name}`;
-              return (
-                <div className="ds-preset" key={t.name} data-active={active ? 'true' : undefined}>
-                  <div className="ds-preset-id">
-                    <span className="ds-preset-dot" style={{ background: swatch }} aria-hidden="true" />
-                    <div className="ds-preset-meta">
-                      <b>{t.name}</b>
-                      <span>{`${THEME_PAIRS} pairs proven`}</span>
-                    </div>
-                  </div>
-                  <div className="ds-preset-acts">
-                    <button
-                      type="button"
-                      className={active ? 'btn btn-primary sm' : 'btn btn-secondary sm'}
-                      aria-pressed={active}
-                      onClick={() => applyTheme({ ...theme, brand: (active ? '' : t.name) as Brand })}
-                    >
-                      {active ? 'Active' : 'Preview'}
-                    </button>
-                    <CopyButton value={cmd} label="Copy" aria-label={`Copy ${cmd}`} />
+          {/* 4. #paste-to-prove (xl): Breakthrough #3 */}
+          <SpecimenTile id="paste-to-prove" name="Paste to prove" level={3} icon={ICON.shield} size="xl" meta="6 checks">
+            <div className="ds-bar">
+              <div className="seg" role="radiogroup" aria-label="Gate sandbox preset">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={preset === 'broken'}
+                  onClick={() => loadPreset('broken')}
+                >
+                  Broken AI slop
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={preset === 'clean'}
+                  onClick={() => loadPreset('clean')}
+                >
+                  Clean VERSEVA
+                </button>
+              </div>
+              <CopyButton
+                value={fixPrompt}
+                label="Copy Fix Prompt for AI"
+                copiedLabel="Prompt copied"
+                aria-label="Copy Fix Prompt for AI"
+              />
+            </div>
+            <div className="ds-p2p">
+              <div className="ds-p2p-input field">
+                <label htmlFor={sandboxId}>Paste HTML, CSS, or JSX snippet</label>
+                <textarea
+                  id={sandboxId}
+                  spellCheck={false}
+                  value={snippet}
+                  onChange={(e) => { setSnippet(e.target.value); setPreset('custom'); }}
+                />
+              </div>
+              <div className="ds-p2p-out" aria-live="polite">
+                <div className="ds-p2p-head">
+                  <span className={`badge ${findings.length === 0 ? 'ok' : 'err'}`}>
+                    {findings.length === 0
+                      ? `${passedCount} / ${GATE_ORDER.length} checks passed`
+                      : `${findings.length} ${findings.length === 1 ? 'finding' : 'findings'} · ${passedCount}/${GATE_ORDER.length} clean`}
+                  </span>
+                  <div className="ds-p2p-gates">
+                    {GATE_ORDER.map((g) => {
+                      const fail = failedGates.has(g);
+                      return (
+                        <span key={g} className={`badge ${fail ? 'err' : 'ok'}`}>
+                          {`${fail ? '×' : '✓'} ${g}`}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </SpecimenTile>
-      </SpecimenGrid>
+                {findings.length === 0 ? (
+                  <div className="ds-clean">
+                    <b>Clean on all 6 client checks.</b>
+                    <span>Run npx verseva-gate in CI for full multi-theme contrast proof.</span>
+                  </div>
+                ) : (
+                  <ul className="ds-findings">
+                    {findings.map((f, i) => (
+                      <li className="ds-finding" key={`${f.gate}-${f.line}-${i}`}>
+                        <div className="ds-finding-top">
+                          <span className="ds-finding-line">{`L${f.line}`}</span>
+                          <span className="badge err">{f.gate}</span>
+                          <span className="ds-finding-msg">{f.message}</span>
+                        </div>
+                        <span className="ds-finding-fix">{f.fixHint}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </SpecimenTile>
+        </SpecimenGrid>
+      </section>
+
+      <section className="ch dist-section" id="dist-ai" data-icon="dist-ai">
+        <header className="cwb-sec-hd">
+          <h2>AI &amp; themes<span className="sr-only"> · </span><span className="badge neutral">3</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          {/* 5. #agents (xl) */}
+          <SpecimenTile id="agents" name="MCP server" level={3} icon={ICON.mcp} size="xl" meta="13 tools">
+            <div className="ds-mcp-cfg">
+              <div className="ds-mcp-side">
+                <div className="seg" role="radiogroup" aria-label="MCP client">
+                  {MCP_CLIENTS.map((c) => (
+                    <button
+                      key={c.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={client === c.key}
+                      onClick={() => setClient(c.key)}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+                {activeClient.cli && (
+                  <div className="ds-cmdrow">
+                    <div className="ds-cmdrow-text">
+                      <code>{activeClient.cli}</code>
+                      <span>{`Writes ${activeClient.file}`}</span>
+                    </div>
+                    <CopyButton value={activeClient.cli} label="Copy" aria-label={`Copy ${activeClient.cli}`} />
+                  </div>
+                )}
+              </div>
+              <div className="ds-codebox">
+                <div className="ds-codebox-hd">
+                  <code>{activeClient.file}</code>
+                  <CopyButton value={activeClient.json} label="Copy JSON" aria-label={`Copy ${activeClient.label} MCP JSON`} />
+                </div>
+                <pre className="cmd">{activeClient.json}</pre>
+              </div>
+            </div>
+            <div className="tscroll">
+              <table
+                // recipe-ok: native.css chapter reference table (.ttable)
+                className="ttable ds-tools-table"
+              >
+                <thead>
+                  <tr>
+                    <th>Tool</th>
+                    <th>Group</th>
+                    <th>What the agent gets</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MCP_TOOLS.map((t) => (
+                    <tr key={t.name}>
+                      <td>{t.name}</td>
+                      <td><span className="badge neutral">{t.group}</span></td>
+                      <td>{t.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </SpecimenTile>
+
+          {/* 6. #ai-native (m) */}
+          <SpecimenTile id="ai-native" name="AI discovery & Swift 6" level={3} icon={ICON.ai} size="m" meta="4 endpoints">
+            <div className="ds-endpoints">
+              {LLMS_ENDPOINTS.map((ep) => (
+                <a key={ep.href} className="ds-ep" href={ep.href} target="_blank" rel="noopener">
+                  <div className="ds-ep-info">
+                    <code>{ep.href}</code>
+                    <span>{ep.desc}</span>
+                  </div>
+                  <span className="badge neutral">Open</span>
+                </a>
+              ))}
+            </div>
+            <div className="ds-swift">
+              <span className="ds-swift-lbl">Swift 6 token parity emitter</span>
+              <div className="ds-cmdrow">
+                <div className="ds-cmdrow-text">
+                  <code>npx verseva tokens emit --swift</code>
+                  <span>Emits Tokens.generated.swift, omitting web-only glass tokens</span>
+                </div>
+                <CopyButton value="npx verseva tokens emit --swift" label="Copy" aria-label="Copy Swift 6 emitter command" />
+              </div>
+            </div>
+          </SpecimenTile>
+
+          {/* 7. #theme-presets (m) */}
+          <SpecimenTile id="theme-presets" name="Theme presets" level={3} icon={ICON.theme} size="m" meta={`${registry.themes.length} presets`}>
+            <div className="ds-bar">
+              <span className="ds-note">
+                {theme.brand ? `Previewing ${theme.brand}` : 'Active: Signature'}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary sm"
+                disabled={!theme.brand}
+                onClick={() => applyTheme({ ...theme, brand: '' })}
+              >
+                Reset
+              </button>
+            </div>
+            <div className="ds-presets">
+              {registry.themes.map((t) => {
+                const active = theme.brand === t.name;
+                const swatch = presetAccent(t.name, mode);
+                const cmd = `npx verseva theme add ${t.name}`;
+                return (
+                  <div className="ds-preset" key={t.name} data-active={active ? 'true' : undefined}>
+                    <div className="ds-preset-id">
+                      <span className="ds-preset-dot" style={{ background: swatch }} aria-hidden="true" />
+                      <div className="ds-preset-meta">
+                        <b>{t.name}</b>
+                        <span>{`${THEME_PAIRS} pairs proven`}</span>
+                      </div>
+                    </div>
+                    <div className="ds-preset-acts">
+                      <button
+                        type="button"
+                        className={active ? 'btn btn-primary sm' : 'btn btn-secondary sm'}
+                        aria-pressed={active}
+                        onClick={() => applyTheme({ ...theme, brand: (active ? '' : t.name) as Brand })}
+                      >
+                        {active ? 'Active' : 'Preview'}
+                      </button>
+                      <CopyButton value={cmd} label="Copy" aria-label={`Copy ${cmd}`} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </SpecimenTile>
+        </SpecimenGrid>
+      </section>
       <footer className="site">
         <span>VERSEVA · open source · MIT</span>
         {' '}

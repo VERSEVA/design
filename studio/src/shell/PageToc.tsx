@@ -1,9 +1,9 @@
 // On this page: the right rail on chapter and Foundations pages at wide viewports. Scroll-spy
 // marks the section under the sticky chrome with aria-current; a click scrolls and moves focus
 // (router.navigate: jumpTo, focusTarget, and the --studio-scroll-pad scroll margin).
-// When sections carry child tiles (e.g. /components, /data-viz), renders the Tree-Rail Section
-// Navigator: icon-prefixed category pills expanding the active group onto a 1px vertical rail
-// with a 2px high-contrast active indicator bar.
+// When sections carry icons or child tiles (Foundations, Widgets, and chapters), renders the
+// Tree-Rail Section Navigator: icon-prefixed category pills expanding the active group onto a
+// 1px vertical rail with a 2px high-contrast active indicator bar.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { navigate, onNavigate } from './router';
 import type { Route } from './routes';
@@ -47,6 +47,52 @@ function SectionIcon({ name }: { name?: string }): ReactNode {
       return <svg {...ICON_PROPS}><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>;
     case 'dv-selection':
       return <svg {...ICON_PROPS}><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.5 6h7M6 8.5V14a4 4 0 0 0 4 4h5.5" /></svg>;
+    case 'mo-physics':
+      return <svg {...ICON_PROPS}><path d="M4 18C9 18 9 6 20 6" /><circle cx="4" cy="18" r="1.5" /><circle cx="20" cy="6" r="1.5" /></svg>;
+    case 'mo-surfaces':
+      return <svg {...ICON_PROPS}><rect x="3" y="4" width="14" height="12" rx="2.5" /><path d="M7 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2" /></svg>;
+    case 'mo-controls':
+      return <svg {...ICON_PROPS}><rect x="3" y="7" width="18" height="10" rx="5" /><circle cx="15" cy="12" r="2.5" /></svg>;
+    case 'mo-transitions':
+      return <svg {...ICON_PROPS}><path d="M5 12h14" /><path d="m14 7 5 5-5 5" /><path d="M5 7v10" /></svg>;
+    case 'dist-install':
+      return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m7 9 3 3-3 3M13 15h4" /></svg>;
+    case 'dist-govern':
+      return <svg {...ICON_PROPS}><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" /><path d="m9 12 2 2 4-4" /></svg>;
+    case 'dist-ai':
+      return <svg {...ICON_PROPS}><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="7" r="2.5" /><circle cx="18" cy="17" r="2.5" /><path d="m8.3 11 7.4-3M8.3 13l7.4 3" /></svg>;
+    case 'fd-color':
+      return <svg {...ICON_PROPS}><circle cx="10" cy="10" r="5" /><circle cx="15" cy="15" r="5" /></svg>;
+    case 'fd-material':
+      return <svg {...ICON_PROPS}><path d="m12 4 8 4-8 4-8-4z" /><path d="m4 12 8 4 8-4M4 16l8 4 8-4" /></svg>;
+    case 'fd-scale':
+      return <svg {...ICON_PROPS}><path d="M5 6h14M12 6v13M8 19h8" /></svg>;
+    case 'fd-contrast':
+      return <svg {...ICON_PROPS}><circle cx="12" cy="12" r="8" /><path d="M12 4v16" /><path d="M12 7a5 5 0 0 1 0 10" /></svg>;
+    case 'wu-system':
+      return <svg {...ICON_PROPS}><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M4 10h16M10 10v9" /></svg>;
+    case 'wu-specimens':
+      return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M7 9h4M7 14h10" /><circle cx="16" cy="9" r="1.5" /></svg>;
+    case 'dk-stage-sec':
+      return <svg {...ICON_PROPS}><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M12 17v3M8 20h8" /></svg>;
+    case 'dk-ops-sec':
+      return <svg {...ICON_PROPS}><path d="M4 7h4M11 7h9M4 12h4M11 12h9M4 17h4M11 17h9" /></svg>;
+    case 'dp-anatomy':
+      return <svg {...ICON_PROPS}><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></svg>;
+    case 'dp-templates':
+      return <svg {...ICON_PROPS}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>;
+    case 'wg-console':
+      return <svg {...ICON_PROPS}><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>;
+    case 'wg-sizes':
+      return <svg {...ICON_PROPS}><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" /></svg>;
+    case 'wg-container':
+      return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16M13 9h4M13 14h4" /></svg>;
+    case 'wg-states':
+      return <svg {...ICON_PROPS}><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>;
+    case 'gal-sites':
+      return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 9h18M7 6.5h.01M10 6.5h.01" /></svg>;
+    case 'gal-details':
+      return <svg {...ICON_PROPS}><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><circle cx="12" cy="12" r="3" /></svg>;
     default:
       return <svg {...ICON_PROPS}><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>;
   }
@@ -101,7 +147,7 @@ export function useActiveAnchor(ids: ReadonlyArray<string>): string | null {
 }
 
 export function PageToc({ route }: { route: Route }) {
-  const hasTree = route.sections.some((s) => s.children && s.children.length > 0);
+  const hasTree = route.sections.some((s) => Boolean(s.icon) || (s.children && s.children.length > 0));
   const allIds = useMemo(
     () => (hasTree ? route.sections.flatMap((s) => [s.id, ...(s.children ?? []).map((c) => c.id)]) : route.sections.map((s) => s.id)),
     [route.sections, hasTree],

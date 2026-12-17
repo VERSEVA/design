@@ -445,8 +445,13 @@ export function Page() {
       <section className="hero">
         <h1>Decks</h1>
       </section>
-      <SpecimenGrid>
-        <SpecimenTile id="slide-anatomy" name="Slide anatomy" icon={ICON.slide} size="xl" meta="8 slides">
+      <section className="ch dk-section" id="dk-stage-sec" data-icon="dk-stage-sec">
+        <header className="cwb-sec-hd">
+          <h2>Executive deck<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          <SpecimenTile id="slide-anatomy" name="Slide anatomy" level={3} icon={ICON.slide} size="xl" meta="8 slides">
           <div className="dk-toolbar">
             <Segmented
               role="tablist"
@@ -567,7 +572,7 @@ export function Page() {
           </div>
         </SpecimenTile>
 
-        <SpecimenTile id="archetypes" name="Slide archetypes" icon={ICON.grid} size="xl" meta="8 layouts">
+        <SpecimenTile id="archetypes" name="Slide archetypes" level={3} icon={ICON.grid} size="xl" meta="8 layouts">
           <div className="dk-arch-grid" role="list" aria-label="Slide layout archetypes">
             {SLIDES.map((s, i) => (
               <div key={s.id} role="listitem">
@@ -591,7 +596,16 @@ export function Page() {
           </div>
         </SpecimenTile>
 
-        <SpecimenTile id="structure" name="Structure" icon={ICON.table} size="m" meta="8 beats">
+        </SpecimenGrid>
+      </section>
+
+      <section className="ch dk-section" id="dk-ops-sec" data-icon="dk-ops-sec">
+        <header className="cwb-sec-hd">
+          <h2>Structure &amp; template<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          <SpecimenTile id="structure" name="Structure" level={3} icon={ICON.table} size="m" meta="8 beats">
           <div className="tscroll">
             <table
               // recipe-ok: native.css chapter reference table (.ttable)
@@ -626,7 +640,7 @@ export function Page() {
           </div>
         </SpecimenTile>
 
-        <SpecimenTile id="deck-template" name="Deck template" icon={ICON.slide} size="m" meta="8 slides">
+          <SpecimenTile id="deck-template" name="Deck template" level={3} icon={ICON.slide} size="m" meta="8 slides">
           <div className="dk-tpl">
             <div className="dk-cmd-row">
               <pre className="cmd">npx verseva add deck</pre>
@@ -645,8 +659,9 @@ export function Page() {
               </a>
             </div>
           </div>
-        </SpecimenTile>
-      </SpecimenGrid>
+          </SpecimenTile>
+        </SpecimenGrid>
+      </section>
       <footer className="site">
         <span>VERSEVA · open source · MIT</span>
         {' '}

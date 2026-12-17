@@ -339,22 +339,49 @@
     "slug": "web-ui",
     "file": "web-ui.html",
     "label": "Web UI",
+    "tiles": 7,
     "sections": [
       {
-        "id": "the-ladders",
-        "label": "The ladders"
-      },
-      {
-        "id": "type-trio",
-        "label": "Type trio"
-      },
-      {
-        "id": "radius-press",
-        "label": "Radius + press"
+        "id": "wu-system",
+        "label": "System scales",
+        "icon": "wu-system",
+        "children": [
+          {
+            "id": "the-ladders",
+            "label": "The ladders"
+          },
+          {
+            "id": "type-trio",
+            "label": "Type trio"
+          },
+          {
+            "id": "radius-press",
+            "label": "Radius + press"
+          }
+        ]
       },
       {
         "id": "contract-specimens",
-        "label": "Contract specimens"
+        "label": "Contract specimens",
+        "icon": "wu-specimens",
+        "children": [
+          {
+            "id": "wu-buttons",
+            "label": "Buttons"
+          },
+          {
+            "id": "wu-status",
+            "label": "Status"
+          },
+          {
+            "id": "wu-card-stat",
+            "label": "Card + stat"
+          },
+          {
+            "id": "wu-segmented-field",
+            "label": "Segmented + field"
+          }
+        ]
       }
     ]
   },
@@ -474,46 +501,75 @@
     "slug": "motion",
     "file": "motion.html",
     "label": "Motion",
+    "tiles": 10,
     "sections": [
       {
-        "id": "curves",
-        "label": "Spring & curve lab"
+        "id": "mo-physics",
+        "label": "Physics & springs",
+        "icon": "mo-physics",
+        "children": [
+          {
+            "id": "curves",
+            "label": "Spring & curve lab"
+          },
+          {
+            "id": "interruptible",
+            "label": "Interruptible motion"
+          }
+        ]
       },
       {
-        "id": "interruptible",
-        "label": "Interruptible motion"
+        "id": "mo-surfaces",
+        "label": "Surfaces & overlays",
+        "icon": "mo-surfaces",
+        "children": [
+          {
+            "id": "overlays",
+            "label": "Overlays & sheets"
+          },
+          {
+            "id": "toasts",
+            "label": "Toast stack"
+          }
+        ]
       },
       {
-        "id": "overlays",
-        "label": "Overlays & sheets"
+        "id": "mo-controls",
+        "label": "Controls & state",
+        "icon": "mo-controls",
+        "children": [
+          {
+            "id": "selection",
+            "label": "Gliding selection"
+          },
+          {
+            "id": "tactile",
+            "label": "Stateful button & press"
+          },
+          {
+            "id": "disclosure",
+            "label": "Disclosure & stagger"
+          }
+        ]
       },
       {
-        "id": "toasts",
-        "label": "Toast stack"
-      },
-      {
-        "id": "selection",
-        "label": "Gliding selection"
-      },
-      {
-        "id": "tactile",
-        "label": "Stateful button & press"
-      },
-      {
-        "id": "disclosure",
-        "label": "Disclosure & stagger"
-      },
-      {
-        "id": "transitions",
-        "label": "View transitions"
-      },
-      {
-        "id": "numbers",
-        "label": "Numbers & text swap"
-      },
-      {
-        "id": "pointer",
-        "label": "Pointer & loading"
+        "id": "mo-transitions",
+        "label": "Transitions & feedback",
+        "icon": "mo-transitions",
+        "children": [
+          {
+            "id": "transitions",
+            "label": "View transitions"
+          },
+          {
+            "id": "numbers",
+            "label": "Numbers & text swap"
+          },
+          {
+            "id": "pointer",
+            "label": "Pointer & loading"
+          }
+        ]
       }
     ]
   },
@@ -521,22 +577,37 @@
     "slug": "decks",
     "file": "decks.html",
     "label": "Decks",
+    "tiles": 4,
     "sections": [
       {
-        "id": "slide-anatomy",
-        "label": "Slide anatomy"
+        "id": "dk-stage-sec",
+        "label": "Executive deck",
+        "icon": "dk-stage-sec",
+        "children": [
+          {
+            "id": "slide-anatomy",
+            "label": "Slide anatomy"
+          },
+          {
+            "id": "archetypes",
+            "label": "Slide archetypes"
+          }
+        ]
       },
       {
-        "id": "archetypes",
-        "label": "Slide archetypes"
-      },
-      {
-        "id": "structure",
-        "label": "Structure"
-      },
-      {
-        "id": "deck-template",
-        "label": "Deck template"
+        "id": "dk-ops-sec",
+        "label": "Structure & template",
+        "icon": "dk-ops-sec",
+        "children": [
+          {
+            "id": "structure",
+            "label": "Structure"
+          },
+          {
+            "id": "deck-template",
+            "label": "Deck template"
+          }
+        ]
       }
     ]
   },
@@ -544,18 +615,33 @@
     "slug": "docs-pdf",
     "file": "docs-pdf.html",
     "label": "Docs & PDF",
+    "tiles": 3,
     "sections": [
       {
-        "id": "memo-anatomy",
-        "label": "Memo anatomy"
+        "id": "dp-anatomy",
+        "label": "Document anatomy",
+        "icon": "dp-anatomy",
+        "children": [
+          {
+            "id": "memo-anatomy",
+            "label": "Memo anatomy"
+          }
+        ]
       },
       {
-        "id": "document-template",
-        "label": "Document template"
-      },
-      {
-        "id": "email-template",
-        "label": "Email template"
+        "id": "dp-templates",
+        "label": "Export templates",
+        "icon": "dp-templates",
+        "children": [
+          {
+            "id": "document-template",
+            "label": "Document template"
+          },
+          {
+            "id": "email-template",
+            "label": "Email template"
+          }
+        ]
       }
     ]
   },
@@ -563,34 +649,56 @@
     "slug": "distribute",
     "file": "distribute.html",
     "label": "Distribute",
+    "tiles": 7,
     "sections": [
       {
-        "id": "quickstart",
-        "label": "Framework quickstarts"
+        "id": "dist-install",
+        "label": "Install & CLI",
+        "icon": "dist-install",
+        "children": [
+          {
+            "id": "quickstart",
+            "label": "Framework quickstarts"
+          },
+          {
+            "id": "cli",
+            "label": "Source CLI & diagnostics"
+          }
+        ]
       },
       {
-        "id": "cli",
-        "label": "Source CLI & diagnostics"
+        "id": "dist-govern",
+        "label": "Governance & gates",
+        "icon": "dist-govern",
+        "children": [
+          {
+            "id": "registries",
+            "label": "Self-hosted registry & gates"
+          },
+          {
+            "id": "paste-to-prove",
+            "label": "Paste to prove"
+          }
+        ]
       },
       {
-        "id": "registries",
-        "label": "Self-hosted registry & gates"
-      },
-      {
-        "id": "agents",
-        "label": "MCP server"
-      },
-      {
-        "id": "paste-to-prove",
-        "label": "Paste to prove"
-      },
-      {
-        "id": "ai-native",
-        "label": "AI discovery & Swift 6"
-      },
-      {
-        "id": "theme-presets",
-        "label": "Theme presets"
+        "id": "dist-ai",
+        "label": "AI & themes",
+        "icon": "dist-ai",
+        "children": [
+          {
+            "id": "agents",
+            "label": "MCP server"
+          },
+          {
+            "id": "ai-native",
+            "label": "AI discovery & Swift 6"
+          },
+          {
+            "id": "theme-presets",
+            "label": "Theme presets"
+          }
+        ]
       }
     ]
   },
@@ -601,11 +709,49 @@
     "sections": [
       {
         "id": "mock-sites",
-        "label": "Mock sites"
+        "label": "Mock sites",
+        "icon": "gal-sites",
+        "children": [
+          {
+            "id": "ex-three-hero",
+            "label": "Signal Foundry · 3D hero"
+          },
+          {
+            "id": "ex-pulse",
+            "label": "Pulse · analytics"
+          },
+          {
+            "id": "ex-console",
+            "label": "Ops console"
+          },
+          {
+            "id": "ex-launch",
+            "label": "Launch · motion"
+          },
+          {
+            "id": "ex-pricing",
+            "label": "Northwind Cloud · pricing"
+          },
+          {
+            "id": "ex-crud-detail",
+            "label": "Kestrel Ops · CRUD detail"
+          }
+        ]
       },
       {
         "id": "details",
-        "label": "Details"
+        "label": "Details",
+        "icon": "gal-details",
+        "children": [
+          {
+            "id": "detail-fresnel",
+            "label": "Spatial Glass Fresnel"
+          },
+          {
+            "id": "detail-states",
+            "label": "Motion & states"
+          }
+        ]
       }
     ]
   }

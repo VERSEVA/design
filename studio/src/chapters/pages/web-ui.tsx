@@ -94,8 +94,13 @@ export function Page() {
       <section className="hero">
         <h1>Web UI</h1>
       </section>
-      <SpecimenGrid>
-        <SpecimenTile id="the-ladders" name="The ladders" icon={ICON.table} size="xl" meta="5 roles">
+      <section className="ch wu-section" id="wu-system" data-icon="wu-system">
+        <header className="cwb-sec-hd">
+          <h2>System scales<span className="sr-only"> · </span><span className="badge neutral">3</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          <SpecimenTile id="the-ladders" name="The ladders" level={3} icon={ICON.table} size="xl" meta="5 roles">
           <div className="tscroll">
             <table
               // recipe-ok: native.css chapter reference table (.ttable)
@@ -164,7 +169,7 @@ export function Page() {
             </table>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="type-trio" name="Type trio" icon={ICON.table} size="m" meta="3 faces">
+        <SpecimenTile id="type-trio" name="Type trio" level={3} icon={ICON.table} size="m" meta="3 faces">
           <div className="tscroll">
             <table
               // recipe-ok: native.css chapter reference table (.ttable)
@@ -199,7 +204,7 @@ export function Page() {
             </table>
           </div>
         </SpecimenTile>
-        <SpecimenTile id="radius-press" name="Radius + press" icon={ICON.table} size="m" meta="6 surfaces">
+        <SpecimenTile id="radius-press" name="Radius + press" level={3} icon={ICON.table} size="m" meta="6 surfaces">
           <div className="tscroll">
             <table
               // recipe-ok: native.css chapter reference table (.ttable)
@@ -247,11 +252,16 @@ export function Page() {
             </table>
           </div>
         </SpecimenTile>
-      </SpecimenGrid>
-      <section className="ch" id="contract-specimens">
-        <h2>Contract specimens</h2>
+        </SpecimenGrid>
+      </section>
+      <section className="ch wu-section" id="contract-specimens" data-icon="wu-specimens">
+        <header className="cwb-sec-hd">
+          <h2>Contract specimens<span className="sr-only"> · </span><span className="badge neutral">4</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
         <SpecimenGrid>
           <SpecimenTile
+            id="wu-buttons"
             name="Buttons"
             level={3}
             icon={ICON.control}
@@ -272,6 +282,7 @@ export function Page() {
             </div>
           </SpecimenTile>
           <SpecimenTile
+            id="wu-status"
             name="Status"
             level={3}
             icon={ICON.control}
@@ -291,6 +302,7 @@ export function Page() {
             </div>
           </SpecimenTile>
           <SpecimenTile
+            id="wu-card-stat"
             name="Card + stat"
             level={3}
             icon={ICON.control}
@@ -319,6 +331,7 @@ export function Page() {
             </div>
           </SpecimenTile>
           <SpecimenTile
+            id="wu-segmented-field"
             name="Segmented + field"
             level={3}
             icon={ICON.control}

@@ -57,10 +57,17 @@ describe('chapter fold', () => {
     ]);
   });
 
-  it('gives every chapter page at least one section and keeps the generated data current', () => {
+  it('gives every chapter page icon-prefixed Tree-Rail sections and keeps the generated data current', () => {
     const built = buildChapters();
     expect(built.map((c) => c.slug)).toEqual(CHAPTERS.map((c) => c.slug));
-    for (const c of built) expect(c.sections.length).toBeGreaterThan(0);
+    for (const c of built) {
+      expect(c.sections.length, c.slug).toBeGreaterThan(0);
+      for (const s of c.sections) {
+        expect('icon' in s ? s.icon : undefined, `${c.slug}#${s.id}`).toBeTruthy();
+        const kids = 'children' in s && Array.isArray(s.children) ? s.children : [];
+        expect(kids.length, `${c.slug}#${s.id}`).toBeGreaterThan(0);
+      }
+    }
     const committed = JSON.parse(fs.readFileSync(path.join(repo, 'studio/src/data/chapters.json'), 'utf8'));
     expect(committed).toEqual(built);
   });

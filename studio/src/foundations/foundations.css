@@ -1,4 +1,8 @@
 /* Foundations: layout only. Every value is a token. */
+.fd-group { padding-block-start: var(--s-7); }
+.fd-group > .section { padding-block-start: var(--s-6); }
+.fd-group > .cwb-sec-hd + .section { padding-block-start: var(--s-2); }
+.fd-group > .section > h2 { font-size: 1.0625rem; letter-spacing: -.01em; margin-block-end: var(--s-3); }
 .fd-cells { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .fd-spec { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; font-size: .75rem; padding: var(--s-2); margin: calc(var(--s-2) * -1); border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: inherit; font-family: inherit; text-align: start; cursor: pointer; transition: border-color var(--dur-1) var(--ease-standard), background var(--dur-1) var(--ease-standard); }
 .fd-spec:hover { background: var(--surface-2); border-color: var(--hairline); }

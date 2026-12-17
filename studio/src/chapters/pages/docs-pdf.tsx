@@ -28,8 +28,13 @@ export function Page() {
       <section className="hero">
         <h1>Docs &amp; PDF</h1>
       </section>
-      <SpecimenGrid>
-        <SpecimenTile id="memo-anatomy" name="Memo anatomy" icon={ICON.doc} size="xl" meta="2 modes">
+      <section className="ch dp-section" id="dp-anatomy" data-icon="dp-anatomy">
+        <header className="cwb-sec-hd">
+          <h2>Document anatomy<span className="sr-only"> · </span><span className="badge neutral">1</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          <SpecimenTile id="memo-anatomy" name="Memo anatomy" level={3} icon={ICON.doc} size="xl" meta="2 modes">
           <div className="dp-split">
             <div className="dp-stage">
               <article
@@ -155,7 +160,16 @@ export function Page() {
           </div>
         </SpecimenTile>
 
-        <SpecimenTile id="document-template" name="Document template" icon={ICON.doc} size="m" meta="4 sections">
+        </SpecimenGrid>
+      </section>
+
+      <section className="ch dp-section" id="dp-templates" data-icon="dp-templates">
+        <header className="cwb-sec-hd">
+          <h2>Export templates<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
+        <SpecimenGrid>
+          <SpecimenTile id="document-template" name="Document template" level={3} icon={ICON.doc} size="m" meta="4 sections">
           <div className="dp-tpl">
             <div className="dp-cmd-row">
               <pre className="cmd">npx verseva add document</pre>
@@ -175,7 +189,7 @@ export function Page() {
           </div>
         </SpecimenTile>
 
-        <SpecimenTile id="email-template" name="Email template" icon={ICON.mail} size="m" meta="1 receipt">
+          <SpecimenTile id="email-template" name="Email template" level={3} icon={ICON.mail} size="m" meta="1 receipt">
           <div className="dp-tpl">
             <div className="dp-cmd-row">
               <pre className="cmd">npx verseva add email</pre>
@@ -208,8 +222,9 @@ export function Page() {
               </div>
             </div>
           </div>
-        </SpecimenTile>
-      </SpecimenGrid>
+          </SpecimenTile>
+        </SpecimenGrid>
+      </section>
       <footer className="site">
         <span>VERSEVA · open source · MIT</span>
         {' '}

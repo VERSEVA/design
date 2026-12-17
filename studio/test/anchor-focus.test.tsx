@@ -19,6 +19,10 @@ describe('anchor focus', () => {
     window.history.replaceState(null, '', '/foundations');
     const { container } = render(<App />);
     await tick();
+    const groupLink = container.querySelector<HTMLAnchorElement>('.pagetoc a[href="/foundations#fd-material"]')!;
+    expect(groupLink).not.toBeNull();
+    fireEvent.click(groupLink, { button: 0 });
+    await tick();
     const link = container.querySelector<HTMLAnchorElement>('.pagetoc a[href="/foundations#motion"]')!;
     expect(link).not.toBeNull();
     fireEvent.click(link, { button: 0 });
