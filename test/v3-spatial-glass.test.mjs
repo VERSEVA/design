@@ -142,7 +142,7 @@ describe('Spatial Glass 3.0: three-tier constant frost strata in tokens.css and 
       assert.match(b, /var\(--glass-pill-shadow/, `${sel} uses --glass-pill-shadow`);
     }
 
-    // Recessed inset wells & tabular KPIs
+    // Top-level & nested optical wells + tabular KPIs
     for (const sel of ['.glass-well', '.inset-well']) {
       const b = bodyOf(sel);
       assert.match(b, /background:var\(--glass-well\)/);
@@ -150,6 +150,13 @@ describe('Spatial Glass 3.0: three-tier constant frost strata in tokens.css and 
       assert.match(b, /box-shadow:var\(--glass-well-shadow\)/);
       assert.match(b, /border-radius:var\(--r-inner\)/);
     }
+    const nestedWell = bodyOf(':where(.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet) :is(.glass-well,.inset-well)');
+    assert.match(nestedWell, /background:var\(--glass-well-nested\)/);
+    assert.match(nestedWell, /border-color:var\(--glass-well-nested-border\)/);
+    assert.match(nestedWell, /box-shadow:var\(--glass-well-nested-shadow\)/);
+    assert.match(TOKENS, /--glass-well:\s*rgba\(6, 7, 9, 0\.68\);/, 'Dark --glass-well remains untouched');
+    assert.match(TOKENS, /--glass-well:\s*rgba\(255, 255, 255, 0\.88\);/, 'Light top-level --glass-well is luminous matte quartz brighter than #E6E7EA');
+    assert.match(TOKENS, /--glass-well-nested:\s*rgba\(15, 16, 19, 0\.055\);/, 'Light --glass-well-nested provides subtle recess inside Z1/Z2 platters');
     assert.match(bodyOf('.glass-well-reading'), /max-width:var\(--container-prose\)/);
     assert.match(bodyOf('.kpi-value'), /font-variant-numeric:tabular-nums/);
   });

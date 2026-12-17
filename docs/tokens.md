@@ -226,7 +226,8 @@ platforms inherit native system Liquid Glass chrome.
 | `--glass-pill-fill` / `--glass-pill-blur` / `--glass-pill-border` / `--glass-pill-shadow` | Tier 3 Clear Crystal (`12px`) | Floating Command Pills and status capsules (`.cmd-pill` / `.glass-pill`) on constant `blur(12px) saturate(112%) brightness(1.04)` Dark (`108%` / `1.02` Light) |
 | `--glass-gaze-glow` | Live Gaze Specular | 360px radial sheen anchored to `var(--gx, 50%) var(--gy, 0%)`, contrast-capped (`0.11` Dark / `0.76` Light) so peak gaze clears WCAG AA |
 | `--glass-fresnel-ring` | Live Fresnel Perimeter | 320px radial perimeter ring at `var(--gx, 50%) var(--gy, 0%)` masked to a 1.25px border (`0.34` resting to `1.0` active Dark; `0.40` to `1.0` Light) |
-| `--glass-well` / `--glass-well-border` / `--glass-well-shadow` | Recessed Optical Well | Calm recessed container (`rgba(6, 7, 9, .68)` Dark / `rgba(15, 16, 19, .065)` Light) for long-form prose (`> 65ch`), dense tables, charts, and multi-field forms |
+| `--glass-well` / `--glass-well-border` / `--glass-well-shadow` | Top-Level Optical Well | Calm reading/table container on Z0 (`rgba(6, 7, 9, .68)` Dark / luminous matte quartz `rgba(255, 255, 255, .88)` brighter than `#E6E7EA` Light with crisp `rgba(15, 16, 19, .10)` border and subtle lift) for long-form prose (`> 65ch`), dense tables, and multi-field forms |
+| `--glass-well-nested` / `--glass-well-nested-border` / `--glass-well-nested-shadow` | Nested Platter Well | Auto-scoped recess inside `.glass-z1` / `.bento-tile` / `.glass-z2` / `.spatial-dock` / `.modal-sheet` (`var(--glass-well)` Dark; subtle recessed `rgba(15, 16, 19, .055)` inside bright white platters in Light) |
 | `--glass-grain` | Micro-Texture | Static cached 120px monochrome SVG `fractalNoise` sandblast tile (`opacity 0.04` Dark / `0.028` Light) at zero per-frame filter cost |
 | `--r-bento` | Bento Geometry | `20px` outer radius for volumetric Bento platters paired with concentric `--r-inner: 12px` |
 

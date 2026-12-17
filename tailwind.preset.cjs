@@ -65,6 +65,7 @@ module.exports = {
         'div-mid': 'var(--div-mid)',
         'div-high': 'var(--div-high)',
         'glass-well': 'var(--glass-well)',
+        'glass-well-nested': 'var(--glass-well-nested)',
         'glass-z1-border': 'var(--glass-z1-border)',
         'glass-z2-border': 'var(--glass-z2-border)',
       },

@@ -13,9 +13,9 @@ describe('token model', () => {
     expect(() => buildTokens(css, {})).toThrow('unsectioned token --zz-unknown');
   });
 
-  it('models the real tokens.css as 198 tokens, each in exactly one family', () => {
+  it('models the real tokens.css as 201 tokens, each in exactly one family', () => {
     const model = buildTokens(read('tokens.css'), themes);
-    expect(model).toHaveLength(198);
+    expect(model).toHaveLength(201);
     const ids = FAMILIES.map((f: { id: string }) => f.id);
     for (const t of model) {
       expect(ids).toContain(t.family);
@@ -24,7 +24,7 @@ describe('token model', () => {
     }
     const size = (id: string) => model.filter((t: { family: string }) => t.family === id).length;
     expect(Object.fromEntries(ids.map((id: string) => [id, size(id)]))).toEqual({
-      canvas: 21, accent: 12, status: 14, data: 15, material: 37,
+      canvas: 21, accent: 12, status: 14, data: 15, material: 40,
       radius: 10, spacing: 15, type: 33, motion: 18, layout: 23,
     });
   });

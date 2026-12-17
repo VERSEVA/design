@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.1.1] - 2026-12-17
+
+Surgical Light-mode `.glass-well` / `.inset-well` calibration patch (building cleanly on `3.1.0` with zero breaking changes vs `3.0.1` so downstream apps upgrade directly to `3.1.1`).
+
+### Fixed
+
+- **Light-mode top-level `.glass-well` / `.inset-well` luminance on Z0 (`tokens.css`, `components.css`, `docs/laws.md`, `docs/tokens.md`, `tailwind.css`, `tailwind.preset.cjs`).** Calibrated Light `--glass-well` from `rgba(15, 16, 19, 0.065)` (which compounded over `#E6E7EA` Mineral Alabaster into muddy `#D8D9DD`, making top-level dense tables read muted/disabled) to luminous matte quartz `rgba(255, 255, 255, 0.88)` (`#FCFCFD` composited, crisp `rgba(15, 16, 19, 0.10)` border, subtle `0 1px 2px rgba(15, 16, 19, 0.04)` edge lift, strictly achromatic RGB delta `<= 4`), while keeping Dark `--glass-well` (`rgba(6, 7, 9, 0.68)`) untouched.
+- **Scoped nested platter recess (`tokens.css`, `components.css`).** Added `--glass-well-nested`, `--glass-well-nested-border`, and `--glass-well-nested-shadow` (`rgba(15, 16, 19, 0.055)` Light / `var(--glass-well)` Dark), auto-applied via `:where(.glass-z1, .bento-tile, .glass-z2, .spatial-dock, .modal-sheet) :is(.glass-well, .inset-well)` so wells nested inside bright white Z1/Z2 platters keep their subtle physical recess.
+- **Assistive fallbacks & dual contrast gate (`tokens.css`, `components.css`, `bin/contrast-gate.mjs`).** Added explicit solid `--glass-well` (`var(--surface)`) and `--glass-well-nested` (`var(--surface-2)`) overrides under `prefers-reduced-transparency: reduce`, `[data-reduced-transparency="true"]`, and `[data-sim-transparency="reduce"]` plus `prefers-contrast: more` high-contrast borders (`>= 3:1`), and upgraded `verseva-contrast-gate` to audit both `glass-well+z0` and `glass-well-nested+z1` at `4.5:1` across all text rungs.
+
 ## [3.1.0] - 2026-12-17
 
 The **Spatial Glass Refinement & Data Storytelling** release. `@verseva/design@3.1.0` calms the Z0 studio backdrop into a single overhead ambient dome (removing background grid lines and busy diagonal ribbons), fixes browser tab favicon legibility with an optically scaled rounded obsidian squircle, ships executive Data Storytelling chart primitives (`BulletChart`, `WaterfallChart`, `SlopeChart`) and framing CSS, upgrades `/decks` and `templates/deck.html` to an 8-slide SCR Executive Presentation suite with Dot-Dash storylining, organizes `/components` into 8 clean sections (68 parts including flagship Spatial Glass specimens), and curates `/gallery` down to 6 flagship Spatial Glass example sites.

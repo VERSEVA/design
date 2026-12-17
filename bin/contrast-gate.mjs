@@ -33,7 +33,7 @@ const HIGH_CONTRAST_EXTRA_PAIRS = [
 
 const DARK_Z0_STOP_CEILING = 0.19;
 const DARK_Z0_COMBINED_CEILING = 0.25;
-const SPATIAL_GLASS_TOKENS = ['glass-z1-fill', 'glass-z2-fill', 'glass-well', 'z0-field'];
+const SPATIAL_GLASS_TOKENS = ['glass-z1-fill', 'glass-z2-fill', 'glass-well', 'glass-well-nested', 'z0-field'];
 
 const compose = (fg, bg) => ({
   r: fg.a * fg.r + (1 - fg.a) * bg.r,
@@ -292,8 +292,16 @@ function measureSpatialGlass(themeEntries, { file = null } = {}) {
       surfaces.push(['glass-z2+z0+gaze', z2Surface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 3]]]);
     }
     if (theme['glass-well']) {
-      const wellSurface = compositeGlassSurface(z1Surface ?? z0.backdrop, theme['glass-well'], null, null, isDark);
-      surfaces.push(['glass-well', wellSurface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 4.5]]]);
+      const topWellSurface = compositeGlassSurface(z0.backdrop, theme['glass-well'], null, null, isDark);
+      surfaces.push(['glass-well+z0', topWellSurface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 4.5]]]);
+      if (!theme['glass-well-nested'] && z1Surface) {
+        const legacyNestedWell = compositeGlassSurface(z1Surface, theme['glass-well'], null, null, isDark);
+        surfaces.push(['glass-well', legacyNestedWell, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 4.5]]]);
+      }
+    }
+    if (theme['glass-well-nested']) {
+      const nestedWellSurface = compositeGlassSurface(z1Surface ?? z0.backdrop, theme['glass-well-nested'], null, null, isDark);
+      surfaces.push(['glass-well-nested+z1', nestedWellSurface, [['text-1', 4.5], ['text-2', 4.5], ['text-3', 4.5]]]);
     }
 
     for (const [surfaceName, backdrop, checks] of surfaces) {

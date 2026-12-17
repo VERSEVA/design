@@ -33,13 +33,19 @@ contract rather than by gate.
    / `.spatial-dock` / `.modal-sheet` / `.navshell`) floats on constant `30px` Heavy Spatial Frost
    (`--glass-z2-blur`); Tier 3 Clear Crystal Capsules (`.cmd-pill` / `.glass-pill`) float on
    constant `12px` Clear Crystal (`--glass-pill-blur`). (b) Long-form editorial prose (`> 65ch`),
-   dense multi-column data tables, and multi-field forms sit inside calm recessed optical wells
-   (`.glass-well` / `--glass-well`) so sustained reading and data entry remain ultra-legible. All
+   dense multi-column data tables, and multi-field forms sit inside calm optical wells
+   (`.glass-well` / `.inset-well`) so sustained reading and data entry remain ultra-legible:
+   top-level wells placed directly on Z0 render on `--glass-well` (calm dark obsidian
+   `rgba(6, 7, 9, 0.68)` in Dark; luminous matte quartz `rgba(255, 255, 255, 0.88)` brighter than
+   `#E6E7EA` in Light so active tables never read muted or disabled), while wells nested inside
+   bright Z1/Z2 platters automatically recess on `--glass-well-nested` (`rgba(15, 16, 19, 0.055)`
+   Light / `var(--glass-well)` Dark). All
    non-accent tokens and shadows obey a strict achromatic neutrality ceiling:
    `max(R,G,B) - min(R,G,B) <= 6`. Mandatory `@media (prefers-reduced-transparency: reduce)` and
    `[data-reduced-transparency="true"]` solid fallbacks replace translucent fills with
-   `--glass-z1-solid` / `--glass-z2-solid` and null `--z0-field`, `--glass-*-blur`,
-   `--glass-gaze-glow`, and `--glass-grain` to `none`.)
+   `--glass-z1-solid`, `--glass-z2-solid`, `--surface` (`--glass-well`), and `--surface-2`
+   (`--glass-well-nested`) and null `--z0-field`, `--glass-*-blur`, `--glass-gaze-glow`, and
+   `--glass-grain` to `none`.)
 2. **Color is a ladder system.** Canvas, hairline, and text ladders; roles, never ad-hoc grays.
    A surface needing a step between two ladder values is a design smell. (Amended 2026-12-17,
    Achromatic Optical Z-Plane Calibration: locks Dark Z0 to `#070809` and Light Z0 to `#E6E7EA`
