@@ -18,7 +18,7 @@ describe('data-viz chapter script', () => {
   it('draws once under StrictMode, leaves the code panels to the tiles, and removes what it added on unmount', () => {
     const { container, unmount } = render(<StrictMode><DataViz /></StrictMode>);
     const tiles = container.querySelectorAll('section.stile');
-    expect(tiles.length).toBe(14);
+    expect(tiles.length).toBe(19);
     expect(container.querySelectorAll('.stile-toggle').length).toBe(tiles.length);
     expect(container.querySelectorAll('.codetoggle, .codewrap, .copybtn').length).toBe(0);
     expect(container.querySelectorAll('#vseries .reftag').length).toBe(1);
@@ -34,12 +34,20 @@ describe('data-viz chapter script', () => {
     await act(async () => { fireEvent.click(btn); });
     await waitFor(() => expect(container.querySelector('#stat pre.stile-code code')).not.toBeNull());
     expect([btn.textContent, btn.getAttribute('aria-expanded')]).toEqual(['Hide code', 'true']);
-    expect(container.querySelector('#stat pre.stile-code code')!.textContent).toBe(CODE[0]);
+    expect(container.querySelector('#stat pre.stile-code code')!.textContent).toBe(CODE[1]);
     const tag = container.querySelector('#vseries .reftag')!;
     expect(tag.textContent).toBe('Avg 76');
-    fireEvent.click(container.querySelectorAll('#vrange button')[1]);
+    expect(container.querySelector('#vpeak')!.textContent).toBe('Peak W12');
+    expect(container.querySelector('#vdirect')!.textContent).toContain('Priced 112');
+    const rangeBtns = [...container.querySelectorAll<HTMLButtonElement>('#vrange button')];
+    expect(rangeBtns.map((b) => b.tabIndex)).toEqual([0, -1]);
+    fireEvent.keyDown(container.querySelector('#vrange')!, { key: 'ArrowRight' });
     expect(tag.textContent).toBe('Avg 94');
+    expect(rangeBtns.map((b) => b.tabIndex)).toEqual([-1, 0]);
+    expect(document.activeElement).toBe(rangeBtns[1]);
     expect(container.querySelector('#vxlab')!.textContent).toBe('D1D30');
+    expect(container.querySelector('#vpeak')!.textContent).toBe('Peak D30');
+    expect(container.querySelector('#vdirect')!.textContent).toContain('Priced 118');
   });
 
   it('has one generated sample per specimen, each the same markup, attributes and text as its specimen once the script has drawn it', () => {
@@ -178,10 +186,10 @@ describe('components chapter script', () => {
     expect([boxes.some((b) => b.checked), bar.hidden]).toEqual([false, true]);
   });
 
-  it('renders all 65 tiles (55 legacy + 10 Stage-B) with upgraded standing-rule contracts and Worst-State Stress Switch', () => {
+  it('renders all 68 tiles (55 legacy + 13 Stage-B/3.x) across 8 sections with upgraded standing-rule contracts and Worst-State Stress Switch', () => {
     const { container } = render(<Components />);
     const tiles = [...container.querySelectorAll<HTMLElement>('.stile')].filter((t) => t.querySelector('.specimen'));
-    expect(tiles).toHaveLength(65);
+    expect(tiles).toHaveLength(68);
     expect(COMPONENTS_CODE.length).toBe(55);
     const byId = (id: string) => tiles.find((t) => t.id === id)!;
     expect(byId('button').querySelector('.btn-destructive')!.textContent).toBe('Delete project');

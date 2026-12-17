@@ -1,18 +1,27 @@
-// Lazy-loaded structured inspect specs for all 14 /data-viz tiles.
+// Lazy-loaded structured inspect specs for all 19 /data-viz tiles.
 // Loaded on first intent beside data-viz.code.json so zero bytes enter the main chunk.
 // Every React import, prop, CSS class, token, and CLI slug matches react/{stat,viz,funnel}.tsx,
 // components.css, tokens.css, and registry.json.
 import type { SpecimenInspect } from '../../tiles/SpecimenTile';
 
 export const DATA_VIZ_INSPECT: Record<string, SpecimenInspect> = {
+  'story-transform': {
+    css: `.viz-story-hd { display: flex; justify-content: space-between; gap: var(--s-3); }\n.viz-direct-lbl[data-accent="true"]::before { background: var(--data-3); }\n.viz-annotation { border: 1px solid var(--hairline-strong); font-family: var(--font-mono); }`,
+    react: `import { LineChart } from '@verseva/design/react/viz';\n\n<div className="viz-story-hd">\n  <h4 className="viz-story-title">Enterprise drove 74% of Q4 expansion after v3 launch</h4>\n  <span className="viz-annotation">v3 launch · W8</span>\n</div>\n<LineChart label="Weekly expansion ARR" labels={weeks} series={[{ name: 'Enterprise', values: ent }]} />`,
+    keys: [['Tab', 'Focus Story / Raw clutter segmented control'], ['ArrowLeft / ArrowRight', 'Toggle Story vs Raw clutter framing']],
+    aria: ['svg role="img" with full narrative aria-label', 'direct right-edge labels remove legend eye ping-pong', 'single crimson spotlight series on focus tile'],
+    states: ['story-framing', 'raw-clutter', 'focus-accent', 'reduced-motion'],
+    cli: 'npx verseva add viz',
+    aiSpec: `part: viz (story framing)\ninstall: npx verseva add viz\nclasses: .viz-story-hd .viz-story-title .viz-takeaway .viz-direct-lbl .viz-annotation .seg\ntokens: --data-3 --text-1 --text-2 --text-3 --hairline-strong --surface-3 --r-sm\nrule: state the takeaway in the headline, mute peer series to neutral, spend --data-3 on one spotlight series, label ends directly`,
+  },
   stat: {
     css: `.statrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-4); }\n.stat .microbar i { background: var(--data-3); }\n.trend.good { color: var(--success); }\n.trend.bad { color: var(--danger); }`,
     react: `import { Stat } from '@verseva/design/react/stat';\nimport { Trend } from '@verseva/design/react/viz';\n\n<div className="statrow">\n  <Stat label="p95 after the sweep" value="4.4" unit="ms">\n    <Trend delta="1,709 ms" judgment="good" />\n  </Stat>\n</div>`,
     keys: [],
-    aria: ['tabular-nums on .num and .trend', 'semantic status paired with arrow + text'],
+    aria: ['tabular-nums on .num and .trend', 'semantic status paired with arrow + text', 'provenance chip + target reference on each tile'],
     states: ['default', 'with-microbar', 'good-delta', 'bad-delta', 'flat-delta'],
     cli: 'npx verseva add stat viz',
-    aiSpec: `part: stat\ninstall: npx verseva add stat viz\nclasses: .statrow .stat .num .lbl .delta .microbar .trend .good .bad .flat\ntokens: --font-display --data-3 --success --danger --text-1 --text-2 --text-3 --r-md\nrule: color deltas by meaning (good/bad/flat), never raw sign alone`,
+    aiSpec: `part: stat\ninstall: npx verseva add stat viz\nclasses: .statrow .stat .num .lbl .delta .microbar .trend .good .bad .flat .badge .neutral\ntokens: --font-display --data-3 --success --danger --text-1 --text-2 --text-3 --r-md\nrule: color deltas by meaning (good/bad/flat), pair with target reference and provenance badge`,
   },
   spark: {
     css: `.spark { display: block; height: 40px; }\n.spark svg { display: block; width: 100%; height: 100%; }`,
@@ -23,15 +32,6 @@ export const DATA_VIZ_INSPECT: Record<string, SpecimenInspect> = {
     cli: 'npx verseva add viz',
     aiSpec: `part: viz (Sparkline)\ninstall: npx verseva add viz\nclasses: .spark .vizframe .vizgap .vizgap-word .trend .sr-only\ntokens: --data-3 --text-3 --s-1\nrule: single hue --data-3 on focus tile; text ladder on non-focus tiles`,
   },
-  lines: {
-    css: `.vizplot { position: relative; }\n.refline { stroke: var(--text-3); stroke-dasharray: 2 3; }\n.reftag { position: absolute; inset-inline-end: 0; background: var(--surface); }`,
-    react: `import { LineChart } from '@verseva/design/react/viz';\n\n<LineChart\n  label="Priced vs won"\n  labels={['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12']}\n  series={[\n    { name: 'Priced', values: [62, 70, 66, 74, 82, 78, 88, 95, 90, 98, 104, 112] },\n    { name: 'Won', values: [41, 44, 40, 52, 58, 55, 61, 72, 66, 74, 79, 84] },\n  ]}\n  reference={{ value: 76, label: 'Avg 76' }}\n/>`,
-    keys: [['Tab', 'Focus range segmented buttons'], ['ArrowLeft / ArrowRight', 'Switch range tab']],
-    aria: ['hidden .sr-only data table (default)', 'series 2 uses --data-alt + 5 4 dash for CVD/print', 'RTL mirrored via isRtl()'],
-    states: ['1-series', '2-series', 'hover-crosshair', 'with-reference', 'windowed-cap', 'rtl'],
-    cli: 'npx verseva add viz',
-    aiSpec: `part: viz (LineChart)\ninstall: npx verseva add viz\nclasses: .vizplot .refline .reftag .viztip .xlabels .vizlegend .takeaway .seg\ntokens: --data-3 --data-alt --chart-label --surface-3 --z-tooltip\nrule: at most 2 series per plot; only 1 focus tile per view spends --accent`,
-  },
   bars: {
     css: `.bars { display: flex; align-items: flex-end; gap: var(--s-2); }\n.bar .fill { background: var(--data-3); }\n.bar .fill[data-l="1"] { background: var(--data-1); }\n.bar .fill[data-l="2"] { background: var(--data-2); }`,
     react: `import { Bars } from '@verseva/design/react/viz';\n\n<Bars\n  label="Daily throughput"\n  height={130}\n  data={[\n    { label: 'Mon', value: 96, level: 2 },\n    { label: 'Tue', value: 118, level: 2 },\n    { label: 'Wed', value: 74, level: 1 },\n    { label: 'Thu', value: 128, level: 2 },\n    { label: 'Fri', value: 142, level: 3 },\n  ]}\n/>`,
@@ -41,14 +41,41 @@ export const DATA_VIZ_INSPECT: Record<string, SpecimenInspect> = {
     cli: 'npx verseva add viz',
     aiSpec: `part: viz (Bars)\ninstall: npx verseva add viz\nclasses: .bars .bar .fill .vlab .mlab .reftag .takeaway\ntokens: --data-1 --data-2 --data-3 --chart-label --text-3\nrule: print values on marks; keep magnitude rungs monotonic`,
   },
-  stacked: {
-    css: `.vizlegend i { background: var(--data-3); }\n.vizlegend i.alt { background: var(--data-alt); }\n/* Categories stay in fixed order: series 1, --data-alt, neutral --text-2. */`,
-    react: `<div className="vizlegend">\n  <span><i /> Drafted</span>\n  <span><i className="alt" /> Priced</span>\n  <span><i className="s3" /> Won</span>\n</div>`,
-    keys: [],
-    aria: ['category marks clear 3:1 against surface', 'labels inside segments clear 4.5:1 against segment fill'],
-    states: ['focus-accent', 'non-focus-neutral', '3-series'],
+  lines: {
+    css: `.vizplot { position: relative; }\n.refline { stroke: var(--text-3); stroke-dasharray: 2 3; }\n.reftag { position: absolute; inset-inline-end: 0; background: var(--surface); }\n.viz-direct-lbl { display: inline-flex; align-items: center; gap: 6px; }`,
+    react: `import { LineChart } from '@verseva/design/react/viz';\n\n<LineChart\n  label="Priced vs won"\n  labels={['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12']}\n  series={[\n    { name: 'Priced', values: [62, 70, 66, 74, 82, 78, 88, 95, 90, 98, 104, 112] },\n    { name: 'Won', values: [41, 44, 40, 52, 58, 55, 61, 72, 66, 74, 79, 84] },\n  ]}\n  reference={{ value: 76, label: 'Avg 76' }}\n/>`,
+    keys: [['Tab', 'Focus range segmented buttons'], ['ArrowLeft / ArrowRight', 'Switch range tab']],
+    aria: ['hidden .sr-only data table (default)', 'series 2 uses --data-alt + 5 4 dash for CVD/print', 'direct end labels + peak callout pill', 'RTL mirrored via isRtl()'],
+    states: ['1-series', '2-series', 'hover-crosshair', 'with-reference', 'direct-labels', 'windowed-cap', 'rtl'],
     cli: 'npx verseva add viz',
-    aiSpec: `part: viz (stacked segments)\ninstall: npx verseva add viz\nclasses: .vizlegend .xlabels .mlab .wtile\ntokens: --data-3 --data-alt --text-2 --accent-ink --surface --bg\nrule: categories take fixed series identity (not magnitude rungs); labels >= 4.5:1`,
+    aiSpec: `part: viz (LineChart)\ninstall: npx verseva add viz\nclasses: .viz-story-hd .viz-story-title .viz-takeaway .viz-annotation .viz-direct-lbl .vizplot .refline .reftag .viztip .xlabels .vizlegend .takeaway .seg\ntokens: --data-3 --data-alt --chart-label --surface-3 --z-tooltip\nrule: at most 2 series per plot; pair direct right-edge labels and inflection callout with hover crosshair`,
+  },
+  bullet: {
+    css: `.vbullet { display: grid; gap: var(--s-3); }\n.vbullet-track { position: relative; height: 18px; background: var(--surface-sunken); }\n.vbullet-bar[data-accent="true"] { background: var(--data-3); }\n.vbullet-target { position: absolute; width: 2px; background: var(--text-1); }`,
+    react: `import { BulletChart } from '@verseva/design/react/viz';\n\n<BulletChart\n  label="Q4 operational KPIs"\n  items={[\n    { label: 'Net retention', value: 114, target: 110, max: 130, ranges: [85, 105, 130], unit: '%', accent: true },\n    { label: 'Activation', value: 82, target: 85, max: 100, ranges: [60, 80, 100], unit: '%' },\n  ]}\n/>`,
+    keys: [],
+    aria: ['role="list" with per-item aria-label stating actual vs target', 'tabular-nums on .vbullet-val', 'monochrome qualitative range bands'],
+    states: ['above-target', 'below-target', 'accent-spotlight', 'non-focus-neutral'],
+    cli: 'npx verseva add viz',
+    aiSpec: `part: viz (BulletChart)\ninstall: npx verseva add viz\nclasses: .vbullet .vbullet-row .vbullet-hd .vbullet-lbl .vbullet-val .vbullet-tgt .vbullet-track .vbullet-band .vbullet-bar .vbullet-target .viz-story-hd .viz-callout\ntokens: --data-3 --text-1 --text-2 --text-3 --surface-sunken --s-3\nrule: use stepped monochrome range bands, direct value / target readout, and at most one accent spotlight bar`,
+  },
+  waterfall: {
+    css: `.vwaterfall { container-type: inline-size; display: flex; }\n.vwf-bar[data-kind="pos"] { background: var(--success); }\n.vwf-bar[data-kind="neg"] { background: var(--danger); }\n.vwf-bar[data-kind="total"] { background: var(--data-3); }`,
+    react: `import { WaterfallChart } from '@verseva/design/react/viz';\n\n<WaterfallChart\n  label="Quarterly ARR variance bridge"\n  steps={[\n    { label: 'Q3 Base', value: 1420, kind: 'start', display: '$1.42M' },\n    { label: 'New', value: 480, kind: 'delta', display: '+$480K' },\n    { label: 'Churn', value: -140, kind: 'delta', display: '-$140K' },\n    { label: 'Q4 Net', value: 1840, kind: 'total', display: '$1.84M' },\n  ]}\n/>`,
+    keys: [],
+    aria: ['role="list" with per-step aria-label', 'signed direct value labels above each mark', 'zero baseline anchored via .vwf-zero'],
+    states: ['start-base', 'positive-delta', 'negative-delta', 'net-total', 'narrow-container'],
+    cli: 'npx verseva add viz',
+    aiSpec: `part: viz (WaterfallChart)\ninstall: npx verseva add viz\nclasses: .vwaterfall .vwf-col .vwf-plot .vwf-stage .vwf-zero .vwf-bar .vwf-val .vwf-lbl .viz-story-hd .viz-callout\ntokens: --success --danger --data-3 --text-1 --text-2 --hairline-strong --chart-label\nrule: encode positive and negative variance by meaning, print signed values directly above bars, end on net total`,
+  },
+  slope: {
+    css: `.vslope-body { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(4.5rem, 1fr) minmax(3.25rem, auto); gap: var(--s-3); }\n.vslope-line { stroke: var(--hairline-strong); }\n.vslope-line[data-highlight="true"] { stroke: var(--data-3); stroke-width: 2.5; }`,
+    react: `import { SlopeChart } from '@verseva/design/react/viz';\n\n<SlopeChart\n  label="Q1 to Q4 cohort activation"\n  startLabel="Q1"\n  endLabel="Q4"\n  series={[\n    { label: 'APAC', start: 54, end: 78, highlight: true, format: (v) => \`\${v}%\` },\n    { label: 'North America', start: 71, end: 74, format: (v) => \`\${v}%\` },\n  ]}\n/>`,
+    keys: [],
+    aria: ['role="group" with before/after aria-label on each series row', 'collision-spread endpoint labels on both rails', 'single highlight spotlight line'],
+    states: ['context-peer', 'highlighted-mover', 'non-focus-neutral'],
+    cli: 'npx verseva add viz',
+    aiSpec: `part: viz (SlopeChart)\ninstall: npx verseva add viz\nclasses: .vslope .vslope-hd .vslope-body .vslope-col .vslope-row .vslope-name .vslope-num .vslope-canvas .vslope-svg .vslope-rail .vslope-line .vslope-dot\ntokens: --data-3 --hairline --hairline-strong --text-1 --text-2 --text-3 --surface\nrule: label both endpoints directly on left/right rails, mute peer slopes, highlight one breakout mover`,
   },
   hbars: {
     css: `.hbars { container-type: inline-size; width: 100%; display: grid; gap: 8px; }\n.hbar .htrack i { background: var(--data-3); }\n.hbar .htrack i.alt { background: var(--data-alt); }`,
@@ -57,7 +84,16 @@ export const DATA_VIZ_INSPECT: Record<string, SpecimenInspect> = {
     aria: ['hidden .sr-only data table', 'wraps label/count above full-width track below 340px container'],
     states: ['default', 'alt-series', 'narrow-container', 'suppressed', 'folded-other'],
     cli: 'npx verseva add viz',
-    aiSpec: `part: viz (HBars)\ninstall: npx verseva add viz\nclasses: .hbars .hbar .hlabel .htrack .hcount .takeaway\ntokens: --data-3 --data-alt --surface-2 --text-1 --text-2 --r-pill\nrule: axis-free distribution rows with container-query narrow wrap`,
+    aiSpec: `part: viz (HBars)\ninstall: npx verseva add viz\nclasses: .hbars .hbar .hlabel .htrack .hcount .takeaway\ntokens: --data-3 --data-alt --surface-2 --text-1 --text-2 --r-pill\nrule: axis-free ranked distribution rows with container-query narrow wrap`,
+  },
+  stacked: {
+    css: `.vizlegend i { background: var(--data-3); }\n.vizlegend i.alt { background: var(--data-alt); }\n/* Categories stay in fixed order: series 1, --data-alt, neutral --text-2. */`,
+    react: `<div className="vizlegend">\n  <span><i /> Drafted</span>\n  <span><i className="alt" /> Priced</span>\n  <span><i className="s3" /> Won</span>\n</div>`,
+    keys: [],
+    aria: ['category marks clear 3:1 against surface', 'labels inside segments clear 4.5:1 against segment fill'],
+    states: ['focus-accent', 'non-focus-neutral', '3-series'],
+    cli: 'npx verseva add viz',
+    aiSpec: `part: viz (stacked segments)\ninstall: npx verseva add viz\nclasses: .vizlegend .xlabels .mlab .wtile\ntokens: --data-3 --data-alt --text-2 --accent-ink --surface --bg\nrule: categories take fixed series identity (not magnitude rungs); labels >= 4.5:1`,
   },
   heat: {
     css: `.actstrip { display: grid; grid-auto-flow: column; gap: 4px; }\n.actcal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }\n.actstrip i[data-l="3"], .actcal i[data-l="3"] { background: var(--data-3); }`,
@@ -85,6 +121,15 @@ export const DATA_VIZ_INSPECT: Record<string, SpecimenInspect> = {
     states: ['pending', 'cleared', 'current', 'attention'],
     cli: 'npx verseva add viz',
     aiSpec: `part: viz (markstrip)\ninstall: npx verseva add viz\nclasses: .lrows .lrow .tx .metaline .markstrip .cleared .current .attention\ntokens: --success --success-bg --danger --danger-bg --data-3 --surface-2 --hairline-strong\nrule: always pair markstrip glyphs with text state and aria-label`,
+  },
+  funnel: {
+    css: `.funnel { container-type: inline-size; list-style: none; display: grid; gap: var(--s-2); }\n.funnel-drop[data-biggest] { color: var(--text-1); font-weight: 600; }`,
+    react: `import { Funnel } from '@verseva/design/react/funnel';\n\n<Funnel\n  share\n  steps={[\n    { label: 'Page views', value: 2480 },\n    { label: 'Form starts', value: 620 },\n    { label: 'Form completes', value: 434 },\n    { label: 'Result views', value: 410 },\n    { label: 'Contact requests', value: 151 },\n  ]}\n/>`,
+    keys: [],
+    aria: ['hidden .sr-only table with Step/Count/Share/Drop', 'biggest drop flagged with neutral badge + icon (never accent)', 'aria-busy="true" when loading'],
+    states: ['normal', 'withheld', 'single', 'empty', 'loading', 'tile-m', 'tile-l'],
+    cli: 'npx verseva add funnel',
+    aiSpec: `part: funnel\ninstall: npx verseva add funnel\nclasses: .funnel .funnel-head .funnel-share .funnel-drop .hbar .hlabel .htrack .hcount .empty .skel .wtile .glass\ntokens: --data-3 --text-1 --text-2 --surface-2 --s-2 --s-3\nrule: flag biggest drop with neutral word chip; suppressed step never enters drop or share math`,
   },
   meaning: {
     css: `.trend.good { color: var(--success); }\n.trend.bad { color: var(--danger); }\n.trend.flat { color: var(--text-3); }`,
@@ -122,13 +167,13 @@ export const DATA_VIZ_INSPECT: Record<string, SpecimenInspect> = {
     cli: 'npx verseva add viz',
     aiSpec: `part: viz (bounded cap + Other fold)\ninstall: npx verseva add viz\nclasses: .hbars .bars .vizplot .vizlegend .takeaway\ntokens: --data-3 --data-alt --text-2 --text-3\nrule: cap keeps first N items by position and folds rest into Other on --data-alt`,
   },
-  funnel: {
-    css: `.funnel { container-type: inline-size; list-style: none; display: grid; gap: var(--s-2); }\n.funnel-drop[data-biggest] { color: var(--text-1); font-weight: 600; }`,
-    react: `import { Funnel } from '@verseva/design/react/funnel';\n\n<Funnel\n  share\n  steps={[\n    { label: 'Page views', value: 2480 },\n    { label: 'Form starts', value: 620 },\n    { label: 'Form completes', value: 434 },\n    { label: 'Result views', value: 410 },\n    { label: 'Contact requests', value: 151 },\n  ]}\n/>`,
-    keys: [],
-    aria: ['hidden .sr-only table with Step/Count/Share/Drop', 'biggest drop flagged with neutral badge + icon (never accent)', 'aria-busy="true" when loading'],
-    states: ['normal', 'withheld', 'single', 'empty', 'loading', 'tile-m', 'tile-l'],
-    cli: 'npx verseva add funnel',
-    aiSpec: `part: funnel\ninstall: npx verseva add funnel\nclasses: .funnel .funnel-head .funnel-share .funnel-drop .hbar .hlabel .htrack .hcount .empty .skel .wtile .glass\ntokens: --data-3 --text-1 --text-2 --surface-2 --s-2 --s-3\nrule: flag biggest drop with neutral word chip; suppressed step never enters drop or share math`,
+  'chart-guide': {
+    css: `.viz-guide { display: grid; border: 1px solid var(--hairline); border-radius: var(--r-md); }\n.viz-guide-row { display: flex; justify-content: space-between; min-height: 40px; padding: var(--s-2) var(--s-4); }`,
+    react: `<div className="viz-guide" role="navigation" aria-label="Chart selection">\n  <a className="viz-guide-row" href="#lines">\n    <span>Change over time</span>\n    <span className="badge neutral">Annotated line</span>\n  </a>\n  <a className="viz-guide-row" href="#bullet">\n    <span>Target vs actual</span>\n    <span className="badge neutral">Bullet</span>\n  </a>\n</div>`,
+    keys: [['Tab', 'Move through question rows'], ['Enter', 'Jump to matching chart specimen']],
+    aria: ['semantic anchor rows jump directly to specimen IDs', '44px coarse pointer target height'],
+    states: ['default', 'hover', 'focus-visible'],
+    cli: 'npx verseva add viz',
+    aiSpec: `part: viz (chart selection guide)\ninstall: npx verseva add viz\nclasses: .viz-guide .viz-guide-row .badge .neutral\ntokens: --hairline --r-md --wash-hover --focus --text-1 --text-2\nrule: map each analytical question directly to one canonical chart type`,
   },
 };

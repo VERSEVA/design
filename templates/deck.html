@@ -6,52 +6,250 @@
 <title>Deck</title>
 <!-- One self-contained deck. `npx verseva add deck` inlines the two stylesheets below, so the
      file it writes opens from file://. Dark by default; add data-theme="light" to <html> for light.
-     Arrow keys, Page Up/Down, Space, Home and End move between slides; so does a swipe.
-     Without scripting the slides read as one scroll; printing gives one slide per page.
-     Faces: a title that states the claim, one support line, a labelled number. Sources sit
-     behind the Sources control on each slide. -->
+     Arrow keys, Page Up/Down, Space, Home and End move between slides; O opens the Dot-Dash outline;
+     so does a swipe. Without scripting the slides read as one scroll; printing gives one slide per page.
+     Faces: a title that states the claim, one support line, labelled numbers. Sources sit behind
+     the Sources control on each slide. -->
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../components.css">
 <style>
   @page { size: 1280px 720px; margin: 0; }
   * { margin: 0; box-sizing: border-box; }
-  body { background: var(--bg); color: var(--text-1); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; }
+  body {
+    background-color: var(--bg);
+    background-image: var(--z0-field);
+    background-attachment: fixed;
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+  }
 
   /* The plain scroll: what a reader gets with scripting off, and the base the paged view builds on. */
-  .deck-slide { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: safe center; padding: var(--s-9) clamp(var(--s-5), 8vw, var(--s-10)); border-bottom: 1px solid var(--hairline); }
-  .deck-slide h1, .deck-slide h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -0.025em; line-height: 1.06; max-width: 22ch; text-wrap: balance; }
-  .deck-slide h1 { font-size: clamp(40px, 6.2vw, 80px); }
-  .deck-slide h2 { font-size: clamp(30px, 4.2vw, 54px); }
-  .deck-sub { color: var(--text-2); font-size: clamp(17px, 1.7vw, 22px); max-width: 54ch; padding-top: var(--s-4); }
-  .deck-body { padding-top: var(--s-8); max-width: var(--container-content); }
+  .deck-slide {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    padding: var(--s-8) clamp(var(--s-5), 7vw, var(--s-10));
+    border-bottom: 1px solid var(--hairline);
+  }
+  .deck-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
+    padding-bottom: var(--s-3);
+  }
+  .deck-slide h1, .deck-slide h2 {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  .deck-slide h1 { font-size: clamp(36px, 5.2vw, 68px); }
+  .deck-slide h2 { font-size: clamp(28px, 3.6vw, 46px); }
+  .deck-sub {
+    color: var(--text-2);
+    font-size: clamp(16px, 1.55vw, 20px);
+    max-width: 56ch;
+    padding-top: var(--s-3);
+  }
+  .deck-body { padding-top: var(--s-6); max-width: var(--container-content); width: 100%; }
+  .deck-meta { display: flex; flex-wrap: wrap; gap: var(--s-2); padding-top: var(--s-5); }
 
-  /* Labelled numbers: components.css stacks .lbl above .num; slide scale and resting elevation here. */
-  .deck-slide .statrow { gap: var(--s-5); }
-  .deck-slide .stat { gap: var(--s-2); padding: var(--s-5); box-shadow: var(--e-1); }
-  .deck-slide .stat .lbl { font-size: 15px; }
-  .deck-slide .stat .num { font-size: clamp(40px, 4.6vw, 60px); }
-  .deck-slide .stat .num small { font-size: clamp(18px, 2vw, 26px); font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+  /* Z1 Volumetric Glass platters inside slides */
+  .deck-platter {
+    position: relative;
+    border-radius: var(--r-bento);
+    border: 1px solid var(--glass-z1-border);
+    box-shadow: var(--glass-z1-shadow);
+    background: var(--glass-z1-fill);
+    -webkit-backdrop-filter: var(--glass-z1-blur);
+    backdrop-filter: var(--glass-z1-blur);
+  }
+  .deck-platter-focus {
+    border-color: var(--glass-z1-border-hover);
+    box-shadow: var(--glass-z1-shadow-hover);
+  }
+
+  /* SCR 3-tile Executive Summary bento */
+  .deck-scr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+  .deck-scr-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-5);
+  }
+  .deck-scr-beat {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .deck-scr-tile h3 {
+    font-family: var(--font-display);
+    font-weight: var(--heading-weight);
+    font-size: 18px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text-1);
+  }
+  .deck-scr-tile p { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+  .deck-scr-tile .num {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    padding-top: var(--s-1);
+  }
+  .deck-scr-tile .num small {
+    font-size: clamp(14px, 1.4vw, 18px);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .deck-scr-tile .badge { align-self: flex-start; margin-top: auto; }
+
+  /* Labelled numbers: components.css stacks .lbl above .num; slide scale and glass elevation here. */
+  .deck-slide .statrow { gap: var(--s-4); }
+  .deck-slide .stat { gap: var(--s-2); padding: var(--s-5); }
+  .deck-slide .stat .lbl { font-size: 14.5px; }
+  .deck-slide .stat .num { font-size: clamp(34px, 4vw, 54px); }
+  .deck-slide .stat .num small { font-size: clamp(16px, 1.8vw, 22px); font-weight: 600; letter-spacing: 0; color: var(--text-2); }
   .deck-slide .stat .badge { align-self: flex-start; }
 
-  /* The chart: the package bars, set at slide scale. */
-  .deck-chart > .bd { padding: var(--s-6); }
-  .deck-chart .hbars { gap: var(--s-4); }
-  .deck-chart .hbar { font-size: 16px; }
-  .deck-chart .hbar .hlabel { width: 150px; }
+  /* The chart: horizontal spotlight bars and waterfall bridge at slide scale. */
+  .deck-chart > .bd {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-6);
+  }
+  .deck-chart .hbars { gap: var(--s-3); }
+  .deck-chart .hbar { font-size: 15.5px; }
+  .deck-chart .hbar .hlabel { width: 156px; }
   .deck-chart .hbar .htrack { height: 14px; }
-  .deck-chart .hbar .hcount { width: 64px; font-family: var(--font-sans); font-size: 16px; font-variant-numeric: tabular-nums; }
-  .deck-chart > .bd { display: flex; flex-direction: column; gap: var(--s-5); }
-  .deck-chart .htrack i.deck-quiet { background: var(--data-1); }
+  .deck-chart .hbar .hcount { width: 64px; font-family: var(--font-sans); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  .deck-chart .htrack i.deck-quiet { background: var(--text-3); }
   .deck-chart .badge { align-self: flex-start; }
+
+  /* Waterfall variance bridge inside slide 5 */
+  .deck-wf {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+    align-items: end;
+  }
+  .deck-wf-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .deck-wf-plot {
+    position: relative;
+    width: 100%;
+    height: 168px;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+  .deck-wf-bar {
+    position: absolute;
+    inset-inline: 18%;
+    border-radius: var(--r-sm);
+    background: var(--text-2);
+    display: grid;
+    place-items: center;
+  }
+  .deck-wf-bar-drop {
+    background: var(--success);
+  }
+  .deck-wf-bar-net {
+    background: var(--data-3);
+  }
+  .deck-wf-val {
+    position: absolute;
+    inset-inline: 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
+    transform: translateY(calc(-100% - var(--s-1)));
+  }
+  .deck-wf-lbl {
+    font-size: 13px;
+    color: var(--text-2);
+    text-align: center;
+  }
 
   /* Two columns: today against the proposal. */
   .deck-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-5); }
-  .deck-pair .glass > .bd { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-6); }
-  .deck-pair .lbl { font-size: 15px; color: var(--text-2); }
-  .deck-pair .num { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(40px, 4.6vw, 60px); line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .deck-pair .num small { font-size: clamp(18px, 2vw, 26px); font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+  .deck-pair .glass > .bd { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5) var(--s-6); }
+  .deck-pair .lbl { font-size: 14.5px; color: var(--text-2); }
+  .deck-pair .num { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(34px, 4vw, 52px); line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .deck-pair .num small { font-size: clamp(16px, 1.8vw, 22px); font-weight: 600; letter-spacing: 0; color: var(--text-2); }
   .deck-pair .badge { align-self: flex-start; }
-  .deck-steps { list-style: none; padding: var(--s-3) 0 0; display: grid; gap: var(--s-2); color: var(--text-2); font-size: 15px; }
+  .deck-steps { list-style: none; padding: var(--s-3) 0 0; display: grid; gap: var(--s-2); color: var(--text-2); font-size: 14.5px; }
+
+  /* Three-phase execution roadmap */
+  .deck-roadmap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+  .deck-phase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-5);
+  }
+  .deck-phase-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .deck-phase-wk {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .deck-phase h3 {
+    font-family: var(--font-display);
+    font-weight: var(--heading-weight);
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--text-1);
+  }
+  .deck-phase p { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+
+  /* Decision ask card */
+  .deck-ask {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-5) var(--s-6);
+  }
+  .deck-ask-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+  .deck-ask-cell { display: grid; gap: var(--s-1); }
+  .deck-ask-cell span { font-size: 12.5px; color: var(--text-3); }
+  .deck-ask-cell b { font-size: 15px; font-weight: 600; color: var(--text-1); }
+  .deck-ask-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
   /* Sources: off the face, behind one control in the slide's corner. */
   .deck-src { position: absolute; right: var(--s-5); bottom: var(--s-5); z-index: 2; }
@@ -61,31 +259,115 @@
   .deck-src[open] > summary { background: var(--surface-2); color: var(--text-1); }
   .deck-src-list { position: absolute; right: 0; bottom: calc(100% + var(--s-2)); width: min(420px, calc(100vw - var(--s-7))); }
   .deck-src-list > .bd { padding: var(--s-4) var(--s-5); }
+  .deck-src-list ul { padding-left: var(--s-4); display: grid; gap: var(--s-2); color: var(--text-2); font-size: 14px; }
+
+  /* Chrome and Dot-Dash outline: paged view only. */
+  .deck-bar, .deck-ctl, .deck-outline { display: none; }
+  .deck-sep { width: 1px; height: 18px; background: var(--hairline-strong); margin-inline: var(--s-1); }
+
   @media (max-width: 767.98px) {
+    .deck-scr, .deck-roadmap, .deck-ask-grid { grid-template-columns: minmax(0, 1fr); }
+    .deck-wf { gap: var(--s-2); }
     .deck-src { position: static; align-self: flex-start; margin-top: var(--s-5); }
     .deck-src-list { position: static; width: auto; margin-top: var(--s-2); }
   }
   @media (pointer: coarse) {
     .deck-src > summary { min-height: 44px; }
   }
-  .deck-src-list ul { padding-left: var(--s-4); display: grid; gap: var(--s-2); color: var(--text-2); font-size: 14px; }
-
-  /* Chrome: neutral progress along the top edge, so the one accent stays with the data, the counter and arrows top right. Paged view only. */
-  .deck-bar, .deck-ctl { display: none; }
 
   @media screen {
     .deck-paged, .deck-paged body { height: 100%; overflow: hidden; touch-action: pan-y; overscroll-behavior: none; }
-    .deck-paged .deck-slide { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; opacity: 0; visibility: hidden; transform: translateY(var(--s-3)); transition: opacity var(--dur-3) var(--ease-spring-gentle), transform var(--dur-3) var(--ease-spring-gentle), visibility 0s linear var(--dur-3); }
+    .deck-paged .deck-slide {
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(var(--s-3));
+      transition: opacity var(--dur-3) var(--ease-spring-gentle), transform var(--dur-3) var(--ease-spring-gentle), visibility 0s linear var(--dur-3);
+    }
     .deck-paged .deck-slide.deck-back { transform: translateY(calc(var(--s-3) * -1)); }
-    .deck-paged .deck-slide.deck-on { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-3) var(--ease-spring-gentle), transform var(--dur-3) var(--ease-spring-gentle), visibility 0s; }
-    .deck-paged .deck-bar { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 3; height: 3px; background: var(--surface-2); }
+    .deck-paged .deck-slide.deck-on {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity var(--dur-3) var(--ease-spring-gentle), transform var(--dur-3) var(--ease-spring-gentle), visibility 0s;
+    }
+    .deck-paged .deck-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: block; height: 3px; background: var(--surface-2); }
     .deck-bar i { display: block; height: 100%; background: var(--text-2); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-3) var(--ease-spring-snappy); }
-    .deck-paged .deck-ctl { display: flex; align-items: center; gap: var(--s-1); position: fixed; top: var(--s-4); right: var(--s-4); z-index: 3; padding: var(--s-1); border-radius: var(--r-pill); background: var(--glass-fill-3); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-inset), var(--glass-rim); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
-    .deck-count { min-width: 56px; text-align: center; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    /* Z2 30px heavy spatial frost pill */
+    .deck-paged .deck-ctl {
+      display: flex;
+      align-items: center;
+      gap: var(--s-1);
+      position: fixed;
+      top: var(--s-4);
+      right: var(--s-4);
+      z-index: 4;
+      padding: var(--s-1);
+      border-radius: var(--r-pill);
+      background: var(--glass-z2-fill);
+      border: 1px solid var(--glass-z2-border);
+      box-shadow: var(--glass-z2-shadow);
+      -webkit-backdrop-filter: var(--glass-z2-blur);
+      backdrop-filter: var(--glass-z2-blur);
+    }
+    .deck-count { min-width: 52px; text-align: center; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+    /* Dot-Dash horizontal-flow storyline dialog (O shortcut): native <dialog>.showModal() */
+    .deck-paged dialog.deck-outline {
+      width: min(760px, calc(100vw - var(--s-5)));
+      max-width: calc(100vw - var(--s-5));
+      max-height: calc(100dvh - var(--s-7));
+      margin: auto;
+      padding: 0;
+      overflow-y: auto;
+    }
+    .deck-paged dialog.deck-outline[open] {
+      display: block;
+    }
+    .deck-outline-sheet {
+      padding: var(--s-5);
+      display: grid;
+      gap: var(--s-3);
+    }
+    .deck-outline-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-bottom: var(--s-2);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .deck-outline-hd b { font-family: var(--font-display); font-size: 16px; color: var(--text-1); }
+    .deck-outline-list { list-style: none; padding: 0; display: grid; gap: var(--s-1); }
+    .deck-outline-item {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: start;
+      gap: var(--s-3);
+      padding: var(--s-2) var(--s-3);
+      height: auto;
+      min-height: 40px;
+    }
+    .deck-outline-item[aria-current="true"] { background: var(--selected-bg); color: var(--text-1); }
+    .deck-outline-num { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); min-width: 24px; }
+    .deck-outline-beat { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); min-width: 88px; }
+    .deck-outline-title { font-weight: 600; color: var(--text-1); font-size: 13.5px; }
   }
+
   @media screen and (prefers-reduced-transparency: reduce) {
-    .deck-paged .deck-ctl { background: var(--surface); border-color: var(--hairline-strong); box-shadow: var(--e-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .deck-platter, .deck-paged .deck-ctl, .deck-paged dialog.deck-outline {
+      background: var(--glass-z2-solid);
+      border-color: var(--hairline-strong);
+      box-shadow: var(--e-1);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
+
   /* Bookends: cover and close rise in, title then support line. */
   @media screen and (prefers-reduced-motion: no-preference) {
     .deck-paged .deck-end.deck-on > * { animation: deck-rise var(--dur-4) var(--ease-entrance) both; }
@@ -96,11 +378,45 @@
     .deck-paged .deck-slide, .deck-paged .deck-slide.deck-on, .deck-bar i { transition: none; transform: none; }
   }
 
+  /* White-paper print export: one slide per 1280x720 page, clean ink on white */
   @media print {
-    html, body { height: auto; overflow: visible; }
-    .deck-slide { position: relative; height: 720px; min-height: 0; overflow: hidden; border: 0; break-after: page; break-inside: avoid; opacity: 1; visibility: visible; transform: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: var(--bg); }
+    :root, [data-theme="light"] {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F0F1F3;
+      --text-1: #0C0D0F;
+      --text-2: #434548;
+      --text-3: #5B5D60;
+      --hairline: rgba(15, 16, 19, .12);
+      --hairline-strong: rgba(15, 16, 19, .22);
+      --glass-z1-fill: #FFFFFF;
+      --glass-z1-blur: none;
+      --glass-z1-border: rgba(15, 16, 19, .12);
+      --glass-z1-shadow: none;
+      --glass-fill-3: #FFFFFF;
+      --glass-border: rgba(15, 16, 19, .12);
+      --glass-shadow: none;
+      --glass-rim: none;
+      --z0-field: none;
+    }
+    html, body { height: auto; overflow: visible; background: var(--bg); color: var(--text-1); }
+    .deck-slide {
+      position: relative;
+      height: 720px;
+      min-height: 0;
+      overflow: hidden;
+      border: 0;
+      break-after: page;
+      break-inside: avoid;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      background: var(--bg);
+    }
     .deck-slide:last-of-type { break-after: auto; }
-    .deck-bar, .deck-ctl, .deck-src { display: none; }
+    .deck-bar, .deck-ctl, .deck-src, .deck-outline { display: none; }
   }
 </style>
 </head>
@@ -110,42 +426,84 @@
   <button class="ibtn deck-prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
   <span class="deck-count" aria-live="polite">1 / 8</span>
   <button class="ibtn deck-next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <span class="deck-sep" aria-hidden="true"></span>
+  <button class="ibtn deck-outline-btn" type="button" aria-label="Storyline outline" aria-pressed="false" title="Dot-Dash outline (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+  <button class="ibtn deck-theme-btn" type="button" aria-label="Toggle light theme" aria-pressed="false" title="Dark / Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
 </nav>
+
+<dialog class="modal glass deck-outline" aria-label="Dot-Dash storyline outline" data-open="false">
+  <div class="deck-outline-sheet">
+    <div class="deck-outline-hd">
+      <b>Dot-Dash storyline</b>
+      <button class="btn btn-secondary sm deck-outline-close" type="button">Close</button>
+    </div>
+    <ol class="deck-outline-list"></ol>
+  </div>
+</dialog>
+
 <main class="deck">
 
-<section class="deck-slide deck-end" id="s1" aria-roledescription="slide" aria-label="1 of 8">
+<section class="deck-slide deck-end" id="s1" data-beat="Open" aria-roledescription="slide" aria-label="1 of 8">
+  <span class="deck-kicker">Open · Operations review</span>
   <h1>Halve onboarding, from 14 days to 7, this quarter</h1>
-  <p class="deck-sub">A plan for the operations review.</p>
+  <p class="deck-sub">An SCR execution plan for the Q3 operations review.</p>
+  <div class="deck-meta">
+    <span class="badge neutral">Q3 Operations</span>
+    <span class="badge neutral">8 SCR slides</span>
+    <span class="badge neutral">Decision due May 29</span>
+  </div>
 </section>
 
-<section class="deck-slide" id="s2" aria-roledescription="slide" aria-label="2 of 8">
+<section class="deck-slide" id="s2" data-beat="SCR Summary" aria-roledescription="slide" aria-label="2 of 8">
+  <span class="deck-kicker">SCR Summary</span>
+  <h2>Parallelizing import and review cuts onboarding wait in half</h2>
+  <p class="deck-sub">The full argument in Situation, Complication, Resolution order.</p>
+  <div class="deck-body">
+    <div class="deck-scr">
+      <div class="deck-platter deck-scr-tile">
+        <span class="deck-scr-beat">01 · Situation</span>
+        <h3>14-day median wait</h3>
+        <div class="num">14<small>&nbsp;days</small></div>
+        <p>Import and access review run sequentially across 412 opened accounts.</p>
+        <span class="badge neutral">Fact</span>
+      </div>
+      <div class="deck-platter deck-scr-tile">
+        <span class="deck-scr-beat">02 · Complication</span>
+        <h3>Slow starts lose retention</h3>
+        <div class="num">92<small>%</small></div>
+        <p>90-day retention peaks at 92% under 7 days, dropping to 61% past 22 days.</p>
+        <span class="badge neutral">Fact</span>
+      </div>
+      <div class="deck-platter deck-platter-focus deck-scr-tile">
+        <span class="deck-scr-beat">03 · Resolution</span>
+        <h3>Run steps in parallel</h3>
+        <div class="num">7<small>&nbsp;days</small></div>
+        <p>Launching review on day one recovers 7 days for two engineering weeks.</p>
+        <span class="badge neutral">Estimate</span>
+      </div>
+    </div>
+  </div>
+  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Onboarding log, accounts opened January to June (n = 412).</li><li>Engineering sizing: two weeks of one engineer to decouple review trigger.</li></ul></div></div></details>
+</section>
+
+<section class="deck-slide" id="s3" data-beat="Situation" aria-roledescription="slide" aria-label="3 of 8">
+  <span class="deck-kicker">Situation</span>
   <h2>A new account waits 14 days before its first use</h2>
-  <p class="deck-sub">The median over the last two quarters, steady to within a day.</p>
+  <p class="deck-sub">Two-quarter median across 412 accounts, with 9 days locked in two handoffs.</p>
   <div class="deck-body">
     <div class="statrow">
-      <div class="stat"><div class="lbl">Median time to first use</div><div class="num">14<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
-      <div class="stat"><div class="lbl">Accounts opened, two quarters</div><div class="num">412</div><span class="badge neutral">Fact</span></div>
+      <div class="stat deck-platter"><div class="lbl">Median time to first use</div><div class="num">14<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
+      <div class="stat deck-platter"><div class="lbl">Accounts opened, two quarters</div><div class="num">412</div><span class="badge neutral">Fact</span></div>
+      <div class="stat deck-platter"><div class="lbl">Import + access review</div><div class="num">9<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
     </div>
   </div>
   <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Onboarding log, accounts opened January to June.</li><li>First use: the first day an account records a completed task.</li></ul></div></div></details>
 </section>
 
-<section class="deck-slide" id="s3" aria-roledescription="slide" aria-label="3 of 8">
-  <h2>Two steps hold 9 of the 14 days</h2>
-  <p class="deck-sub">Data import and access review run one after the other.</p>
-  <div class="deck-body">
-    <div class="statrow">
-      <div class="stat"><div class="lbl">Data import</div><div class="num">5<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
-      <div class="stat"><div class="lbl">Access review</div><div class="num">4<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
-      <div class="stat"><div class="lbl">Every other step</div><div class="num">5<small>&nbsp;days</small></div><span class="badge neutral">Fact</span></div>
-    </div>
-  </div>
-  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Onboarding log, median days per step, accounts opened January to June.</li></ul></div></div></details>
-</section>
-
-<section class="deck-slide" id="s4" aria-roledescription="slide" aria-label="4 of 8">
+<section class="deck-slide" id="s4" data-beat="Complication" aria-roledescription="slide" aria-label="4 of 8">
+  <span class="deck-kicker">Complication</span>
   <h2>Accounts that start within 7 days stay longer</h2>
-  <p class="deck-sub">Share still active after 90 days, by days to first use.</p>
+  <p class="deck-sub">Share still active after 90 days, grouped by days to first use.</p>
   <div class="deck-body">
     <div class="glass deck-chart">
       <div class="bd">
@@ -162,46 +520,104 @@
   <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Account records, 90-day status for accounts opened January to March.</li><li>Grouped by days from opening to first use.</li></ul></div></div></details>
 </section>
 
-<section class="deck-slide" id="s5" aria-roledescription="slide" aria-label="5 of 8">
-  <h2>Volume doubles next year, so the wait grows unless the steps change</h2>
-  <p class="deck-sub">Review capacity stays flat while new accounts double.</p>
+<section class="deck-slide" id="s5" data-beat="Root Cause" aria-roledescription="slide" aria-label="5 of 8">
+  <span class="deck-kicker">Root Cause</span>
+  <h2>Removing two handoff waits recovers 7 onboarding days</h2>
+  <p class="deck-sub">Variance bridge from today's 14-day median to the 7-day target.</p>
   <div class="deck-body">
-    <div class="statrow">
-      <div class="stat"><div class="lbl">New accounts next year</div><div class="num">2x</div><span class="badge neutral">Projection</span></div>
-      <div class="stat"><div class="lbl">Time to first use at that volume</div><div class="num">20<small>&nbsp;days</small></div><span class="badge neutral">Projection</span></div>
+    <div class="glass deck-chart">
+      <div class="bd">
+        <div class="deck-wf" role="img" aria-label="Onboarding bridge: 14 days baseline, minus 4 days parallel review, minus 3 days auto-import, equals 7 days target">
+          <div class="deck-wf-col">
+            <div class="deck-wf-plot">
+              <div class="deck-wf-bar" style="bottom:0;height:86%"><span class="deck-wf-val">14d</span></div>
+            </div>
+            <span class="deck-wf-lbl">Today baseline</span>
+          </div>
+          <div class="deck-wf-col">
+            <div class="deck-wf-plot">
+              <div class="deck-wf-bar deck-wf-bar-drop" style="bottom:61%;height:25%"><span class="deck-wf-val">-4d</span></div>
+            </div>
+            <span class="deck-wf-lbl">Parallel review</span>
+          </div>
+          <div class="deck-wf-col">
+            <div class="deck-wf-plot">
+              <div class="deck-wf-bar deck-wf-bar-drop" style="bottom:43%;height:18%"><span class="deck-wf-val">-3d</span></div>
+            </div>
+            <span class="deck-wf-lbl">Auto-import</span>
+          </div>
+          <div class="deck-wf-col">
+            <div class="deck-wf-plot">
+              <div class="deck-wf-bar deck-wf-bar-net" style="bottom:0;height:43%"><span class="deck-wf-val">7d</span></div>
+            </div>
+            <span class="deck-wf-lbl">Target median</span>
+          </div>
+        </div>
+        <span class="badge neutral">Estimate</span>
+      </div>
     </div>
   </div>
-  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Sales plan, new accounts by quarter.</li><li>Wait modelled on today's review capacity, held flat.</li></ul></div></div></details>
+  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Onboarding log, median days per step (import 5d, review 4d, queue 3d, setup 2d).</li><li>Parallel review removes 4d overlap; automated validation removes 3d queue wait.</li></ul></div></div></details>
 </section>
 
-<section class="deck-slide" id="s6" aria-roledescription="slide" aria-label="6 of 8">
+<section class="deck-slide" id="s6" data-beat="Resolution" aria-roledescription="slide" aria-label="6 of 8">
+  <span class="deck-kicker">Resolution</span>
   <h2>Run import and review side by side instead of in turn</h2>
-  <p class="deck-sub">Review starts on day one, while the data loads.</p>
+  <p class="deck-sub">Review starts on day one while account data loads in the background.</p>
   <div class="deck-body">
     <div class="deck-pair">
-      <div class="glass"><div class="bd"><span class="lbl">Today</span><span class="num">9<small>&nbsp;days</small></span><span class="badge neutral">Fact</span><ol class="deck-steps"><li>Import, then review</li></ol></div></div>
-      <div class="glass"><div class="bd"><span class="lbl">Proposed</span><span class="num">5<small>&nbsp;days</small></span><span class="badge neutral">Estimate</span><ol class="deck-steps"><li>Import and review together</li></ol></div></div>
+      <div class="glass"><div class="bd"><span class="lbl">Today</span><span class="num">9<small>&nbsp;days</small></span><span class="badge neutral">Fact</span><ol class="deck-steps"><li>Data import runs first (5 days)</li><li>Access review waits for import sign-off (4 days)</li></ol></div></div>
+      <div class="glass deck-platter-focus"><div class="bd"><span class="lbl">Proposed</span><span class="num">5<small>&nbsp;days</small></span><span class="badge neutral">Estimate</span><ol class="deck-steps"><li>Import and review launch together on day 1</li><li>Automated schema checks clear queue handoffs</li></ol></div></div>
     </div>
   </div>
-  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Estimate: the longer of the two steps today, import at 5 days.</li></ul></div></div></details>
+  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Estimate: the longer of the two parallel tracks today, import at 5 days.</li></ul></div></div></details>
 </section>
 
-<section class="deck-slide" id="s7" aria-roledescription="slide" aria-label="7 of 8">
-  <h2>The change gives each account back 7 days</h2>
-  <p class="deck-sub">For two weeks of one engineer's time.</p>
+<section class="deck-slide" id="s7" data-beat="Roadmap" aria-roledescription="slide" aria-label="7 of 8">
+  <span class="deck-kicker">Roadmap</span>
+  <h2>Six-week rollout ships with zero queue downtime</h2>
+  <p class="deck-sub">Three two-week milestones from parallel trigger build to full activation.</p>
   <div class="deck-body">
-    <div class="statrow">
-      <div class="stat"><div class="lbl">Time to first use</div><div class="num">7<small>&nbsp;days</small></div><span class="badge neutral">Estimate</span></div>
-      <div class="stat"><div class="lbl">Still active after 90 days</div><div class="num">+6<small>&nbsp;pts</small></div><span class="badge neutral">Projection</span></div>
-      <div class="stat"><div class="lbl">Engineering cost</div><div class="num">2<small>&nbsp;weeks</small></div><span class="badge neutral">Estimate</span></div>
+    <div class="deck-roadmap">
+      <div class="deck-platter deck-phase">
+        <div class="deck-phase-hd"><span class="deck-phase-wk">Wk 1-2</span><span class="badge neutral">Platform eng</span></div>
+        <h3>Parallel queue</h3>
+        <p>Decouple access review trigger from import completion and add auto-validation.</p>
+      </div>
+      <div class="deck-platter deck-phase">
+        <div class="deck-phase-hd"><span class="deck-phase-wk">Wk 3-4</span><span class="badge neutral">Ops lead</span></div>
+        <h3>Pilot 40 accounts</h3>
+        <p>Run parallel flow on 40 new accounts and verify median time to first use.</p>
+      </div>
+      <div class="deck-platter deck-platter-focus deck-phase">
+        <div class="deck-phase-hd"><span class="deck-phase-wk">Wk 5-6</span><span class="badge neutral">Operations</span></div>
+        <h3>Full rollout</h3>
+        <p>Promote parallel onboarding as default across all tiers and retire manual handoff.</p>
+      </div>
     </div>
   </div>
-  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Time to first use: 14 days less the 4-day review overlap and 3 days of queue.</li><li>Retention: the 8 to 14 day group moving to the 7-day group, from slide 4.</li><li>Cost: engineering sizing, two weeks for one engineer.</li></ul></div></div></details>
+  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Engineering sizing: two weeks of one engineer plus four weeks of monitored rollout.</li></ul></div></div></details>
 </section>
 
-<section class="deck-slide deck-end" id="s8" aria-roledescription="slide" aria-label="8 of 8">
+<section class="deck-slide deck-end" id="s8" data-beat="Decision Ask" aria-roledescription="slide" aria-label="8 of 8">
+  <span class="deck-kicker">Decision Ask</span>
   <h1>Approve two weeks of engineering to start in June</h1>
-  <p class="deck-sub">A decision from the operations lead by the end of May.</p>
+  <p class="deck-sub">A binary decision from the operations lead by May 29.</p>
+  <div class="deck-body">
+    <div class="deck-platter deck-ask">
+      <div class="deck-ask-grid">
+        <div class="deck-ask-cell"><span>Decision</span><b>Greenlight parallel onboarding</b></div>
+        <div class="deck-ask-cell"><span>Owner</span><b>Operations lead</b></div>
+        <div class="deck-ask-cell"><span>Due date</span><b>May 29</b></div>
+      </div>
+      <div class="deck-ask-chips">
+        <span class="badge neutral">7 days target</span>
+        <span class="badge neutral">+6 pts 90-day active</span>
+        <span class="badge neutral">2 weeks engineering</span>
+      </div>
+    </div>
+  </div>
+  <details class="deck-src"><summary class="btn btn-ghost sm">Sources</summary><div class="glass deck-src-list"><div class="bd"><ul><li>Retention uplift (+6 pts) models the 8-14 day cohort moving into the 7-day group.</li><li>Cost: two weeks of one platform engineer starting June 1.</li></ul></div></div></details>
 </section>
 
 </main>
@@ -215,12 +631,58 @@
   const fill = document.querySelector('.deck-bar i');
   const prev = document.querySelector('.deck-prev');
   const next = document.querySelector('.deck-next');
+  const outlineBtn = document.querySelector('.deck-outline-btn');
+  const outline = document.querySelector('.deck-outline');
+  const outlineClose = document.querySelector('.deck-outline-close');
+  const outlineList = document.querySelector('.deck-outline-list');
+  const themeBtn = document.querySelector('.deck-theme-btn');
   let at = -1;
+  let outlineOpen = false;
 
   const fromHash = () => {
     const k = Number.parseInt(location.hash.slice(1), 10);
     return Number.isInteger(k) && k >= 1 && k <= n ? k - 1 : 0;
   };
+
+  /* Populate Dot-Dash horizontal-flow storyline outline from the 8 slide action titles. */
+  const outlineItems = slides.map((s, i) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-ghost deck-outline-item';
+    const num = document.createElement('span');
+    num.className = 'deck-outline-num';
+    num.textContent = String(i + 1).padStart(2, '0');
+    const beat = document.createElement('span');
+    beat.className = 'deck-outline-beat';
+    beat.textContent = s.dataset.beat || `Slide ${i + 1}`;
+    const title = document.createElement('span');
+    title.className = 'deck-outline-title';
+    title.textContent = s.querySelector('h1, h2')?.textContent.trim() || '';
+    btn.append(num, beat, title);
+    btn.addEventListener('click', () => { setOutline(false); show(i); });
+    li.append(btn);
+    outlineList?.append(li);
+    return btn;
+  });
+
+  function setOutline(open) {
+    if (open === outlineOpen) return;
+    outlineOpen = open;
+    if (outline) {
+      outline.dataset.open = String(open);
+      if (open && !outline.open) {
+        if (typeof outline.showModal === 'function') outline.showModal();
+        else outline.setAttribute('open', '');
+      } else if (!open && outline.open) {
+        if (typeof outline.close === 'function') outline.close();
+        else outline.removeAttribute('open');
+      }
+    }
+    outlineBtn?.setAttribute('aria-pressed', String(open));
+    if (open) outlineItems[at]?.focus();
+    else outlineBtn?.focus();
+  }
 
   function show(k) {
     k = Math.max(0, Math.min(n - 1, k));
@@ -234,6 +696,10 @@
       s.toggleAttribute('inert', !on);
       if (!on) s.querySelectorAll('.deck-src[open]').forEach((d) => { d.open = false; });
     });
+    outlineItems.forEach((btn, i) => {
+      if (i === k) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
     count.textContent = `${k + 1} / ${n}`;
     fill.style.transform = `scaleX(${(k + 1) / n})`;
     prev.disabled = k === 0;
@@ -246,13 +712,27 @@
 
   prev.addEventListener('click', () => show(at - 1));
   next.addEventListener('click', () => show(at + 1));
+  outlineBtn?.addEventListener('click', () => setOutline(!outlineOpen));
+  outlineClose?.addEventListener('click', () => setOutline(false));
+  outline?.addEventListener('cancel', (e) => { e.preventDefault(); setOutline(false); });
+  outline?.addEventListener('click', (e) => { if (e.target === outline) setOutline(false); });
+  themeBtn?.addEventListener('click', () => {
+    const light = root.dataset.theme === 'light';
+    if (light) delete root.dataset.theme;
+    else root.dataset.theme = 'light';
+    themeBtn.setAttribute('aria-pressed', String(!light));
+    themeBtn.setAttribute('aria-label', light ? 'Toggle light theme' : 'Toggle dark theme');
+  });
   addEventListener('hashchange', () => show(fromHash()));
 
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const onControl = e.target instanceof Element && e.target.closest('summary, button, a, input, textarea, select');
     const open = document.querySelector('.deck-src[open]');
+    if (e.key === 'Escape' && outlineOpen) { e.preventDefault(); setOutline(false); return; }
     if (e.key === 'Escape' && open) { open.open = false; open.querySelector('summary').focus(); return; }
+    if ((e.key === 'o' || e.key === 'O') && !onControl) { e.preventDefault(); setOutline(!outlineOpen); return; }
+    if (outlineOpen) return;
     if ((e.key === ' ' || e.key === 'Enter') && onControl) return;
     const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (step) { e.preventDefault(); show(at + step); return; }
@@ -263,7 +743,7 @@
   /* A swipe: a mostly horizontal drag of at least 48px. */
   let x0 = null, y0 = null, lastX = null, lastY = null;
   addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) { x0 = null; return; }
+    if (outlineOpen || e.touches.length !== 1) { x0 = null; return; }
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     lastX = lastY = null;
   }, { passive: true });
