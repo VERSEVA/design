@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '../../site');
 const pages = path.resolve(here, '../src/chapters/pages');
+const routesPath = path.resolve(here, '../src/data/routes.json');
 const out = path.resolve(here, '../src/data/chapters.json');
 
 export const CHAPTERS = [
@@ -51,15 +52,34 @@ const SECTION_ICONS = {
   'dv-charts': 'dv-charts',
   'dv-honesty': 'dv-honesty',
   'dv-selection': 'dv-selection',
+  'mo-physics': 'mo-physics',
+  'mo-surfaces': 'mo-surfaces',
+  'mo-controls': 'mo-controls',
+  'mo-transitions': 'mo-transitions',
+  'dist-install': 'dist-install',
+  'dist-govern': 'dist-govern',
+  'dist-ai': 'dist-ai',
+  'wu-system': 'wu-system',
+  'contract-specimens': 'wu-specimens',
+  'dk-stage-sec': 'dk-stage-sec',
+  'dk-ops-sec': 'dk-ops-sec',
+  'dp-anatomy': 'dp-anatomy',
+  'dp-templates': 'dp-templates',
+  'mock-sites': 'gal-sites',
+  details: 'gal-details',
+};
+
+const CHILD_LABEL_OVERRIDES = {
+  'detail-states': 'Motion & states',
 };
 
 /* Extracts rail sections from a ported chapter TSX module:
    - Anchored top-level <section id="...">...<h2>Title</h2> groups emit one top-level section
      and collect any nested <SpecimenTile id="..." name="..."> inside `children` for the
      Tree-Rail PageToc navigator instead of dumping dozens of flat tiles into the rail.
-   - <section className="ch"><h2 id="...">Title</h2> (e.g. /gallery) emits the h2 anchor.
-   - Top-level <SpecimenTile id="..." name="..."> outside an anchored section (e.g. /web-ui,
-     /decks, /motion, /distribute, /docs-pdf) emits each tile anchor as before. */
+   - <section className="ch"> with <header className="cwb-sec-hd" id="..."> or <h2 id="...">
+     (e.g. /gallery) emits the header/h2 anchor and collects nested tile children.
+   - Top-level <SpecimenTile id="..." name="..."> outside an anchored section emits each tile anchor. */
 export function sectionsOfTsx(tsx) {
   const sections = [];
   const seen = new Set();
@@ -72,7 +92,7 @@ export function sectionsOfTsx(tsx) {
     return stripSuffix ? cleaned.split(/\s+·(?:\s+|$)/)[0].trim() : cleaned;
   };
 
-  const tokenRe = /<section\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/section>|<h2\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/h2>|<SpecimenTile\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+  const tokenRe = /<section\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/section>|<header\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<h2\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/h2>|<SpecimenTile\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
   let depth = 0;
   let groupDepth = 0;
   let groupId = null;
@@ -122,10 +142,17 @@ export function sectionsOfTsx(tsx) {
       if (depth > 0) depth--;
       continue;
     }
+    if (full.startsWith('<header')) {
+      if (groupDepth > 0 && depth === groupDepth && !groupId && !groupEntry) {
+        const headerIdMatch = /\bid="([^"]+)"/.exec(m[2]);
+        if (headerIdMatch) groupId = headerIdMatch[1];
+      }
+      continue;
+    }
     if (full.startsWith('<h2')) {
       if (groupDepth > 0 && depth === groupDepth && !groupEntry) {
-        const h2Attrs = m[2];
-        const h2Body = m[3];
+        const h2Attrs = m[3];
+        const h2Body = m[4];
         const h2IdMatch = /\bid="([^"]+)"/.exec(h2Attrs);
         const id = groupId || (groupIsCh && h2IdMatch ? h2IdMatch[1] : null);
         const label = cleanLabel(h2Body, true);
@@ -139,19 +166,19 @@ export function sectionsOfTsx(tsx) {
       continue;
     }
     // <SpecimenTile ...>
-    const attrs = m[4];
+    const attrs = m[5];
     const idMatch = /\bid="([^"]+)"/.exec(attrs);
     const nameMatch = /\bname="([^"]+)"/.exec(attrs);
     if (!idMatch || !nameMatch) continue;
     const id = idMatch[1];
     if (groupDepth === 0) {
-      const label = cleanLabel(nameMatch[1], true);
+      const label = CHILD_LABEL_OVERRIDES[id] ?? cleanLabel(nameMatch[1], true);
       if (label && !seen.has(id)) {
         seen.add(id);
         sections.push({ id, label });
       }
     } else if (groupChildren && groupChildSeen && !groupChildSeen.has(id)) {
-      const label = cleanLabel(nameMatch[1], false);
+      const label = CHILD_LABEL_OVERRIDES[id] ?? cleanLabel(nameMatch[1], false);
       if (label) {
         groupChildSeen.add(id);
         groupChildren.push({ id, label });
@@ -169,6 +196,14 @@ export function tileCountOfTsx(tsx) {
   return seen.size;
 }
 
+function galleryExampleChildren() {
+  if (!fs.existsSync(routesPath)) return [];
+  const routes = JSON.parse(fs.readFileSync(routesPath, 'utf8'));
+  return routes
+    .filter((r) => r.parent === '/gallery' && !r.proposed)
+    .map((r) => ({ id: `ex-${r.path.slice('/gallery/'.length)}`, label: r.label }));
+}
+
 export function buildChapters() {
   return CHAPTERS.map((c) => {
     const tsxPath = path.join(pages, `${c.slug}.tsx`);
@@ -176,6 +211,11 @@ export function buildChapters() {
       const src = fs.readFileSync(tsxPath, 'utf8');
       const fromTsx = sectionsOfTsx(src);
       if (fromTsx.length > 0) {
+        if (c.slug === 'gallery') {
+          const mockSites = fromTsx.find((s) => s.id === 'mock-sites');
+          const exChildren = galleryExampleChildren();
+          if (mockSites && exChildren.length > 0) mockSites.children = exChildren;
+        }
         const tiles = tileCountOfTsx(src);
         return tiles > fromTsx.length ? { ...c, tiles, sections: fromTsx } : { ...c, sections: fromTsx };
       }

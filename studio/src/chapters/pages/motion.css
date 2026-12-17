@@ -66,6 +66,10 @@
   box-shadow: var(--glass-shadow), var(--glass-rim), var(--glass-inset);
 }
 
+[data-chapter="motion"] .motion-bar + .mo-section {
+  padding-block-start: var(--s-2);
+}
+
 [data-chapter="motion"] .motion-bar-ctl {
   display: flex;
   flex-wrap: wrap;

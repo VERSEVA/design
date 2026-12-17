@@ -36,6 +36,7 @@ function ExampleTile({ slug, label, size }: { slug: string; label: string; size:
   const cmd = blockInstallCmd(slug);
   return (
     <SpecimenTile
+      id={`ex-${slug}`}
       level={3}
       size={size}
       className="gtile"
@@ -99,14 +100,20 @@ export function Page() {
   return (
     <NativeChapter slug="gallery" script={script}>
       <section className="hero"><h1>The gallery</h1></section>
-      <section className="ch">
-        <h2 id="mock-sites">Mock sites</h2>
+      <section className="ch gal-section" data-icon="gal-sites">
+        <header className="cwb-sec-hd" id="mock-sites">
+          <h2>Mock sites<span className="sr-only"> · </span><span className="badge neutral">{ALL}</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
         <MockSites />
       </section>
-      <section className="ch">
-        <h2 id="details">Details</h2>
+      <section className="ch gal-section" data-icon="gal-details">
+        <header className="cwb-sec-hd" id="details">
+          <h2>Details<span className="sr-only"> · </span><span className="badge neutral">7</span></h2>
+          <span className="cwb-sec-rule" aria-hidden="true" />
+        </header>
         <SpecimenGrid className="spells">
-          <SpecimenTile level={3} size="xl" name="Spatial Glass Fresnel" meta={<span className="badge neutral">live gaze</span>}>
+          <SpecimenTile id="detail-fresnel" level={3} size="xl" name="Spatial Glass Fresnel" meta={<span className="badge neutral">live gaze</span>}>
             <div className="demo fresnel-stage z0-stage">
               <div className="bento-tile fresnel-platter" id="fresneldemo" data-interactive="true" data-gaze-target="" tabIndex={0}>
                 <div className="fresnel-top">
@@ -120,7 +127,7 @@ export function Page() {
               </div>
             </div>
           </SpecimenTile>
-          <SpecimenTile level={3} size="s" name="Press physics" meta={<span className="badge neutral">2 idioms</span>}>
+          <SpecimenTile id="detail-states" level={3} size="s" name="Press physics" meta={<span className="badge neutral">2 idioms</span>}>
             <div className="demo">
               <button className="btn btn-primary" type="button">Hold me down</button>
               <button className="btn btn-secondary" type="button">Me too</button>

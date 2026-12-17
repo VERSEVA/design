@@ -422,7 +422,7 @@ describe('Foundations as tiles', () => {
   it('puts every token family in a tile under its section, with a count and its declarations as code', () => {
     const { container } = render(<FoundationsPage />);
     const names = [...container.querySelectorAll('section.section > .wgrid.sgrid > section.stile h3.stile-name')].map((h) => h.textContent);
-    expect(names).toEqual(['Canvas and text', 'Accent', 'Status', 'Data', 'Spatial Z-planes', 'Material and elevation', 'Radius', 'Spacing', 'Layout', 'Concentric corners', 'Type scale', 'Families and metrics', 'Duration', 'Motion curves', 'Pairs']);
+    expect(names).toEqual(['Canvas and text', 'Accent', 'Status', 'Data', 'Spatial Z-planes', 'Material and elevation', 'Duration', 'Motion curves', 'Radius', 'Spacing', 'Layout', 'Concentric corners', 'Type scale', 'Families and metrics', 'Pairs']);
     const canvas = [...container.querySelectorAll<HTMLElement>('section.stile')][0];
     expect(canvas.querySelector('.wtile-meta')!.textContent).toBe(`${tokensOf('canvas').length} tokens`);
     fireEvent.click(toggle(canvas));

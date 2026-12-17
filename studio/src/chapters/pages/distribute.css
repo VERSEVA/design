@@ -65,7 +65,13 @@
 }
 [data-chapter="distribute"] .ds-cmdlist {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
+}
+@media (max-width: 859.98px) {
+  [data-chapter="distribute"] .ds-cmdlist {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 [data-chapter="distribute"] .ds-cmdrow {
   display: flex;
