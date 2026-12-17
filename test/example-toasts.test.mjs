@@ -8,8 +8,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const FILES = [
   'blocks/quote-tool.html',
-  'site/examples/quote-tool.html',
-  'site/examples/store.html',
+  'site/examples/pricing.html',
+  'site/examples/crud-detail.html',
+  'site/examples/three-hero.html',
 ];
 
 for (const rel of FILES) {

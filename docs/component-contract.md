@@ -1231,6 +1231,36 @@ before `.num`; `components.css` also holds `.lbl { order: -1 }` for legacy marku
     `Last N` (`react/labels.ts`, with `VIZ_FLOOR`). No fold or window word lives in `viz.tsx`; a
     test holds it.
 
+### Data storytelling framing and executive charts (3.1.0)
+
+Executive charts state the takeaway up front, quiet supporting context to monochrome, and put
+labels directly on marks instead of forcing eyes back and forth to a detached legend.
+
+- **Framing & annotations (`.viz-story-hd`, `.viz-takeaway`, `.viz-callout`, `.viz-direct-lbl`,
+  `.viz-annotation`, `.viz-guide`, `.viz-guide-row`):** `.viz-story-hd` pairs a display-face
+  action title (stating the finding, never just the axis) with optional metadata or a `.viz-callout`
+  inflection pill; `.viz-takeaway` carries the supporting subline; `.viz-direct-lbl` labels a
+  series directly beside its endpoint (neutral `--text-3` dot by default, `--data-3` when
+  `data-accent="true"`, `--data-alt` when `data-alt="true"`, text held at `--text-1`/`--text-2`
+  for AA); `.viz-annotation` pins an event tag inline; `.viz-guide` / `.viz-guide-row` renders an
+  interactive Question -> Chart selection matrix (`44px` coarse-pointer target floor).
+- **`BulletChart` (`.vbullet`):** Stephen Few target-vs-actual bullet chart (`items: BulletItem[]`).
+  Draws three stepped monochrome qualitative range bands (`.vbullet-band`), a horizontal actual bar
+  (`.vbullet-bar`, neutral `--text-2` for context KPIs and `--data-3` ONLY on the single
+  `accent: true` spotlight item), a crisp vertical target tick (`.vbullet-target` in `--text-1`),
+  and a direct tabular actual / target readout in `.vbullet-hd`. Inside a non-focus widget tile
+  (`.wtile:not([data-focus])`), `[data-accent="true"]` neutralizes to `--text-1` per Law 3.
+- **`WaterfallChart` (`.vwaterfall`):** variance and bridge chart (`steps: WaterfallStep[]`,
+  `format?`). Computes running bridge intervals from `kind: 'start'` (neutral `--text-2`), through
+  `'delta'` steps colored by meaning (`--success` positive, `--danger` negative), to `'total'`
+  (`--data-3` spotlight, neutralized in non-focus widget tiles), with direct value labels
+  (`.vwf-val`) positioned cleanly above each mark and a continuous horizontal baseline (`.vwf-zero`).
+- **`SlopeChart` (`.vslope`):** before-vs-after slopegraph (`series: SlopeSeries[]`, `startLabel`,
+  `endLabel`). Direct left and right labels (`.vslope-row`, collision-resolved vertically) flank a
+  non-scaling-stroke SVG canvas (`.vslope-svg`) with crisp circular endpoints (`.vslope-dot`),
+  keeping peer lines muted monochrome (`--hairline-strong`) and elevating one optional
+  `highlight: true` series to `--data-3` (neutralized in non-focus widget tiles).
+
 ## Step funnel: `.funnel` (1.8)
 
 How many reach each step of a flow, the drop between steps, and the biggest drop. React:
@@ -1538,7 +1568,7 @@ Law 2, Law 7, Law 8, Law 13). React source: `@verseva/design/react/spatial-glass
 
 | Class / Primitive | Plane | Frost & geometry | Role |
 |---|---|---|---|
-| `.z0-stage` (`SpatialStage`) | Z0 Studio Field | `--bg` + `--z0-field` (Dark `#070809` peak `<= 0.19` / Light `#E6E7EA` Mineral Alabaster) | Viewport or workspace ground giving `backdrop-filter` real achromatic studio light geometry to refract |
+| `.z0-stage` (`SpatialStage`) | Z0 Studio Field | `--bg` + `--z0-field` (calm single-dome overhead ambient light on Dark `#070809` / Light `#E6E7EA` Mineral Alabaster; zero grid lines, zero diagonal ribbons) | Viewport or workspace ground giving `backdrop-filter` serene monochrome studio light to refract |
 | `.bento-grid` (`BentoGrid`) | Layout | Sparse CSS Grid (`grid-auto-flow: row`, `--s-4` gap) | Modular Bento workspace holding Z1 platters in canonical DOM and keyboard focus order |
 | `.glass-z1` / `.bento-tile` (`BentoTile`) | Z1 Platter | Constant `20px` Medium Optical Frost (`--glass-z1-blur`), `--r-bento` (`20px`) outer / concentric `--r-inner` (`12px`) inner, double-edge meniscus (`--glass-z1-shadow`), static 120px `--glass-grain` | Volumetric Bento tiles, KPI cards, featured summaries, and interactive module platters |
 | `.glass-z2` / `.spatial-dock` / `.modal-sheet` (`SpatialDock`) | Z2 Floating Chrome | Constant `30px` Heavy Spatial Frost (`--glass-z2-blur`), amplified meniscus and levitation shadow (`--glass-z2-shadow`) | Elevated navigation rails, persistent floating docks, Split-End modal sheets, and `.navshell` chrome |

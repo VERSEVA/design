@@ -3,7 +3,7 @@
 // routes table with a parent. No gallery link leaves the shell; /examples/*.html
 // stay files (the iframes load them).
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, act, fireEvent } from '@testing-library/react';
+import { render, act, fireEvent, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,13 +18,8 @@ import { REDESIGNED_ROUTES } from './redesigned';
 
 const repo = path.resolve(__dirname, '../..');
 const ORIGIN = window.location.origin;
-const BLOCK_EXAMPLES = ['pricing', 'crud-detail', 'system-states'];
-const siteFiles = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
-const files = [...new Set([...siteFiles, ...BLOCK_EXAMPLES.filter((s) => fs.existsSync(path.join(repo, 'blocks', `${s}.html`)))])].sort();
-const source = (slug: string) => {
-  const inSite = path.join(repo, 'site/examples', `${slug}.html`);
-  return fs.readFileSync(fs.existsSync(inSite) ? inSite : path.join(repo, 'blocks', `${slug}.html`), 'utf8');
-};
+const files = fs.readdirSync(path.join(repo, 'site/examples')).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, '')).sort();
+const source = (slug: string) => fs.readFileSync(path.join(repo, 'site/examples', `${slug}.html`), 'utf8');
 
 const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
@@ -84,9 +79,9 @@ describe('gallery links stay in the shell', () => {
 
   it('marks the example in the sidebar on its code route, and lists no code rows there', async () => {
     const { container } = render(<App />);
-    await act(async () => { navigate('/gallery/store/code'); });
+    await act(async () => { navigate('/gallery/pricing/code'); });
     const side = container.querySelector('.studio-side .side-full')!;
-    expect([...side.querySelectorAll('a.active')].map((a) => a.getAttribute('href'))).toEqual(['/gallery/store']);
+    expect([...side.querySelectorAll('a.active')].map((a) => a.getAttribute('href'))).toEqual(['/gallery/pricing']);
     expect([...side.querySelectorAll('.snav-page > a')].some((a) => a.getAttribute('href')!.endsWith('/code'))).toBe(false);
     expect(container.querySelector('.studio-head button.menubtn')).not.toBeNull();
   });
@@ -113,7 +108,7 @@ describe('gallery links stay in the shell', () => {
     expect(exampleLink('../code.html?f=examples/launch.html', base, ORIGIN)).toBe('/gallery/launch/code');
     expect(exampleLink('pulse.html', base, ORIGIN)).toBe('/gallery/pulse');
     expect(exampleLink('../index.html', base, ORIGIN)).toBe('/');
-    expect(exampleLink('/site/examples/store.html', base, ORIGIN)).toBe('/gallery/store');
+    expect(exampleLink('/site/examples/pricing.html', base, ORIGIN)).toBe('/gallery/pricing');
     expect(exampleLink('../components.html#button', base, ORIGIN)).toBe('/components#button');
     expect(exampleLink('#how', base, ORIGIN)).toBeNull();
     expect(exampleLink('https://github.com/VERSEVA/design', base, ORIGIN)).toBeNull();
@@ -133,10 +128,9 @@ describe('gallery links stay in the shell', () => {
   });
 
   it('lands a cold deep link on a code route', async () => {
-    window.history.replaceState(null, '', '/gallery/store/code');
+    window.history.replaceState(null, '', '/gallery/pricing/code');
     const { container } = render(<App />);
-    await tick();
-    expect(container.querySelector('[data-chapter="code"] #srccode')!.textContent).toBe(source('store'));
+    await waitFor(() => expect(container.querySelector('[data-chapter="code"] #srccode')!.textContent).toBe(source('pricing')));
   });
 
   /* vercel.json's /code.html?f= redirects pass the query through: the landing drops f, keeps the rest. */

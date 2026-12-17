@@ -15,7 +15,7 @@ export function run({ pkgRoot, registry, dirFlag, rest, rewriteBlockHrefs, write
     process.exit(1);
   }
   if (block.source === 'repo') {
-    console.error(`${block.name} ships with image assets and lives in the repo: github.com/verseva/design (site/examples/${block.name}.html + assets). Copy it from there.`);
+    console.error(`${block.name} lives in the repository: github.com/verseva/design. Copy it from there.`);
     process.exit(1);
   }
   const dir = dirFlag ?? 'verseva-blocks';

@@ -4,6 +4,5 @@
 // block, in the page's own px); here is only how many blocks each example has, keyed by slug.
 // The first two are the bar every example opens with. An example not listed shows the plain box.
 export const SKELETON_BLOCKS: Readonly<Record<string, number>> = {
-  'three-hero': 10, pulse: 15, launch: 14, console: 13, 'quote-tool': 6, store: 18, studio: 7, landing: 15,
-  pricing: 12, 'crud-detail': 9, 'system-states': 8,
+  'three-hero': 10, pulse: 15, console: 13, launch: 14, pricing: 12, 'crud-detail': 9,
 };

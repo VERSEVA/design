@@ -7,21 +7,16 @@ import type { TileSize } from '../tiles/SpecimenTile';
 export interface ExampleMeta { size: TileSize; filters: ReadonlyArray<string>; tags: ReadonlyArray<string> }
 
 export const META: Readonly<Record<string, ExampleMeta>> = {
-  'three-hero': { size: 'xl', filters: ['dark', '3d'], tags: ['three.js', 'tokens at runtime'] },
-  pulse: { size: 'm', filters: ['dark', 'data', 'console'], tags: ['viz kit', 'crosshair hover'] },
-  launch: { size: 'm', filters: ['dark', 'motion', 'landing'], tags: ['line reveal', 'theme wipe', 'rolling stats'] },
-  console: { size: 'm', filters: ['dark', 'console'], tags: ['org switcher', 'rail'] },
-  'quote-tool': { size: 's', filters: ['dark', 'tool'], tags: ['live recompute', 'state machine'] },
-  store: { size: 's', filters: ['light', 'commerce'], tags: ['generated asset', 'working cart'] },
-  studio: { size: 'm', filters: ['dark', 'portfolio'], tags: ['generated covers', 'tag filter'] },
-  landing: { size: 'm', filters: ['light', 'landing'], tags: ['working modal', 'validation'] },
-  pricing: { size: 'm', filters: ['light', 'commerce'], tags: ['billing toggle', 'three tiers'] },
-  'crud-detail': { size: 's', filters: ['dark', 'console'], tags: ['sortable table', 'detail drawer'] },
-  'system-states': { size: 's', filters: ['light', 'tool'], tags: ['404 to 503', 'recovery actions'] },
+  'three-hero': { size: 'xl', filters: ['dark', '3d'], tags: ['three.js', 'spatial chrome'] },
+  pulse: { size: 'm', filters: ['dark', 'data', 'console'], tags: ['data storytelling', 'crosshair hover'] },
+  console: { size: 'm', filters: ['dark', 'console'], tags: ['spatial shell', 'org switcher'] },
+  launch: { size: 'm', filters: ['dark', 'motion'], tags: ['spatial bento', 'line reveal'] },
+  pricing: { size: 'm', filters: ['light', 'commerce'], tags: ['glass tiers', 'split-end modal'] },
+  'crud-detail': { size: 'xl', filters: ['dark', 'console'], tags: ['glass well table', 'detail drawer'] },
 };
 
 /** Examples whose image assets live in the repo rather than the npm CLI block bundle. */
-export const REPO_ONLY: ReadonlySet<string> = new Set(['store', 'studio']);
+export const REPO_ONLY: ReadonlySet<string> = new Set();
 
 /** Copyable install command (or repo path for asset-backed examples). */
 export function blockInstallCmd(slug: string): string {
@@ -30,8 +25,8 @@ export function blockInstallCmd(slug: string): string {
 
 /** The filter chips after All, in order: [tag, label]. */
 export const FILTERS: ReadonlyArray<readonly [string, string]> = [
-  ['data', 'Data'], ['motion', 'Motion'], ['dark', 'Dark'], ['light', 'Light'], ['console', 'Console'],
-  ['tool', 'Tool'], ['commerce', 'Commerce'], ['portfolio', 'Portfolio'], ['3d', '3D'],
+  ['data', 'Data'], ['motion', 'Motion'], ['console', 'Console'], ['commerce', 'Commerce'],
+  ['3d', '3D'], ['dark', 'Dark'], ['light', 'Light'],
 ];
 
 /* Column spans on the bento (.wgrid 4 columns, 2 under 1100px; XL takes the M span there, one row). */
