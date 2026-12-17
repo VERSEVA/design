@@ -61,11 +61,11 @@ const PROBE = `(async () => {
     }
     return out;
   };
-  const grid = document.querySelector('[data-chapter="components"] .wgrid.sgrid');
+  const dockGrid = document.querySelector('#dock')?.closest('.wgrid.sgrid') ?? document.querySelector('[data-chapter="components"] .wgrid.sgrid');
   return JSON.stringify({
     studio: !!document.querySelector('#studio-root .studio'),
-    order: [...grid.children].map((t) => t.id),
-    gridWidth: grid.getBoundingClientRect().width,
+    order: [...document.querySelectorAll('[data-chapter="components"] .wgrid.sgrid > section.stile')].map((t) => t.id),
+    gridWidth: dockGrid.getBoundingClientRect().width,
     canvas: rgb(getComputedStyle(document.querySelector('#dock .shellframe')).backgroundColor),
     vw: innerWidth, sw: document.documentElement.scrollWidth,
     shells: Object.fromEntries(['shell', 'shell-rail', 'dock', 'dock-rail'].map((id) => [id, shell(id)])),
