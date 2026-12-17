@@ -104,7 +104,11 @@ const GO = `(async () => {
   const go = [...document.querySelectorAll('.studio-main a')].find((a) => a.textContent.trim() === 'Get started');
   const href = go?.getAttribute('href') ?? null;
   go.click();
-  await sleep(300);
+  const deadline = Date.now() + 4000;
+  while (Date.now() < deadline) {
+    if (location.pathname === '/distribute' && document.querySelector('h1')?.textContent?.trim() === 'Distribute') break;
+    await sleep(60);
+  }
   return JSON.stringify({ href, landed: location.pathname, h1: document.querySelector('h1')?.textContent?.trim() ?? '' });
 })()`;
 

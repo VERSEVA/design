@@ -340,7 +340,7 @@ async function mountThreeStage(
   ];
   const arcCurve = new THREE.CatmullRomCurve3(arcPoints, false, 'catmullrom', 0.45);
 
-  const arcCoreGeo = new THREE.TubeGeometry(arcCurve, 180, 0.056, 20, false);
+  const arcCoreGeo = new THREE.TubeGeometry(arcCurve, 96, 0.056, 14, false);
   const arcCoreMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -388,7 +388,7 @@ async function mountThreeStage(
   const arcCoreMesh = new THREE.Mesh(arcCoreGeo, arcCoreMat);
   stageGroup.add(arcCoreMesh);
 
-  const arcSheathGeo = new THREE.TubeGeometry(arcCurve, 180, 0.34, 24, false);
+  const arcSheathGeo = new THREE.TubeGeometry(arcCurve, 96, 0.34, 16, false);
   const arcSheathMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -443,7 +443,7 @@ async function mountThreeStage(
     new THREE.Vector3(5.6, -2.45, -3.1),
   ];
   const subArcCurve = new THREE.CatmullRomCurve3(subArcPoints);
-  const subArcGeo = new THREE.TubeGeometry(subArcCurve, 120, 0.025, 12, false);
+  const subArcGeo = new THREE.TubeGeometry(subArcCurve, 72, 0.025, 10, false);
   const subArcMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(0xe6e8ec),
     transparent: true,
@@ -453,7 +453,7 @@ async function mountThreeStage(
   stageGroup.add(subArcMesh);
 
   /* 3. Machined Smoked-Glass (Dark) / Anodized Mineral-Quartz (Light) Planetary Horizon Limb. */
-  const planetGeo = new THREE.SphereGeometry(18.5, 112, 64);
+  const planetGeo = new THREE.SphereGeometry(18.5, 72, 40);
   const planetMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(0x090a0d),
     roughness: 0.16,
@@ -468,7 +468,7 @@ async function mountThreeStage(
   stageGroup.add(planetMesh);
 
   /* Atmospheric Fresnel Crescent Rim hugging the planetary horizon ridge. */
-  const rimGeo = new THREE.SphereGeometry(18.62, 112, 64);
+  const rimGeo = new THREE.SphereGeometry(18.62, 72, 40);
   const rimMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
