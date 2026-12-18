@@ -1,7 +1,7 @@
 # Token architecture
 
-Role-based: every token is a ROLE with a fixed meaning; `tokens.css` supplies the signature
-values, brand themes override values via `[data-brand]` blocks (see `theming.md`). Roles are
+Role-based: every token is a ROLE with a fixed meaning; `tokens.css` supplies the 205 signature
+values (3.3.0), brand themes override values via `[data-brand]` blocks (see `theming.md`). Roles are
 fixed portfolio-wide; a brand that needs a new role proposes it here first, for every brand,
 or it does not exist.
 
@@ -14,8 +14,8 @@ Values: see `tokens.css` (dark default, `[data-theme="light"]` flip block).
 
 | Role | Meaning |
 |---|---|
-| `--surface-sunken` | Recessed wells (`.seg`, `.switch`, `.progress`, disabled inputs, `.media` frame) |
-| `--bg` | Z0 page floor (`#070809` Dark / `#E6E7EA` Mineral Alabaster Light) |
+| `--surface-sunken` | Recessed wells (`.seg`, `.switch`, `.progress`, disabled inputs, `.media` frame; `#050607` Dark / `#ECEEF0` Light) |
+| `--bg` | Z0 page floor (`#070809` Dark / `#F6F7F8` Studio Snow Light) |
 | `--z0-field` | Calm, strictly achromatic single-dome overhead Z0 studio light field (zero grid lines, zero diagonal ribbons) refracted behind Z1/Z2 glass |
 | `--surface` / `--surface-2` | Card / raised or nested surface (and read-only `.tchip`) |
 | `--surface-3` | Floating overlays (`.modal`, `.drawer`, `.sheet`, `.menu-list`, `.toast`, `.viztip`, `.cmdk`) |
@@ -52,11 +52,12 @@ Values: see `tokens.css` (dark default, `[data-theme="light"]` flip block).
     Z1 Spatial Glass, typical contrast holds `16.19:1 / 10.45:1 / 6.90:1` and worst-case triple-stacked
     peak Z0 light + live gaze holds `8.46:1 / 5.46:1 / 3.61:1` (`--glass-well` holds `16.84:1 / 10.87:1 / 7.18:1`).
   - Light text, warn, and danger (achromatic delta `<= 5`): `--text-1` `#0C0D0F`, `--text-2`
-    `#434548`, `--text-3` `#5B5D60` on Z0 `#E6E7EA` Mineral Alabaster / `--surface` `#FFFFFF` /
-    `--surface-2` `#F0F1F3` (worst-case dark mineral shadow overlap on Z1 holds `15.48:1 / 7.66:1 / 5.26:1`);
-    Light `--warn` calibrated to `#7A570C` (`>= 4.5:1` on `#E6E7EA`); `--danger` `#9B1C42` separated
-    cleanly from Light `--accent` `#C42B21`. All Light shadows use neutral graphite `rgba(15, 16, 19, ...)`
-    with zero blue-slate tinting.
+    `#434548`, `--text-3` `#5B5D60` on Z0 `#F6F7F8` Studio Snow / `--surface` `#FFFFFF` /
+    `--surface-2` `#F0F1F3` / `--surface-sunken` `#ECEEF0` / `--disabled-bg` `#E8EAED` (worst-case
+    dark mineral shadow overlap on Z1 clears `>= 4.5:1` across all rungs); Light `--warn`
+    calibrated to `#7A570C` (`>= 4.5:1` on `#F6F7F8`); `--danger` `#9B1C42` separated cleanly from
+    Light `--accent` `#C42B21`. All Light shadows use neutral graphite `rgba(15, 16, 19, ...)` with
+    zero blue-slate tinting.
   `verseva-contrast-gate` enforces every solid ladder pair AND worst-case composited Spatial Glass
   (peak `--z0-field` + `--glass-z1-fill` / `--glass-z2-fill` + `--glass-gaze-glow` and `--glass-well`)
   across dark, light, `@media (prefers-contrast: more)` AAA overrides, and every `[data-brand]` theme.
@@ -149,8 +150,8 @@ One canonical 11-step stacking scale replaces all raw `z-index` literals:
 | `--z-base` | `0` | Page flow |
 | `--z-sticky` | `10` | Pinned headers (`.pin`), widget edit handles |
 | `--z-chrome` | `20` | Top bar (`.tbar`), bulk bar (`.bulkbar`) |
-| `--z-rail` | `30` | Floating sidebar (`.cside`) and tenant dock (`.cdock`) |
-| `--z-nav` | `40` | Floating phone nav (`.navshell`) |
+| `--z-rail` | `30` | Floating sidebar (`.cside`) |
+| `--z-nav` | `40` | Floating phone nav (`.navshell`) and tenant dock (`.cdock`) |
 | `--z-popover` | `50` | Dropdown menus and panels (`.menu-list`) |
 | `--z-tooltip` | `60` | Tooltips (`.tipbox`, `.railtip`, `.viztip`) |
 | `--z-scrim` | `70` | Overlay backdrop scrims (`.scrim`, `.ovl`) |
@@ -177,12 +178,30 @@ keeping raw `ms` literals on `--dur-*`/`--stagger-*` in `:root` for Swift 6 emit
 - Overlays enter decelerating on `--ease-entrance` or `--ease-spring-gentle` and exit accelerating
   on `--dur-exit` / `--ease-exit` via `@starting-style` and `transition-behavior: allow-discrete` so
   close/reopen transitions stay interruptible.
-- Press feedback: `.btn` and full-width bar controls sit down `translateY(calc(1px * var(--motion-dist)))`;
-  tabs and icon controls compress `scale(.92–.97)` at `--dur-1` / `--ease-standard`.
-- **Reduced motion (`@media (prefers-reduced-motion: reduce)`):** `tokens.css` collapses
-  `--motion-dist` to `0` and `--dur-1..4`, `--dur-exit`, `--stagger-step`, and `--stagger-max` to
-  `0ms`, while keeping `--dur-fade: 120ms` for calm opacity-only overlay crossfades and disabling
-  travel, press transforms, and shimmer loops.
+- Press feedback: `.btn` and full-width bar controls compress to `scale(var(--tactile-press-scale))`
+  (`0.972`) with subtle seat travel; icon controls compress to `scale(var(--tactile-icon-scale))`
+  (`0.92`) at `--dur-1` / `--ease-standard`.
+- **Tactile Haptics tokens (3.3.0, 4 tokens):**
+  - `--tactile-press-scale`: `0.972` (default tactile button compression).
+  - `--tactile-icon-scale`: `0.92` (icon button and dock tile compression).
+  - `--tactile-caustic`: `rgba(255, 255, 255, 0.22)` Dark / `rgba(15, 16, 19, 0.09)` Light
+    (strictly achromatic pointer-origin optical contact sheen, `260ms`).
+  - `--tactile-shake`: `4px` (horizontal rejection shake amplitude on `ActionButton` error and
+    optimistic row `.is-rejected` rollback).
+- **Tactile intensity modifiers (`[data-tactile]`):** set `data-tactile="subtle"` or
+  `data-tactile="expressive"` on `<html>` or any scoped workspace container to tune physical weight
+  without touching color or layout tokens:
+  - Default (`crisp` / omitted): `--tactile-press-scale: 0.972`, `--tactile-icon-scale: 0.92`,
+    `--tactile-shake: 4px`.
+  - `[data-tactile="subtle"]`: `--tactile-press-scale: 0.986`, `--tactile-icon-scale: 0.96`,
+    `--tactile-shake: 2.5px`.
+  - `[data-tactile="expressive"]`: `--tactile-press-scale: 0.955`, `--tactile-icon-scale: 0.89`,
+    `--tactile-shake: 5.5px`.
+- **Reduced motion (`@media (prefers-reduced-motion: reduce)` and `[data-reduced-motion="true"]`):**
+  `tokens.css` collapses `--motion-dist` and `--motion-scale` to `0`, `--dur-1..4`, `--dur-exit`,
+  `--stagger-step`, and `--stagger-max` to `0ms`, `--tactile-press-scale` and `--tactile-icon-scale`
+  to `1`, and `--tactile-shake` to `0px`, while keeping `--dur-fade: 120ms` for calm opacity-only
+  overlay crossfades and disabling travel, press transforms, optical caustics, and shimmer loops.
 
 ## 7. Data-visualization
 
@@ -215,7 +234,7 @@ platforms inherit native system Liquid Glass chrome.
 
 | Role | Tier | Meaning |
 |---|---|---|
-| `--z0-field` | Z0 Studio Field | Calm, strictly achromatic single-dome overhead studio ambient light (`0.085` peak Dark / `0.72` soft alabaster highlight Light; zero grid lines, zero diagonal ribbons) refracted through Z1/Z2 glass |
+| `--z0-field` | Z0 Studio Field | Calm, strictly achromatic single-dome overhead studio ambient light (`0.085` peak Dark / `0.96` soft snow highlight Light; zero grid lines, zero diagonal ribbons) refracted through Z1/Z2 glass |
 | `--glass-z1-fill` / `--glass-z1-blur` | Z1 Medium Frost (`20px`) | Obsidian-smoke (Dark) or frosted-quartz (Light) Bento platter fill + constant `blur(20px) saturate(108%) contrast(103%)` (Light adds `brightness(1.02)`) |
 | `--glass-z1-border` / `--glass-z1-border-hover` | Z1 Medium Frost | Crisp Z1 glass rim and awakened focus/hover border (`rgba(255,255,255,.18/.28)` Dark; `rgba(255,255,255,.88/.96)` Light) |
 | `--glass-z1-shadow` / `--glass-z1-shadow-hover` | Z1 Medium Frost | Outer neutral contact keyline, grounded float shadow, and double-edge optical meniscus (bright top entry rim, 2px concentric inner crystal wall, bottom refractive exit bounce) |
@@ -226,7 +245,7 @@ platforms inherit native system Liquid Glass chrome.
 | `--glass-pill-fill` / `--glass-pill-blur` / `--glass-pill-border` / `--glass-pill-shadow` | Tier 3 Clear Crystal (`12px`) | Floating Command Pills and status capsules (`.cmd-pill` / `.glass-pill`) on constant `blur(12px) saturate(112%) brightness(1.04)` Dark (`108%` / `1.02` Light) |
 | `--glass-gaze-glow` | Live Gaze Specular | 360px radial sheen anchored to `var(--gx, 50%) var(--gy, 0%)`, contrast-capped (`0.11` Dark / `0.76` Light) so peak gaze clears WCAG AA |
 | `--glass-fresnel-ring` | Live Fresnel Perimeter | 320px radial perimeter ring at `var(--gx, 50%) var(--gy, 0%)` masked to a 1.25px border (`0.34` resting to `1.0` active Dark; `0.40` to `1.0` Light) |
-| `--glass-well` / `--glass-well-border` / `--glass-well-shadow` | Top-Level Optical Well | Calm reading/table container on Z0 (`rgba(6, 7, 9, .68)` Dark / luminous matte quartz `rgba(255, 255, 255, .88)` brighter than `#E6E7EA` Light with crisp `rgba(15, 16, 19, .10)` border and subtle lift) for long-form prose (`> 65ch`), dense tables, and multi-field forms |
+| `--glass-well` / `--glass-well-border` / `--glass-well-shadow` | Top-Level Optical Well | Calm reading/table container on Z0 (`rgba(6, 7, 9, .68)` Dark / luminous matte quartz `rgba(255, 255, 255, .88)` brighter than `#F6F7F8` Studio Snow Light with crisp `rgba(15, 16, 19, .10)` border and subtle lift) for long-form prose (`> 65ch`), dense tables, and multi-field forms |
 | `--glass-well-nested` / `--glass-well-nested-border` / `--glass-well-nested-shadow` | Nested Platter Well | Auto-scoped recess inside `.glass-z1` / `.bento-tile` / `.glass-z2` / `.spatial-dock` / `.modal-sheet` (`var(--glass-well)` Dark; subtle recessed `rgba(15, 16, 19, .055)` inside bright white platters in Light) |
 | `--glass-grain` | Micro-Texture | Static cached 120px monochrome SVG `fractalNoise` sandblast tile (`opacity 0.04` Dark / `0.028` Light) at zero per-frame filter cost |
 | `--r-bento` | Bento Geometry | `20px` outer radius for volumetric Bento platters paired with concentric `--r-inner: 12px` |

@@ -32,9 +32,9 @@ const FORMAT_EXT = { html: '.html', tsx: '.tsx', jsx: '.jsx', css: '.css', scss:
 
 const INTENT_SYNONYMS = {
   dialog: ['modal', 'confirm-dialog', 'drawer', 'sheet'],
-  confirm: ['confirm-dialog', 'modal'],
-  delete: ['confirm-dialog', 'modal'],
-  erase: ['confirm-dialog', 'modal'],
+  confirm: ['confirm-dialog', 'modal', 'hold-button'],
+  delete: ['confirm-dialog', 'modal', 'hold-button'],
+  erase: ['confirm-dialog', 'modal', 'hold-button'],
   drawer: ['drawer', 'sheet', 'modal'],
   sheet: ['sheet', 'drawer', 'modal'],
   popup: ['popover', 'modal', 'menu', 'tooltip'],
@@ -49,7 +49,7 @@ const INTENT_SYNONYMS = {
   empty: ['state-view', 'skeleton'],
   offline: ['state-view', 'callout'],
   error: ['state-view', 'callout', 'field'],
-  notification: ['toast', 'console-topbar', 'live-activity'],
+  notification: ['toast', 'feedback-pill', 'console-topbar', 'live-activity'],
   table: ['data-table', 'pagination'],
   datatable: ['data-table', 'pagination'],
   copy: ['copy-button', 'secret-field'],
@@ -73,7 +73,7 @@ const INTENT_SYNONYMS = {
   radio: ['switch', 'segmented'],
   filter: ['chips', 'segmented', 'combobox'],
   tabs: ['tabs', 'segmented'],
-  loading: ['skeleton', 'progress', 'live-activity', 'button'],
+  loading: ['skeleton', 'progress', 'live-activity', 'button', 'action-button', 'feedback-pill'],
   progress: ['progress', 'live-activity', 'viz'],
   dashboard: ['widget-grid', 'console', 'pulse'],
   widgets: ['widget-grid', 'widget-gallery', 'smart-stack'],
@@ -84,10 +84,30 @@ const INTENT_SYNONYMS = {
   gaze: ['spatial-glass', 'motion'],
   fresnel: ['spatial-glass'],
   well: ['spatial-glass', 'card', 'field'],
-  dock: ['spatial-glass', 'tenant-dock', 'console-shell'],
+  dock: ['tenant-dock', 'spatial-glass', 'console-shell'],
   volumetric: ['spatial-glass', 'card', 'modal'],
-  pill: ['spatial-glass', 'badge', 'chips'],
-  capsule: ['spatial-glass', 'account-capsule', 'live-activity'],
+  pill: ['feedback-pill', 'spatial-glass', 'badge', 'chips'],
+  capsule: ['tenant-dock', 'spatial-glass', 'account-capsule', 'live-activity', 'feedback-pill'],
+  morph: ['tenant-dock', 'action-button', 'spatial-glass'],
+  bloom: ['tenant-dock', 'spatial-glass'],
+  pin: ['tenant-dock', 'data-table'],
+  tactile: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'toast'],
+  haptic: ['haptics', 'action-button', 'hold-button', 'feedback-pill'],
+  haptics: ['haptics', 'action-button', 'hold-button', 'feedback-pill'],
+  vibrate: ['haptics', 'action-button', 'hold-button'],
+  caustic: ['haptics', 'action-button', 'hold-button'],
+  sound: ['haptics', 'action-button', 'hold-button'],
+  audio: ['haptics', 'action-button', 'hold-button'],
+  hold: ['hold-button', 'confirm-dialog'],
+  destructive: ['hold-button', 'confirm-dialog', 'button'],
+  async: ['action-button', 'toast', 'feedback-pill'],
+  promise: ['toast', 'action-button', 'feedback-pill'],
+  save: ['action-button', 'feedback-pill', 'toast'],
+  submit: ['action-button', 'button'],
+  optimistic: ['action-button', 'feedback-pill', 'toast'],
+  feedback: ['feedback-pill', 'toast', 'action-button', 'callout'],
+  acknowledgement: ['feedback-pill', 'toast'],
+  snow: ['spatial-glass'],
   pricing: ['pricing'],
   crud: ['crud-detail', 'data-table', 'drawer'],
   email: ['email'],
@@ -136,7 +156,7 @@ const TOOLS = [
   },
   {
     name: 'get_tokens',
-    description: 'tokens.css verbatim: the color ladders, one accent, type trio, spacing scale, radius posture, motion. Every value you are allowed to use.',
+    description: 'tokens.css verbatim (205 signature tokens in 3.3.0): Dark #070809 and Studio Snow #F6F7F8 Light Z0 ladders, one accent, type trio, spacing scale, radius posture, motion, Spatial Glass tiers, and 4 --tactile-* tokens with [data-tactile="subtle"|"expressive"]. Every value you are allowed to use.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -146,7 +166,7 @@ const TOOLS = [
   },
   {
     name: 'get_theming',
-    description: 'docs/theming.md plus the shipped theme presets and the contrast-pair floor table from bin/contrast-pairs.mjs.',
+    description: 'docs/theming.md (including Studio Snow #F6F7F8 Light mode and [data-tactile] intensity modes) plus the shipped theme presets and the contrast-pair floor table from bin/contrast-pairs.mjs.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -238,9 +258,12 @@ function parsePropsFromSource(source) {
   return props;
 }
 
-function parseExportsFromSource(source) {
+function parseExportsFromSource(source, kind = 'component') {
   const names = new Set();
-  for (const m of source.matchAll(/export\s+(?:function|const|class)\s+([A-Z][\w]*|use[A-Z][\w]*)\b/g)) {
+  const re = kind === 'util'
+    ? /export\s+(?:function|const|class)\s+([A-Za-z][\w]*)\b/g
+    : /export\s+(?:function|const|class)\s+([A-Z][\w]*|use[A-Z][\w]*)\b/g;
+  for (const m of source.matchAll(re)) {
     names.add(m[1]);
   }
   return [...names];
@@ -258,6 +281,10 @@ function parseComponentMetadata(source, contractBody) {
   const states = [...new Set([
     ...(source.includes('disabled') ? ['disabled'] : []),
     ...(source.includes('loading') ? ['loading'] : []),
+    ...(source.includes('pending') ? ['pending'] : []),
+    ...(source.includes('success') ? ['success'] : []),
+    ...(source.includes('holding') ? ['holding'] : []),
+    ...(source.includes('confirmed') ? ['confirmed'] : []),
     ...(source.includes('error') ? ['error'] : []),
     ...(source.includes('empty') ? ['empty'] : []),
     ...(source.includes('open') ? ['open'] : []),
@@ -266,6 +293,7 @@ function parseComponentMetadata(source, contractBody) {
     ...(source.includes('aria-checked') ? ['aria-checked'] : []),
     ...(source.includes('aria-selected') ? ['aria-selected'] : []),
     ...(source.includes('aria-expanded') ? ['aria-expanded'] : []),
+    ...(source.includes('aria-pressed') ? ['aria-pressed'] : []),
   ])].sort();
   const classes = new Set();
   for (const m of source.matchAll(/\bclassName\s*=\s*["']([^"']+)["']/g)) {
@@ -337,7 +365,7 @@ function buildComponentSchema(name) {
       transitiveDeps,
       laws: comp.laws ?? [],
       contract,
-      exports: parseExportsFromSource(source),
+      exports: parseExportsFromSource(source, comp.kind),
       props: parsePropsFromSource(source),
       ...meta,
     },
@@ -630,7 +658,7 @@ function onLine(line) {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
         serverInfo: { name: 'verseva', version: pkg.version },
-        instructions: 'VERSEVA Design as a server. Use search_components + get_component_schema + get_brief before building; add_component for source; audit_snippet for fast inline checks; run_doctor for drift; ALWAYS finish surface work with run_gate: done means proven.',
+        instructions: 'VERSEVA Design 3.3.0 (Spatial Glass, Studio Snow #F6F7F8 Light Z0, 205 tokens, Floating Morph-Capsule .cdock, and 5-Layer Tactile Haptics) as a server. Use search_components + get_component_schema + get_brief before building; add_component for source; audit_snippet for fast inline checks; run_doctor for drift; ALWAYS finish surface work with run_gate: done means proven.',
       },
     });
     return;
