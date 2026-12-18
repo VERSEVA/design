@@ -321,7 +321,14 @@ test('the shipped values land where a browser puts them', () => {
   assert.deepEqual(t.signature.light['accent-on'], color(166, 33, 25));
   assert.deepEqual(t.cobalt.light['accent-on'], color(26, 63, 176));
   // untouched by the brand: inherited from the signature for that mode
-  assert.deepEqual(t.cobalt.light.bg, color(230, 231, 234));
+  assert.deepEqual(t.cobalt.light.bg, color(246, 247, 248));
+  assert.deepEqual(t.signature.light['surface-sunken'], color(236, 238, 240));
+  assert.deepEqual(t.signature.light['disabled-bg'], color(232, 234, 237));
+  assert.deepEqual(t.signature.dark['tactile-press-scale'], string('0.972'));
+  assert.deepEqual(t.signature.dark['tactile-icon-scale'], string('0.92'));
+  assert.deepEqual(t.signature.dark['tactile-shake'], string('4px'));
+  assert.deepEqual(t.signature.dark['tactile-caustic'], color(255, 255, 255, 0.22));
+  assert.deepEqual(t.signature.light['tactile-caustic'], color(15, 16, 19, 0.09));
   assert.deepEqual(t.cobalt.dark.hairline, color(255, 255, 255, 0.08));
   assert.deepEqual(t.cobalt.dark['chart-grid'], color(255, 255, 255, 0.08));
   assert.deepEqual(t.signature.dark['r-btn'], string('14px'));
@@ -460,11 +467,14 @@ test('oklch() and hsl()/hsla() resolve accurately to sRGB channels with alpha', 
   assert.deepEqual(t['o-mix'], color(128, 128, 128));
 });
 
-test('runtime modifier selectors ([data-density="compact"], [data-reduced-transparency="true"], [data-gaze="off"], :dir(rtl), [dir="rtl"]) validate non-color overrides without altering default cascade', () => {
+test('runtime modifier selectors ([data-density="compact"], [data-tactile="subtle"|"expressive"], [data-reduced-transparency="true"], [data-reduced-motion="true"], [data-gaze="off"], :dir(rtl), [dir="rtl"]) validate non-color overrides without altering default cascade', () => {
   const css = `
-    :root { --pad-card: 24px; --dir: 1; --text-1: #F4F5F7; --glass-z1-blur: blur(20px); --glass-gaze-glow: radial-gradient(circle, rgba(255,255,255,.11), transparent); }
+    :root { --pad-card: 24px; --dir: 1; --text-1: #F4F5F7; --glass-z1-blur: blur(20px); --glass-gaze-glow: radial-gradient(circle, rgba(255,255,255,.11), transparent); --tactile-press-scale: 0.972; --tactile-icon-scale: 0.92; --tactile-shake: 4px; }
     [data-density="compact"] { --pad-card: 16px; }
+    [data-tactile="subtle"] { --tactile-press-scale: 0.986; --tactile-icon-scale: 0.96; --tactile-shake: 2.5px; }
+    [data-tactile="expressive"] { --tactile-press-scale: 0.955; --tactile-icon-scale: 0.89; --tactile-shake: 5.5px; }
     [data-reduced-transparency="true"] { --glass-z1-blur: none; }
+    [data-reduced-motion="true"] { --tactile-press-scale: 1; --tactile-icon-scale: 1; --tactile-shake: 0px; }
     [data-gaze="off"] { --glass-gaze-glow: none; }
     :dir(rtl), [dir="rtl"] { --dir: -1; }
   `;
@@ -473,6 +483,9 @@ test('runtime modifier selectors ([data-density="compact"], [data-reduced-transp
   assert.deepEqual(out.themes.signature.dark['pad-card'], string('24px'));
   assert.deepEqual(out.themes.signature.dark.dir, string('1'));
   assert.deepEqual(out.themes.signature.dark['glass-z1-blur'], string('blur(20px)'));
+  assert.deepEqual(out.themes.signature.dark['tactile-press-scale'], string('0.972'));
+  assert.deepEqual(out.themes.signature.dark['tactile-icon-scale'], string('0.92'));
+  assert.deepEqual(out.themes.signature.dark['tactile-shake'], string('4px'));
   assert.throws(
     () => resolveTokens([':root { --text-1: #F4F5F7; } [data-density="compact"] { --text-1: #000000; }']),
     /contrast-gated/,
@@ -482,11 +495,27 @@ test('runtime modifier selectors ([data-density="compact"], [data-reduced-transp
     /contrast-gated/,
   );
   assert.throws(
+    () => resolveTokens([':root { --text-1: #F4F5F7; } [data-tactile="subtle"] { --text-1: #000000; }']),
+    /contrast-gated/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --text-1: #F4F5F7; } [data-reduced-motion="true"] { --text-1: #000000; }']),
+    /contrast-gated/,
+  );
+  assert.throws(
     () => resolveTokens([':root { --dir: 1; } [dir="rtl"] { --dir: -1 !important; }']),
     /!important/,
   );
   assert.throws(
     () => resolveTokens([':root { --pad: 8px; } [data-density="spacious"] { --pad: 32px; }']),
+    /unsupported selector/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --tactile-press-scale: 0.972; } [data-tactile="heavy"] { --tactile-press-scale: 0.9; }']),
+    /unsupported selector/,
+  );
+  assert.throws(
+    () => resolveTokens([':root { --tactile-press-scale: 0.972; } [data-reduced-motion="false"] { --tactile-press-scale: 1; }']),
     /unsupported selector/,
   );
   assert.throws(

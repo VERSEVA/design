@@ -73,6 +73,7 @@
   --color-glass-well-nested: var(--glass-well-nested);
   --color-glass-z1-border: var(--glass-z1-border);
   --color-glass-z2-border: var(--glass-z2-border);
+  --color-tactile-caustic: var(--tactile-caustic);
   --color-white: #FFFFFF;
   --color-black: #000000; /* hex-ok: bridge absolute, not a design value; pair with --color-white above */
   --color-transparent: transparent;
@@ -163,6 +164,9 @@
   --dur-fade: var(--dur-fade);
   --stagger-step: var(--stagger-step);
   --stagger-max: var(--stagger-max);
+  --tactile-press-scale: var(--tactile-press-scale);
+  --tactile-icon-scale: var(--tactile-icon-scale);
+  --tactile-shake: var(--tactile-shake);
 
   --spacing-pad-card: var(--pad-card);
   --spacing-pad-cell-y: var(--pad-cell-y);

@@ -1,5 +1,5 @@
 /* ============================================================================
-   @verseva/design · tokens.css (3.1.0 · VERSEVA Spatial Glass)
+   @verseva/design · tokens.css (3.3.0 · VERSEVA Spatial Glass)
    THE VERSEVA SIGNATURE. Dark default; [data-theme="light"] is the one flip
    block. Brand themes override values via [data-brand="<slug>"] blocks in
    their own theme.css (living with the brand), never by editing this file.
@@ -30,6 +30,8 @@
    calibration, 3-tier constant frost strata, double-edge meniscus, gaze optics.
    3.1.0 refinement (2026-12-17): calm single-dome Z0 studio backdrop (zero
    grid lines, zero diagonal ribbons).
+   3.3.0 refinement (2026-12-18): Studio Snow (#F6F7F8) Light Z0 calibration,
+   airy glass hairlines, and achromatic tactile micro-haptics tokens.
    ========================================================================= */
 
 :root {
@@ -178,6 +180,10 @@
   --ease-entrance: cubic-bezier(.16, 1, .3, 1);
   --ease-exit: cubic-bezier(.3, 0, 1, 1);
   --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+  --tactile-press-scale: 0.972;
+  --tactile-icon-scale: 0.92;
+  --tactile-caustic: rgba(255, 255, 255, 0.22);
+  --tactile-shake: 4px;
 
   /* ---- CRAFT · data-viz (single-hue magnitude ladder + CVD-safe categorical & diverging).
      Series identity: --data-3 (accent) is series one, --data-alt the second hue
@@ -256,8 +262,8 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --surface-sunken: #DCDDE1;
-  --bg: #E6E7EA;
+  --surface-sunken: #ECEEF0;
+  --bg: #F6F7F8;
   --surface: #FFFFFF;
   --surface-2: #F0F1F3;
   --surface-3: #FFFFFF;
@@ -274,7 +280,7 @@
   --accent-ink: #FFFFFF;
   --focus: #C42B21;
 
-  --disabled-bg: #E1E2E6;
+  --disabled-bg: #E8EAED;
   --disabled-ink: #737477;
   --disabled-border: rgba(15, 16, 19, .10);
   --btn-inset: inset 0 1px 0 0 rgba(255, 255, 255, .24), inset 0 -1px 0 0 rgba(15, 16, 19, .14);
@@ -291,25 +297,26 @@
   --e-1: 0 1px 2px rgba(0, 0, 0, .10);
   --e-2: 0 6px 20px -6px rgba(0, 0, 0, .14);
   --e-3: 0 20px 48px -12px rgba(0, 0, 0, .20);
+  --tactile-caustic: rgba(15, 16, 19, 0.09);
 
-  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over calm mineral alabaster dome */
-  --z0-field: radial-gradient(ellipse 76% 48% at 50% -10%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.22) 48%, transparent 78%);
+  /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over calm studio snow dome */
+  --z0-field: radial-gradient(ellipse 78% 44% at 50% -8%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.40) 46%, transparent 76%);
   --glass-z1-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.84) 0%, rgba(251, 252, 253, 0.62) 48%, rgba(246, 247, 249, 0.66) 76%, rgba(255, 255, 255, 0.78) 100%);
   --glass-z1-blur: blur(var(--glass-blur)) saturate(108%) contrast(102%) brightness(1.02);
   --glass-z1-border: rgba(255, 255, 255, 0.88);
   --glass-z1-border-hover: rgba(255, 255, 255, 0.96);
-  --glass-z1-shadow: 0 0 0 1px rgba(15, 16, 19, 0.12), 0 4px 10px -2px rgba(15, 16, 19, 0.07), 0 16px 38px -12px rgba(15, 16, 19, 0.15), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, 0.84), inset -1px 0 0 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 0 rgba(255, 255, 255, 0.76), inset 0 0 0 2px rgba(255, 255, 255, 0.36), inset 0 -10px 20px -16px rgba(15, 16, 19, 0.09);
-  --glass-z1-shadow-hover: 0 0 0 1px rgba(15, 16, 19, 0.17), 0 6px 14px -3px rgba(15, 16, 19, 0.10), 0 22px 48px -12px rgba(15, 16, 19, 0.19), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, 0.92), inset -1px 0 0 0 rgba(255, 255, 255, 0.68), inset 0 -1px 0 0 rgba(255, 255, 255, 0.84), inset 0 0 0 2px rgba(255, 255, 255, 0.48);
+  --glass-z1-shadow: 0 0 0 1px rgba(15, 16, 19, 0.09), 0 2px 6px -1px rgba(15, 16, 19, 0.04), 0 10px 26px -10px rgba(15, 16, 19, 0.08), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, 0.86), inset -1px 0 0 0 rgba(255, 255, 255, 0.60), inset 0 -1px 0 0 rgba(255, 255, 255, 0.78), inset 0 0 0 2px rgba(255, 255, 255, 0.36), inset 0 -8px 16px -14px rgba(15, 16, 19, 0.06);
+  --glass-z1-shadow-hover: 0 0 0 1px rgba(15, 16, 19, 0.14), 0 4px 12px -2px rgba(15, 16, 19, 0.07), 0 18px 38px -12px rgba(15, 16, 19, 0.13), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, 0.92), inset -1px 0 0 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 0 rgba(255, 255, 255, 0.84), inset 0 0 0 2px rgba(255, 255, 255, 0.48);
   --glass-z1-solid: #F8F9FA;
   --glass-z2-fill: linear-gradient(132deg, rgba(255, 255, 255, 0.93) 0%, rgba(252, 253, 254, 0.76) 50%, rgba(248, 249, 251, 0.80) 78%, rgba(255, 255, 255, 0.88) 100%);
   --glass-z2-blur: blur(calc(var(--glass-blur) * 1.5)) saturate(110%) contrast(103%) brightness(1.02);
   --glass-z2-border: rgba(255, 255, 255, 0.95);
-  --glass-z2-shadow: 0 0 0 1px rgba(15, 16, 19, 0.15), 0 10px 24px -6px rgba(15, 16, 19, 0.10), 0 26px 60px -14px rgba(15, 16, 19, 0.20), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1.5px 0 0 0 rgba(255, 255, 255, 0.92), inset -1px 0 0 0 rgba(255, 255, 255, 0.68), inset 0 -1.5px 0 0 rgba(255, 255, 255, 0.86), inset 0 0 0 2px rgba(255, 255, 255, 0.50), inset 0 -12px 24px -16px rgba(15, 16, 19, 0.11);
+  --glass-z2-shadow: 0 0 0 1px rgba(15, 16, 19, 0.11), 0 8px 22px -6px rgba(15, 16, 19, 0.07), 0 22px 48px -14px rgba(15, 16, 19, 0.13), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 1.5px 0 0 0 rgba(255, 255, 255, 0.92), inset -1px 0 0 0 rgba(255, 255, 255, 0.68), inset 0 -1.5px 0 0 rgba(255, 255, 255, 0.86), inset 0 0 0 2px rgba(255, 255, 255, 0.50), inset 0 -10px 20px -16px rgba(15, 16, 19, 0.07);
   --glass-z2-solid: #FFFFFF;
   --glass-pill-fill: linear-gradient(164deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 249, 251, 0.78) 100%);
   --glass-pill-blur: blur(calc(var(--glass-blur) * 0.6)) saturate(108%) brightness(1.02);
   --glass-pill-border: rgba(255, 255, 255, 0.94);
-  --glass-pill-shadow: 0 0 0 1px rgba(15, 16, 19, 0.14), 0 8px 22px -8px rgba(15, 16, 19, 0.16), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 0 -1px 0 0 rgba(255, 255, 255, 0.78);
+  --glass-pill-shadow: 0 0 0 1px rgba(15, 16, 19, 0.10), 0 6px 18px -6px rgba(15, 16, 19, 0.10), inset 0 1.5px 0 0 rgba(255, 255, 255, 1), inset 0 -1px 0 0 rgba(255, 255, 255, 0.78);
   --glass-gaze-glow: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.26) 38%, transparent 68%);
   --glass-fresnel-ring: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.65) 40%, rgba(15, 16, 19, 0.14) 76%);
   --glass-well: rgba(255, 255, 255, 0.88);
@@ -323,7 +330,7 @@
   /* SIGNATURE · backward-compatible 2.x glass aliases, light: pure neutral shadows */
   --glass-fill-3: rgba(255, 255, 255, .84);
   --glass-border: rgba(15, 16, 19, .12);
-  --glass-shadow: 0 0 0 1px rgba(15, 16, 19, .12), 0 4px 10px -2px rgba(15, 16, 19, .07), 0 16px 38px -12px rgba(15, 16, 19, .15);
+  --glass-shadow: 0 0 0 1px rgba(15, 16, 19, .09), 0 2px 6px -1px rgba(15, 16, 19, .04), 0 10px 26px -10px rgba(15, 16, 19, .08);
   --glass-glow: 0 0 0 1px rgba(15, 16, 19, .04);
   --glass-rim: inset 0 1px 0 0 rgba(255, 255, 255, 1), inset 1px 0 0 0 rgba(255, 255, 255, .84), inset -1px 0 0 0 rgba(255, 255, 255, .56), inset 0 -1px 0 0 rgba(255, 255, 255, .76);
   --glass-inset: inset 0 -10px 20px -16px rgba(15, 16, 19, .09);
@@ -348,13 +355,25 @@
   --accent-active-glow: none;
 }
 
-/* ============ RUNTIME MODIFIERS · density, RTL, transparency & gaze ============ */
+/* ============ RUNTIME MODIFIERS · density, tactile, RTL, transparency, motion & gaze ============ */
 [data-density="compact"] {
   --pad-card: var(--s-4);
   --pad-cell-y: var(--s-2);
   --pad-cell-x: var(--s-3);
   --row-h: 36px;
   --control-h: 34px;
+}
+
+[data-tactile="subtle"] {
+  --tactile-press-scale: 0.986;
+  --tactile-icon-scale: 0.96;
+  --tactile-shake: 2.5px;
+}
+
+[data-tactile="expressive"] {
+  --tactile-press-scale: 0.955;
+  --tactile-icon-scale: 0.89;
+  --tactile-shake: 5.5px;
 }
 
 :dir(rtl), [dir="rtl"] {
@@ -403,6 +422,21 @@
 [data-gaze="off"] {
   --glass-gaze-glow: none;
   --glass-fresnel-ring: none;
+}
+
+[data-reduced-motion="true"] {
+  --motion-dist: 0;
+  --motion-scale: 0;
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --dur-3: 0ms;
+  --dur-4: 0ms;
+  --dur-exit: 0ms;
+  --stagger-step: 0ms;
+  --stagger-max: 0ms;
+  --tactile-press-scale: 1;
+  --tactile-icon-scale: 1;
+  --tactile-shake: 0px;
 }
 
 /* ============ PROGRESSIVE SPRING PHYSICS · critically damped linear() ============ */
@@ -466,6 +500,9 @@
     --dur-exit: 0ms;
     --stagger-step: 0ms;
     --stagger-max: 0ms;
+    --tactile-press-scale: 1;
+    --tactile-icon-scale: 1;
+    --tactile-shake: 0px;
   }
 }
 
