@@ -24,6 +24,13 @@
       "description": "Built-in words and limits for parts with no state module; pure, so server code can read them"
     },
     {
+      "name": "haptics",
+      "file": "react/haptics.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Pure SSR-safe tactile haptics, opt-in Web Audio micro-ticks, and pointer-origin optical contact helpers; suppressed under reduced motion"
+    },
+    {
       "name": "button",
       "file": "react/button.tsx",
       "kind": "component",
@@ -182,7 +189,7 @@
         10
       ],
       "contract": "toast-toast",
-      "description": "ToastProvider + useToast; persistent live regions, queued toasts, Undo action, hover/focus pause, Escape dismiss"
+      "description": "ToastProvider + useToast; persistent live regions, stacked toasts (data-stack 0..2), toast.promise() in-place morphing with countdown drain, Undo action, hover/focus pause, Escape dismiss"
     },
     {
       "name": "modal",
@@ -340,7 +347,7 @@
         12
       ],
       "contract": "tenant-dock-cdock-19",
-      "description": "Tenant dock: a level-one switcher column of logo or initials tiles before the sidebar, present only with two or more tenants"
+      "description": "Tenant dock: 44px split Floating Morph-Capsule Z2 glass rail with concentric 34px active squircle, zero-layout-shift 212px hover/focus Glass Bloom revealing names and counts, and optional Pin toggle; present only with two or more tenants"
     },
     {
       "name": "account-capsule",
@@ -891,6 +898,65 @@
       ],
       "contract": "spatial-glass-z0-stage-bento-grid-bento-tile-glass-z1-glass-z2-cmd-pill-glass-well",
       "description": "Three-plane Monochrome Volumetric Glass primitives: SpatialStage, BentoGrid, BentoTile, SpatialDock, CommandPill, GlassWell and useSpatialGaze"
+    },
+    {
+      "name": "action-button",
+      "file": "react/action-button.tsx",
+      "kind": "component",
+      "deps": [
+        "button",
+        "cx",
+        "haptics",
+        "labels"
+      ],
+      "laws": [
+        2,
+        3,
+        7,
+        8,
+        10,
+        11
+      ],
+      "contract": "tactile-feedback-actionbutton-holdbutton-feedbackpill-haptics-33",
+      "description": "Width-locked morphing async ActionButton (.action-btn): spring compression, pointer-origin optical caustic, pending shimmer, animated checkmark, error shake + retry, and live-region outcomes"
+    },
+    {
+      "name": "hold-button",
+      "file": "react/hold-button.tsx",
+      "kind": "component",
+      "deps": [
+        "cx",
+        "haptics",
+        "labels"
+      ],
+      "laws": [
+        2,
+        3,
+        7,
+        8,
+        10,
+        11
+      ],
+      "contract": "tactile-feedback-actionbutton-holdbutton-feedbackpill-haptics-33",
+      "description": "Pointer and keyboard Hold-to-Confirm destructive control (.hold-btn): 900ms progressive fill via --hold-p, escalating ticks at 25/50/75%, smooth short-hold reset, and reduced-motion safety"
+    },
+    {
+      "name": "feedback-pill",
+      "file": "react/feedback-pill.tsx",
+      "kind": "component",
+      "deps": [
+        "cx",
+        "labels"
+      ],
+      "laws": [
+        1,
+        2,
+        7,
+        8,
+        10
+      ],
+      "contract": "tactile-feedback-actionbutton-holdbutton-feedbackpill-haptics-33",
+      "description": "Top-center Dynamic Spatial Glass Acknowledgement Pill (.fpill) + useFeedbackPill hook: persistent polite/alert live region with pending spinner, animated checkmark, and warning states"
     }
   ],
   "themes": [

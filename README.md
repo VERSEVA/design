@@ -5,11 +5,14 @@
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
 The signature design system of [VERSEVA](https://verseva.com): **VERSEVA Spatial Glass**
-(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.1.0`), three constant frost
-strata (`30px / 20px / 12px`), live gaze Fresnel optics, Data Storytelling executive charts
-(`BulletChart`, `WaterfallChart`, `SlopeChart`), one energetic red accent, a fourteen-law canon,
-and a six-gate pipeline (four enforcing gates including composited Spatial Glass contrast checks,
-plus the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build step. MIT.
+(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.3.0`), 205 signature tokens
+including Studio Snow (`#F6F7F8`) Light calibration, three constant frost strata
+(`30px / 20px / 12px`), Floating Morph-Capsule `.cdock`, 5-Layer Tactile Haptics
+(`ActionButton`, `HoldButton`, `FeedbackPill`, `haptics`, `toast.promise()`), live gaze Fresnel
+optics, Data Storytelling executive charts (`BulletChart`, `WaterfallChart`, `SlopeChart`), one
+energetic red accent, a fourteen-law canon, and a six-gate pipeline (four enforcing gates
+including composited Spatial Glass contrast checks, plus the advisory recipe and a11y-craft gates)
+that enforces it. Two CSS files, no build step. MIT.
 
 [![The VERSEVA Design site](https://raw.githubusercontent.com/verseva/design/main/docs/media/site-home.png)](https://design.verseva.com)
 
@@ -28,20 +31,36 @@ npm i @verseva/design
 Consumer surfaces boot light (`<html data-theme="light">`); consoles run the dark
 default. `templates/starter.html` is a working single-file starting point.
 
-## VERSEVA Spatial Glass (3.1)
+## VERSEVA Spatial Glass & Tactile Haptics (3.3)
 
-`@verseva/design@3.1.0` refines **VERSEVA Spatial Glass** (Monochrome Volumetric Glass + Modular
-Bento) with a calm, grid-free single-dome Z0 studio backdrop, sharp optical browser favicons, and
-executive Data Storytelling chart primitives while keeping 100% of CRAFT invariants intact:
+`@verseva/design@3.3.0` expands **VERSEVA Spatial Glass** to **205 signature tokens**, calibrates
+Light mode Z0 to luminous **Studio Snow (`#F6F7F8`)**, promotes the **Floating Morph-Capsule
+`.cdock`** (`44px` split Z2 glass capsules blooming to `212px` with zero layout shift), and ships
+the **5-Layer Tactile Haptics** kit while keeping 100% of CRAFT invariants intact:
 
-- **Three constant frost strata (`30px / 20px / 12px`):** Z0 grounds the viewport in a calm,
-  strictly achromatic single-dome overhead studio ambient field (`--z0-field` on `#070809` Dark /
-  `#E6E7EA` Mineral Alabaster Light; zero background grid lines, zero diagonal ribbons); Z1 Bento
-  and metric platters (`.glass-z1` / `.bento-tile`, `--r-bento: 20px` + concentric `--r-inner:
-  12px`) float on constant `20px` Medium Optical Frost with a double-edge meniscus and static 120px
-  monochrome sandblast micro-grain; Z2 floating chrome (`.glass-z2` / `.spatial-dock` /
-  `.modal-sheet` / `.navshell`) floats on constant `30px` Heavy Spatial Frost; Tier 3 Clear Crystal
-  Capsules (`.cmd-pill` / `.glass-pill`) float on constant `12px` Clear Crystal.
+- **Three constant frost strata (`30px / 20px / 12px`) & Studio Snow Light (`#F6F7F8`):** Z0
+  grounds the viewport in a calm, strictly achromatic single-dome overhead studio ambient field
+  (`--z0-field` on `#070809` Dark / `#F6F7F8` Studio Snow Light; `--surface-sunken: #ECEEF0`; zero
+  background grid lines, zero diagonal ribbons); Z1 Bento and metric platters (`.glass-z1` /
+  `.bento-tile`, `--r-bento: 20px` + concentric `--r-inner: 12px`) float on constant `20px` Medium
+  Optical Frost with a double-edge meniscus and static 120px monochrome sandblast micro-grain; Z2
+  floating chrome (`.glass-z2` / `.spatial-dock` / `.modal-sheet` / `.navshell`) floats on constant
+  `30px` Heavy Spatial Frost; Tier 3 Clear Crystal Capsules (`.cmd-pill` / `.glass-pill`) float on
+  constant `12px` Clear Crystal.
+- **Floating Morph-Capsule `.cdock`:** replaces the 72px bare-canvas tenant column with a sticky
+  `44px` slot holding two content-hugging floating Z2 (`30px` blur) capsules (`r=16px`, `5px`
+  inset), a concentric `34x34px` (`r=11px`) solid inverted active squircle, borderless high-contrast
+  inactive initials, zero-layout-shift `212px` hover/`:focus-within` Glass Bloom revealing full
+  tenant names and live counts, and an optional `Pin` lock.
+- **5-Layer Tactile Haptics (`ActionButton`, `HoldButton`, `FeedbackPill`, `haptics`,
+  `toast.promise()`):** physical spring compression (`--tactile-press-scale: 0.972`,
+  `--tactile-icon-scale: 0.92`) with pointer-origin achromatic caustics (`--tactile-caustic`,
+  `260ms`) and SSR-safe vibration + opt-in Web Audio micro-ticks (`sound: true`, off by default);
+  width-locked morphing async `ActionButton` (pending shimmer -> animated checkmark or
+  `--tactile-shake: 4px` error shake + retry); 900ms destructive `HoldButton` with escalating
+  25/50/75% ticks; optimistic row `.is-pending` / `.is-confirmed` / `.is-rejected` rollback; and
+  Dynamic Spatial Glass `FeedbackPill` + stacked `toast.promise()`. Tune intensity globally or per
+  container via `[data-tactile="subtle"|"expressive"]`.
 - **Calm optical wells for dense reading:** long-form editorial prose (`> 65ch`), dense
   multi-column tables, charts, and multi-field forms sit inside recessed `.glass-well` containers
   (`--glass-well`).
@@ -54,10 +73,11 @@ executive Data Storytelling chart primitives while keeping 100% of CRAFT invaria
   (`BulletChart`, `WaterfallChart`, `SlopeChart`) and framing recipes (`.viz-story-hd`,
   `.viz-takeaway`, `.viz-callout`, `.viz-direct-lbl`, `.viz-annotation`, `.viz-guide`) built around
   action titles, muted monochrome context + single `--data-3` spotlight, and direct labeling.
-- **Verified optics & reduced transparency:** max non-accent RGB channel delta `<= 5` across Dark
-  and Light (zero blue-slate shadows), worst-case peak-light + live-gaze WCAG AA headroom, and
+- **Verified optics & assistive fallbacks:** max non-accent RGB channel delta `<= 5` across Dark
+  and Light (zero blue-slate shadows), worst-case peak-light + live-gaze WCAG AA headroom,
   automatic solid fallbacks (`--glass-z1-solid` / `--glass-z2-solid`) under
-  `@media (prefers-reduced-transparency: reduce)` and `[data-reduced-transparency="true"]`.
+  `@media (prefers-reduced-transparency: reduce)` and `[data-reduced-transparency="true"]`, and
+  complete tactile suppression under `prefers-reduced-motion: reduce` / `[data-reduced-motion="true"]`.
 
 ## The chapters
 
@@ -129,7 +149,7 @@ on-signature, which is the part no other system does.
 
 ```sh
 npx verseva init                                     # or: npx verseva init --framework next|vite|astro
-npx verseva add button field toast confirm-dialog spatial-glass console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
+npx verseva add button action-button hold-button feedback-pill haptics field toast confirm-dialog spatial-glass console-shell console-nav org-switcher tenant-dock account-capsule console-topbar whats-new viz motion
 npx verseva add combobox popover drawer sheet callout state-view data-table copy-button pagination progress
 npx verseva block add pulse                          # also: three-hero, console, launch, pricing, crud-detail
 npx verseva add email                                # self-contained transactional email template (also: deck, document)

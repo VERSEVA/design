@@ -326,22 +326,33 @@ its tint clears 4.5:1 on every theme.
 ## Toast: `.toast`
 
 Status feedback anchored in `.toastwrap` (fixed inline-end/bottom with `env(safe-area-inset-bottom)`
-and `var(--z-toast)`). Each `.toast` sits on `--surface-3` + `1px solid var(--hairline)` + `--e-2`,
-exits via `--dur-exit` / `--ease-exit`, and supports tones `ok`, `err`, and `info`.
+and `var(--z-toast)`). Each `.toast` floats on Z2 Spatial Glass (`--glass-z2-fill`, `--glass-z2-blur`,
+`1px solid var(--glass-z2-border)`, `--glass-z2-shadow`, falling back to opaque `--glass-z2-solid`
+under reduced transparency), exits via `--dur-exit` / `--ease-exit`, and supports tones `ok`, `err`, `info`, and `pending` (3.3).
 
-- **Persistent live regions:** `ToastProvider` keeps `<div className="toastwrap" role="status"
-  aria-live="polite" aria-atomic="true">` and a visually hidden `role="alert" aria-atomic="true"`
-  mounted at all times so screen readers announce the first toast reliably.
+- **Persistent live regions:** `ToastProvider` keeps dedicated polite (`role="status"
+  aria-live="polite" aria-atomic="true"`) and assertive (`role="alert" aria-atomic="true"`) visually
+  hidden live regions mounted at all times so screen readers announce the first toast and any
+  `toast.promise()` state transition reliably.
+- **Stacked depth, countdown drain & `toast.promise()` (3.3):** `.toastwrap` renders up to 3 active
+  toasts stacked with `data-stack="0"`, `"1"`, and `"2"` (front toast at full scale, trailing toasts
+  stepped back cleanly without layout jump). The front timed toast renders a GPU `.toast-drain`
+  countdown rule (`--toast-dur`), and `ok` toasts render the animated `.tactile-check` icon.
+  `toast.promise(work, { loading, success, error })` mounts a persistent `pending` toast with
+  `.spinner` and morphs that same `data-toast-id` row in place to `ok` (`5000ms` auto-dismiss) or
+  `err` (persistent until dismissed, `role="alert"`), re-throwing rejections to the caller.
 - **Timing, hover/focus pause & queueing:** defaults are `5000ms` (`ok` / `info`), `7000ms` when an
-  action button (`.toast-act`, e.g. Undo) is present, and `Infinity` for `err` (persistent until
-  dismissed). Timers pause on `pointerenter` and `focus` and resume on leave/blur; Escape dismisses
-  the active toast; incoming toasts queue instead of clobbering an active error or Undo toast.
-  Dismiss button holds `>= 28px` (`44px` on coarse pointers) and uses `TOAST_LABELS.dismiss`.
+  action button (`.toast-act`, e.g. Undo) is present, and `Infinity` for `err` and `pending`
+  (persistent until resolved or dismissed). Timers pause on `pointerenter` and `focus` and resume on
+  leave/blur; Escape dismisses the front toast; incoming toasts queue instead of clobbering an
+  active error or Undo toast. Dismiss button holds `>= 28px` (`44px` on coarse pointers) and uses
+  `TOAST_LABELS.dismiss`.
 - **3-Tier Reversibility Ladder:**
   1. **Tier 1 (Reversible, low cost: archive, remove widget, dismiss, move):** act immediately and
      show an Undo toast (`7s`, hover/focus paused). Do not interrupt with a confirmation dialog.
   2. **Tier 2 (Hard to undo or multi-record side effects: delete draft, remove member, revoke
-     token):** open `ConfirmDialog` following the Confirmation Modal standing rule.
+     token):** open `ConfirmDialog` following the Confirmation Modal standing rule, or use
+     `HoldButton` (900ms hold-to-confirm) for inline destructive controls.
   3. **Tier 3 (Irreversible erasure of a named workspace, org, or account):** open `EraseDialog`
      (`.modal.erase`) requiring exact-phrase arming.
 
@@ -719,8 +730,12 @@ shell chrome and `h5` for release versions so document outlines stay monotonic).
 
 A level-one switcher for products with two levels of tenancy, for example a group that owns
 several companies: the dock switches the group, the org switcher in the sidebar head switches the
-company. A 72px column of tiles on the page canvas, at the leading edge of `.cshell`, outside the
-glass sidebar. One tile per tenant: a logo, or two initials.
+company. Amended in 3.3.0 to the **Floating Morph-Capsule** rail: a sticky `44px` resting slot at
+the leading edge of `.cshell` holding two content-hugging floating Z2 (`30px` blur) Spatial Glass
+capsules (top capsule for `top` + divider + `main` tenants, detached `44px` bottom capsule for
+`bottom` utility tenants and optional `Pin`), with a strictly concentric `34x34px` (`r=11px`) solid
+inverted active squircle, borderless high-contrast inactive codes, and a zero-layout-shift `212px`
+hover/`:focus-within` Glass Bloom revealing full tenant names and optional live counts.
 
 **The rule.** The dock exists if and only if the signed-in user can switch between two or more
 top-level tenants. With none or one there is no dock and no reserved column: the shell is the
@@ -748,10 +763,10 @@ can make one tile pass for another.
 
 **Sections.** A tenant may carry `section`: `'top'`, `'main'` (the default) or `'bottom'`. It is
 placement, not a kind. Top tiles come first, then a divider when main tiles follow, then the main
-tiles, all in the one scroll list; bottom tiles sit in a second list, `ul.cdock-end`, pinned to the
-foot of the column. Each section keeps the order the host passed. The rule above counts every
-section together: one tile, in any section, is no dock. A list with no sections renders the 1.9.0
-markup, byte for byte.
+tiles, all in the top floating capsule's scroll list (`ul.cdock-list`); bottom tiles and the
+optional `Pin` toggle sit in a detached bottom capsule (`ul.cdock-end`) aligned flush with `.cside`'s
+bottom edge, leaving open Z0 canvas breathing between capsules. Each section keeps the order the
+host passed. The rule above counts every section together: one tile, in any section, is no dock.
 
 **Logos.** `logo` renders as given. A logo a tenant uploaded is untrusted input: render it as an
 `<img>` from your own host or an allow-listed one, sanitize or rasterize SVG uploads server-side,
@@ -764,8 +779,8 @@ and never pass tenant markup through `dangerouslySetInnerHTML`.
   <a class="skip" href="#main">Skip to content</a>
   <nav class="cdock" aria-label="Groups">
     <ul class="cdock-list" role="list">
-      <li><button type="button" class="cdock-tile" aria-label="Halden Group" aria-current="true" data-tip="Halden Group"><span class="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">...</svg></span></button></li>
-      <li><button type="button" class="cdock-tile" aria-label="Meridian Holdings" data-tip="Meridian Holdings"><span class="otile init" aria-hidden="true">MH</span></button></li>
+      <li><button type="button" class="cdock-tile" aria-label="Halden Group" aria-current="true" data-tip="Halden Group"><span class="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">...</svg></span><span class="cdock-name" aria-hidden="true">Halden Group</span><span class="cdock-cnt" aria-hidden="true">14</span></button></li>
+      <li><button type="button" class="cdock-tile" aria-label="Meridian Holdings" data-tip="Meridian Holdings"><span class="otile init" aria-hidden="true">MH</span><span class="cdock-name" aria-hidden="true">Meridian Holdings</span></button></li>
     </ul>
   </nav>
   <div class="cside">...</div>
@@ -778,29 +793,34 @@ A tenant's name lands in `aria-label`, `data-tip` and the initials text: escape 
 context, or use a template engine that escapes by default. React does this for you. The inline
 SVG above is a mark the host itself ships; a tenant's own logo goes in as an `<img>` (see Logos).
 
-With sections, the divider is an empty `li` and the pinned tiles follow the scroll list:
+With sections and optional `pinnable` mode, the divider is an empty `li.cdock-sep` and the bottom
+tiles plus pin toggle sit in the detached foot capsule (`ul.cdock-end`):
 
 ```html
 <nav class="cdock" aria-label="Groups">
   <ul class="cdock-list" role="list">
-    <li><button type="button" class="cdock-tile" aria-label="My brain" data-tip="My brain"><span class="otile init" aria-hidden="true">MB</span></button></li>
+    <li><button type="button" class="cdock-tile" aria-label="My brain" data-tip="My brain"><span class="otile init" aria-hidden="true">MB</span><span class="cdock-name" aria-hidden="true">My brain</span></button></li>
     <li class="cdock-sep" aria-hidden="true"></li>
-    <li><button type="button" class="cdock-tile" aria-label="Halden Group" aria-current="true" data-tip="Halden Group"><span class="otile init" aria-hidden="true">HG</span></button></li>
+    <li><button type="button" class="cdock-tile" aria-label="Halden Group" aria-current="true" data-tip="Halden Group"><span class="otile init" aria-hidden="true">HG</span><span class="cdock-name" aria-hidden="true">Halden Group</span><span class="cdock-cnt" aria-hidden="true">14</span></button></li>
   </ul>
   <ul class="cdock-end" role="list">
-    <li><button type="button" class="cdock-tile" aria-label="Operator console" data-tip="Operator console"><span class="otile init" aria-hidden="true">OC</span></button></li>
+    <li><button type="button" class="cdock-tile" aria-label="Operator console" data-tip="Operator console"><span class="otile init" aria-hidden="true">OC</span><span class="cdock-name" aria-hidden="true">Operator console</span></button></li>
+    <li class="cdock-pin-item"><button type="button" class="cdock-pin" aria-pressed="false" aria-label="Pin dock"><svg aria-hidden="true">...</svg><span class="cdock-pin-label" aria-hidden="true">Pin dock</span></button></li>
   </ul>
 </nav>
 ```
 
 `nav.cdock` is a direct child of `.cshell`, between `.skip` and `.cside`, with no wrapper. Its
-presence is the only switch: `.cshell:has(>.cdock)` adds the grid track and drops the sidebar's
-leading margin. There is no data attribute and no flag to keep in step.
+presence is the only switch: `.cshell:has(>.cdock)` adds the sticky `44px` resting track (expanding
+to `212px` when `data-pinned="true"`) and softens `.cside .switcher .otile` to a neutral frosted
+plate (`--glass-well-nested` + `--hairline` + `--text-1`) so `.cdock`'s solid inverted emblem
+remains the single active tenant anchor without twin-square collision.
 
 | | Sidebar expanded | Sidebar collapsed |
 |---|---|---|
 | Dock absent (0 or 1 tenant) | 1.8.0, unchanged | 1.8.0, unchanged |
-| Dock present (2 or more) | dock 72 + sidebar 252 | dock 72 + rail 72 |
+| Dock present (resting, 2+ tenants) | dock 44 (212 overlay bloom) + sidebar 252 | dock 44 (212 overlay bloom) + rail 72 |
+| Dock present (`data-pinned="true"`) | dock 212 pinned + sidebar 252 | dock 212 pinned + rail 72 |
 
 Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `data-collapsed`.
 
@@ -812,13 +832,15 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
   (`npx verseva add console-state console-shell tenant-dock --force`). `add` keeps files you
   already have, and the dock needs the 1.9.0 versions of both. `--force` rewrites those files and
   `cx`, so re-apply your local edits afterwards.
-- `TenantDockProps`: `tenants` (`{ id, name, logo?, section? }[]`, `section` one of `'top'`,
-  `'main'`, `'bottom'`), `currentId` (`string | null`),
-  `onSwitch(id)`, `labels?` (`{ nav }`, default "Groups", in `TENANT_DOCK_LABELS`), `className?`.
-- Controlled and stateless. A click on another tile calls `onSwitch(id)` once and nothing else;
-  a click on the current tile does nothing. The host switches, routes, persists and picks which
-  company is current afterwards. `OrgSwitcher` is unchanged: after a switch the host passes it
-  the new tenant's companies.
+- `TenantDockProps`: `tenants` (`{ id, name, logo?, section?, count? }[]`, `section` one of `'top'`,
+  `'main'`, `'bottom'`, optional tabular `count` shown when bloomed), `currentId` (`string | null`),
+  `onSwitch(id)`, `labels?` (`{ nav?, pin?, unpin? }`, defaults `"Groups"`, `"Pin dock"`, `"Unpin dock"`
+  in `TENANT_DOCK_LABELS`), `pinnable?` (renders `.cdock-pin` inside `.cdock-end`), `pinned?`,
+  `defaultPinned?`, `onPinnedChange?(pinned)`, `className?`.
+- Controlled and stateless for tenant selection. A click on another tile calls `onSwitch(id)` once
+  and nothing else; a click on the current tile does nothing. The host switches, routes, persists
+  and picks which company is current afterwards. `OrgSwitcher` is unchanged: after a switch the
+  host passes it the new tenant's companies.
 - A `currentId` that matches no tenant marks no tile. There is no fallback to the first.
 - An unknown list renders as absent. There is no loading, disabled or busy state.
 - When the active tile is outside the scroll box, on mount or when `currentId` changes, the list
@@ -828,54 +850,61 @@ Collapse (`[` and the collapse row) changes only the sidebar. The dock ignores `
   `dock`, as it already does for `onCollapsedChange`. `dockTenants` is pure, so server code can
   call it to decide early.
 
-**Sizes**
+**Sizes & Floating Morph-Capsule Geometry (3.3)**
 
 | Part | Value |
 |---|---|
-| Column `.cdock` | 72 wide (`--s-3` + `--s-7` + `--s-3`), no surface of its own (it sits on `--bg`); sticky under `--sticky-top` and viewport tall, like `.cside`; padding top `--s-3` + 1px + `--s-3` (the card's inset, border and padding), so the first tile starts on the card's content line, level with the org switcher |
-| Gaps | `--s-3` from the viewport edge to a tile and from a tile to the sidebar card; `--s-2` between tiles |
-| List `.cdock-list` | The one scroll region (`overflow-y:auto`, `overscroll-behavior:contain`, no scrollbar drawn: `scrollbar-width:none` and `::-webkit-scrollbar`). No cap, no "more", no fades: a cut-off tile is the cue. Its padding keeps the pill and the focus rings inside the scroll box |
-| Divider `.cdock-sep` | `--s-5` by 1px, `--hairline`, centred; `--s-1` above and below on top of the `--s-2` gap (12 from tile to line). Decoration: it separates two groups and bounds no control |
-| Pinned list `.cdock-end` | After the scroll list, never scrolls; the scroll list takes the free height, so it sits at the foot. Same `--s-2` gap and `--s-3` inline padding; bottom padding `--s-3` + 1px, so with the column's `--s-3` its last tile ends on the card's bottom content line |
-| Tile `.cdock-tile` | `--s-7` square (48, so it needs no coarse-pointer rule), `--r-sm` |
-| Logo form `.otile` | Fills the tile, `--surface`, glyph 28, clipped to the tile's radius |
-| Initials form `.otile.init` | Fills the tile on the same `--surface` as the logo form, so every tile is one plate; `--text-1`, 13px at weight 800, never the accent fill |
-| Active pill | `::before` on `.cdock-tile[aria-current="true"]`: `--s-1` by `--s-5`, `--r-pill`, `--text-1`, on the column's leading edge, centred on the tile |
+| Resting slot `.cdock` | Sticky `44px` wide slot under `--sticky-top` and viewport tall, aligned flush with `.cside`'s top and bottom edges; holds two content-hugging Z2 (`30px` blur, `--glass-z2-fill`, `--glass-z2-blur`, `--glass-z2-border`, `--glass-z2-shadow`) floating capsules with open Z0 canvas breathing between them |
+| Capsule geometry | Outer `border-radius: 16px`, `1px` border + `4px` padding (`--s-1`) = exact `5px` inset; blooms to `212px` floating Z2 overlay (`z-index > .cside`) on hover or `:focus-within` with `0px` layout shift on `.cside` and `.cmain` |
+| Top capsule `.cdock-list` | Content-hugging scroll list (`overflow-y: auto`, `overscroll-behavior: contain`, hidden scrollbar) holding `top` tiles, `.cdock-sep` hairline divider, and `main` tiles; aligned flush with `.cside`'s top edge |
+| Divider `.cdock-sep` | `1px` `--hairline` rule between `top` and `main` tiles inside the top capsule. Decoration: it separates two groups and bounds no control |
+| Bottom capsule `.cdock-end` | Detached `44px` floating capsule pinned to the foot for `bottom` utility tiles and the optional `.cdock-pin` toggle (`aria-pressed`), aligned flush with `.cside`'s bottom edge |
+| Tile `.cdock-tile` & `.otile` | Strictly concentric `34px x 34px` emblem hit box (`border-radius: 11px`, computed as `16px outer - 1px border - 4px padding = 11px`; zero overhang, zero exterior rim dot) that stays motionless at its exact resting `(x, y)` coordinates during bloom |
+| Active emblem | Solid inverted squircle on `.cdock-tile[aria-current="true"]`: `background: var(--text-1)` with `color: var(--bg)` (`#0C0D0F` / `#F6F7F8` in Light; `#F5F6F7` / `#070809` in Dark) |
+| Inactive emblem | Borderless high-contrast initials or mark (`>= 7:1` contrast in both Light and Dark glass, full strength with no opacity dimming) |
+| Bloom label `.cdock-name` & count `.cdock-cnt` | Inline `aria-hidden="true"` full tenant name and optional tabular count hidden at `44px` rest and revealed smoothly as the capsule blooms to `212px` |
 
 **States**
 
 | State | Treatment |
 |---|---|
-| Inactive | Full strength. No opacity dimming |
-| Active | The pill, with `aria-current="true"`. Never the pill alone |
-| Hover | 6% `--text-1` wash over the tile's fill; the tip shows |
-| Focus-visible | 2px `--focus` at 2px; the tip shows |
-| Press | The mark scales to .94 (the icon button idiom); the pill holds still |
+| Inactive | Borderless high-contrast mark/initials at full strength. No opacity dimming |
+| Active | Concentric `34x34px` (`r=11px`) solid inverted squircle with `aria-current="true"`. Never color alone |
+| Hover / `:focus-within` | Zero-layout-shift Z2 frosted overlay bloom (`44px -> 212px`) revealing `.cdock-name`, `.cdock-cnt`, and optional `.cdock-pin`; every `34x34` emblem holds exact resting `(x, y)` |
+| Pinned (`data-pinned="true"`) | Locks both capsules open at `212px` and expands the sticky grid track so `.cside` shifts cleanly beside the rail |
+| Focus-visible | `2px` `--focus` inset outline (`-2px` offset) plus high-contrast double halo (`--bg` inset + `--focus` outer) on inverted active tiles |
+| Press | Emblem compresses via `--tactile-icon-scale` (`0.92`) |
 
-Reduced motion drops the transition and the press. No `transform`, `filter` or `backdrop-filter`
-on `.cdock`: each would trap the fixed `.railtip`.
+**Fallbacks & Hard Floors (3.3)**
 
-**Tip.** The dock reuses the shell's one `.railtip`: a tile's `data-tip` shows beside it on hover
-and on keyboard focus, whether the sidebar is expanded or collapsed. It hides on Escape, on blur,
-when the dock list scrolls, and when the sidebar expands. In raw HTML the tip is an enhancement:
-`aria-label` carries the name without script. The tip shows at most three lines inside its 220px
-cap, and a name with no spaces breaks to fit; the rest of a longer name is cut, so cap the length
-of names server-side. In forced colours the tip draws a 1px edge in the text colour.
+| Condition | Mandated Fallback Behavior |
+|---|---|
+| `prefers-reduced-motion: reduce` / `[data-reduced-motion="true"]` | Bloom switches width and opacity instantaneously (`transition: none`, `0ms`), zero spring overshoot, zero press scale. |
+| `prefers-reduced-transparency: reduce` / `[data-reduced-transparency="true"]` | Capsules swap to opaque `var(--glass-z2-solid)`, `backdrop-filter: none`, `border-color: var(--hairline-strong)`, `box-shadow: var(--e-2)`. |
+| `viewport < 900px` | `.cdock` and `.cside` hide cleanly (`display: none`); host top bar renders mobile org switcher opening a Z2 frosted sheet with `>= 44px` tap targets. |
+| `forced-colors: active` | `1px` structural capsule border (`CanvasText`) and `2px` focus outline remain visible; active tile relies on inversion plus `aria-current="true"`. |
+| Single-tenant host (`< 2` tenants) | `.cdock` omits completely from DOM; `.cshell` renders the 2-track sidebar + main layout unchanged. |
+
+**Tip.** In legacy non-bloom markup or collapsed contexts where `.railtip` is active, a tile's
+`data-tip` shows beside it on hover and on keyboard focus and hides on Escape, on blur, when the
+dock list scrolls, and when the sidebar expands. In raw HTML the tip is an enhancement: `aria-label`
+carries the name without script. The tip shows at most three lines inside its 220px cap, and a name
+with no spaces breaks to fit; the rest of a longer name is cut, so cap the length of names
+server-side. In forced colours the tip draws a 1px edge in the text colour.
 
 **Accessibility**
 
 | Part | Roles and names | Keyboard and focus |
 |---|---|---|
 | Dock | `nav` landmark named by `labels.nav` (default "Groups"); `ul role="list"` | After the skip link, before the org switcher |
-| Tile | `button` named by `aria-label` (the tenant's name); the active tile `aria-current="true"` | Each tile is a Tab stop; Enter or Space activates. Tiles are keyed by id, so focus survives the host's re-render |
-| Mark, pill | `.otile` `aria-hidden="true"`; the pill is decoration | none |
+| Tile | `button` named by `aria-label` (the tenant's name); the active tile `aria-current="true"` | Each tile is a Tab stop; `:focus-within` triggers the `212px` bloom; Enter or Space activates. Tiles are keyed by id, so focus survives the host's re-render |
+| Mark, name, count | `.otile`, `.cdock-name`, and `.cdock-cnt` carry `aria-hidden="true"` so `aria-label` remains the single clean accessible name | none |
 | Divider | `li.cdock-sep` `aria-hidden="true"`, no role: `role="separator"` is not an allowed child of a list (axe `aria-required-children`). The groups are visual; each tile's name carries its meaning | none |
-| Pinned list | A second `ul role="list"` in the same `nav` | Its tiles are the last Tab stops in the dock, after the scroll list: Tab order runs top to bottom as drawn |
+| Bottom capsule & Pin | Second `ul.cdock-end role="list"` in the same `nav`; `.cdock-pin` carries `aria-pressed` and `aria-label` (`Pin dock` / `Unpin dock`) | Last Tab stops in the dock, after `.cdock-list`: Tab order runs top to bottom as drawn |
 
-Contrast (base and the four presets, both modes): initials and logo glyph on `--surface`, at rest
-and washed, and the pill on `--bg`, all `--text-1`, hold 4.5:1 or better (lowest 14.84: a tile
-under the hover wash, dark). The host owns the contrast of a raster logo; the `--surface` fill is
-the field it sits on.
+Contrast (base and the four presets, both modes): borderless inactive initials on Z2 glass and the
+solid inverted active squircle (`#0C0D0F` / `#FFFFFF` Light, `#F5F6F7` / `#070809` Dark) hold
+`>= 7:1` contrast across themes. The host owns the contrast of a raster logo.
 
 **Known limits**
 
@@ -1568,7 +1597,7 @@ Law 2, Law 7, Law 8, Law 13). React source: `@verseva/design/react/spatial-glass
 
 | Class / Primitive | Plane | Frost & geometry | Role |
 |---|---|---|---|
-| `.z0-stage` (`SpatialStage`) | Z0 Studio Field | `--bg` + `--z0-field` (calm single-dome overhead ambient light on Dark `#070809` / Light `#E6E7EA` Mineral Alabaster; zero grid lines, zero diagonal ribbons) | Viewport or workspace ground giving `backdrop-filter` serene monochrome studio light to refract |
+| `.z0-stage` (`SpatialStage`) | Z0 Studio Field | `--bg` + `--z0-field` (calm single-dome overhead ambient light on Dark `#070809` / Light `#F6F7F8` Studio Snow; zero grid lines, zero diagonal ribbons) | Viewport or workspace ground giving `backdrop-filter` serene monochrome studio light to refract |
 | `.bento-grid` (`BentoGrid`) | Layout | Sparse CSS Grid (`grid-auto-flow: row`, `--s-4` gap) | Modular Bento workspace holding Z1 platters in canonical DOM and keyboard focus order |
 | `.glass-z1` / `.bento-tile` (`BentoTile`) | Z1 Platter | Constant `20px` Medium Optical Frost (`--glass-z1-blur`), `--r-bento` (`20px`) outer / concentric `--r-inner` (`12px`) inner, double-edge meniscus (`--glass-z1-shadow`), static 120px `--glass-grain` | Volumetric Bento tiles, KPI cards, featured summaries, and interactive module platters |
 | `.glass-z2` / `.spatial-dock` / `.modal-sheet` (`SpatialDock`) | Z2 Floating Chrome | Constant `30px` Heavy Spatial Frost (`--glass-z2-blur`), amplified meniscus and levitation shadow (`--glass-z2-shadow`) | Elevated navigation rails, persistent floating docks, Split-End modal sheets, and `.navshell` chrome |
@@ -1625,6 +1654,41 @@ Law 2, Law 7, Law 8, Law 13). React source: `@verseva/design/react/spatial-glass
 - **`useSpatialGaze`:** lightweight client hook binding pointer-move and keyboard focus handlers
   that write `--gx`, `--gy`, and `data-gaze-active` directly to the target DOM node (zero React
   state re-renders per frame; bails out cleanly on `prefers-reduced-motion` and coarse pointers).
+
+## Tactile feedback: `ActionButton`, `HoldButton`, `FeedbackPill`, `haptics` (3.3)
+
+Five composable tactile feedback layers built on pure CSS tokens, GPU-only transforms/opacity,
+SSR-safe vibration, and opt-in Web Audio micro-ticks (Law 2, Law 8, Law 10). Install individually
+via `npx verseva add haptics`, `npx verseva add action-button`, `npx verseva add hold-button`,
+and `npx verseva add feedback-pill`.
+
+### The 5 Tactile Layers
+
+| Layer | Primitives & classes | Behavior |
+|---|---|---|
+| **Layer 1: Press & optical contact** | `react/haptics.ts`, `--tactile-press-scale` (`0.972`), `--tactile-icon-scale` (`0.92`), `--tactile-caustic` | Spring press compression, pointer-origin achromatic caustic flash (`--px`, `--py`, `data-caustic="on"`, `260ms`), and `triggerHaptic(pattern, { sound?, weight?, pitchBoost? })` (`tap`, `detent`, `tick`, `success`, `error`, `warning`). Web Audio synthesis is strictly opt-in (`sound: true`, off by default). |
+| **Layer 2: Morphing async button** | `ActionButton` (`.action-btn`, `.action-btn-grid`, `.action-btn-slot`, `.tactile-check`, `.tactile-err`) | Passing an async `onClick` Promise automatically transitions `idle -> pending -> success -> idle` (after `resetMs`, default `1400ms`) or `idle -> pending -> error` (horizontal `--tactile-shake` `4px` shake + retry). Inline `1 / 1` CSS grid locks button width across every state so siblings never jitter; separated polite (`role="status"`) and assertive (`role="alert"`) live regions announce outcomes. |
+| **Layer 3: High-stakes hold & liquid switch** | `HoldButton` (`.hold-btn`, `.hold-fill`, `.hold-label`), `Switch` (`.sw`, `.switch`, `.is-pending`) | Pointer or keyboard (`Space` / `Enter`) press drives `--hold-p` (`0..1`) via `requestAnimationFrame` without per-frame React re-renders across `duration` (default `900ms`), firing escalating `tick` milestones at `25%`, `50%`, and `75%`, committing `onConfirm()` + `success` haptic at `100%`, and showing polite `shortHoldLabel` (`"Hold longer"`) on early release. `.switch` supports liquid thumb elongation and async pending feedback. |
+| **Layer 4: Optimistic rows** | `.lrow.is-pending`, `.lrow.is-confirmed`, `.lrow.is-rejected` | Likely reversible row actions apply `.is-pending` immediately, resolve to `.is-confirmed` on commit, or run `.is-rejected` horizontal `--tactile-shake` rollback when the server rejects. Never use optimistic commits on payments, sends, or irreversible deletes (Law 10). |
+| **Layer 5: Ambient acknowledgement** | `FeedbackPill` + `useFeedbackPill()` (`.fpill`, `.fpill-label`, `.fpill-dismiss`), `toast.promise()` | Top-center Dynamic Spatial Glass pill paired with permanently mounted separated polite (`role="status"`) and assertive (`role="alert"`) visually hidden live regions, rendering `.spinner`, animated `.tactile-check`, or `.tactile-warn`. Pairs with stacked `toast.promise()` for queued background jobs. |
+
+### Intensity, Labels & Hard Floors
+
+- **Intensity axis (`[data-tactile]`):** omit for crisp default (`0.972 / 0.92 / 4px`), set
+  `data-tactile="subtle"` (`0.986 / 0.96 / 2.5px`) for dense institutional tables, or
+  `data-tactile="expressive"` (`0.955 / 0.89 / 5.5px`) for touch-forward consumer flows.
+- **Pure label exports (`react/labels.ts`):** `ACTION_BUTTON_LABELS` (`pending: "Working..."`,
+  `success: "Saved"`, `error: "Failed · Retry"`), `HOLD_BUTTON_LABELS` (`holding: "Keep holding..."`,
+  `shortHold: "Hold longer"`, `confirmed: "Confirmed"`), and `FEEDBACK_PILL_LABELS`
+  (`dismiss: "Dismiss"`) stay server-importable.
+- **SSR & assistive safety:** `react/haptics.ts` accesses `document`, `navigator`, `matchMedia`, and
+  `AudioContext` strictly via `globalThis` so server imports never throw. Under
+  `prefers-reduced-motion: reduce` or `[data-reduced-motion="true"]`, `isReducedMotion()` returns
+  `true`, `triggerHaptic()` and `stampOpticalContact()` become no-ops, press scales lock to `1`,
+  and shake locks to `0px`, while `HoldButton` preserves its full `duration` safety hold before
+  committing. Under `prefers-reduced-transparency: reduce` / `[data-reduced-transparency="true"]`,
+  `.fpill` swaps cleanly to opaque `--glass-z2-solid`. Never tint `--tactile-caustic` with chromatic
+  hues (achromatic neutrality ceiling `<= 6`).
 
 ## UX writing and microcopy
 

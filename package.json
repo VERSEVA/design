@@ -1,6 +1,6 @@
 {
   "name": "@verseva/design",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "VERSEVA Design: Monochrome Volumetric Glass (Spatial Glass) tokens, Bento primitives, component contract, Tailwind bridge, React source primitives, 13-tool MCP server, and six-gate enforcement suite (hex, contrast, spacing, type, recipe, a11y-craft).",
   "license": "MIT",
   "repository": {

@@ -45,14 +45,25 @@ contract rather than by gate.
    `[data-reduced-transparency="true"]` solid fallbacks replace translucent fills with
    `--glass-z1-solid`, `--glass-z2-solid`, `--surface` (`--glass-well`), and `--surface-2`
    (`--glass-well-nested`) and null `--z0-field`, `--glass-*-blur`, `--glass-gaze-glow`, and
-   `--glass-grain` to `none`.)
+   `--glass-grain` to `none`.) (Amended 2026-12-18, Studio Snow Light Calibration 3.3: lifts Light
+   Z0 `--bg` from `#E6E7EA` Mineral Alabaster to `#F6F7F8` Studio Snow, `--surface-sunken` to
+   `#ECEEF0`, and `--disabled-bg` to `#E8EAED`, paired with an airy overhead snow dome
+   (`--z0-field` `0.96 -> 0.40`) and crisp neutral graphite glass hairlines so Light surfaces stay
+   luminous and airy while preserving Dark `#070809`, top-level `--glass-well`
+   (`rgba(255, 255, 255, 0.88)`), nested `--glass-well-nested` (`rgba(15, 16, 19, 0.055)`), and the
+   achromatic neutrality ceiling `max(R,G,B) - min(R,G,B) <= 6`.)
 2. **Color is a ladder system.** Canvas, hairline, and text ladders; roles, never ad-hoc grays.
    A surface needing a step between two ladder values is a design smell. (Amended 2026-12-17,
    Achromatic Optical Z-Plane Calibration: locks Dark Z0 to `#070809` and Light Z0 to `#E6E7EA`
    Mineral Alabaster so luminous frosted-white quartz Z1/Z2 platters separate cleanly without
    muddy gray fog; calibrates all non-accent canvas, glass, hairline, shadow, and text ladder
    tokens to neutral RGB channel delta `<= 5` with zero blue-slate shadows; preserves VERSEVA
-   crimson unchanged at `#D92B24` Dark and `#C42B21` Light.)
+   crimson unchanged at `#D92B24` Dark and `#C42B21` Light.) (Amended 2026-12-18, Studio Snow &
+   Achromatic Tactile Optics 3.3: recalibrates Light Z0 `--bg` to `#F6F7F8` Studio Snow
+   (`--surface-sunken: #ECEEF0`, `--disabled-bg: #E8EAED`) and adds strictly achromatic pointer
+   contact caustics (`--tactile-caustic`: `rgba(255, 255, 255, 0.22)` Dark /
+   `rgba(15, 16, 19, 0.09)` Light; zero chromatic ripple splash) while holding RGB channel spread
+   `<= 5` across all neutral tokens and keeping VERSEVA crimson unchanged.)
 3. **One accent, matte.** A single accent; its saturation is the brand's choice, its
    treatment is not. Accent-filled controls sit MATTE: flat low-contrast gradient body,
    whisper-thin top catch-light, NO colored outer glow, label held at AA. Named accent
@@ -121,9 +132,26 @@ contract rather than by gate.
    animating `backdrop-filter` blur radius on hover, focus, or active states (60fps GPU lock) and
    `:has()` sibling opacity dimming are explicitly forbidden; Split-End Action Grammar,
    Confirmation Modal rules, and `prefers-reduced-motion` transform locks remain intact.)
+   (Amended 2026-12-18, 5-Layer Tactile Haptics 3.3: tactile feedback is governed as five
+   composable layers without adding runtime physics dependencies: (1) physical press compression
+   (`--tactile-press-scale: 0.972` on buttons, `--tactile-icon-scale: 0.92` on icon controls) plus
+   pointer-origin achromatic optical contact caustics (`--tactile-caustic`, `260ms`, `--px`/`--py`)
+   and SSR-safe `triggerHaptic()` patterns with strictly opt-in Web Audio micro-ticks (`sound: true`,
+   off by default); (2) width-locked `ActionButton` (`.action-btn`) async lifecycle (pending shimmer
+   -> animated `.tactile-check` -> auto-reset, or horizontal `--tactile-shake: 4px` error shake +
+   retry); (3) high-stakes destructive `HoldButton` (`.hold-btn`, `900ms` progressive `--hold-p`
+   fill with escalating 25/50/75% ticks and polite short-hold reset) and liquid-elongation `.switch`
+   with async pending state; (4) optimistic list row transitions (`.is-pending` -> `.is-confirmed`
+   or `.is-rejected` rollback); and (5) top-center Dynamic Spatial Glass `FeedbackPill` (`.fpill`)
+   plus stacked `toast.promise()` in-place morphing with countdown drain. Tactile intensity scales
+   via `[data-tactile="subtle"|"expressive"]`, and `prefers-reduced-motion: reduce` /
+   `[data-reduced-motion="true"]` collapses press scales to `1`, shake to `0px`, and suppresses
+   caustics, vibration, and audio while preserving `HoldButton`'s safety hold duration.)
 9. **Themes are one flip block; accent is a separate axis.** Light and dark re-value the SAME
-   tokens in one scoped block; nothing per-screen. Consumer surfaces boot LIGHT by default;
-   consoles carry both. Appearance and accent are independent axes.
+   tokens in one scoped block; nothing per-screen. Consumer surfaces boot LIGHT by default
+   (Studio Snow `#F6F7F8` in 3.3); consoles carry both. Appearance (`data-theme`), brand accent
+   (`data-brand`), and tactile intensity (`data-tactile="subtle"|"expressive"`) are independent
+   axes.
 10. **Status is ambient.** Live dots, word-carrying chips, real counts, readiness rings. Small
     text on tints still clears 4.5:1 (lifted values, not raw hues). (Amended 2026-12-16:
     **Perceived Speed**, ratified 2026-10-31: `<100ms` responds instantaneously; `150–400ms`
@@ -147,7 +175,16 @@ contract rather than by gate.
     (Amended 2026-10-26: console navigation gains the shell anatomy, an org switcher on top,
     grouped icon rows, a collapse row with the account capsule and the platform stamp in the
     foot, and a top bar carrying search, notifications and guides; the sidebar collapses to a
-    72px icon rail whose labels show on hover and on keyboard focus.)
+    72px icon rail whose labels show on hover and on keyboard focus.) (Amended 2026-12-18,
+    Floating Morph-Capsule `.cdock` 3.3: replaces the 72px bare-canvas tenant dock column with a
+    sticky `44px` slot holding two content-hugging floating Z2 `30px`-blur Spatial Glass capsules
+    (`border-radius: 16px`, `1px` border + `4px` padding = `5px` inset: top capsule for `top` +
+    divider + `main` tenants, detached `44px` bottom capsule for `bottom` utility tenants and
+    optional `Pin`), a strictly concentric `34x34px` (`r=11px`) solid inverted active squircle,
+    borderless high-contrast inactive initials, softened neutral `.cside .switcher .otile` when
+    `.cdock` is present to avoid twin-square collision, and a zero-layout-shift `212px`
+    hover/`:focus-within` Glass Bloom revealing full tenant names, optional live counts, and
+    optional `Pin` lock.)
 13. **Laws are dated and live with the tokens.** Incidents become named laws written into this
     file and enforced at the pipeline (the gate suite: hex, contrast, spacing, type); when a
     law generalizes, it lands here, not in one brand's theme. (Amended 2026-11-27: a fifth

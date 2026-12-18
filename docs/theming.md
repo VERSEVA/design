@@ -50,10 +50,10 @@ Partner and white-label themes choose one of two clean postures on top of 3.0 Sp
   `--accent-hover`, `--accent-active`, `--accent-ink`, `--focus`, and (when the accent sits near
   blue) `--data-alt` inside `[data-brand="<slug>"]` and `[data-brand="<slug>"][data-theme="light"]`,
   leaving the strictly achromatic Z0/Z1/Z2 glass planes (calm single-dome studio field on `#070809`
-  Dark / `#E6E7EA` Mineral Alabaster Light, zero grid lines or diagonal ribbons) untouched. Because
+  Dark / `#F6F7F8` Studio Snow Light, zero grid lines or diagonal ribbons) untouched. Because
   Z0/Z1/Z2 hold neutral RGB delta `<= 5`, any gate-proven
   brand accent reads cleanly as the sole chromatic voice. Verify Light accent and status tokens
-  against both `#E6E7EA` (`--bg`) and `#FFFFFF` (`--surface`).
+  against both `#F6F7F8` (`--bg`) and `#FFFFFF` (`--surface`).
 - **Opt out of Spatial Glass (opaque / flat partner theme):** null all 3.0 Spatial Glass tokens
   and legacy aliases as listed in step 3 above, set `"material": "none"` in `verseva.json` to skip
   the recipe material census, and verify with `verseva board` (`bans: ["glass"]`) that no blur,
@@ -74,6 +74,23 @@ floor automatically:
 - **Constant blur tier lock (`hover-blur-jank` in `verseva-a11y-craft-gate`):** forbids changing
   `backdrop-filter: blur(...)` inside `:hover`, `:focus`, `:focus-within`, or `:active` selectors
   so Spatial Glass stays locked at 60fps.
+
+## Tactile intensity modes (`[data-tactile]`)
+
+Tactile weight is an orthogonal runtime axis alongside `data-theme` (Dark `#070809` vs Studio Snow
+`#F6F7F8` Light) and `data-brand` (accent preset). Set `data-tactile` on `<html>` or any scoped
+workspace container without altering color tokens or layout geometry:
+
+| Attribute | `--tactile-press-scale` | `--tactile-icon-scale` | `--tactile-shake` | Use |
+|---|---:|---:|---:|---|
+| (default / omitted) | `0.972` | `0.92` | `4px` | Crisp default for consoles and consumer products |
+| `[data-tactile="subtle"]` | `0.986` | `0.96` | `2.5px` | Dense institutional tables and high-frequency data entry |
+| `[data-tactile="expressive"]` | `0.955` | `0.89` | `5.5px` | Touch-forward consumer flows and marketing surfaces |
+| `[data-reduced-motion="true"]` / OS reduce | `1` | `1` | `0px` | Disables press compression, error shake, caustics, vibration, and audio |
+
+Themes customizing `--tactile-caustic` must keep it strictly achromatic (`max(R,G,B) - min(R,G,B)
+<= 6` per `achromatic-neutrality`); colored ripple splashes are banned. Web Audio micro-ticks in
+`react/haptics.ts` remain strictly opt-in (`sound: true`, off by default).
 
 ## Onboarding checklist (a theme is not live until all four)
 
@@ -124,8 +141,8 @@ the exit code, even on an error or a hang (stopped after 60 seconds); `--no-advi
 `verseva-a11y-craft-gate` audits static accessibility and craft rules (including focus rings,
 undefined tokens, assistive media guards, em dashes, retired `.stop`, lazy confirms,
 `action-footer-order` for Split-End Action Grammar, `achromatic-neutrality` delta `<= 6`, and
-`hover-blur-jank`). Run either gate standalone with `--strict` to fail on findings. For live
-verification without OS toggles, `tokens.css` and `components.css` expose
+`hover-blur-jank`). Run either gate standalone with `--strict` to fail on findings. For live verification without OS toggles, `tokens.css` and `components.css` expose
+`[data-tactile="subtle"|"expressive"]`, `[data-reduced-motion="true"]`,
 `[data-reduced-transparency="true"]`, `[data-gaze="off"]`, `[data-sim-transparency="reduce"]`, and
 `[data-sim-contrast="more"]` runtime and simulation hooks. Waive one recipe element with
 `recipe-ok: <reason>`; in `verseva.json`, `recipeAllow` lists path substrings to skip and
