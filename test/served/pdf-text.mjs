@@ -11,11 +11,28 @@ function objects(pdf) {
   return objs;
 }
 
-function streamOf(body) {
-  const m = body.match(/stream\r?\n([\s\S]*?)\r?\nendstream/);
-  if (!m) return '';
-  const raw = Buffer.from(m[1], 'latin1');
-  return /\/FlateDecode/.test(body) ? zlib.inflateSync(raw).toString('latin1') : raw.toString('latin1');
+function streamOf(body, objs) {
+  if (!body) return '';
+  const head = body.match(/stream(?:\r\n|\n)/);
+  if (!head) return '';
+  const start = head.index + head[0].length;
+  let bytes;
+  const lenRef = body.slice(0, head.index).match(/\/Length\s+(\d+)\s+0\s+R\b/);
+  const lenLit = !lenRef ? body.slice(0, head.index).match(/\/Length\s+(\d+)\b/) : null;
+  const len = lenRef
+    ? Number(objs?.get(Number(lenRef[1]))?.trim() ?? NaN)
+    : lenLit
+      ? Number(lenLit[1])
+      : NaN;
+  if (Number.isFinite(len) && len >= 0 && start + len <= body.length) {
+    bytes = body.slice(start, start + len);
+  } else {
+    const end = body.indexOf('endstream', start);
+    if (end < 0) return '';
+    bytes = body.slice(start, end).replace(/\r?\n$/, '');
+  }
+  const raw = Buffer.from(bytes, 'latin1');
+  return /\/FlateDecode/.test(body.slice(0, head.index)) ? zlib.inflateSync(raw).toString('latin1') : raw.toString('latin1');
 }
 
 const hexToStr = (hex) => {
@@ -70,7 +87,7 @@ export function pdfPages(buf) {
   const fontMap = (ref) => {
     if (!cmaps.has(ref)) {
       const tu = objs.get(ref)?.match(/\/ToUnicode\s+(\d+) 0 R/);
-      const map = tu ? cmapOf(streamOf(objs.get(Number(tu[1])))) : new Map();
+      const map = tu ? cmapOf(streamOf(objs.get(Number(tu[1])), objs)) : new Map();
       map.width = /\/Subtype\s*\/Type0\b/.test(objs.get(ref) ?? '') ? 4 : 2;
       cmaps.set(ref, map);
     }
@@ -88,7 +105,7 @@ export function pdfPages(buf) {
     })();
     let text = '';
     for (const ref of refs) {
-      const ops = streamOf(objs.get(ref));
+      const ops = streamOf(objs.get(ref), objs);
       let map = Object.assign(new Map(), { width: 2 });
       for (const m of ops.matchAll(/\/([\w.+-]+)\s+[\d.]+\s+Tf|<([0-9a-fA-F]*)>|\]\s*TJ|Tj/g)) {
         if (m[1]) { map = fontMap(fonts.get(m[1])); continue; }
@@ -132,7 +149,7 @@ export function pdfPaint(buf) {
       return [m[1], { alpha: ca ? Number(ca[1]) : undefined, mask }];
     }));
     for (const ref of refs) {
-      const ops = streamOf(objs.get(ref));
+      const ops = streamOf(objs.get(ref), objs);
       let st = { color: [0, 0, 0], alpha: 1, mask: false };
       const stack = [];
       let inText = false;

@@ -194,6 +194,22 @@ async function mountThreeStage(
   getLive: () => boolean,
   isCancelled: () => boolean,
 ): Promise<StageController | null> {
+  /* Probe WebGL before loading Three.js so environments without a GPU context fall back
+     silently to the CSS horizon stage without Three.js logging a console.error. */
+  const glAttrs: WebGLContextAttributes = {
+    alpha: true,
+    antialias: true,
+    powerPreference: 'high-performance',
+  };
+  let gl: WebGL2RenderingContext | WebGLRenderingContext | null = null;
+  try {
+    gl = (canvas.getContext('webgl2', glAttrs) as WebGL2RenderingContext | null)
+      ?? (canvas.getContext('webgl', glAttrs) as WebGLRenderingContext | null);
+  } catch {
+    return null;
+  }
+  if (!gl) return null;
+
   const [THREE, { RoomEnvironment }] = await Promise.all([
     import('three'),
     import('three/examples/jsm/environments/RoomEnvironment.js'),
@@ -204,6 +220,7 @@ async function mountThreeStage(
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
+      context: gl,
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
