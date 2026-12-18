@@ -114,6 +114,7 @@ export const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProp
 
     const mountedRef = React.useRef(true);
     const runIdRef = React.useRef(0);
+    const inFlightRef = React.useRef(false);
     const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
     const prevControlledRef = React.useRef<ActionState | undefined>(state);
 
@@ -162,7 +163,7 @@ export const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProp
     };
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (disabled || activeState === 'pending') {
+      if (disabled || activeState === 'pending' || inFlightRef.current) {
         e.preventDefault();
         return;
       }
@@ -189,10 +190,12 @@ export const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProp
 
       if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
         if (isControlled) return;
+        inFlightRef.current = true;
         const myRun = ++runIdRef.current;
         transition('pending');
         Promise.resolve(result).then(
           () => {
+            if (runIdRef.current === myRun) inFlightRef.current = false;
             if (!mountedRef.current || runIdRef.current !== myRun) return;
             transition('success');
             if (haptic) triggerHaptic('success', { sound, weight });
@@ -206,6 +209,7 @@ export const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProp
             }
           },
           () => {
+            if (runIdRef.current === myRun) inFlightRef.current = false;
             if (!mountedRef.current || runIdRef.current !== myRun) return;
             transition('error');
             if (haptic) triggerHaptic('error', { sound, weight });
@@ -243,32 +247,15 @@ export const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProp
           onClick={handleClick}
           {...rest}
         >
-          <span className="action-btn-grid" style={{ display: 'inline-grid', placeItems: 'center' }}>
+          <span className="action-btn-grid">
             <span
               className="action-btn-slot"
-              style={{
-                gridArea: '1 / 1',
-                visibility: activeState === 'idle' ? 'visible' : 'hidden',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 'inherit', /* sp-ok: preserve .btn icon+label width */
-              }}
               aria-hidden={activeState !== 'idle' || undefined}
             >
               {children}
             </span>
             {activeState !== 'idle' && (
-              <span
-                className="action-btn-slot"
-                style={{
-                  gridArea: '1 / 1',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 'inherit', /* sp-ok: preserve .btn icon+label gap */
-                }}
-              >
+              <span className="action-btn-slot">
                 {activeState === 'pending' && <span className="spinner" aria-hidden="true" />}
                 {activeState === 'success' && CHECK_ICON}
                 {activeState === 'error' && ERROR_ICON}

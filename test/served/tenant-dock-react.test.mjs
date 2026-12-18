@@ -1,8 +1,10 @@
-// Tenant dock (issue 251), the React part in headless Chrome: what jsdom cannot see. The console
-// shell with a dock (test/fixtures/tenant-dock-page.tsx) is bundled from this repo's react/ with
-// the studio's esbuild and React, and served beside out/ by the harness, with tokens.css and
-// components.css inline. Two promises are measured here:
+// Tenant dock (3.3.0 Floating Morph-Capsule), the React part in headless Chrome: what jsdom
+// cannot see. The console shell with a dock (test/fixtures/tenant-dock-page.tsx) is bundled from
+// this repo's react/ with the studio's esbuild and React, and served beside out/ by the harness,
+// with tokens.css and components.css inline. Promises measured here:
 //   - bringing the active tile into view moves the dock's list and nothing else, never the page;
+//   - split Z2 capsules align flush with .cside top and bottom with a centred hairline divider;
+//   - focusing a tile triggers zero-layout-shift 212px Glass Bloom without moving .cside/.cmain;
 //   - a tenant's name in the tip stays inside the 220px cap and stops at three lines, and in
 //     forced colours the tip has one even edge, not a bar above and below its text.
 // Runs after `npm run studio:build && npm run assemble` (npm run test:served).
@@ -48,9 +50,12 @@ const WHERE = `(() => {
   const list = document.querySelector('.cdock-list');
   const tile = list.querySelector('[aria-current="true"]');
   const b = list.getBoundingClientRect();
+  const cs = getComputedStyle(list);
+  const topEdge = b.top + (parseFloat(cs.borderTopWidth) || 0);
+  const botEdge = b.bottom - (parseFloat(cs.borderBottomWidth) || 0);
   const r = tile ? tile.getBoundingClientRect() : null;
   return { pageY: scrollY, pageX: scrollX, listTop: list.scrollTop, listMax: list.scrollHeight - list.clientHeight, current: tile && tile.getAttribute('aria-label'),
-    above: r ? r.top - b.top : null, below: r ? b.bottom - r.bottom : null, inBox: !!r && r.top >= b.top - 0.01 && r.bottom <= b.bottom + 0.01 };
+    above: r ? r.top - topEdge : null, below: r ? botEdge - r.bottom : null, inBox: !!r && r.top >= topEdge - 0.01 && r.bottom <= botEdge + 0.01 };
 })()`;
 const where = async (page) => JSON.parse(await page.evaluate(`JSON.stringify(${WHERE})`));
 const act = (page, js) => page.evaluate(`(async () => { ${js}; await ${SETTLE}; })()`);
@@ -66,40 +71,49 @@ test('30 tenants: the list scrolls, the page does not, and the active tile far d
   assert.deepEqual([w.pageX, w.pageY], [0, 0], 'the page did not move');
 });
 
-/* Sections (issue 259): where the divider and the pinned tile land, against the sidebar card. */
+/* Sections (3.3.0 Floating Morph-Capsule): where the split capsules and divider land against .cside. */
 const PLACES = `(() => {
   const r = (el) => el.getBoundingClientRect();
-  const dock = r(document.querySelector('.cdock'));
   const card = document.querySelector('.cside');
-  const cs = getComputedStyle(card);
   const c = r(card);
-  const px = (v) => parseFloat(v) || 0;
+  const list = r(document.querySelector('.cdock-list'));
+  const endEl = document.querySelector('.cdock-end');
+  const end = endEl ? r(endEl) : null;
   const tiles = [...document.querySelectorAll('.cdock-list .cdock-tile')].map(r);
   const sep = document.querySelector('.cdock-sep');
   const s = sep ? r(sep) : null;
   const pin = document.querySelector('.cdock-end .cdock-tile');
   const p = pin ? r(pin) : null;
-  return { vh: innerHeight, cardContentBottom: c.bottom - px(cs.borderBottomWidth) - px(cs.paddingBottom), cardContentTop: c.top + px(cs.borderTopWidth) + px(cs.paddingTop),
-    first: tiles[0] ? tiles[0].top : null, sep: s && { w: s.width, h: s.height, mid: s.left + s.width / 2, above: s.top - tiles[0].bottom, below: tiles[1].top - s.bottom, bg: getComputedStyle(sep).backgroundColor },
-    tileMid: tiles[0] ? tiles[0].left + tiles[0].width / 2 : null, dockMid: dock.left + dock.width / 2,
-    pin: p && { top: p.top, bottom: p.bottom, left: p.left, mid: p.left + p.width / 2 }, listBottom: r(document.querySelector('.cdock-list')).bottom };
+  return {
+    vh: innerHeight,
+    cardTop: c.top,
+    cardBottom: c.bottom,
+    listTop: list.top,
+    listBottom: list.bottom,
+    endTop: end ? end.top : null,
+    endBottom: end ? end.bottom : null,
+    sep: s && { w: s.width, h: s.height, mid: s.left + s.width / 2, above: s.top - tiles[0].bottom, below: tiles[1].top - s.bottom, bg: getComputedStyle(sep).backgroundColor },
+    tileMid: tiles[0] ? tiles[0].left + tiles[0].width / 2 : null,
+    pin: p && { top: p.top, bottom: p.bottom, left: p.left, mid: p.left + p.width / 2 },
+  };
 })()`;
 
-test('sections: the divider sits centred between the top and main tiles, and the pinned tile ends on the sidebar card\'s bottom content line', { timeout: 120000 }, async () => {
+test('sections: top and bottom capsules align flush with .cside, divider sits centred between top and main tiles', { timeout: 120000 }, async () => {
   const page = await open({ count: 6, currentId: 't5', sections: { t0: 'top', t5: 'bottom' } });
   const w = JSON.parse(await page.evaluate(`JSON.stringify(${PLACES})`));
   await page.close();
-  assert.ok(Math.abs(w.first - w.cardContentTop) < 0.01, `the first tile starts on the card's content line as before: ${w.first} vs ${w.cardContentTop}`);
-  assert.deepEqual([w.sep.w, w.sep.h], [24, 1], 'a 24 by 1 divider');
+  assert.ok(Math.abs(w.listTop - w.cardTop) < 0.01, `top capsule starts at ${w.listTop}, card top at ${w.cardTop}`);
+  assert.deepEqual([w.sep.w, w.sep.h], [20, 1], 'a 20 by 1 hairline divider');
   assert.ok(Math.abs(w.sep.mid - w.tileMid) < 0.01, 'centred on the tiles');
-  assert.deepEqual([w.sep.above, w.sep.below], [12, 12], 'the tile gap plus s-1 on each side');
+  assert.deepEqual([w.sep.above, w.sep.below], [8, 8], 'the 4px gap plus 4px margin on each side');
   assert.notEqual(w.sep.bg, 'rgba(0, 0, 0, 0)', 'the divider is drawn');
-  assert.ok(Math.abs(w.pin.bottom - w.cardContentBottom) < 0.01, `the pinned tile ends at ${w.pin.bottom}, the card's content ends at ${w.cardContentBottom}`);
+  assert.ok(Math.abs(w.endBottom - w.cardBottom) < 0.01, `bottom capsule ends at ${w.endBottom}, card ends at ${w.cardBottom}`);
+  assert.ok(w.endTop > w.listBottom, 'open canvas gap separates top and bottom capsules');
   assert.ok(Math.abs(w.pin.mid - w.tileMid) < 0.01, 'the pinned tile is in the same column as the others');
   assert.ok(w.pin.top >= w.listBottom, 'the pinned tile sits below the scroll list, never inside it');
 });
 
-test('sections: with 30 tenants the list scrolls and the pinned tile stays at the foot, in view', { timeout: 120000 }, async () => {
+test('sections: with 30 tenants the list scrolls and the detached bottom capsule stays at the foot, in view', { timeout: 120000 }, async () => {
   const page = await open({ count: 30, currentId: 't29', sections: { t0: 'top', t29: 'bottom' } });
   const w = JSON.parse(await page.evaluate(`JSON.stringify(${PLACES})`));
   const scroll = JSON.parse(await page.evaluate(`JSON.stringify((() => { const l = document.querySelector('.cdock-list'); return { max: l.scrollHeight - l.clientHeight, top: l.scrollTop, pageY: scrollY }; })())`));
@@ -107,7 +121,23 @@ test('sections: with 30 tenants the list scrolls and the pinned tile stays at th
   assert.ok(scroll.max > 0, 'the scroll list overflows');
   assert.equal(scroll.top, 0, 'a current pinned tile does not scroll the list');
   assert.equal(scroll.pageY, 0, 'nor the page');
-  assert.ok(Math.abs(w.pin.bottom - w.cardContentBottom) < 0.01 && w.pin.bottom <= w.vh, `the pinned tile ends at ${w.pin.bottom} in a ${w.vh}px viewport`);
+  assert.ok(Math.abs(w.endBottom - w.cardBottom) < 0.01 && w.endBottom <= w.vh, `bottom capsule ends at ${w.endBottom} in a ${w.vh}px viewport`);
+});
+
+test('zero-layout-shift Glass Bloom: focusing a tile blooms the capsule from 44px to 212px without shifting .cside or .cmain', { timeout: 120000 }, async () => {
+  const page = await open({ count: 4, currentId: 't0' });
+  const measure = async () => JSON.parse(await page.evaluate(`JSON.stringify((() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { dockW: r('.cdock').width, listW: r('.cdock-list').width, sideLeft: r('.cside').left, mainLeft: r('.cmain').left };
+  })())`));
+  const rest = await measure();
+  await act(page, `document.querySelector('.cdock-tile').focus()`);
+  const bloomed = await measure();
+  await page.close();
+  assert.ok(Math.abs(rest.dockW - 56) < 0.5 && Math.abs(rest.listW - 44) < 0.5, `rest widths: dock=${rest.dockW}, list=${rest.listW}`);
+  assert.ok(Math.abs(bloomed.dockW - 56) < 0.5 && Math.abs(bloomed.listW - 212) < 0.5, `bloomed widths: dock=${bloomed.dockW}, list=${bloomed.listW}`);
+  assert.equal(bloomed.sideLeft, rest.sideLeft, '.cside does not shift during unpinned bloom');
+  assert.equal(bloomed.mainLeft, rest.mainLeft, '.cmain does not shift during unpinned bloom');
 });
 
 /* The page is scrolled and the list is scrolled; the active tenant changes to a tile out of view. */
@@ -181,10 +211,10 @@ for (const reset of [true, false]) {
 for (const scheme of ['light', 'dark']) {
   test(`forced colours, ${scheme}: the tip has one even 1px edge, no bar above and below, and the size and three-line stop it has without them`, { timeout: 120000 }, async () => {
     const page = await open({ count: 4, names: { t2: LONG.spaced } }, { scheme });
-    const read = async (i) => { await act(page, `document.querySelectorAll('.cdock-tile')[${i}].focus()`); return JSON.parse(await page.evaluate(`JSON.stringify(${TIP})`)); };
-    const plain = { short: await read(1), long: await read(2) };
+    const readTip = async (i) => { await act(page, `document.querySelectorAll('.cdock-tile')[${i}].focus()`); return JSON.parse(await page.evaluate(`JSON.stringify(${TIP})`)); };
+    const plain = { short: await readTip(1), long: await readTip(2) };
     await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
-    const forced = { short: await read(1), long: await read(2) };
+    const forced = { short: await readTip(1), long: await readTip(2) };
     await page.close();
     assert.equal(plain.short.forced, false);
     assert.deepEqual(plain.short.outline.slice(0, 1), ['none'], 'no outline outside forced colours');

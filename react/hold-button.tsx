@@ -100,6 +100,8 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     const [announcement, setAnnouncement] = React.useState('');
 
     const btnRef = React.useRef<HTMLButtonElement | null>(null);
+    const disabledRef = React.useRef(disabled);
+    disabledRef.current = disabled;
     const holdingRef = React.useRef(false);
     const confirmedRef = React.useRef(false);
     const rafRef = React.useRef<number | null>(null);
@@ -147,6 +149,16 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       };
     }, [setProgress, cancelFrame, clearShortTimer]);
 
+    React.useEffect(() => {
+      if (disabled && holdingRef.current) {
+        holdingRef.current = false;
+        cancelFrame();
+        setProgress(0);
+        setStatus('idle');
+        setAnnouncement('');
+      }
+    }, [disabled, cancelFrame, setProgress]);
+
     const commitHold = React.useCallback(() => {
       holdingRef.current = false;
       cancelFrame();
@@ -171,13 +183,18 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       const targetMs = Math.max(50, duration);
       startTimeRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
       setProgress(0);
+      setAnnouncement('');
       setStatus('holding');
       if (haptic) {
         triggerHaptic('tap', { sound, weight });
       }
 
       const step = (frameTs: number) => {
-        if (!holdingRef.current) return;
+        if (!holdingRef.current || disabledRef.current) {
+          holdingRef.current = false;
+          cancelFrame();
+          return;
+        }
         const now = typeof performance !== 'undefined' ? performance.now() : frameTs;
         const elapsed = Math.max(0, now - startTimeRef.current);
         const p = Math.min(1, elapsed / targetMs);
@@ -218,6 +235,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         shortTimerRef.current = null;
         if (!holdingRef.current && !confirmedRef.current) {
           setStatus('idle');
+          setAnnouncement('');
         }
       }, SHORT_HOLD_RESET_MS);
     }, [cancelFrame, setProgress, shortText, clearShortTimer]);

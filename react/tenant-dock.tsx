@@ -92,8 +92,10 @@ export function TenantDock({
     const b = box.getBoundingClientRect();
     const r = tile.getBoundingClientRect();
     const cs = getComputedStyle(box);
-    if (r.top < b.top) box.scrollTop -= b.top - r.top + (parseFloat(cs.scrollPaddingTop) || 0);
-    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + (parseFloat(cs.scrollPaddingBottom) || 0);
+    const topEdge = b.top + (parseFloat(cs.borderTopWidth) || 0);
+    const botEdge = b.bottom - (parseFloat(cs.borderBottomWidth) || 0);
+    if (r.top < topEdge) box.scrollTop -= topEdge - r.top + (parseFloat(cs.scrollPaddingTop) || 0);
+    else if (r.bottom > botEdge) box.scrollTop += r.bottom - botEdge + (parseFloat(cs.scrollPaddingBottom) || 0);
   }, [currentId, shown]);
 
   if (!shown) return null;

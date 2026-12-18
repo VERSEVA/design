@@ -526,36 +526,44 @@ describe('FeedbackPill & useFeedbackPill', () => {
     );
   }
 
-  it('transitions idle -> pending -> success (auto-hide) and error (alert role + dismiss)', () => {
+  it('transitions idle -> pending -> success (auto-hide) and error (separated polite/assertive live regions + dismiss)', () => {
     vi.useFakeTimers();
     const { container } = render(<PillHarness autoHideMs={1200} />);
 
     const pill = container.querySelector<HTMLElement>('.fpill')!;
+    const statusLive = container.querySelector<HTMLElement>('.sr-only[role="status"]')!;
+    const alertLive = container.querySelector<HTMLElement>('.sr-only[role="alert"]')!;
+    expect(statusLive).not.toBeNull();
+    expect(alertLive).not.toBeNull();
     expect(pill.hidden).toBe(true);
     expect(pill.dataset.state).toBe('idle');
 
     fireEvent.click(screen.getByText('start'));
     expect(pill.hidden).toBe(false);
-    expect(pill.getAttribute('role')).toBe('status');
     expect(pill.querySelector('.spinner')).not.toBeNull();
     expect(pill.textContent).toContain('Syncing...');
+    expect(statusLive.textContent).toBe('Syncing...');
+    expect(alertLive.textContent).toBe('');
 
     fireEvent.click(screen.getByText('ok'));
     expect(pill.dataset.state).toBe('success');
     expect(pill.querySelector('.tactile-check')).not.toBeNull();
     expect(pill.textContent).toContain('Synced');
+    expect(statusLive.textContent).toBe('Synced');
 
     act(() => {
       vi.advanceTimersByTime(1200);
     });
     expect(pill.hidden).toBe(true);
     expect(pill.dataset.state).toBe('idle');
+    expect(statusLive.textContent).toBe('');
 
     fireEvent.click(screen.getByText('err'));
     expect(pill.hidden).toBe(false);
-    expect(pill.getAttribute('role')).toBe('alert');
     expect(pill.querySelector('.tactile-warn')).not.toBeNull();
     expect(pill.textContent).toContain('Sync failed');
+    expect(alertLive.textContent).toBe('Sync failed');
+    expect(statusLive.textContent).toBe('');
 
     // Error persists until dismissed.
     act(() => {
@@ -565,11 +573,65 @@ describe('FeedbackPill & useFeedbackPill', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(pill.hidden).toBe(true);
+    expect(alertLive.textContent).toBe('');
   });
 
   it('passes axe-core WCAG A/AA checks', async () => {
     const { container } = render(<FeedbackPill state="success" label="Saved" onDismiss={() => {}} />);
     await expectNoA11yViolations(container);
+  });
+
+  it('guards ActionButton against synchronous double-clicks before pending commits', async () => {
+    let calls = 0;
+    let resolveWork!: () => void;
+    const onClick = () => {
+      calls++;
+      return new Promise<void>((resolve) => {
+        resolveWork = resolve;
+      });
+    };
+    render(<ActionButton onClick={onClick} resetMs={0}>Commit</ActionButton>);
+    const btn = screen.getByRole('button', { name: 'Commit' });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    expect(calls).toBe(1);
+    await act(async () => {
+      resolveWork();
+    });
+    expect(btn.dataset.state).toBe('success');
+  });
+
+  it('aborts HoldButton mid-hold if disabled flips true', () => {
+    const onConfirm = vi.fn();
+    const frames: FrameRequestCallback[] = [];
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+    const { rerender } = render(
+      <HoldButton duration={900} onConfirm={onConfirm}>
+        Hold to purge
+      </HoldButton>,
+    );
+    const btn = screen.getByRole('button', { name: 'Hold to purge' });
+    fireEvent.pointerDown(btn, { button: 0, clientX: 20, clientY: 12 });
+    expect(btn.dataset.holding).toBe('true');
+
+    rerender(
+      <HoldButton duration={900} disabled onConfirm={onConfirm}>
+        Hold to purge
+      </HoldButton>,
+    );
+    now = 1000;
+    act(() => {
+      while (frames.length) frames.shift()!(now);
+    });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(btn.dataset.holding).toBe('false');
   });
 });
 

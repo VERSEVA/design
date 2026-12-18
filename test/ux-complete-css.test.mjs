@@ -156,7 +156,7 @@ test('VD-20 + VD-21 Multilingual, Compact Density, High-Contrast AAA, Hover Guar
   const pick = (block, name) => block.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1];
   for (const [label, block, bgs] of [
     ['dark', darkHc, ['#070809', '#111214', '#17181B', '#1E1F23']],
-    ['light', lightHc, ['#E6E7EA', '#FFFFFF', '#F0F1F3']],
+    ['light', lightHc, ['#F6F7F8', '#FFFFFF', '#F0F1F3']],
   ]) {
     for (const t of ['text-1', 'text-2', 'text-3']) {
       const hex = pick(block, t);
@@ -325,7 +325,7 @@ test('Round 2 (2.0.0) polish: split-end action grammar, definite modal/sheet wid
   const pick = (block, name) => block.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))?.[1];
   for (const [label, block, bgs] of [
     ['sim-dark', simDark, ['#070809', '#111214', '#17181B', '#1E1F23']],
-    ['sim-light', simLight, ['#E6E7EA', '#FFFFFF', '#F0F1F3']],
+    ['sim-light', simLight, ['#F6F7F8', '#FFFFFF', '#F0F1F3']],
   ]) {
     for (const t of ['text-1', 'text-2', 'text-3']) {
       const hex = pick(block, t);
