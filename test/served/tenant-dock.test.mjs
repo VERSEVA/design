@@ -1,9 +1,10 @@
-// Tenant dock (issue 251), measured in headless Chrome on the built /components page: the two
-// specimens after Account capsule, the dock beside the expanded sidebar (#dock) and beside the
-// rail (#dock-rail). At 1440 the column is 72px, tiles are 48px square and 12px from the card,
-// the first tile starts on the card's content line, and the main column sits beside the sidebar. At 899 and 375 the dock is not displayed and the
-// shell lays out as the shell without a dock (#shell, #shell-rail) does. Colours are read from
-// computed styles in both schemes.
+// Tenant dock (3.3.0 Floating Morph-Capsule), measured in headless Chrome on the built /components
+// page: the two specimens after Account capsule, the dock beside the expanded sidebar (#dock) and
+// beside the rail (#dock-rail). At 1440 the transparent host column is 56px (12px inset + 44px Z2
+// floating capsule), tiles are concentric 34px squares (r=11px inside r=16px capsule), the active
+// tile renders as a solid inverted squircle with no overhanging ::before edge pill, and an 8px
+// seam separates the capsule from .cside. At 899 and 375 the dock is not displayed and the shell
+// lays out identically to #shell / #shell-rail.
 // Runs after `npm run studio:build && npm run assemble` (npm run test:served).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,29 +45,62 @@ const PROBE = `(async () => {
     };
     if (dock) {
       const ds = getComputedStyle(dock);
+      const list = dock.querySelector('.cdock-list');
+      const ls = getComputedStyle(list);
       const tiles = [...dock.querySelectorAll('.cdock-tile')];
-      const head = side.querySelector('.switcher');
-      const sideStyle = getComputedStyle(side);
       out.dock = {
-        display: ds.display, position: ds.position, background: rgb(ds.backgroundColor)[3], ...rel(box(dock)),
+        display: ds.display,
+        position: ds.position,
+        background: rgb(ds.backgroundColor)[3],
+        backdropFilter: ds.backdropFilter,
+        ...rel(box(dock)),
         children: [...root.children].map((e) => e.className.split(' ')[0]),
-        tiles: tiles.map((t) => ({ name: t.getAttribute('aria-label'), current: t.getAttribute('aria-current'), ...rel(box(t)), radius: getComputedStyle(t).borderTopLeftRadius })),
-        marks: tiles.map((t) => { const m = t.querySelector('.otile'); const g = m.querySelector('svg, img'); const ms = getComputedStyle(m); return { init: m.classList.contains('init'), width: m.getBoundingClientRect().width, height: m.getBoundingClientRect().height, glyph: g ? g.getBoundingClientRect().width : null, fill: rgb(ms.backgroundColor), ink: rgb(ms.color), font: ms.fontSize + ' ' + ms.fontWeight, text: m.textContent }; }),
-        pill: (() => { const t = tiles.find((x) => x.getAttribute('aria-current') === 'true'); if (!t) return null; const p = getComputedStyle(t, '::before'); const tb = rel(box(t)); return { content: p.content, width: px(p.width), height: px(p.height), left: tb.left + px(p.left), top: tb.top + px(p.top), tileMid: tb.top + tb.height / 2, radius: px(p.borderTopLeftRadius), fill: rgb(p.backgroundColor) }; })(),
-        idle: tiles.filter((t) => t.getAttribute('aria-current') !== 'true').map((t) => getComputedStyle(t, '::before').content),
-        cardContentTop: rel(box(side)).top + px(sideStyle.borderTopWidth) + px(sideStyle.paddingTop),
-        headTop: rel(box(head)).top,
-        listScroll: (() => { const l = dock.querySelector('.cdock-list'); return { scrollWidth: l.scrollWidth, clientWidth: l.clientWidth, scrollHeight: l.scrollHeight, clientHeight: l.clientHeight }; })(),
+        capsule: {
+          ...rel(box(list)),
+          radius: ls.borderTopLeftRadius,
+          backdropFilter: ls.backdropFilter,
+          fill: rgb(ls.backgroundColor),
+        },
+        tiles: tiles.map((t) => {
+          const ts = getComputedStyle(t);
+          return {
+            name: t.getAttribute('aria-label'),
+            current: t.getAttribute('aria-current'),
+            ...rel(box(t)),
+            radius: ts.borderTopLeftRadius,
+            fill: rgb(ts.backgroundColor),
+            ink: rgb(ts.color),
+            before: getComputedStyle(t, '::before').content,
+          };
+        }),
+        marks: tiles.map((t) => {
+          const m = t.querySelector('.otile');
+          const g = m.querySelector('svg, img');
+          const ms = getComputedStyle(m);
+          return {
+            init: m.classList.contains('init'),
+            width: m.getBoundingClientRect().width,
+            height: m.getBoundingClientRect().height,
+            glyph: g ? g.getBoundingClientRect().width : null,
+            fill: rgb(ms.backgroundColor),
+            ink: rgb(ms.color),
+            font: ms.fontSize + ' ' + ms.fontWeight,
+            text: m.textContent,
+          };
+        }),
+        listScroll: { scrollWidth: list.scrollWidth, clientWidth: list.clientWidth, scrollHeight: list.scrollHeight, clientHeight: list.clientHeight },
       };
     }
     return out;
   };
   const dockGrid = document.querySelector('#dock')?.closest('.wgrid.sgrid') ?? document.querySelector('[data-chapter="components"] .wgrid.sgrid');
+  const rootStyle = getComputedStyle(document.documentElement);
   return JSON.stringify({
     studio: !!document.querySelector('#studio-root .studio'),
     order: [...document.querySelectorAll('[data-chapter="components"] .wgrid.sgrid > section.stile')].map((t) => t.id),
     gridWidth: dockGrid.getBoundingClientRect().width,
     canvas: rgb(getComputedStyle(document.querySelector('#dock .shellframe')).backgroundColor),
+    z2Solid: rgb(rootStyle.getPropertyValue('--glass-z2-solid').trim()),
     vw: innerWidth, sw: document.documentElement.scrollWidth,
     shells: Object.fromEntries(['shell', 'shell-rail', 'dock', 'dock-rail'].map((id) => [id, shell(id)])),
   });
@@ -99,74 +133,65 @@ test('/components shows the two dock tiles after Account capsule, each spanning 
 });
 
 for (const [id, bare, state, sideWidth] of PAIRS) {
-  test(`at 1440, sidebar ${state}: the dock is a 72px column on the canvas, a direct child of the shell before the sidebar`, { timeout: 120000 }, async () => {
+  test(`at 1440, sidebar ${state}: the dock is a 56px transparent host holding a 44px Z2 floating capsule`, { timeout: 120000 }, async () => {
     const { dock, side, tracks } = (await probe(1440)).shells[id];
     assert.ok(dock, `#${id} has no nav.cdock`);
     assert.deepEqual(dock.children, ['skip', 'cdock', 'cside', 'cmain', 'railtip']);
     assert.notEqual(dock.display, 'none');
     assert.equal(dock.position, 'sticky');
-    assert.ok(near(dock.width, 72), `dock is ${dock.width}px wide`);
+    assert.ok(near(dock.width, 56), `dock is ${dock.width}px wide`);
     assert.ok(near(dock.left, 0), `dock starts ${dock.left}px from the frame edge`);
-    assert.equal(dock.background, 0, 'the column has no surface of its own');
+    assert.equal(dock.background, 0, 'the host column is transparent');
+    assert.equal(dock.backdropFilter, 'none', 'the host column carries no backdrop-filter');
+    assert.ok(near(dock.capsule.width, 44), `capsule is ${dock.capsule.width}px wide`);
+    assert.ok(near(dock.capsule.left, 12), `capsule starts ${dock.capsule.left}px from the frame edge`);
+    assert.ok(near(dock.capsule.top, side.top), `capsule top ${dock.capsule.top} aligns flush with sidebar top ${side.top}`);
+    assert.equal(dock.capsule.radius, '16px');
+    assert.match(dock.capsule.backdropFilter, /blur\(/, 'capsule carries Z2 backdrop blur');
+    assert.ok(dock.capsule.height < side.height, 'capsule hugs 4 tiles leaving open canvas below');
     assert.equal(tracks, 3);
     assert.equal(side.collapsed, state === 'collapsed');
     assert.ok(near(side.width, sideWidth), `sidebar is ${side.width}px`);
     assert.ok(dock.listScroll.scrollWidth <= dock.listScroll.clientWidth && dock.listScroll.scrollHeight <= dock.listScroll.clientHeight, 'four tiles do not scroll the list');
   });
 
-  test(`at 1440, sidebar ${state}: tiles are 48px square, 12px from the edge and from the card, 8px apart, the first on the card's content line`, { timeout: 120000 }, async () => {
+  test(`at 1440, sidebar ${state}: tiles are concentric 34px squares (r=11px), 4px apart, with an 8px seam to the sidebar`, { timeout: 120000 }, async () => {
     const { dock, side } = (await probe(1440)).shells[id];
     assert.deepEqual(dock.tiles.map((t) => t.name), ['Halden Group', 'VERSEVA', 'Meridian Holdings', 'Saltmarsh Partners']);
     for (const t of dock.tiles) {
-      assert.ok(near(t.width, 48) && near(t.height, 48), `${t.name} is ${t.width} by ${t.height}`);
-      assert.ok(near(t.left, 12), `${t.name} sits ${t.left}px from the viewport-side edge`);
-      assert.ok(near(side.left - t.right, 12), `${t.name} sits ${side.left - t.right}px from the sidebar card`);
-      assert.equal(t.radius, '10px');
+      assert.ok(near(t.width, 34) && near(t.height, 34), `${t.name} is ${t.width} by ${t.height}`);
+      assert.ok(near(t.left, dock.capsule.left + 5), `${t.name} sits ${t.left}px in (5px concentric inset inside 16px capsule)`);
+      assert.equal(t.radius, '11px');
+      assert.equal(t.before, 'none', `${t.name} draws no overhanging ::before edge pill`);
     }
-    for (let i = 1; i < dock.tiles.length; i++) assert.ok(near(dock.tiles[i].top - dock.tiles[i - 1].bottom, 8), `gap under ${dock.tiles[i - 1].name}: ${dock.tiles[i].top - dock.tiles[i - 1].bottom}px`);
-    assert.equal(side.marginLeft, 0, 'the card drops its leading margin beside the dock');
-    /* The card's inset (12), its border (1) and its padding (12). Exact: 1px off is a visible step beside the switcher's fill. */
-    assert.ok(near(dock.cardContentTop, 25, 0.01) && near(dock.headTop, dock.cardContentTop, 0.01), `the card's content line is at ${dock.cardContentTop}, the switcher at ${dock.headTop}`);
-    assert.ok(near(dock.tiles[0].top, dock.cardContentTop, 0.01), `first tile top ${dock.tiles[0].top} against the card's content line ${dock.cardContentTop}`);
+    for (let i = 1; i < dock.tiles.length; i++) assert.ok(near(dock.tiles[i].top - dock.tiles[i - 1].bottom, 4), `gap under ${dock.tiles[i - 1].name}: ${dock.tiles[i].top - dock.tiles[i - 1].bottom}px`);
+    assert.equal(side.marginLeft, 8, '8px breathing seam between dock and sidebar');
+    assert.ok(near(side.left - dock.capsule.right, 8), `seam between capsule (${dock.capsule.right}) and sidebar (${side.left})`);
+    assert.ok(near(dock.tiles[0].top, dock.capsule.top + 5), `first tile top ${dock.tiles[0].top} sits 5px inside capsule top ${dock.capsule.top}`);
   });
 
-  test(`at 1440, sidebar ${state}: marks fill the tile, the logo glyph is 28px, initials are 13px at 800`, { timeout: 120000 }, async () => {
+  test(`at 1440, sidebar ${state}: marks are 34px concentric boxes, logo glyphs are 18px, initials are 12px at 700`, { timeout: 120000 }, async () => {
     const { dock } = (await probe(1440)).shells[id];
-    for (const m of dock.marks) assert.ok(near(m.width, 48) && near(m.height, 48), `mark is ${m.width} by ${m.height}`);
+    for (const m of dock.marks) assert.ok(near(m.width, 34) && near(m.height, 34), `mark is ${m.width} by ${m.height}`);
     assert.deepEqual(dock.marks.map((m) => m.init), [false, false, true, true]);
-    for (const m of dock.marks.slice(0, 2)) assert.ok(near(m.glyph, 28), `logo glyph is ${m.glyph}px`);
-    assert.deepEqual(dock.marks.slice(2).map((m) => [m.text, m.font]), [['MH', '13px 800'], ['SP', '13px 800']]);
+    for (const m of dock.marks.slice(0, 2)) assert.ok(near(m.glyph, 18), `logo glyph is ${m.glyph}px`);
+    assert.deepEqual(dock.marks.slice(2).map((m) => [m.text, m.font]), [['MH', '12px 700'], ['SP', '12px 700']]);
   });
 
-  test(`at 1440, sidebar ${state}: one pill, 4 by 24, on the column's leading edge, centred on the active tile`, { timeout: 120000 }, async () => {
-    const { dock } = (await probe(1440)).shells[id];
-    const p = dock.pill;
-    assert.ok(p, 'no active tile');
-    assert.equal(dock.tiles.filter((t) => t.current === 'true').length, 1);
-    assert.equal(dock.tiles[0].current, 'true');
-    assert.equal(p.content, '""');
-    assert.ok(near(p.width, 4) && near(p.height, 24), `pill is ${p.width} by ${p.height}`);
-    assert.ok(near(p.left, 0), `pill starts ${p.left}px from the column edge`);
-    assert.ok(near(p.top + p.height / 2, p.tileMid), `pill centre ${p.top + p.height / 2} against tile centre ${p.tileMid}`);
-    assert.ok(p.radius >= 2, 'the pill is fully rounded');
-    assert.deepEqual(dock.idle, ['none', 'none', 'none'], 'inactive tiles draw no pill');
-  });
-
-  test(`at 1440, sidebar ${state}: the main column sits beside the sidebar, not under the dock, and is one dock narrower than without one`, { timeout: 120000 }, async () => {
+  test(`at 1440, sidebar ${state}: the main column sits beside the sidebar, 52px narrower than without a dock`, { timeout: 120000 }, async () => {
     const r = await probe(1440);
     const { dock, side, main, inner } = r.shells[id];
     const plain = r.shells[bare];
-    assert.ok(near(side.left, dock.right), `the card starts at ${side.left}, the dock ends at ${dock.right}`);
+    assert.ok(near(side.left, dock.right + 8), `the card starts at ${side.left}, dock ends at ${dock.right} plus 8px seam`);
     assert.ok(near(main.left, side.right), `main starts at ${main.left}, the card ends at ${side.right}`);
-    assert.ok(near(main.left, 72 + sideWidth), `main starts at ${main.left}`);
+    assert.ok(near(main.left, 64 + sideWidth), `main starts at ${main.left}`);
     assert.ok(near(main.top, 0), `main top at ${main.top}: it wrapped under the dock`);
     assert.ok(near(main.right, inner.width), `main ends at ${main.right} of ${inner.width}`);
-    /* Without a dock: 12px inset, then the card. With one: 72px of dock, then the card. */
     assert.equal(plain.dock, undefined);
     assert.equal(plain.tracks, 2);
     assert.equal(plain.side.marginLeft, 12, 'the shell without a dock keeps its inset');
     assert.ok(near(plain.main.left, 12 + sideWidth), `without a dock main starts at ${plain.main.left}`);
-    assert.ok(near(plain.main.width - main.width, 60), `main is ${plain.main.width - main.width}px narrower beside a dock, wants 72 - 12`);
+    assert.ok(near(plain.main.width - main.width, 52), `main is ${plain.main.width - main.width}px narrower beside a dock, wants 64 - 12`);
     assert.ok(near(side.top, plain.side.top) && near(side.height, plain.side.height), 'the card keeps its top and height');
   });
 }
@@ -194,16 +219,19 @@ test('/components at 375: the page does not scroll sideways and both dock tiles 
 });
 
 for (const scheme of ['light', 'dark']) {
-  test(`${scheme}: every tile is one plate; initials and the logo glyph on it, and the pill on the canvas, hold 4.5:1`, { timeout: 120000 }, async () => {
+  test(`${scheme}: active tile is a solid inverted squircle (>= 4.5:1) and borderless inactive tiles clear 4.5:1 on the Z2 capsule`, { timeout: 120000 }, async () => {
     const r = await probe(1440, scheme);
     for (const id of ['dock', 'dock-rail']) {
       const { dock } = r.shells[id];
-      const found = dock.marks.map((m, i) => [dock.tiles[i].name, ratio(m.ink, m.fill)]).concat([['pill', ratio(dock.pill.fill, r.canvas)]]);
-      console.log(`${scheme} #${id}: ${found.map(([n, v]) => `${n} ${v.toFixed(2)}`).join(', ')}`);
-      assert.deepEqual(found.filter(([, v]) => v < 4.5).map(([n, v]) => `${n}: ${v.toFixed(2)}`), []);
-      for (const m of dock.marks) assert.equal(m.fill[3], 255, 'tile fills are opaque');
-      for (const m of dock.marks) assert.deepEqual(m.fill, dock.marks[0].fill, `${m.text || 'a logo tile'} sits on its own fill: the logo and initials forms share one`);
-      assert.notDeepEqual(dock.marks[0].fill.slice(0, 3), r.canvas.slice(0, 3), 'the plate is not the canvas');
+      const active = dock.tiles.find((t) => t.current === 'true');
+      assert.ok(active, 'one active tile');
+      assert.equal(dock.tiles.filter((t) => t.current === 'true').length, 1);
+      assert.equal(active.fill[3], 255, 'active tile fill is opaque');
+      assert.ok(ratio(active.ink, active.fill) >= 4.5, `active contrast ${ratio(active.ink, active.fill).toFixed(2)}`);
+      for (const t of dock.tiles.filter((x) => x.current !== 'true')) {
+        assert.equal(t.fill[3], 0, `${t.name} is borderless transparent at rest`);
+        assert.ok(ratio(t.ink, r.z2Solid) >= 4.5, `${t.name} contrast ${ratio(t.ink, r.z2Solid).toFixed(2)} on Z2 surface`);
+      }
     }
   });
 }

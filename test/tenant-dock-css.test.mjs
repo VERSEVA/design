@@ -1,6 +1,8 @@
-// Tenant dock recipes (1.9.0, issue 251): a 72px column of tenant tiles on the page canvas, at
-// the leading edge of .cshell. The element's presence is the only switch: the grid gains its
-// track through :has(), so a shell without a dock keeps every 1.8.0 rule. Reads files only.
+// Tenant dock recipes (3.3.0 Floating Morph-Capsule, C x E): split 44px Z2 Spatial Glass
+// floating capsules at the leading edge of .cshell, concentric 34x34px (r=11px) tiles, solid
+// inverted active squircle, zero-layout-shift 212px hover/:focus-within Glass Bloom, and
+// optional Pin toggle. Presence of nav.cdock alone adds the grid track through :has(), so a
+// shell without a dock keeps every 1.8.0 rule. Reads files only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,6 +20,8 @@ const NEXT_HEAD = '/* ---- Stat tile / KPI ---- */';
 const BEFORE = '.railtip[hidden]{display:none}\n';
 const M900 = '@media (max-width:899.98px)';
 const RM = '@media (prefers-reduced-motion:reduce)';
+const RT = '@media (prefers-reduced-transparency:reduce)';
+const FC = '@media (forced-colors:active)';
 const HOVER = '@media (hover:hover) and (pointer:fine)';
 
 // ---- CSS reading ----
@@ -120,176 +124,256 @@ function worst(pair, floor) {
   const fails = [];
   for (const brand of [null, ...THEMES]) for (const mode of ['dark', 'light']) {
     const p = themeProps(mode, brand);
-    const s = { bg: rgb(p.bg), surface: rgb(p.surface), surface2: rgb(p['surface-2']), text1: rgb(p['text-1']), focus: rgb(p.focus) };
+    const s = {
+      bg: rgb(p.bg),
+      surface: rgb(p.surface),
+      surface2: rgb(p['surface-2']),
+      z2Solid: rgb(p['glass-z2-solid']),
+      text1: rgb(p['text-1']),
+      text2: rgb(p['text-2']),
+      focus: rgb(p.focus),
+    };
     const r = pair(s);
     if (r < floor) fails.push(`${brand ?? 'base'} ${mode}: ${r.toFixed(2)}`);
   }
   return fails;
 }
 
+const isAssistiveCdockRule = (r) =>
+  r.media === RM
+  || r.media === RT
+  || r.media === FC
+  || r.selectors.every((s) => /\[data-(?:reduced-motion|reduced-transparency|sim-transparency)=/.test(s));
+
 // ---- placement and names ----
-test('placement: the dock block sits right after .railtip[hidden], inside the console shell section', () => {
+test('placement: the 3.3.0 Floating Morph-Capsule block sits right after .railtip[hidden], inside the console shell section', () => {
   const css = block();
-  assert.match(css, /^\/\* Tenant dock \(1\.9\.0\)/, 'the block opens with its comment, straight after the rail tip');
+  assert.match(css, /^\/\* Tenant dock \(3\.3\.0\): Floating Morph-Capsule/, 'the block opens with its 3.3.0 Floating Morph-Capsule comment, straight after the rail tip');
   assert.ok(RAW.indexOf('.cdock{') > RAW.indexOf(BEFORE), '.cdock follows the rail tip');
-  assert.equal(RULES.filter((r) => r.selectors.some((s) => /\.cdock\b/.test(s))).length - RULES.filter((r) => r.media === RM && r.selectors.some((s) => /\.cdock\b/.test(s))).length, DOCK.length, 'every .cdock rule outside the reduced-motion block lives in the dock block');
-  assert.ok(DOCK.every((r) => r.selectors.every((s) => /\.cdock\b/.test(s))), 'the block holds dock rules only');
+  const outsideDock = RULES.filter((r) => r.selectors.some((s) => /\.cdock(?:\b|-)/.test(s)) && !isAssistiveCdockRule(r));
+  assert.equal(outsideDock.length, DOCK.length, 'every non-assistive .cdock rule lives in the dock block');
+  assert.ok(DOCK.every((r) => r.selectors.every((s) => /\.cdock(?:\b|-)/.test(s))), 'the block holds dock rules only');
 });
 
-test('names: .cdock, .cdock-list and .cdock-tile, the mark reuses .otile, and "rail" appears in no new name', () => {
+test('names: .cdock, .cdock-list, .cdock-end, .cdock-tile, .cdock-name, .cdock-cnt, .cdock-pin, and "rail" appears in no new name', () => {
   const want = [
-    '.cshell:has(>.cdock)', '.cshell:has(>.cdock) .cside', '.cdock', '.cdock-list', '.cdock-tile',
-    '.cdock-tile .otile', '.cdock-tile .otile svg', '.cdock-tile .otile img', '.cdock-tile .otile.init',
-    '.cdock-list::-webkit-scrollbar', '.cdock-tile:hover .otile', '.cdock-tile:focus-visible',
-    '.cdock-tile:active .otile', '.cdock-tile[aria-current="true"]::before', '.cdock-sep', '.cdock-end',
+    '.cshell:has(>.cdock)',
+    '.cshell:has(>.cdock) .cside',
+    '.cshell:has(>.cdock) .cside .switcher .otile.init',
+    '.cdock',
+    '.cdock[data-pinned="true"]',
+    '.cdock-list',
+    '.cdock-end',
+    '.cdock-list:empty',
+    '.cdock-list::-webkit-scrollbar',
+    '.cdock-tile',
+    '.cdock-tile .otile',
+    '.cdock-tile .otile svg',
+    '.cdock-tile .otile img',
+    '.cdock-tile .otile.init',
+    '.cdock-tile:focus-visible',
+    '.cdock-tile:active',
+    '.cdock-tile[aria-current="true"]',
+    '.cdock-tile[aria-current="true"]:focus-visible',
+    '.cdock-tile[aria-current="true"] .otile',
+    '.cdock-name',
+    '.cdock-cnt',
+    '.cdock-sep',
+    '.cdock-pin-item',
+    '.cdock-pin',
+    '.cdock-pin svg',
+    '.cdock-pin-label',
+    '.cdock-pin:focus-visible',
+    '.cdock-pin:active',
+    '.cdock-pin[aria-pressed="true"]',
   ];
   assert.deepEqual(want.filter((s) => !DOCK_SELECTORS.includes(s)), []);
   const classes = new Set(DOCK_SELECTORS.flatMap((s) => s.match(/\.[a-z][\w-]*/g) ?? []));
-  assert.deepEqual([...classes].sort(), ['.cdock', '.cdock-end', '.cdock-list', '.cdock-sep', '.cdock-tile', '.cshell', '.cside', '.init', '.otile']);
+  assert.deepEqual([...classes].sort(), [
+    '.cdock', '.cdock-cnt', '.cdock-end', '.cdock-list', '.cdock-name',
+    '.cdock-pin', '.cdock-pin-item', '.cdock-pin-label', '.cdock-sep', '.cdock-tile',
+    '.cshell', '.cside', '.init', '.otile', '.switcher',
+  ]);
+  assert.ok([...classes].every((c) => !c.includes('rail')), 'no new class includes "rail"');
 });
 
-test('recipe gate: button.cdock-tile is a contract part, so the raw markup is not a hand-built button', () => {
-  assert.ok(contractRoots().button.has('cdock-tile'));
+test('recipe gate: button.cdock-tile, button.cdock-pin, and button.fpill-dismiss are contract parts', () => {
+  const buttons = contractRoots().button;
+  assert.ok(buttons.has('cdock-tile'));
+  assert.ok(buttons.has('cdock-pin'));
+  assert.ok(buttons.has('fpill-dismiss'));
 });
 
-// ---- the track ----
-test('track: the element\'s presence adds the column; no data attribute, no flag', () => {
+// ---- the track, seam & anti-twin-square ----
+test('track and seam: .cdock presence adds the column, gives .cside an 8px seam, and softens .switcher .otile.init', () => {
   assert.equal(decl('.cshell:has(>.cdock)', 'grid-template-columns'), 'auto auto minmax(0,1fr)');
   assert.equal(decl('.cshell', 'grid-template-columns'), 'auto minmax(0,1fr)', 'the shell without a dock keeps its two tracks');
-  assert.ok(DOCK_SELECTORS.every((s) => !/\[data-/.test(s)), 'no data attribute switches the dock');
+  assert.equal(bodyOf('.cshell:has(>.cdock) .cside'), 'margin-inline-start:var(--s-2)');
+  assert.match(bodyOf('.cside'), /margin-block:var\(--s-3\);margin-inline:var\(--s-3\) 0/, 'without a dock the card keeps its inset');
+  const antiTwin = bodyOf('.cshell:has(>.cdock) .cside .switcher .otile.init');
+  assert.match(antiTwin, /background:var\(--glass-well-nested\)/);
+  assert.match(antiTwin, /color:var\(--text-1\)/);
+  assert.match(antiTwin, /border:1px solid var\(--hairline\)/);
   assert.ok(DOCK_SELECTORS.every((s) => !s.includes('data-collapsed')), 'collapse does not reach the dock');
+  assert.ok(DOCK_SELECTORS.filter((s) => /\[data-/.test(s)).every((s) => s.includes('data-pinned="true"')), 'only data-pinned switches dock lock width');
 });
 
-// ---- the column ----
-test('column: 72px from tokens, sticky like the sidebar, on the canvas with no surface of its own', () => {
+// ---- the 56px sticky host & split Z2 capsules ----
+test('host column: 56px resting (224px pinned), sticky, transparent host with zero backdrop-filter or transform', () => {
   const b = bodyOf('.cdock');
-  assert.equal(decl('.cdock', 'width'), 'calc(var(--s-7) + var(--s-3) * 2)', 'width is s-3 + s-7 + s-3');
+  assert.equal(decl('.cdock', 'width'), '56px', '44px capsule + 12px leading inset');
+  assert.equal(decl('.cdock[data-pinned="true"]', 'width'), '224px', '212px pinned capsule + 12px leading inset');
   assert.equal(decl('.cdock', 'position'), 'sticky');
   assert.equal(decl('.cdock', 'top'), 'var(--sticky-top,0px)');
   assert.equal(decl('.cdock', 'height'), 'calc(100dvh - var(--sticky-top,0px))');
-  assert.equal(decl('.cdock', 'align-self'), 'start');
-  assert.equal(decl('.cdock', 'z-index'), 'var(--z-rail)');
-  /* The card's content starts at its margin (s-3), its 1px border, then its padding (s-3): 25, not s-5. */
-  assert.equal(decl('.cdock', 'padding'), 'calc(var(--s-3) * 2 + 1px) 0 var(--s-3)', 'padding top puts the first tile on the card\'s content line');
-  assert.match(bodyOf('.cside'), /margin-block:var\(--s-3\);margin-inline:var\(--s-3\) 0;padding:var\(--s-3\)/, 'the card\'s inset and padding the sum is made of');
-  assert.match(bodyOf('.cside'), /border:1px solid /, 'the card\'s border the 1px is made of');
-  assert.equal(decl('.cdock', 'box-sizing'), 'border-box', 'the padding stays inside the height');
-  assert.doesNotMatch(b, /(^|;)(background|border|box-shadow)[\w-]*:/, 'no surface, edge or shadow');
-  assert.doesNotMatch(b, /(^|;)\s*(transform|filter|backdrop-filter|-webkit-backdrop-filter)\s*:/, '.cdock must not become the containing block of the fixed tip');
+  assert.equal(decl('.cdock', 'max-height'), '100%');
+  assert.equal(decl('.cdock', 'padding-block'), 'var(--s-3)');
+  assert.equal(decl('.cdock', 'padding-inline'), 'var(--s-3) 0');
+  assert.equal(decl('.cdock', 'z-index'), 'var(--z-nav)');
+  assert.equal(decl('.cdock', 'overflow'), 'visible');
+  assert.equal(decl('.cdock', 'background'), 'transparent');
+  assert.equal(decl('.cdock', 'border'), '0');
+  assert.equal(decl('.cdock', 'box-sizing'), 'border-box');
+  assert.doesNotMatch(b, /(^|;)\s*(transform|filter|backdrop-filter|-webkit-backdrop-filter)\s*:/, '.cdock host carries zero backdrop-filter or transform');
 });
 
-test('sidebar beside it: the leading margin drops to 0, so tile to card reads s-3', () => {
-  assert.equal(bodyOf('.cshell:has(>.cdock) .cside'), 'margin-inline-start:0');
-  assert.match(bodyOf('.cside'), /margin-block:var\(--s-3\);margin-inline:var\(--s-3\) 0/, 'without a dock the card keeps its inset');
-});
-
-test('stacking: the dock sits with the sidebar on --z-rail, under the tip on --z-tooltip', () => {
+test('stacking: the dock floats above .cside (--z-nav > --z-rail) for zero-shift bloom, under .railtip (--z-tooltip)', () => {
   const z = (sel) => (bodyOf(sel).match(/z-index:([^;]+)/) ?? [])[1];
-  assert.deepEqual({ cdock: z('.cdock'), cside: z('.cside'), railtip: z('.railtip') }, { cdock: 'var(--z-rail)', cside: 'var(--z-rail)', railtip: 'var(--z-tooltip)' });
+  assert.deepEqual({ cdock: z('.cdock'), cside: z('.cside'), railtip: z('.railtip') }, { cdock: 'var(--z-nav)', cside: 'var(--z-rail)', railtip: 'var(--z-tooltip)' });
 });
 
-// ---- the list ----
-test('list: one scroll region with room for the pill and the focus rings', () => {
-  const b = bodyOf('.cdock-list');
-  assert.match(b, /overflow-y:auto;overscroll-behavior:contain/);
-  assert.match(b, /scrollbar-width:none/);
-  assert.equal(bodyOf('.cdock-list::-webkit-scrollbar'), 'display:none', 'no scrollbar either where scrollbar-width is not read');
-  assert.equal(decl('.cdock-list', 'gap'), 'var(--s-2)');
-  assert.equal(decl('.cdock-list', 'margin'), 'calc(var(--s-1) * -1) 0');
-  assert.equal(decl('.cdock-list', 'padding'), 'var(--s-1) var(--s-3)', 'the inline s-3 is inside the scroll box: the pill and the rings are never clipped');
-  assert.equal(decl('.cdock-list', 'scroll-padding'), 'var(--s-1)');
-  assert.match(b, /list-style:none/);
-  assert.match(b, /min-height:0/, 'the list shrinks inside the column, so it scrolls instead of the page');
-  assert.doesNotMatch(block(), /mask|linear-gradient|max-height/, 'no fades and no cap');
-});
-
-// ---- the tile ----
-test('tile: s-7 square at r-sm, a real button with no chrome of its own', () => {
-  assert.equal(decl('.cdock-tile', 'width'), 'var(--s-7)');
-  assert.equal(decl('.cdock-tile', 'height'), 'var(--s-7)');
-  assert.equal(decl('.cdock-tile', 'border-radius'), 'var(--r-sm)');
-  assert.equal(decl('.cdock-tile', 'position'), 'relative', 'the pill is placed from the tile');
-  assert.match(bodyOf('.cdock-tile'), /border:0/);
-  assert.match(bodyOf('.cdock-tile'), /font:inherit/);
-  assert.equal(RULES.filter((r) => r.media === '@media (pointer:coarse)' && r.selectors.some((s) => s.includes('.cdock'))).length, 0, '48px clears 44 on every pointer: no coarse-pointer rule');
-});
-
-test('one plate: logo and initials tiles share the --surface fill; a 28px glyph, or initials in --text-1, never the accent', () => {
-  const mark = bodyOf('.cdock-tile .otile');
-  assert.match(mark, /width:100%;height:100%/);
-  assert.match(mark, /border-radius:inherit/);
-  assert.match(bodyOf('.otile'), /overflow:hidden/, '.otile already clips a raster logo');
-  assert.match(bodyOf('.otile'), /background:var\(--surface\)/, '.otile already carries the --surface fill');
-  assert.doesNotMatch(mark, /background:/, 'the logo form keeps the --surface fill');
-  for (const s of ['.cdock-tile .otile svg', '.cdock-tile .otile img']) {
-    assert.equal(decl(s, 'width'), 'calc(var(--s-6) - var(--s-1))', `${s}: 28px`);
-    assert.equal(decl(s, 'height'), 'calc(var(--s-6) - var(--s-1))', `${s}: 28px`);
+test('split Z2 capsules: .cdock-list hugs content and scrolls cleanly; .cdock-end detaches to the foot', () => {
+  for (const sel of ['.cdock-list', '.cdock-end']) {
+    const b = bodyOf(sel);
+    assert.equal(decl(sel, 'width'), '44px');
+    assert.equal(decl(sel, 'padding'), 'var(--s-1)');
+    assert.equal(decl(sel, 'gap'), 'var(--s-1)');
+    assert.equal(decl(sel, 'border-radius'), '16px');
+    assert.match(b, /background:var\(--glass-z2-fill\)/);
+    assert.match(b, /backdrop-filter:var\(--glass-z2-blur\)/);
+    assert.match(b, /border:1px solid var\(--glass-z2-border\)/);
+    assert.match(b, /box-shadow:var\(--glass-z2-shadow\)/);
+    assert.match(b, /list-style:none/);
+    assert.equal(decl(sel, 'box-sizing'), 'border-box');
   }
-  const init = bodyOf('.cdock-tile .otile.init');
-  assert.equal(init, 'background:var(--surface);color:var(--text-1);font-size:.8125rem', 'the initials form sits on the fill the logo form sits on');
-  assert.match(bodyOf('.otile'), /font-weight:800/, 'weight 800 comes from .otile');
-  assert.match(bodyOf('.otile.init'), /background:var\(--accent-fill,var\(--accent\)\)/, 'the accent fill it has to replace');
-  assert.doesNotMatch(block(), /--surface-2/, 'no second fill anywhere in the dock');
+  const list = bodyOf('.cdock-list');
+  assert.equal(decl('.cdock-list', 'flex'), '0 1 auto', 'hugs content tightly for 2-8 tiles and shrinks when 30 tiles overflow');
+  assert.match(list, /min-height:0/);
+  assert.match(list, /overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain/);
+  assert.match(list, /scrollbar-width:none/);
+  assert.equal(decl('.cdock-list', 'scroll-padding-block'), 'var(--s-1)');
+  assert.equal(bodyOf('.cdock-list::-webkit-scrollbar'), 'display:none');
+  assert.equal(bodyOf('.cdock-list:empty'), 'display:none');
+
+  const end = bodyOf('.cdock-end');
+  assert.equal(decl('.cdock-end', 'flex'), '0 0 auto');
+  assert.equal(decl('.cdock-end', 'margin-top'), 'auto');
+  assert.doesNotMatch(end, /overflow/, 'foot capsule never scrolls');
+});
+
+test('zero-layout-shift Glass Bloom: hover, :focus-within, and data-pinned widen capsules to 212px and reveal labels without mutating backdrop-filter', () => {
+  assert.equal(decl('.cdock:hover .cdock-list', 'width', HOVER), '212px');
+  assert.equal(decl('.cdock:hover .cdock-end', 'width', HOVER), '212px');
+  assert.equal(decl('.cdock:focus-within .cdock-list', 'width'), '212px');
+  assert.equal(decl('.cdock:focus-within .cdock-end', 'width'), '212px');
+  assert.equal(decl('.cdock[data-pinned="true"] .cdock-list', 'width'), '212px');
+  assert.equal(decl('.cdock[data-pinned="true"] .cdock-end', 'width'), '212px');
+
+  assert.equal(decl('.cdock-name', 'opacity'), '0');
+  assert.equal(decl('.cdock-cnt', 'opacity'), '0');
+  assert.equal(decl('.cdock-pin-label', 'opacity'), '0');
+  assert.equal(decl('.cdock:hover .cdock-name', 'opacity', HOVER), '1');
+  assert.equal(decl('.cdock:focus-within .cdock-name', 'opacity'), '1');
+  assert.equal(decl('.cdock[data-pinned="true"] .cdock-name', 'opacity'), '1');
+  assert.equal(decl('.cdock:hover .cdock-cnt', 'opacity', HOVER), '1');
+  assert.equal(decl('.cdock:focus-within .cdock-cnt', 'opacity'), '1');
+  assert.equal(decl('.cdock[data-pinned="true"] .cdock-cnt', 'opacity'), '1');
+  assert.equal(decl('.cdock:hover .cdock-tile[aria-current="true"] .cdock-cnt', 'opacity', HOVER), '.75');
+  assert.equal(decl('.cdock:focus-within .cdock-tile[aria-current="true"] .cdock-cnt', 'opacity'), '.75');
+  assert.equal(decl('.cdock:hover .cdock-pin-label', 'opacity', HOVER), '1');
+  assert.equal(decl('.cdock:focus-within .cdock-pin-label', 'opacity'), '1');
+
+  for (const r of DOCK) {
+    if (r.selectors.some((s) => /:(hover|focus|focus-within|active)\b/.test(s))) {
+      assert.doesNotMatch(r.body, /backdrop-filter\s*:/, 'bloom/interactive rules never mutate backdrop-filter');
+    }
+  }
+});
+
+// ---- concentric 34x34px tile, solid inverted active squircle, pin button ----
+test('concentric tile: 34x34px with r=11px, borderless inactive initials, solid inverted active squircle, no overhanging edge pill', () => {
+  assert.equal(decl('.cdock-tile', 'min-width'), '34px');
+  assert.equal(decl('.cdock-tile', 'height'), '34px');
+  assert.equal(decl('.cdock-tile', 'border-radius'), '11px', '16px outer - 1px border - 4px pad = 11px exact concentricity');
+  assert.equal(decl('.cdock-tile', 'background'), 'transparent');
+  assert.equal(decl('.cdock-tile', 'color'), 'var(--text-2)');
+  assert.equal(decl('.cdock-tile .otile', 'width'), '34px');
+  assert.equal(decl('.cdock-tile .otile', 'height'), '34px');
+  assert.equal(decl('.cdock-tile .otile', 'border-radius'), '11px');
+  assert.equal(decl('.cdock-tile .otile', 'background'), 'transparent');
+  for (const s of ['.cdock-tile .otile svg', '.cdock-tile .otile img']) {
+    assert.equal(decl(s, 'width'), '18px');
+    assert.equal(decl(s, 'height'), '18px');
+  }
+  assert.equal(decl('.cdock-tile .otile.init', 'font-size'), 'var(--fs-caption)');
+  assert.equal(decl('.cdock-tile:focus-visible', 'outline'), '2px solid var(--focus)');
+  assert.equal(decl('.cdock-tile:focus-visible', 'outline-offset'), '-2px');
+  assert.equal(decl('.cdock-tile:active', 'transform'), 'scale(var(--tactile-icon-scale))');
+  assert.equal(decl('.cdock-tile:not([aria-current="true"]):hover', 'background', HOVER), 'var(--wash-hover)');
+
+  const active = bodyOf('.cdock-tile[aria-current="true"]');
+  assert.match(active, /background:var\(--text-1\)/);
+  assert.match(active, /color:var\(--bg\)/);
+  assert.match(active, /font-weight:600/);
+  const activeFocus = bodyOf('.cdock-tile[aria-current="true"]:focus-visible');
+  assert.match(activeFocus, /outline:2px solid var\(--bg\)/);
+  assert.match(activeFocus, /box-shadow:0 0 0 2px var\(--focus\)/);
+  assert.equal(bodyOf('.cdock-tile[aria-current="true"]::before'), '', 'no overhanging ::before edge pill');
   assert.doesNotMatch(block(), /--accent/, 'the dock never spends the accent');
 });
 
-test('active: a neutral pill on the column\'s leading edge, centred on the tile, drawn by ::before', () => {
-  const sel = '.cdock-tile[aria-current="true"]::before';
-  assert.match(bodyOf(sel), /content:""/);
-  assert.equal(decl(sel, 'position'), 'absolute');
-  assert.equal(decl(sel, 'inset-inline-start'), 'calc(var(--s-3) * -1)', 'the tile sits s-3 in, so the pill starts at the column edge');
-  assert.equal(decl(sel, 'top'), 'calc(50% - var(--s-5) / 2)');
-  assert.equal(decl(sel, 'width'), 'var(--s-1)');
-  assert.equal(decl(sel, 'height'), 'var(--s-5)');
-  assert.equal(decl(sel, 'border-radius'), 'var(--r-pill)');
-  assert.equal(decl(sel, 'background'), 'var(--text-1)');
+test('divider and pin toggle: hairline widens on bloom; .cdock-pin aligns with tiles and exposes aria-pressed', () => {
+  assert.equal(decl('.cdock-sep', 'width'), '20px');
+  assert.equal(decl('.cdock-sep', 'height'), '1px');
+  assert.equal(decl('.cdock-sep', 'background'), 'var(--hairline)');
+  assert.equal(decl('.cdock:hover .cdock-sep', 'width', HOVER), 'calc(100% - var(--s-4))');
+  assert.equal(decl('.cdock:focus-within .cdock-sep', 'width'), 'calc(100% - var(--s-4))');
+  assert.equal(decl('.cdock-pin', 'height'), '34px');
+  assert.equal(decl('.cdock-pin', 'border-radius'), '11px');
+  assert.equal(decl('.cdock-pin:focus-visible', 'outline'), '2px solid var(--focus)');
+  assert.equal(decl('.cdock-pin:active', 'transform'), 'scale(var(--tactile-icon-scale))');
+  assert.match(bodyOf('.cdock-pin[aria-pressed="true"]'), /color:var\(--text-1\)/);
+  assert.match(bodyOf('.cdock-pin[aria-pressed="true"]'), /background:var\(--wash-hover\)/);
 });
 
-test('states: inactive at full strength, a 6% wash on hover, the shell ring on focus, the icon-button press', () => {
-  assert.doesNotMatch(block(), /opacity/, 'no dimming anywhere in the dock');
-  assert.equal(decl('.cdock-tile:hover .otile', 'background', HOVER), 'color-mix(in srgb,var(--text-1) 6%,var(--surface))');
-  /* One wash for both forms: same weight as the initials rule, so it has to come after it. */
-  assert.ok(!DOCK_SELECTORS.includes('.cdock-tile:hover .otile.init'), 'the initials form has no hover rule of its own');
-  assert.ok(block().indexOf('.cdock-tile:hover .otile{') > block().indexOf('.cdock-tile .otile.init{'), 'the hover wash follows the initials fill');
-  assert.equal(bodyOf('.cdock-tile:focus-visible'), 'outline:2px solid var(--focus);outline-offset:2px');
-  assert.equal(bodyOf('.cdock-tile:active .otile'), 'transform:scale(.94)');
-  assert.match(bodyOf('.ibtn:active'), /transform:scale\(\.94\)/, 'the idiom it copies');
-  assert.match(bodyOf('.cdock-tile .otile'), /transition:background var\(--dur-1\) var\(--ease-standard\),transform var\(--dur-1\) var\(--ease-standard\)/);
-});
+// ---- assistive fallbacks ----
+test('assistive fallbacks: reduced motion, reduced transparency, and forced colors honor every hard floor', () => {
+  assert.doesNotMatch(block(), /prefers-reduced-motion/, 'no reduced-motion block inside the dock block');
+  for (const s of ['.cdock', '.cdock-list', '.cdock-end', '.cdock-tile', '.cdock-name', '.cdock-cnt', '.cdock-pin']) {
+    assert.match(bodyOf(s, RM), /transition:none/, `${s} transition off under prefers-reduced-motion`);
+  }
+  assert.match(bodyOf('.cdock-tile:active', RM), /transform:none/);
+  assert.match(bodyOf('.cdock-pin:active', RM), /transform:none/);
+  assert.match(RAW, /\[data-reduced-motion="true"\] :is\([^)]*\.cdock[^)]*\)\{transition:none\}/);
 
-test('reduced motion: the tile\'s transition and press are off, inside the existing block', () => {
-  assert.match(bodyOf('.cdock-tile .otile', RM), /transition:none/);
-  assert.match(bodyOf('.cdock-tile:active .otile', RM), /transform:none/);
-  assert.doesNotMatch(block(), /prefers-reduced-motion/, 'no reduced-motion block of its own');
-});
+  for (const s of ['.cdock-list', '.cdock-end']) {
+    const rt = bodyOf(s, RT);
+    assert.match(rt, /backdrop-filter:none/, `${s} clears blur under prefers-reduced-transparency`);
+    assert.match(rt, /background:var\(--glass-z2-solid\)/, `${s} falls back to --glass-z2-solid`);
+  }
+  assert.match(RAW, /\[data-reduced-transparency="true"\] :is\(\.cdock-list,\.cdock-end,[^{]*\{-webkit-backdrop-filter:none;backdrop-filter:none;background:var\(--glass-z2-solid\)/);
 
-// ---- sections (issue 259) ----
-test('divider: a 24px hairline centred in the column, s-1 more air above and below than the tile gap, bounding no control', () => {
-  assert.equal(bodyOf('.cdock-sep'), 'width:var(--s-5);height:1px;margin:var(--s-1) auto;background:var(--hairline)');
-  /* Decoration only: no border, no outline, no shadow, nothing a control could take as its edge. */
-  assert.doesNotMatch(bodyOf('.cdock-sep'), /border|outline|shadow/);
-  assert.ok(DOCK_SELECTORS.filter((s) => s.includes('.cdock-sep')).every((s) => s === '.cdock-sep'), 'one rule, no state');
-});
-
-test('pinned list: after the scroll list, never scrolling, with the tile insets of the list and its last tile on the card\'s bottom content line', () => {
-  const b = bodyOf('.cdock-end');
-  assert.equal(decl('.cdock-end', 'flex'), 'none', 'the scroll list takes the free height, so this list sits at the foot');
-  assert.equal(decl('.cdock-list', 'flex'), '1', 'the scroll list is the one that grows');
-  assert.doesNotMatch(b, /overflow/, 'it does not scroll');
-  assert.match(b, /list-style:none;margin:0/);
-  assert.equal(decl('.cdock-end', 'display'), 'grid');
-  assert.equal(decl('.cdock-end', 'gap'), decl('.cdock-list', 'gap'), 'the same gap as the scroll list');
-  /* Inline s-3 like the scroll list, so the pill and the ring sit where they sit there. Bottom: the
-     dock's own s-3, then s-3 + 1px makes the card's margin, border and padding (the top's sum). */
-  assert.equal(decl('.cdock-end', 'padding'), 'var(--s-2) var(--s-3) calc(var(--s-3) + 1px)');
-  assert.equal(decl('.cdock', 'padding'), 'calc(var(--s-3) * 2 + 1px) 0 var(--s-3)', 'the column\'s padding is unchanged');
-  assert.equal(RULES.filter((r) => r.media === M900 && r.selectors.some((s) => /\.cdock-(sep|end)/.test(s))).length, 0, 'under 900px both go with the hidden column');
+  const fcActive = bodyOf('.cdock-tile[aria-current="true"]', FC);
+  assert.match(fcActive, /background:Highlight/);
+  assert.match(fcActive, /color:HighlightText/);
+  assert.match(fcActive, /outline:2px solid Highlight/);
 });
 
 // ---- under 900px ----
-test('under 900px: the dock hides and the track resets, in its own block after the new rules', () => {
+test('under 900px: the dock hides, the track resets, and .cside drops its dock seam', () => {
   assert.equal(bodyOf('.cdock', M900), 'display:none');
   assert.equal(decl('.cshell:has(>.cdock)', 'grid-template-columns', M900), 'minmax(0,1fr)');
+  assert.equal(decl('.cshell:has(>.cdock) .cside', 'margin-inline-start', M900), '0');
   const css = block();
   assert.equal(css.split(M900).length - 1, 1, 'one 900px block in the dock block');
   assert.ok(css.indexOf(M900) > css.lastIndexOf('.cdock-tile'), 'the 900px block comes after the tile rules');
@@ -301,15 +385,11 @@ test('under 900px: the dock hides and the track resets, in its own block after t
 // ---- the tip ----
 test('tip: a long name wraps inside the 220px cap and stops at three lines', () => {
   const b = bodyOf('.railtip');
-  /* What 1.8.0 shipped stays as it was. */
   for (const d of ['position:fixed', 'z-index:var(--z-tooltip)', 'transform:translateY(-50%)', 'width:max-content', 'max-width:220px', 'background:var(--text-1)', 'color:var(--bg)', 'font-size:.75rem', 'line-height:1.4', 'text-align:center']) assert.ok(`;${b};`.includes(`;${d};`), `.railtip keeps ${d}`);
   assert.equal(decl('.railtip', 'overflow-wrap'), 'anywhere', 'a name with no spaces breaks instead of running past the cap');
-  /* Three lines of 1.4, plus the 5px above and below: the box model is named so the sum means one thing. */
   assert.equal(decl('.railtip', 'box-sizing'), 'border-box');
   assert.equal(decl('.railtip', 'max-height'), 'calc(1.4em * 3 + 10px)');
   assert.equal(decl('.railtip', 'overflow'), 'hidden');
-  /* The same 5px 10px inset as 1.8.0, with the 5px drawn as a transparent border: overflow is cut
-     at the padding box, so padding there would show the top of a fourth line. */
   assert.equal(decl('.railtip', 'padding'), '0 10px');
   assert.equal(decl('.railtip', 'border'), 'solid transparent');
   assert.equal(decl('.railtip', 'border-width'), '5px 0');
@@ -318,12 +398,9 @@ test('tip: a long name wraps inside the 220px cap and stops at three lines', () 
 });
 
 test('tip in forced colours: the inset takes the fill\'s colour and one 1px outline draws an even edge, so no bar shows above and below', () => {
-  const FC = '@media (forced-colors:active)';
-  /* Forced colours repaint a transparent border in the text colour. System colours are kept as written. */
   assert.equal(bodyOf('.railtip', FC), 'border-color:Canvas;outline:1px solid CanvasText;outline-offset:-1px');
   assert.deepEqual(RULES.filter((r) => r.selectors.includes('.railtip')).map((r) => r.media), [null, FC], 'the forced-colours rule follows the tip\'s own rule, and there is no other');
   assert.ok(RAW.indexOf(`${FC}{.railtip{`) < RAW.indexOf(BEFORE), 'it sits with the rail tip, before the dock block');
-  /* Nothing there changes the box: the three-line clip and every size hold in that mode too. */
   assert.doesNotMatch(bodyOf('.railtip', FC), /(^|;)(padding|border-width|border:|max-height|box-sizing|overflow)/);
 });
 
@@ -340,27 +417,29 @@ test('tokens only: no hex, no rgb, no !important, no new custom property, every 
 });
 
 // ---- contrast ----
-test('contrast: initials and the logo glyph on --surface, at rest and under the hover wash, hold 4.5:1 on every theme', () => {
-  assert.deepEqual(worst((s) => ratio(s.text1, s.surface), 4.5), []);
-  assert.deepEqual(worst((s) => ratio(s.text1, over(s.text1, 0.06, s.surface)), 4.5), []);
+test('contrast: borderless inactive initials (--text-2) on Z2 glass and hover wash hold 4.5:1 on every theme', () => {
+  assert.deepEqual(worst((s) => ratio(s.text2, s.z2Solid), 4.5), []);
+  assert.deepEqual(worst((s) => ratio(s.text1, over(s.text1, 0.06, s.z2Solid)), 4.5), []);
 });
 
-test('contrast: the pill on --bg holds 4.5:1 on every theme', () => {
-  assert.deepEqual(worst((s) => ratio(s.text1, s.bg), 4.5), []);
+test('contrast: solid inverted active squircle (--bg on --text-1) holds 4.5:1 on every theme', () => {
+  assert.deepEqual(worst((s) => ratio(s.bg, s.text1), 4.5), []);
 });
 
-test('non-text contrast: the focus ring on --bg clears 3:1 on every theme', () => {
-  assert.deepEqual(worst((s) => ratio(s.focus, s.bg), 3), []);
+test('non-text contrast: focus ring clears 3:1 against Z2 glass and active double-ring clears 4.5:1 against --text-1 on every theme', () => {
+  assert.deepEqual(worst((s) => ratio(s.focus, s.z2Solid), 3), []);
+  assert.deepEqual(worst((s) => ratio(s.bg, s.text1), 4.5), []);
 });
 
 // ---- the words the contract and the README owe ----
 const flat = (t) => t.replace(/\s+/g, ' ');
 const contractSection = () => {
   const doc = read('docs/component-contract.md');
-  const heads = doc.split('\n').filter((l) => l === '## Tenant dock: `.cdock` (1.9)');
+  const heads = doc.split('\n').filter((l) => /^## Tenant dock: `\.cdock`/.test(l));
   assert.equal(heads.length, 1, 'one Tenant dock section');
-  const from = doc.indexOf('## Tenant dock: `.cdock` (1.9)');
-  return doc.slice(from, doc.indexOf('\n## ', from + 1));
+  const from = doc.indexOf(heads[0]);
+  const next = doc.indexOf('\n## ', from + 1);
+  return next > -1 ? doc.slice(from, next) : doc.slice(from);
 };
 const ACCESS = 'Showing or hiding the dock is presentation, never access control. The host decides which tenants a user may see and enforces every switch and every request server-side; the list passed in is the output of that check, not a substitute for it.';
 const NEVER_HIDE = 'Never pass a tenant the user may not enter and hide it with CSS or `className`: the list is sent to the browser.';
@@ -401,22 +480,19 @@ test('docs: the contract and the README carry the upgrade line, the logo rule, i
     for (const [name, want] of [['ids and names', IDS], ['logos', LOGO], ['escaping', ESCAPE], ['the upgrade command', UPGRADE]]) assert.ok(text.includes(want), `the ${where} states: ${name}`);
     assert.match(text, /before 1\.9\.0[^.]*re-add `console-state` and `console-shell`/, `the ${where} says which parts a project created before 1.9.0 re-adds`);
   }
-  /* The upgrade line sits with the 1.3.0 Menu note, in the same words. */
   const lines = read('README.md').split('\n');
   const menu = lines.findIndex((l) => l.startsWith('Upgrading from 1.1.0 or 1.2.0: re-add `menu` first'));
   assert.ok(menu > -1 && /^Upgrading a project created before 1\.9\.0: /.test(lines[menu + 2] ?? ''), 'the 1.9.0 upgrade line follows the Menu note');
   assert.ok(/`add` keeps files you already have/.test(lines[menu + 2]), 'and says why, as the Menu note does');
-  /* Escaping is said straight after the markup block; the inline SVG there is named as the host's own mark. */
   const raw = contractSection();
   const after = flat(raw.slice(raw.indexOf('```\n', raw.indexOf('```html')) + 4)).trim();
   assert.ok(after.startsWith(ESCAPE), 'the escaping sentence follows the markup block');
   assert.ok(after.slice(0, 600).includes('The inline SVG above is a mark the host itself ships'), 'the markup example says whose SVG it shows');
-  /* The registry names in the upgrade command are real. */
   const names = new Set(JSON.parse(read('registry.json')).components.map((i) => i.name));
   for (const n of ['console-state', 'console-shell', 'tenant-dock']) assert.ok(names.has(n), `registry has ${n}`);
 });
 
-test('docs: the contract states the tip\'s three-line cap, the list-only scroll and the shared fill', () => {
+test('docs: the contract states the tip\'s three-line cap and the list-only scroll', () => {
   const sec = flat(contractSection());
   assert.ok(sec.includes('at most three lines'), 'the tip cap');
   assert.ok(!sec.includes("block: 'nearest'") && sec.includes('Only the list moves'), 'the scroll promise, without the old call');

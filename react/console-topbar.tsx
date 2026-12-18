@@ -267,8 +267,26 @@ export function ConsoleTopbar({
   const L = withDefaults(CONSOLE_TOPBAR_LABELS, labels);
   const last = crumbs.length - 1;
   const hasMobileSwitcher = Boolean(mobileSwitcher || onMobileSwitcherOpen);
+  const headerRef = React.useRef<HTMLElement>(null);
   const [narrow, setNarrow] = React.useState(false);
   const [switcherOpen, setSwitcherOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let scroller: HTMLElement | null = headerRef.current?.parentElement ?? null;
+    while (scroller && scroller !== document.body && scroller !== document.documentElement) {
+      const ov = getComputedStyle(scroller).overflowY;
+      if (ov === 'auto' || ov === 'scroll') break;
+      scroller = scroller.parentElement;
+    }
+    const target: EventTarget = scroller && scroller !== document.body && scroller !== document.documentElement ? scroller : window;
+    const readTop = () => (target === window ? window.scrollY : (target as HTMLElement).scrollTop);
+    const sync = () => setScrolled(readTop() > 4);
+    sync();
+    target.addEventListener('scroll', sync, { passive: true });
+    return () => target.removeEventListener('scroll', sync);
+  }, []);
 
   React.useEffect(() => {
     if (!hasMobileSwitcher || typeof matchMedia !== 'function') return;
@@ -300,7 +318,7 @@ export function ConsoleTopbar({
   }
 
   return (
-    <header className={cx('tbar', className)}>
+    <header ref={headerRef} className={cx('tbar', className)} data-scrolled={scrolled ? '' : undefined}>
       <nav className="crumbs" aria-label={L.breadcrumb}>
         {crumbs.map((c, i) => (
           <React.Fragment key={`${i}:${c.label}`}>

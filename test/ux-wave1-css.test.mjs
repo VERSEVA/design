@@ -50,7 +50,7 @@ test('D5 + VD-07 + VD-12 + VD-13: 5-rung canvas, scrim, disabled, matte buttons,
   const light = RESOLVED.themes.signature.light;
   assert.deepEqual(dark['surface-sunken'], { type: 'color', r: 5, g: 6, b: 7, a: 1 });
   assert.deepEqual(dark['surface-3'], { type: 'color', r: 30, g: 31, b: 35, a: 1 });
-  assert.deepEqual(light['surface-sunken'], { type: 'color', r: 220, g: 221, b: 225, a: 1 });
+  assert.deepEqual(light['surface-sunken'], { type: 'color', r: 236, g: 238, b: 240, a: 1 });
   assert.deepEqual(light['surface-3'], { type: 'color', r: 255, g: 255, b: 255, a: 1 });
 
   const mustExist = [

@@ -377,14 +377,19 @@ describe('sections (issue 259): top tiles, a divider, main tiles, bottom tiles p
     expect(FROZEN_DOCK.react, `re-freeze with "node studio/scripts/freeze-dock-markup.mjs"`).toBe(installedReact);
   });
 
-  it('a list with no sections renders the 1.9.0 markup, byte for byte', () => {
-    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId="halden" onSwitch={noop} />)).toBe(FROZEN_DOCK.dock);
-    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId={null} onSwitch={noop} />)).toBe(FROZEN_DOCK.noCurrent);
-    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId="meridian" onSwitch={noop} labels={{ nav: 'Places' }} className="x" />)).toBe(FROZEN_DOCK.labelled);
+  it('a list with no sections preserves the 1.9.0 structure byte for byte plus the 3.3.0 hidden-until-bloom .cdock-name spans', () => {
+    const stripNames = (html: string) => html.replace(/<span class="cdock-name" aria-hidden="true">[^<]*<\/span>/g, '');
+    const dockHtml = renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId="halden" onSwitch={noop} />);
+    const noCurrentHtml = renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId={null} onSwitch={noop} />);
+    const labelledHtml = renderToStaticMarkup(<TenantDock tenants={TENANTS} currentId="meridian" onSwitch={noop} labels={{ nav: 'Places' }} className="x" />);
+    expect(dockHtml).toContain('<span class="cdock-name" aria-hidden="true">Halden Group</span>');
+    expect(stripNames(dockHtml)).toBe(FROZEN_DOCK.dock);
+    expect(stripNames(noCurrentHtml)).toBe(FROZEN_DOCK.noCurrent);
+    expect(stripNames(labelledHtml)).toBe(FROZEN_DOCK.labelled);
     /* Every tile in 'main' is the same as no sections at all. */
-    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS.map((t) => ({ ...t, section: 'main' as const }))} currentId="halden" onSwitch={noop} />)).toBe(FROZEN_DOCK.dock);
+    expect(renderToStaticMarkup(<TenantDock tenants={TENANTS.map((t) => ({ ...t, section: 'main' as const }))} currentId="halden" onSwitch={noop} />)).toBe(dockHtml);
     /* The comparison can fail: a top tile changes the markup. */
-    expect(renderToStaticMarkup(<TenantDock tenants={[{ ...TENANTS[0]!, section: 'top' }, ...TENANTS.slice(1)]} currentId="halden" onSwitch={noop} />)).not.toBe(FROZEN_DOCK.dock);
+    expect(renderToStaticMarkup(<TenantDock tenants={[{ ...TENANTS[0]!, section: 'top' }, ...TENANTS.slice(1)]} currentId="halden" onSwitch={noop} />)).not.toBe(dockHtml);
   });
 
   it('draws top, one divider, then main in the scroll list, each in its given order, and bottom in a second list after it', () => {
@@ -489,6 +494,79 @@ describe('sections (issue 259): top tiles, a divider, main tiles, bottom tiles p
   });
 });
 
+describe('3.3.0 Floating Morph-Capsule: inline .cdock-name, tabular .cdock-cnt, and pinnable foot toggle', () => {
+  const WITH_COUNTS: Tenant[] = [
+    { id: 'brain', name: 'My brain', section: 'top', count: 0 },
+    { id: 'halden', name: 'Halden Group', logo: GLYPH, count: 14 },
+    { id: 'meridian', name: 'Meridian Holdings', count: 3 },
+    { id: 'console', name: 'Studio console', section: 'bottom' },
+  ];
+
+  it('renders aria-hidden .cdock-name on every tile and optional .cdock-cnt including zero', () => {
+    const { container } = render(<TenantDock tenants={WITH_COUNTS} currentId="halden" onSwitch={() => {}} />);
+    const t = tiles(container);
+    expect(t.map((b) => b.querySelector('.cdock-name')?.textContent)).toEqual([
+      'My brain',
+      'Halden Group',
+      'Meridian Holdings',
+      'Studio console',
+    ]);
+    expect(t.every((b) => b.querySelector('.cdock-name')?.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(t.map((b) => b.querySelector('.cdock-cnt')?.textContent ?? null)).toEqual(['0', '14', '3', null]);
+    expect(t.slice(0, 3).every((b) => b.querySelector('.cdock-cnt')?.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('supports uncontrolled and controlled pinnable toggle with data-pinned, custom labels, and zero axe violations', async () => {
+    const onPinnedChange = vi.fn();
+    const { container, rerender } = render(
+      <TenantDock
+        tenants={TENANTS}
+        currentId="halden"
+        onSwitch={() => {}}
+        pinnable
+        defaultPinned={false}
+        onPinnedChange={onPinnedChange}
+        labels={{ pin: 'Lock rail', unpin: 'Unlock rail' }}
+      />,
+    );
+    const nav = container.querySelector<HTMLElement>('nav.cdock')!;
+    const end = container.querySelector<HTMLElement>('ul.cdock-end')!;
+    expect(end).not.toBeNull();
+    const pinBtn = end.querySelector<HTMLButtonElement>('li.cdock-pin-item > button.cdock-pin')!;
+    expect(nav.getAttribute('data-pinned')).toBeNull();
+    expect(pinBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(pinBtn.getAttribute('aria-label')).toBe('Lock rail');
+    expect(pinBtn.querySelector('.cdock-pin-label')?.textContent).toBe('Lock rail');
+    expect(pinBtn.querySelector('.cdock-pin-label')?.getAttribute('aria-hidden')).toBe('true');
+
+    fireEvent.click(pinBtn);
+    expect(nav.getAttribute('data-pinned')).toBe('true');
+    expect(pinBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(pinBtn.getAttribute('aria-label')).toBe('Unlock rail');
+    expect(onPinnedChange).toHaveBeenCalledWith(true);
+
+    rerender(
+      <TenantDock
+        tenants={TENANTS}
+        currentId="halden"
+        onSwitch={() => {}}
+        pinnable
+        pinned={false}
+        onPinnedChange={onPinnedChange}
+      />,
+    );
+    expect(nav.getAttribute('data-pinned')).toBeNull();
+    expect(pinBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(pinBtn.getAttribute('aria-label')).toBe('Pin dock');
+
+    const res = await axe.run(container, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
+  });
+});
+
 describe('the two specimens on /components', () => {
   const page = () => render(<Components />).container;
   const shape = (dock: Element) => ({
@@ -496,7 +574,7 @@ describe('the two specimens on /components', () => {
     list: [dock.firstElementChild!.localName, dock.firstElementChild!.className, dock.firstElementChild!.getAttribute('role')],
     tiles: tiles(dock).map((b) => {
       const mark = b.firstElementChild!;
-      return [b.parentElement!.localName, b.type, b.className, b.getAttribute('aria-label'), b.getAttribute('aria-current'), b.getAttribute('data-tip'), mark.localName, mark.className, mark.getAttribute('aria-hidden'), b.children.length];
+      return [b.parentElement!.localName, b.type, b.className, b.getAttribute('aria-label'), b.getAttribute('aria-current'), b.getAttribute('data-tip'), mark.localName, mark.className, mark.getAttribute('aria-hidden')];
     }),
   });
 

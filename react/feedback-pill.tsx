@@ -73,41 +73,49 @@ const WARN_ICON = (
 
 /**
  * Top-center Dynamic Spatial Glass Acknowledgement Pill (.fpill):
- * renders a persistent live region (`role="status"` polite, switching to `role="alert"`
- * on error) with inline `.spinner`, animated `.tactile-check`, or warning glyph.
+ * renders a floating Z2 Spatial Glass pill alongside permanently mounted separated
+ * polite (`role="status"`) and assertive (`role="alert"`) visually hidden live regions,
+ * with inline `.spinner`, animated `.tactile-check`, or warning glyph.
  */
 export const FeedbackPill = React.forwardRef<HTMLDivElement, FeedbackPillProps>(
   ({ state, label, visible, onDismiss, labels, className, ...rest }, ref) => {
     const L: FeedbackPillLabels = { ...FEEDBACK_PILL_LABELS, ...labels };
     const isVisible = visible ?? state !== 'idle';
     const isError = state === 'error';
+    const politeText = isVisible && !isError && label ? label : '';
+    const assertiveText = isVisible && isError && label ? label : '';
 
     return (
-      <div
-        ref={ref}
-        className={cx('fpill', className)}
-        role={isError ? 'alert' : 'status'}
-        aria-live={isError ? 'assertive' : 'polite'}
-        aria-atomic="true"
-        data-state={state}
-        hidden={!isVisible}
-        {...rest}
-      >
-        {state === 'pending' && <span className="spinner" aria-hidden="true" />}
-        {state === 'success' && CHECK_ICON}
-        {state === 'error' && WARN_ICON}
-        {label ? <span className="fpill-label">{label}</span> : null}
-        {onDismiss && isVisible ? (
-          <button
-            type="button"
-            className="fpill-dismiss"
-            aria-label={L.dismiss}
-            onClick={onDismiss}
-          >
-            ×
-          </button>
-        ) : null}
-      </div>
+      <>
+        <div
+          ref={ref}
+          className={cx('fpill', className)}
+          data-state={state}
+          hidden={!isVisible}
+          {...rest}
+        >
+          {state === 'pending' && <span className="spinner" aria-hidden="true" />}
+          {state === 'success' && CHECK_ICON}
+          {state === 'error' && WARN_ICON}
+          {label ? <span className="fpill-label">{label}</span> : null}
+          {onDismiss && isVisible ? (
+            <button
+              type="button"
+              className="fpill-dismiss"
+              aria-label={L.dismiss}
+              onClick={onDismiss}
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+        <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {politeText}
+        </span>
+        <span className="sr-only" role="alert" aria-atomic="true">
+          {assertiveText}
+        </span>
+      </>
     );
   },
 );
