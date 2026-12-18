@@ -1013,6 +1013,49 @@
   color: var(--text-1);
 }
 
+/* ---- Tile 11: 5-Layer Tactile Haptics (#tactile-haptics) ---- */
+[data-chapter="motion"] .mo-th-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+[data-chapter="motion"] .mo-th-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+[data-chapter="motion"] .mo-th-switch-row {
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--hairline-soft);
+}
+
+[data-chapter="motion"] .mo-th-pill-slot {
+  min-block-size: 52px;
+  display: grid;
+  place-items: center;
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+}
+
+[data-chapter="motion"] .mo-th-pill-slot .mo-th-fpill {
+  position: static;
+  inset: auto;
+  transform: none;
+  max-inline-size: 100%;
+}
+
 /* ---- Assistive media guards ---- */
 @media (prefers-reduced-transparency: reduce) {
   [data-chapter="motion"] .motion-bar,
@@ -1068,7 +1111,8 @@
     gap: var(--s-1);
   }
 
-  [data-chapter="motion"] .mo-quad {
+  [data-chapter="motion"] .mo-quad,
+  [data-chapter="motion"] .mo-th-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

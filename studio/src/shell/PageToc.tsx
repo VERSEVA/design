@@ -55,6 +55,8 @@ function SectionIcon({ name }: { name?: string }): ReactNode {
       return <svg {...ICON_PROPS}><rect x="3" y="7" width="18" height="10" rx="5" /><circle cx="15" cy="12" r="2.5" /></svg>;
     case 'mo-transitions':
       return <svg {...ICON_PROPS}><path d="M5 12h14" /><path d="m14 7 5 5-5 5" /><path d="M5 7v10" /></svg>;
+    case 'mo-tactile':
+      return <svg {...ICON_PROPS}><circle cx="12" cy="12" r="3" /><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4" /></svg>;
     case 'dist-install':
       return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m7 9 3 3-3 3M13 15h4" /></svg>;
     case 'dist-govern':

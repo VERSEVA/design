@@ -3,6 +3,7 @@
 // live playgrounds, and full Stage-B primitive coverage in hole-free 4/2-column grids.
 import type React from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ActionButton } from '../../../../react/action-button';
 import { Button } from '../../../../react/button';
 import { FilterChips } from '../../../../react/chips';
 import { Combobox, type ComboboxOption } from '../../../../react/combobox';
@@ -10,7 +11,9 @@ import { ConfirmDialog, EraseDialog } from '../../../../react/confirm-dialog';
 import { CopyButton } from '../../../../react/copy-button';
 import { DateRange, type DateRangeProps, type DateRangeValue } from '../../../../react/date-range';
 import { Drawer } from '../../../../react/drawer';
+import { FeedbackPill, useFeedbackPill } from '../../../../react/feedback-pill';
 import { FormErrorSummary } from '../../../../react/field';
+import { HoldButton } from '../../../../react/hold-button';
 import { Modal } from '../../../../react/modal';
 import { Pagination } from '../../../../react/pagination';
 import { Popover } from '../../../../react/popover';
@@ -18,6 +21,7 @@ import { Segmented } from '../../../../react/segmented';
 import { Sheet } from '../../../../react/sheet';
 import { BentoGrid, BentoTile, CommandPill, GlassWell, SpatialDock, SpatialStage } from '../../../../react/spatial-glass';
 import { StateView, type StateViewKind } from '../../../../react/state-view';
+import { ToastProvider, useToast } from '../../../../react/toast';
 import { NativeChapter, type ChapterScript } from '../NativeChapter';
 import { SpecimenGrid, SpecimenTile as BaseSpecimenTile, tileIcon, type SpecimenInspect, type SpecimenTileProps, type TileSize } from '../../tiles/SpecimenTile';
 import { EMBLEM } from '../../shell/emblem';
@@ -37,12 +41,12 @@ const LEGACY_CODE_ORDER = [
 
 const LEGACY_CODE_INDEX = new Map<string, number>(LEGACY_CODE_ORDER.map((id, i) => [id, i]));
 
-/* Every tile on /components in default rendered page order (68 tiles across 8 sections; holes(4)=0, holes(2)=0). */
+/* Every tile on /components in default rendered page order (71 tiles across 8 sections; holes(4)=0, holes(2)=0). */
 export const SAMPLED = [
   /* Spatial Glass (4) */
   'spatial-bento', 'spatial-chrome', 'glass-well', 'glass',
-  /* Actions & Controls (10) */
-  'button', 'copy-button', 'seg', 'fchip', 'search', 'spacing', 'menu', 'rowmenu', 'range', 'range-menu',
+  /* Actions & Controls (12) */
+  'button', 'copy-button', 'action-button', 'hold-button', 'seg', 'fchip', 'search', 'spacing', 'menu', 'rowmenu', 'range', 'range-menu',
   /* Forms & Inputs (8) */
   'field', 'form-error-summary', 'combobox', 'select', 'secret', 'switch', 'sel-two-line', 'permission-picking',
   /* Navigation (6) */
@@ -51,8 +55,8 @@ export const SAMPLED = [
   'modal', 'erase', 'sheet', 'drawer', 'popover', 'tooltip',
   /* Data Display (11) */
   'card', 'rows', 'table', 'table-pin', 'bounded', 'bulk', 'stat', 'chart', 'accdoc', 'kv', 'tline',
-  /* Feedback & Status (8) */
-  'badge', 'toast', 'banner', 'calloutdoc', 'progressdoc', 'skeleton', 'emptydoc', 'state-view',
+  /* Feedback & Status (9) */
+  'badge', 'toast', 'feedback-pill', 'banner', 'calloutdoc', 'progressdoc', 'skeleton', 'emptydoc', 'state-view',
   /* Console & Workspace (15) */
   'sidenav', 'accordion-nav', 'shell', 'shell-rail', 'switcher', 'capsule', 'dock', 'dock-rail',
   'topbar', 'notifications', 'whatsnew', 'panel-states', 'drawer-states', 'live-activity', 'command-bar',
@@ -75,9 +79,11 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
   { id: 'spatial-chrome', label: 'Spatial Dock + Pills', category: 'Spatial Glass', size: 'm', keywords: 'spatial dock z2 heavy frost command pill clear crystal capsule' },
   { id: 'glass-well', label: 'Glass Well', category: 'Spatial Glass', size: 'm', keywords: 'inset well reading prose 65ch recessed form platter' },
   { id: 'glass', label: 'Glass panel', category: 'Spatial Glass', size: 'xl', keywords: 'spatial glass volumetric frost requests translucent' },
-  /* Controls (10): [m, m, m, m, m, m, m, m, xl, xl] */
+  /* Controls (12): [m, m, m, m, m, m, m, m, m, m, xl, xl] */
   { id: 'button', label: 'Button', category: 'Controls', size: 'm', keywords: 'cta action primary secondary ghost destructive loading disabled' },
   { id: 'copy-button', label: 'Copy button', category: 'Controls', size: 'm', keywords: 'clipboard copy token code' },
+  { id: 'action-button', label: 'Action button', category: 'Controls', size: 'm', keywords: 'tactile haptic async promise pending shimmer check error shake retry' },
+  { id: 'hold-button', label: 'Hold button', category: 'Controls', size: 'm', keywords: 'tactile haptic destructive hold confirm progress fill 900ms' },
   { id: 'seg', label: 'Segmented control', category: 'Controls', size: 'm', keywords: 'radiogroup toggle switch period' },
   { id: 'fchip', label: 'Filter chips', category: 'Controls', size: 'm', keywords: 'chip pill filter multi count' },
   { id: 'search', label: 'Search', category: 'Controls', size: 'm', keywords: 'searchbox input query shortcut' },
@@ -121,9 +127,10 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
   { id: 'accdoc', label: 'Content accordion', category: 'Data', size: 'm', keywords: 'details summary disclosure faq' },
   { id: 'kv', label: 'Read-only field list', category: 'Data', size: 'xl', keywords: 'dl dt dd key value unset' },
   { id: 'tline', label: 'Timeline', category: 'Data', size: 'xl', keywords: 'activity feed log history events' },
-  /* Feedback (8): [m, m, m, m, m, m, m, m] */
+  /* Feedback (9): [m, m, xl, m, m, m, m, m, m] */
   { id: 'badge', label: 'Badge', category: 'Feedback', size: 'm', keywords: 'status chip verified pending failing draft' },
-  { id: 'toast', label: 'Toast', category: 'Feedback', size: 'm', keywords: 'notification undo snackbar status alert' },
+  { id: 'toast', label: 'Toast', category: 'Feedback', size: 'm', keywords: 'notification undo snackbar status alert promise stack drain' },
+  { id: 'feedback-pill', label: 'Feedback pill', category: 'Feedback', size: 'xl', keywords: 'tactile fpill dynamic glass acknowledgement status pending success error' },
   { id: 'banner', label: 'Banner', category: 'Feedback', size: 'm', keywords: 'netbar offline system alert inline' },
   { id: 'calloutdoc', label: 'Callout', category: 'Feedback', size: 'm', keywords: 'notice warning info inline' },
   { id: 'progressdoc', label: 'Progress', category: 'Feedback', size: 'm', keywords: 'bar determinate indeterminate loading' },
@@ -150,12 +157,15 @@ const TILE_CATALOG: ReadonlyArray<TileMeta> = [
 
 const TILE_BY_ID = new Map(TILE_CATALOG.map((t) => [t.id, t]));
 
-/* Inline HTML code samples for the 13 3.x / Stage-B tiles not present in frozen site/components.html. */
+/* Inline HTML code samples for the 16 3.x / Stage-B tiles not present in frozen site/components.html. */
 const STAGE_B_CODE: Record<string, string> = {
   'spatial-bento': `<div class="z0-stage">\n  <div class="bento-grid" data-cols="3">\n    <div class="bento-tile glass-z1" data-span="2" data-interactive="true" data-gaze-target="">\n      <span class="grouplabel">Z1 Medium Frost</span>\n      <div class="kpi-value">99.98%</div>\n    </div>\n    <div class="bento-tile glass-z1" data-span="1" data-interactive="true" data-gaze-target="">\n      <span class="grouplabel">Platter</span>\n      <div class="kpi-value">4.4ms</div>\n    </div>\n  </div>\n</div>`,
   'spatial-chrome': `<nav class="spatial-dock glass-z2" aria-label="Spatial workspace">\n  <button type="button" class="cmd-pill glass-pill" data-frost-tier="clear" data-active="true" aria-pressed="true">Overview</button>\n  <button type="button" class="cmd-pill glass-pill" data-frost-tier="clear" aria-pressed="false">Telemetry</button>\n  <button type="button" class="cmd-pill glass-pill" data-frost-tier="clear" aria-pressed="false">Deploy</button>\n</nav>`,
   'glass-well': `<div class="bento-tile glass-z1" data-span="full" data-gaze-target="false">\n  <div class="glass-well glass-well-reading">\n    <span class="grouplabel">Reading well · 65ch</span>\n    <p>Stated dose beside measured assay on a calm recessed well.</p>\n  </div>\n  <div class="glass-well">\n    <div class="field">\n      <label for="env">Environment</label>\n      <input id="env" value="prod-us-west">\n    </div>\n  </div>\n</div>`,
   'copy-button': `<button type="button" class="copy-btn">\n  <span>Copy install</span>\n</button>`,
+  'action-button': `<button type="button" class="btn btn-primary action-btn" data-state="idle">\n  <span class="action-btn-grid">\n    <span class="action-btn-slot">Save changes</span>\n  </span>\n</button>`,
+  'hold-button': `<button type="button" class="btn btn-destructive hold-btn" data-holding="false" data-state="idle">\n  <span class="hold-fill" aria-hidden="true"></span>\n  <span class="hold-label">Hold to delete</span>\n</button>`,
+  'feedback-pill': `<div class="fpill" role="status" aria-live="polite" aria-atomic="true" data-state="success">\n  <svg class="tactile-check" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.5 6.6 11.8 12.8 4.6"/></svg>\n  <span class="fpill-label">Saved</span>\n</div>`,
   'form-error-summary': `<div class="field-summary" role="alert" aria-labelledby="err-sum-t" tabindex="-1">\n  <div id="err-sum-t" class="field-summary-title">Fix 2 errors to continue</div>\n  <ul class="field-summary-list">\n    <li><a href="#doc-email">Work email: Enter a valid work email address.</a></li>\n    <li><a href="#doc-client">Client: Enter the legal entity name.</a></li>\n  </ul>\n</div>`,
   combobox: `<div class="field">\n  <label for="cb-region">Region</label>\n  <div class="combo">\n    <div class="combo-box">\n      <input id="cb-region" class="combo-input" role="combobox" aria-expanded="false" aria-controls="cb-region-list" aria-autocomplete="list" placeholder="Filter regions">\n    </div>\n    <ul id="cb-region-list" class="combo-list" role="listbox" hidden></ul>\n  </div>\n</div>`,
   drawer: `<dialog class="drawer" aria-labelledby="dr-t">\n  <div class="drawer-hd">\n    <h2 id="dr-t" class="hd-title">Quote 2081</h2>\n    <button type="button" class="btn btn-ghost icon" aria-label="Close">×</button>\n  </div>\n  <div class="drawer-bd" tabindex="0"><p>Inspect provenance and edit terms.</p></div>\n  <div class="drawer-ft">\n    <button type="button" class="btn btn-secondary">Cancel</button>\n    <button type="button" class="btn btn-primary">Save changes</button>\n  </div>\n</dialog>`,
@@ -284,15 +294,16 @@ function BoundedSpecimen({ id, name, rows }: { id: string; name: string; rows: n
 
 /* The tenant dock beside the console shell: the same frame twice, the sidebar expanded and as the rail. */
 const DOCK_TENANTS = [
-  { name: 'Halden Group', glyph: true },
+  { name: 'Halden Group', glyph: true, count: 14 },
   { name: 'VERSEVA', emblem: true },
-  { name: 'Meridian Holdings', init: 'MH' },
+  { name: 'Meridian Holdings', init: 'MH', count: 3 },
   { name: 'Saltmarsh Partners', init: 'SP' },
-] as const satisfies ReadonlyArray<{ name: string; glyph?: boolean; emblem?: boolean; init?: string }>;
+] as const satisfies ReadonlyArray<{ name: string; glyph?: boolean; emblem?: boolean; init?: string; count?: number }>;
 const STROKE = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
 function DockSpecimen({ rail = false }: { rail?: boolean }) {
   const k = rail ? 'dkr' : 'dk';
+  const [currentIdx, setCurrentIdx] = useState(0);
   return (
     <div className="shellframe">
       <div className="cshell">
@@ -301,12 +312,21 @@ function DockSpecimen({ rail = false }: { rail?: boolean }) {
           <ul className="cdock-list" role="list">
             {DOCK_TENANTS.map((t, i) => (
               <li key={t.name}>
-                <button type="button" className="cdock-tile" aria-label={t.name} aria-current={i === 0 ? 'true' : undefined} data-tip={t.name}>
+                <button
+                  type="button"
+                  className="cdock-tile"
+                  aria-label={t.name}
+                  aria-current={i === currentIdx ? 'true' : undefined}
+                  data-tip={t.name}
+                  onClick={() => setCurrentIdx(i)}
+                >
                   {'init' in t
                     ? <span className="otile init" aria-hidden="true">{t.init}</span>
                     : 'emblem' in t
                       ? <span className="otile" aria-hidden="true" dangerouslySetInnerHTML={emblem(`vmk-${k}`)} />
                       : <span className="otile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 19 9.5 6l4.2 9 2.3-5 4.5 9z"></path></svg></span>}
+                  <span className="cdock-name" aria-hidden="true">{t.name}</span>
+                  {'count' in t && <span className="cdock-cnt" aria-hidden="true">{t.count}</span>}
                 </button>
               </li>
             ))}
@@ -401,6 +421,190 @@ function DockSpecimen({ rail = false }: { rail?: boolean }) {
         <div className="railtip" aria-hidden="true" hidden></div>
       </div>
     </div>
+  );
+}
+
+/* Live 3.3 Tactile Haptics specimens for /components (ActionButton, HoldButton, FeedbackPill, toast.promise). */
+function ActionButtonSpecimen({ longText, stressErr }: { longText: boolean; stressErr: boolean }) {
+  const [failMode, setFailMode] = useState(false);
+  const willReject = stressErr || failMode;
+
+  const runPrimary = () =>
+    new Promise<void>((resolve, reject) => {
+      setTimeout(() => {
+        if (willReject) reject(new Error('Gateway rejected update'));
+        else resolve();
+      }, 600);
+    });
+
+  const runSecondary = () =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, 500);
+    });
+
+  return (
+    <div className="demo">
+      <div className="specimen tactile-row">
+        <ActionButton
+          variant="primary"
+          pendingLabel="Saving..."
+          successLabel="Saved"
+          errorLabel="Failed · Retry"
+          onClick={runPrimary}
+        >
+          {longText ? 'Commit verified ledger changes' : 'Save changes'}
+        </ActionButton>
+        <ActionButton
+          variant="secondary"
+          pendingLabel="Syncing..."
+          successLabel="Synced"
+          onClick={runSecondary}
+        >
+          Sync ledger
+        </ActionButton>
+        <button
+          type="button"
+          className="fchip"
+          aria-pressed={willReject}
+          onClick={() => setFailMode((v) => !v)}
+        >
+          {willReject ? 'Mode: Reject' : 'Mode: Resolve'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function HoldButtonSpecimen({ longText }: { longText: boolean }) {
+  const [gen, setGen] = useState(0);
+  const [confirmed, setConfirmed] = useState(false);
+  const initHoldStyle = { '--hold-p': '0' } as React.CSSProperties;
+
+  return (
+    <div className="demo">
+      <div className="specimen tactile-row">
+        <HoldButton
+          key={`del-${gen}`}
+          duration={900}
+          variant="destructive"
+          holdingLabel="Keep holding..."
+          shortHoldLabel="Hold longer"
+          confirmedLabel="Deleted"
+          style={initHoldStyle}
+          onConfirm={() => setConfirmed(true)}
+        >
+          {longText ? 'Hold to delete Northline workspace' : 'Hold to delete'}
+        </HoldButton>
+        <HoldButton
+          key={`rev-${gen}`}
+          duration={900}
+          variant="secondary"
+          holdingLabel="Keep holding..."
+          shortHoldLabel="Hold longer"
+          confirmedLabel="Revoked"
+          style={initHoldStyle}
+          onConfirm={() => setConfirmed(true)}
+        >
+          Hold to revoke
+        </HoldButton>
+        <button
+          type="button"
+          className="btn btn-ghost sm"
+          disabled={!confirmed}
+          onClick={() => {
+            setConfirmed(false);
+            setGen((g) => g + 1);
+          }}
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FeedbackPillSpecimen({ longText }: { longText: boolean }) {
+  const pill = useFeedbackPill(2000);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+  }, []);
+
+  const triggerCycle = (outcome: 'success' | 'error') => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    pill.pending('Syncing batch...');
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      if (outcome === 'success') pill.success(longText ? 'Batch provenance verified and saved' : 'Batch synced');
+      else pill.error('Sync failed · Retry');
+    }, 600);
+  };
+
+  return (
+    <div className="demo">
+      <div className="specimen fpill-spec">
+        <div className="fpill-preview-row">
+          <FeedbackPill state="pending" label="Syncing..." className="fpill-inline" />
+          <FeedbackPill state="success" label={longText ? 'Batch provenance verified' : 'Saved'} className="fpill-inline" />
+          <FeedbackPill state="error" label="Sync failed · Retry" className="fpill-inline" />
+        </div>
+        <div className="fpill-live-bar">
+          <div className="fpill-live-ctls">
+            <button type="button" className="btn btn-secondary sm" onClick={() => triggerCycle('success')}>
+              Run resolve
+            </button>
+            <button type="button" className="btn btn-ghost sm" onClick={() => triggerCycle('error')}>
+              Run error
+            </button>
+            <button type="button" className="btn btn-ghost sm" disabled={pill.state === 'idle'} onClick={pill.clear}>
+              Clear
+            </button>
+          </div>
+          <div className="fpill-live-stage">
+            <FeedbackPill {...pill.props} className="fpill-inline" />
+            {pill.state === 'idle' && <span className="live-note">Idle</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ToastPromiseBarInner({ stressErr }: { stressErr: boolean }) {
+  const toast = useToast();
+  const runPromise = (fail: boolean) => {
+    const job = new Promise<string>((resolve, reject) => {
+      setTimeout(() => {
+        if (fail) reject(new Error('HTTP 503'));
+        else resolve('Quote Q-2085 issued.');
+      }, 650);
+    });
+    void toast
+      .promise(job, {
+        loading: 'Issuing quote...',
+        success: (msg) => msg,
+        error: (err) => `Issue failed: ${err instanceof Error ? err.message : 'retry'}`,
+      })
+      .catch(() => {});
+  };
+  return (
+    <div className="toast-promise-bar">
+      <button type="button" className="btn btn-secondary sm" onClick={() => runPromise(stressErr)}>
+        Promise · OK
+      </button>
+      <button type="button" className="btn btn-ghost sm" onClick={() => runPromise(true)}>
+        Promise · Fail
+      </button>
+    </div>
+  );
+}
+
+function ToastPromiseBar({ stressErr }: { stressErr: boolean }) {
+  return (
+    <ToastProvider>
+      <ToastPromiseBarInner stressErr={stressErr} />
+    </ToastProvider>
   );
 }
 
@@ -1220,6 +1424,18 @@ export function Page() {
                           <CopyButton value="" label="Locked" disabled />
                         </div>
                       </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('action-button') && (
+                    <SpecimenTile id="action-button" name="Action button" icon={ICON.control} size={TILE_BY_ID.get('action-button')!.size} meta="4 states" cli="npx verseva add action-button" stage code={sample('action-button')}>
+                      <ActionButtonSpecimen longText={longText} stressErr={stressErr} />
+                    </SpecimenTile>
+                  )}
+
+                  {show('hold-button') && (
+                    <SpecimenTile id="hold-button" name="Hold button" icon={ICON.control} size={TILE_BY_ID.get('hold-button')!.size} meta="4 states" cli="npx verseva add hold-button" stage code={sample('hold-button')}>
+                      <HoldButtonSpecimen longText={longText} />
                     </SpecimenTile>
                   )}
 
@@ -2525,7 +2741,14 @@ export function Page() {
                             </div>
                           ))}
                         </div>
+                        <ToastPromiseBar stressErr={stressErr} />
                       </div>
+                    </SpecimenTile>
+                  )}
+
+                  {show('feedback-pill') && (
+                    <SpecimenTile id="feedback-pill" name="Feedback pill" icon={ICON.surface} size={TILE_BY_ID.get('feedback-pill')!.size} meta="4 states" cli="npx verseva add feedback-pill" stage code={sample('feedback-pill')}>
+                      <FeedbackPillSpecimen longText={longText} />
                     </SpecimenTile>
                   )}
 

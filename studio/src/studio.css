@@ -30,7 +30,7 @@ img:where(:not(.chap *)), video:where(:not(.chap *)), canvas:where(:not(.chap *)
 /* Top bar: the package .tbar upgraded to Z2 Heavy Spatial Frost (30px) on ::before
    so position: fixed descendants (.colorscrim, mobile .colorpop) never trap inside the header. */
 .studio-head.tbar { top: 0; z-index: var(--z-chrome); padding: 0 var(--s-5); background: transparent; border-block-end: 1px solid var(--glass-z2-border); box-shadow: var(--glass-z2-shadow); }
-.studio-head.tbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--glass-z2-fill); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); }
+.studio-head.tbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--glass-z2-fill); -webkit-backdrop-filter: var(--glass-z2-blur); backdrop-filter: var(--glass-z2-blur); opacity: 1; }
 .tbar-start { grid-column: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: var(--s-1); }
 .studio-head .menubtn { display: none; flex: none; margin-inline-start: calc(var(--s-2) * -1); }
 .lockup { display: flex; align-items: center; gap: var(--s-2); min-width: 0; overflow: hidden; white-space: nowrap; text-decoration: none; font-family: var(--font-display); letter-spacing: -.01em; }

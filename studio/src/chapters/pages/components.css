@@ -91,6 +91,15 @@
 @media (min-width: 1100px) { [data-chapter="components"] #rowmenu { grid-column: span 2; } }
 
 /* Composed & fluid specimen overrides */
+[data-chapter="components"] .tactile-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); --specimen-seam: 0; }
+[data-chapter="components"] #feedback-pill .specimen { flex: 1 1 100%; min-width: 0; }
+[data-chapter="components"] .fpill-spec { display: grid; gap: var(--s-3); --specimen-seam: 0; }
+[data-chapter="components"] .fpill-preview-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+[data-chapter="components"] .fpill-inline { position: static; inset: auto; transform: none; max-inline-size: 100%; }
+[data-chapter="components"] .fpill-live-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--surface); }
+[data-chapter="components"] .fpill-live-ctls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+[data-chapter="components"] .fpill-live-stage { min-block-size: 38px; display: inline-flex; align-items: center; }
+[data-chapter="components"] .toast-promise-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); width: 100%; padding-block-start: var(--s-3); border-block-start: 1px solid var(--hairline-soft); }
 [data-chapter="components"] #permission-picking .specimen { --specimen-seam: 0; flex: 1 1 100%; max-width: 620px; }
 [data-chapter="components"] .bulk-demo .bulkbar { position: static; margin-block: var(--s-4); }
 [data-chapter="components"] .bulk-demo td { white-space: nowrap; }

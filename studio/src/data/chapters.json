@@ -3,7 +3,7 @@
     "slug": "components",
     "file": "components.html",
     "label": "Components",
-    "tiles": 68,
+    "tiles": 71,
     "sections": [
       {
         "id": "sec-spatial-glass",
@@ -40,6 +40,14 @@
           {
             "id": "copy-button",
             "label": "Copy button"
+          },
+          {
+            "id": "action-button",
+            "label": "Action button"
+          },
+          {
+            "id": "hold-button",
+            "label": "Hold button"
           },
           {
             "id": "seg",
@@ -239,6 +247,10 @@
           {
             "id": "toast",
             "label": "Toast"
+          },
+          {
+            "id": "feedback-pill",
+            "label": "Feedback pill"
           },
           {
             "id": "banner",
@@ -501,7 +513,7 @@
     "slug": "motion",
     "file": "motion.html",
     "label": "Motion",
-    "tiles": 10,
+    "tiles": 11,
     "sections": [
       {
         "id": "mo-physics",
@@ -568,6 +580,17 @@
           {
             "id": "pointer",
             "label": "Pointer & loading"
+          }
+        ]
+      },
+      {
+        "id": "mo-tactile",
+        "label": "Tactile Haptics",
+        "icon": "mo-tactile",
+        "children": [
+          {
+            "id": "tactile-haptics",
+            "label": "Tactile haptics"
           }
         ]
       }

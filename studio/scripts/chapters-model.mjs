@@ -56,6 +56,7 @@ const SECTION_ICONS = {
   'mo-surfaces': 'mo-surfaces',
   'mo-controls': 'mo-controls',
   'mo-transitions': 'mo-transitions',
+  'mo-tactile': 'mo-tactile',
   'dist-install': 'dist-install',
   'dist-govern': 'dist-govern',
   'dist-ai': 'dist-ai',

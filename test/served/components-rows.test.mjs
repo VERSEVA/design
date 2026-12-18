@@ -98,7 +98,7 @@ for (const width of [1440, 1100]) {
       const open = g.cells.flatMap((row, i) => row.includes(null) ? [`${g.section} row ${i + 1}: ${row.map((id) => id ?? '(empty)').join(' | ')}`] : []);
       assert.deepEqual(open, []);
     }
-    assert.equal(Object.keys(r.sizes).length, 68);
+    assert.equal(Object.keys(r.sizes).length, 71);
   });
 
   test(`/components at ${width}px: Org switcher is an L tile beside Account capsule, and Row menu an M tile with a tile beside it`, { timeout: 120000 }, async () => {

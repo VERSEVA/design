@@ -79,8 +79,8 @@ describe('motion lab v2', () => {
     const root = container.querySelector<HTMLElement>('[data-chapter="motion"]')!;
     const bar = root.querySelector('.motion-bar')!;
     expect(bar).not.toBeNull();
-    expect(root.querySelectorAll('section.stile')).toHaveLength(10);
-    expect(root.querySelectorAll('.stile-toggle')).toHaveLength(10);
+    expect(root.querySelectorAll('section.stile')).toHaveLength(11);
+    expect(root.querySelectorAll('.stile-toggle')).toHaveLength(11);
     expect(root.querySelectorAll('.codetoggle, .codewrap, .copybtn')).toHaveLength(0);
     const btns = [...bar.querySelectorAll('button')];
     const slow = btns.find((b) => /0\.25x|slow/i.test(b.textContent ?? ''))!;
@@ -186,10 +186,10 @@ describe('components chapter script', () => {
     expect([boxes.some((b) => b.checked), bar.hidden]).toEqual([false, true]);
   });
 
-  it('renders all 68 tiles (55 legacy + 13 Stage-B/3.x) across 8 sections with upgraded standing-rule contracts and Worst-State Stress Switch', () => {
+  it('renders all 71 tiles (55 legacy + 16 Stage-B/3.x) across 8 sections with upgraded standing-rule contracts and Worst-State Stress Switch', () => {
     const { container } = render(<Components />);
     const tiles = [...container.querySelectorAll<HTMLElement>('.stile')].filter((t) => t.querySelector('.specimen'));
-    expect(tiles).toHaveLength(68);
+    expect(tiles).toHaveLength(71);
     expect(COMPONENTS_CODE.length).toBe(55);
     const byId = (id: string) => tiles.find((t) => t.id === id)!;
     expect(byId('button').querySelector('.btn-destructive')!.textContent).toBe('Delete project');

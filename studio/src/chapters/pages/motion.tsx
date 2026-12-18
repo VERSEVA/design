@@ -2,11 +2,18 @@
 // (1x / 0.25x Slow-Mo / Reduced Motion) cascading --motion-scale, --dur-*, --stagger-*,
 // and --motion-dist across CSS and JS demos in 4 grouped, hole-free bento sections.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { ActionButton, type ActionState } from '../../../../react/action-button';
+import { FeedbackPill, useFeedbackPill } from '../../../../react/feedback-pill';
+import { stampOpticalContact, triggerHaptic, type TactileWeight } from '../../../../react/haptics';
+import { HoldButton } from '../../../../react/hold-button';
 import { Magnetic, NumberRoll, Reveal, Spotlight, Stagger, useViewTransition } from '../../../../react/motion';
 import { Modal } from '../../../../react/modal';
 import { Segmented } from '../../../../react/segmented';
+import { Switch } from '../../../../react/switch';
 import { Tabs, type TabItem } from '../../../../react/tabs';
+import { ToastProvider, useToast } from '../../../../react/toast';
 import { isRtl } from '../../../../react/inert';
+import { cx } from '../../../../react/cx';
 import { NativeChapter } from '../NativeChapter';
 import { chapterThemeWipe } from '../themeWipe';
 import { usePauseMotion } from '../../theme';
@@ -24,6 +31,7 @@ export const SAMPLED = [
   'transitions',
   'numbers',
   'pointer',
+  'tactile-haptics',
 ] as const;
 
 let inspectCache: Promise<Record<string, SpecimenInspect>> | undefined;
@@ -1431,6 +1439,345 @@ function PointerLab() {
   );
 }
 
+/* ---- Tile 11: 5-Layer Tactile Haptics (#tactile-haptics) ---- */
+type IntensityLabel = 'Subtle' | 'Standard' | 'Expressive';
+type OptimisticState = 'idle' | 'pending' | 'confirmed' | 'rejected';
+
+const INTENSITY_OPTIONS: ReadonlyArray<IntensityLabel> = ['Subtle', 'Standard', 'Expressive'];
+const INTENSITY_META: Record<IntensityLabel, { attr?: 'subtle' | 'expressive'; weight: TactileWeight; scale: string; shake: string }> = {
+  Subtle: { attr: 'subtle', weight: 'subtle', scale: '0.986', shake: '2.5px' },
+  Standard: { weight: 'crisp', scale: '0.972', shake: '4px' },
+  Expressive: { attr: 'expressive', weight: 'expressive', scale: '0.955', shake: '5.5px' },
+};
+
+function TactileHapticsLabInner() {
+  const { scale, reduced } = useMotionSim();
+  const toast = useToast();
+  const pill = useFeedbackPill(1800);
+
+  const [intensity, setIntensity] = useState<IntensityLabel>('Standard');
+  const [soundOn, setSoundOn] = useState<boolean>(false);
+  const [actionOutcome, setActionOutcome] = useState<'Resolve' | 'Reject'>('Resolve');
+  const [actionState, setActionState] = useState<ActionState>('idle');
+  const [holdGen, setHoldGen] = useState<number>(0);
+  const [holdDone, setHoldDone] = useState<boolean>(false);
+  const [switchOn, setSwitchOn] = useState<boolean>(true);
+  const [switchPending, setSwitchPending] = useState<boolean>(false);
+  const [rowState, setRowState] = useState<OptimisticState>('idle');
+  const [rowValue, setRowValue] = useState<string>('42,100.00');
+
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+    return id;
+  }, []);
+
+  useEffect(() => () => {
+    for (const id of timersRef.current) clearTimeout(id);
+    timersRef.current.clear();
+  }, []);
+
+  const meta = INTENSITY_META[intensity];
+  const waitMs = (base: number) => (reduced ? 180 : Math.round(base * scale));
+
+  const toggleSound = () => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      if (next) triggerHaptic('detent', { sound: true, weight: meta.weight });
+      return next;
+    });
+  };
+
+  const runAction = () =>
+    new Promise<void>((resolve, reject) => {
+      schedule(() => {
+        if (actionOutcome === 'Reject') reject(new Error('Gateway rejected update'));
+        else resolve();
+      }, waitMs(650));
+    });
+
+  const resetHold = () => {
+    setHoldDone(false);
+    setHoldGen((g) => g + 1);
+  };
+
+  const toggleAsyncSwitch = () => {
+    if (switchPending) return;
+    const next = !switchOn;
+    setSwitchPending(true);
+    triggerHaptic('detent', { sound: soundOn, weight: meta.weight });
+    schedule(() => {
+      setSwitchOn(next);
+      setSwitchPending(false);
+      triggerHaptic('success', { sound: soundOn, weight: meta.weight });
+    }, waitMs(440));
+  };
+
+  const runRow = (outcome: 'confirm' | 'reject') => {
+    if (rowState === 'pending') return;
+    const prevValue = rowValue;
+    const nextValue = prevValue === '42,100.00' ? '44,600.00' : '42,100.00';
+    setRowState('pending');
+    setRowValue(nextValue);
+    triggerHaptic('tap', { sound: soundOn, weight: meta.weight });
+    schedule(() => {
+      if (outcome === 'confirm') {
+        setRowState('confirmed');
+        triggerHaptic('success', { sound: soundOn, weight: meta.weight });
+      } else {
+        setRowValue(prevValue);
+        setRowState('rejected');
+        triggerHaptic('error', { sound: soundOn, weight: meta.weight });
+      }
+      schedule(() => setRowState('idle'), waitMs(1300));
+    }, waitMs(560));
+  };
+
+  const runPill = (outcome: 'success' | 'error') => {
+    pill.pending('Syncing batch...');
+    triggerHaptic('tap', { sound: soundOn, weight: meta.weight });
+    schedule(() => {
+      if (outcome === 'success') {
+        pill.success('Batch synced');
+        triggerHaptic('success', { sound: soundOn, weight: meta.weight });
+      } else {
+        pill.error('Sync failed · Retry');
+        triggerHaptic('error', { sound: soundOn, weight: meta.weight });
+      }
+    }, waitMs(600));
+  };
+
+  const runPromiseToast = (outcome: 'success' | 'error') => {
+    triggerHaptic('tap', { sound: soundOn, weight: meta.weight });
+    const job = new Promise<string>((resolve, reject) => {
+      schedule(() => {
+        if (outcome === 'success') {
+          triggerHaptic('success', { sound: soundOn, weight: meta.weight });
+          resolve('Release v3.3.0 live');
+        } else {
+          triggerHaptic('error', { sound: soundOn, weight: meta.weight });
+          reject(new Error('HTTP 503'));
+        }
+      }, waitMs(700));
+    });
+    void toast
+      .promise(job, {
+        loading: 'Deploying release...',
+        success: (msg) => msg,
+        error: (err) => `Deploy failed: ${err instanceof Error ? err.message : 'retry'}`,
+      })
+      .catch(() => {});
+  };
+
+  const rowBadge =
+    rowState === 'pending'
+      ? { cls: 'badge neutral', text: 'Pending' }
+      : rowState === 'confirmed'
+        ? { cls: 'badge ok', text: 'Confirmed' }
+        : rowState === 'rejected'
+          ? { cls: 'badge err', text: 'Rolled back' }
+          : { cls: 'badge neutral', text: 'Idle' };
+
+  return (
+    <div
+      className="mo-stack mo-th-stage"
+      data-tactile={meta.attr}
+      data-reduced-motion={reduced ? 'true' : undefined}
+    >
+      <div className="mo-th-bar">
+        <div className="mo-row">
+          <span className="mo-caption">Intensity</span>
+          <Segmented
+            options={[...INTENSITY_OPTIONS]}
+            value={intensity}
+            onChange={(v) => setIntensity(v as IntensityLabel)}
+            aria-label="Tactile intensity"
+          />
+          <button
+            type="button"
+            className="fchip"
+            aria-pressed={soundOn}
+            onClick={toggleSound}
+          >
+            {soundOn ? 'Sound: On' : 'Sound: Off'}
+          </button>
+        </div>
+        <span className="badge neutral" aria-live="polite">
+          {reduced ? 'scale 1 · shake 0px' : `scale ${meta.scale} · shake ${meta.shake}`}
+        </span>
+      </div>
+
+      <div className="mo-th-grid">
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Layer 1 + 2 · ActionButton</b>
+            <span className={actionState === 'success' ? 'badge ok' : actionState === 'error' ? 'badge err' : 'badge neutral'}>
+              {actionState}
+            </span>
+          </div>
+          <div className="mo-row-between">
+            <Segmented
+              options={['Resolve', 'Reject']}
+              value={actionOutcome}
+              onChange={(v) => setActionOutcome(v as 'Resolve' | 'Reject')}
+              aria-label="ActionButton outcome"
+            />
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              data-caustic=""
+              onPointerDown={(e) => {
+                stampOpticalContact(e.currentTarget, e.clientX, e.clientY);
+                triggerHaptic('tap', { sound: soundOn, weight: meta.weight });
+              }}
+              onClick={(e) => {
+                if (e.detail === 0) {
+                  stampOpticalContact(e.currentTarget);
+                  triggerHaptic('tap', { sound: soundOn, weight: meta.weight });
+                }
+              }}
+            >
+              Caustic tap
+            </button>
+          </div>
+          <div className="mo-row">
+            <ActionButton
+              variant="primary"
+              sound={soundOn}
+              weight={meta.weight}
+              pendingLabel="Saving..."
+              successLabel="Saved"
+              errorLabel="Failed · Retry"
+              onStateChange={setActionState}
+              onClick={runAction}
+            >
+              Save changes
+            </ActionButton>
+          </div>
+        </div>
+
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Layer 3 · HoldButton &amp; Switch</b>
+            <span className={holdDone ? 'badge ok' : 'badge neutral'}>
+              {holdDone ? 'Confirmed' : '900ms'}
+            </span>
+          </div>
+          <div className="mo-row">
+            <HoldButton
+              key={holdGen}
+              duration={900}
+              sound={soundOn}
+              weight={meta.weight}
+              holdingLabel="Keep holding..."
+              shortHoldLabel="Hold longer"
+              confirmedLabel="Deleted"
+              onConfirm={() => setHoldDone(true)}
+            >
+              Hold to delete
+            </HoldButton>
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              disabled={!holdDone}
+              onClick={resetHold}
+            >
+              Reset
+            </button>
+          </div>
+          <div className="mo-th-switch-row">
+            <Switch
+              label={switchPending ? 'Syncing...' : switchOn ? 'Auto-sync on' : 'Auto-sync off'}
+              checked={switchOn}
+              disabled={switchPending}
+              aria-busy={switchPending || undefined}
+              onChange={toggleAsyncSwitch}
+            />
+          </div>
+        </div>
+
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Layer 4 · Optimistic row</b>
+            <span className={rowBadge.cls}>{rowBadge.text}</span>
+          </div>
+          <div className="lrows">
+            <div
+              className={cx(
+                'lrow',
+                rowState === 'pending' && 'is-pending',
+                rowState === 'confirmed' && 'is-confirmed',
+                rowState === 'rejected' && 'is-rejected',
+              )}
+            >
+              <span className="tx">
+                <b>Q-2084</b>
+                <span className="metaline">Harbor Botanics</span>
+              </span>
+              <span className="val">{rowValue}</span>
+            </div>
+          </div>
+          <div className="mo-row">
+            <button
+              type="button"
+              className="btn btn-secondary sm"
+              disabled={rowState === 'pending'}
+              onClick={() => runRow('confirm')}
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost sm"
+              disabled={rowState === 'pending'}
+              onClick={() => runRow('reject')}
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+
+        <div className="mo-quad-card">
+          <div className="mo-quad-hd">
+            <b>Layer 5 · FeedbackPill &amp; toast.promise()</b>
+            <span className="badge neutral">{pill.state}</span>
+          </div>
+          <div className="mo-th-pill-slot">
+            <FeedbackPill {...pill.props} className="mo-th-fpill" />
+            {pill.state === 'idle' && <span className="mo-meta">Pill idle</span>}
+          </div>
+          <div className="mo-row">
+            <button type="button" className="btn btn-secondary sm" onClick={() => runPill('success')}>
+              Pill · Resolve
+            </button>
+            <button type="button" className="btn btn-ghost sm" onClick={() => runPill('error')}>
+              Pill · Error
+            </button>
+            <button type="button" className="btn btn-secondary sm" onClick={() => runPromiseToast('success')}>
+              Promise · OK
+            </button>
+            <button type="button" className="btn btn-ghost sm" onClick={() => runPromiseToast('error')}>
+              Promise · Fail
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TactileHapticsLab() {
+  return (
+    <ToastProvider>
+      <TactileHapticsLabInner />
+    </ToastProvider>
+  );
+}
+
 /* ---- Chapter Page ---- */
 export function Page() {
   const shellPaused = usePauseMotion();
@@ -1559,6 +1906,26 @@ export function Page() {
             </SpecimenTile>
             <SpecimenTile id="pointer" name="Pointer & loading" icon={ICON} size="xl" meta="4 primitives" cli="npx verseva add motion skeleton" stage>
               <PointerLab />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-tactile" data-icon="mo-tactile">
+          <header className="cwb-sec-hd">
+            <h2>Tactile Haptics<span className="sr-only"> · </span><span className="badge neutral">1</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile
+              id="tactile-haptics"
+              name="Tactile haptics"
+              icon={ICON}
+              size="xl"
+              meta="5 layers"
+              cli="npx verseva add action-button hold-button feedback-pill haptics"
+              stage
+            >
+              <TactileHapticsLab />
             </SpecimenTile>
           </SpecimenGrid>
         </section>
