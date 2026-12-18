@@ -201,3 +201,35 @@ export interface OverlayLabels {
 export const OVERLAY_LABELS: OverlayLabels = {
   close: 'Close',
 };
+
+export interface ActionButtonLabels {
+  pending: string;
+  success: string;
+  error: string;
+}
+
+export const ACTION_BUTTON_LABELS: ActionButtonLabels = {
+  pending: 'Working...',
+  success: 'Saved',
+  error: 'Failed · Retry',
+};
+
+export interface HoldButtonLabels {
+  holding: string;
+  shortHold: string;
+  confirmed: string;
+}
+
+export const HOLD_BUTTON_LABELS: HoldButtonLabels = {
+  holding: 'Keep holding...',
+  shortHold: 'Hold longer',
+  confirmed: 'Confirmed',
+};
+
+export interface FeedbackPillLabels {
+  dismiss: string;
+}
+
+export const FEEDBACK_PILL_LABELS: FeedbackPillLabels = {
+  dismiss: 'Dismiss',
+};

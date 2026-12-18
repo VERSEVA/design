@@ -10,7 +10,7 @@ export {
   TOAST_LABELS,
 };
 
-export type ToastTone = 'ok' | 'err' | 'info';
+export type ToastTone = 'ok' | 'err' | 'info' | 'pending';
 
 export interface ToastAction {
   label: string;
@@ -21,8 +21,14 @@ export interface ToastOptions {
   text: string;
   tone?: ToastTone;
   action?: ToastAction;
-  /** Auto-dismiss delay in ms. Defaults: 5000 (ok/info), 7000 (with action), Infinity (err). */
+  /** Auto-dismiss delay in ms. Defaults: 5000 (ok/info), 7000 (with action), Infinity (err/pending). */
   duration?: number;
+}
+
+export interface ToastPromiseMessages<T> {
+  loading: string;
+  success: string | ((value: T) => string);
+  error: string | ((err: unknown) => string);
 }
 
 export interface ToastItem {
@@ -36,6 +42,10 @@ export interface ToastItem {
 export interface ShowToast {
   (text: string, tone?: ToastTone): void;
   (options: ToastOptions): void;
+  promise<T>(
+    work: Promise<T> | (() => Promise<T>),
+    messages: ToastPromiseMessages<T>,
+  ): Promise<T>;
 }
 
 export interface ToastProviderProps {
@@ -45,19 +55,53 @@ export interface ToastProviderProps {
 
 const DEFAULT_OK_MS = 5000;
 const DEFAULT_ACTION_MS = 7000;
+const MAX_VISIBLE_TOASTS = 3;
 
-const noop: ShowToast = (() => {}) as ShowToast;
+const CHECK_ICON = (
+  <svg
+    className="tactile-check"
+    width="15"
+    height="15"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M3.2 8.5 6.6 11.8 12.8 4.6" />
+  </svg>
+);
+
+const noop: ShowToast = Object.assign(
+  ((_textOrOpts: string | ToastOptions, _maybeTone?: ToastTone) => {}) as ShowToast,
+  {
+    promise<T>(work: Promise<T> | (() => Promise<T>)): Promise<T> {
+      try {
+        return Promise.resolve(typeof work === 'function' ? work() : work);
+      } catch (err) {
+        return Promise.reject(err);
+      }
+    },
+  },
+);
+
 const ToastContext = React.createContext<ShowToast>(noop);
 
 function defaultDuration(tone: ToastTone, hasAction: boolean): number {
-  if (tone === 'err') return Number.POSITIVE_INFINITY;
+  if (tone === 'err' || tone === 'pending') return Number.POSITIVE_INFINITY;
   return hasAction ? DEFAULT_ACTION_MS : DEFAULT_OK_MS;
 }
 
 /**
- * Queued toast provider with persistent polite/alert live regions: ok/info default to 5s,
- * actionable toasts (e.g. Undo) default to 7s, and err toasts persist until dismissed.
- * Timers pause on hover or focus, resume on leave/blur, and Escape dismisses the active toast.
+ * Stacked queued toast provider with persistent polite/alert live regions:
+ * renders up to 3 active toasts with `data-stack="0".."2"`, supports `toast.promise()`
+ * in-place morphing (pending spinner -> ok check / err) and countdown drain.
+ * ok/info default to 5s, actionable toasts (e.g. Undo) default to 7s, and err/pending
+ * persist until resolved or dismissed. Timers pause on hover or focus, resume on
+ * leave/blur, and Escape dismisses the front toast.
  */
 export function ToastProvider({ children, labels }: ToastProviderProps) {
   const L: ToastLabels = { ...TOAST_LABELS, ...labels };
@@ -68,8 +112,11 @@ export function ToastProvider({ children, labels }: ToastProviderProps) {
   const startedAt = React.useRef<number | null>(null);
   const hovered = React.useRef(false);
   const focused = React.useRef(false);
+  const prevFrontId = React.useRef<number | null>(null);
+  const mounted = React.useRef(true);
 
   const toast = queue[0] ?? null;
+  const visible = queue.slice(0, MAX_VISIBLE_TOASTS);
 
   const clearTimer = React.useCallback(() => {
     if (timer.current !== undefined) {
@@ -78,12 +125,33 @@ export function ToastProvider({ children, labels }: ToastProviderProps) {
     }
   }, []);
 
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimer();
+    };
+  }, [clearTimer]);
+
   const dismiss = React.useCallback(() => {
     clearTimer();
     startedAt.current = null;
     hovered.current = false;
     focused.current = false;
     setQueue((prev) => (prev.length ? prev.slice(1) : prev));
+  }, [clearTimer]);
+
+  const dismissById = React.useCallback((id: number) => {
+    setQueue((prev) => {
+      if (!prev.length) return prev;
+      if (prev[0]?.id === id) {
+        clearTimer();
+        startedAt.current = null;
+        hovered.current = false;
+        focused.current = false;
+      }
+      return prev.filter((item) => item.id !== id);
+    });
   }, [clearTimer]);
 
   const startTimer = React.useCallback((ms: number) => {
@@ -115,17 +183,23 @@ export function ToastProvider({ children, labels }: ToastProviderProps) {
 
   React.useEffect(() => {
     clearTimer();
-    hovered.current = false;
-    focused.current = false;
+    const id = toast?.id ?? null;
+    if (id !== prevFrontId.current) {
+      hovered.current = false;
+      focused.current = false;
+      prevFrontId.current = id;
+    }
     if (!toast) {
       remaining.current = 0;
       startedAt.current = null;
       return;
     }
     remaining.current = toast.duration;
-    startTimer(toast.duration);
+    if (!hovered.current && !focused.current) {
+      startTimer(toast.duration);
+    }
     return clearTimer;
-  }, [toast?.id, toast?.duration, clearTimer, startTimer]);
+  }, [toast?.id, toast?.duration, toast?.tone, clearTimer, startTimer]);
 
   React.useEffect(() => {
     if (!toast) return;
@@ -138,69 +212,147 @@ export function ToastProvider({ children, labels }: ToastProviderProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [toast, dismiss]);
 
-  const show = React.useCallback(((textOrOpts: string | ToastOptions, maybeTone?: ToastTone) => {
-    const opts: ToastOptions = typeof textOrOpts === 'string'
-      ? { text: textOrOpts, tone: maybeTone }
-      : textOrOpts;
-    const tone: ToastTone = opts.tone ?? 'ok';
-    const duration = opts.duration ?? defaultDuration(tone, Boolean(opts.action));
-    const item: ToastItem = {
-      id: ++nextId.current,
-      text: opts.text,
-      tone,
-      action: opts.action,
-      duration,
+  const show = React.useMemo<ShowToast>(() => {
+    const push = ((textOrOpts: string | ToastOptions, maybeTone?: ToastTone) => {
+      const opts: ToastOptions = typeof textOrOpts === 'string'
+        ? { text: textOrOpts, tone: maybeTone }
+        : textOrOpts;
+      const tone: ToastTone = opts.tone ?? 'ok';
+      const duration = opts.duration ?? defaultDuration(tone, Boolean(opts.action));
+      const item: ToastItem = {
+        id: ++nextId.current,
+        text: opts.text,
+        tone,
+        action: opts.action,
+        duration,
+      };
+      setQueue((prev) => [...prev, item]);
+    }) as ShowToast;
+
+    push.promise = function promiseToast<T>(
+      work: Promise<T> | (() => Promise<T>),
+      messages: ToastPromiseMessages<T>,
+    ): Promise<T> {
+      const id = ++nextId.current;
+      const pendingItem: ToastItem = {
+        id,
+        text: messages.loading,
+        tone: 'pending',
+        duration: Number.POSITIVE_INFINITY,
+      };
+      setQueue((prev) => [...prev, pendingItem]);
+
+      let run: Promise<T>;
+      try {
+        run = Promise.resolve(typeof work === 'function' ? work() : work);
+      } catch (err) {
+        run = Promise.reject(err);
+      }
+
+      return run.then(
+        (value) => {
+          const text = typeof messages.success === 'function' ? messages.success(value) : messages.success;
+          if (mounted.current) {
+            setQueue((prev) =>
+              prev.map((item) =>
+                item.id === id
+                  ? { ...item, text, tone: 'ok', duration: DEFAULT_OK_MS }
+                  : item,
+              ),
+            );
+          }
+          return value;
+        },
+        (err) => {
+          const text = typeof messages.error === 'function' ? messages.error(err) : messages.error;
+          if (mounted.current) {
+            setQueue((prev) =>
+              prev.map((item) =>
+                item.id === id
+                  ? { ...item, text, tone: 'err', duration: Number.POSITIVE_INFINITY }
+                  : item,
+              ),
+            );
+          }
+          throw err;
+        },
+      );
     };
-    setQueue((prev) => [...prev, item]);
-  }) as ShowToast, []);
+
+    return push;
+  }, []);
 
   return (
     <ToastContext.Provider value={show}>
       {children}
       <div className="toastwrap">
-        {toast && (
-          <div
-            key={toast.id}
-            className={cx('toast', toast.tone)}
-            onPointerEnter={() => { hovered.current = true; pause(); }}
-            onPointerLeave={() => { hovered.current = false; resume(); }}
-            onFocus={() => { focused.current = true; pause(); }}
-            onBlur={(e) => {
-              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
-              focused.current = false;
-              resume();
-            }}
-          >
-            <span className="dot" aria-hidden="true" />
-            <span>{toast.text}</span>
-            {toast.action && (
-              <button
-                type="button"
-                className="toast-act"
-                onClick={() => {
-                  const act = toast.action;
-                  dismiss();
-                  act?.onClick();
-                }}
-              >
-                {toast.action.label}
-              </button>
-            )}
-            <button type="button" aria-label={L.dismiss} onClick={dismiss}>×</button>
-          </div>
-        )}
+        {visible.map((item, index) => {
+          const hasDrain = index === 0 && Number.isFinite(item.duration) && item.duration > 0;
+          return (
+            <div
+              key={item.id}
+              className={cx('toast', item.tone)}
+              data-stack={String(index)}
+              data-toast-id={item.id}
+              onPointerEnter={() => { hovered.current = true; pause(); }}
+              onPointerLeave={(e) => {
+                const wrap = e.currentTarget.closest('.toastwrap');
+                if (wrap && e.relatedTarget instanceof Node && wrap.contains(e.relatedTarget)) return;
+                hovered.current = false;
+                resume();
+              }}
+              onFocus={() => { focused.current = true; pause(); }}
+              onBlur={(e) => {
+                const wrap = e.currentTarget.closest('.toastwrap');
+                if (wrap && e.relatedTarget instanceof Node && wrap.contains(e.relatedTarget)) return;
+                focused.current = false;
+                resume();
+              }}
+            >
+              {item.tone === 'pending' ? (
+                <span className="spinner" aria-hidden="true" />
+              ) : item.tone === 'ok' ? (
+                CHECK_ICON
+              ) : (
+                <span className="dot" aria-hidden="true" />
+              )}
+              <span>{item.text}</span>
+              {item.action && (
+                <button
+                  type="button"
+                  className="toast-act"
+                  onClick={() => {
+                    const act = item.action;
+                    dismissById(item.id);
+                    act?.onClick();
+                  }}
+                >
+                  {item.action.label}
+                </button>
+              )}
+              <button type="button" aria-label={L.dismiss} onClick={() => dismissById(item.id)}>×</button>
+              {hasDrain && (
+                <span
+                  className="toast-drain"
+                  style={{ '--toast-dur': `${item.duration}ms` } as React.CSSProperties}
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {toast && toast.tone !== 'err' ? <span key={toast.id}>{toast.text}</span> : null}
+        {toast && toast.tone !== 'err' ? <span key={`${toast.id}-${toast.tone}`}>{toast.text}</span> : null}
       </div>
       <div className="sr-only" role="alert" aria-atomic="true">
-        {toast?.tone === 'err' ? <span key={toast.id}>{toast.text}</span> : null}
+        {toast?.tone === 'err' ? <span key={`${toast.id}-${toast.tone}`}>{toast.text}</span> : null}
       </div>
     </ToastContext.Provider>
   );
 }
 
-/** const toast = useToast(); toast('Quote issued.'); toast({ text: 'Removed.', action: { label: 'Undo', onClick } }); */
+/** const toast = useToast(); toast('Quote issued.'); toast.promise(save(), { loading: 'Saving...', success: 'Saved', error: 'Failed' }); */
 export function useToast(): ShowToast {
   return React.useContext(ToastContext);
 }

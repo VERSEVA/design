@@ -25,6 +25,7 @@
     "./react/console-state": "./react/console-state.ts",
     "./react/cx": "./react/cx.ts",
     "./react/date-range-state": "./react/date-range-state.ts",
+    "./react/haptics": "./react/haptics.ts",
     "./react/inert": "./react/inert.ts",
     "./react/labels": "./react/labels.ts",
     "./react/widget-state": "./react/widget-state.ts",
