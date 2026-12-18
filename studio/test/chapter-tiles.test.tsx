@@ -397,10 +397,10 @@ describe('Data viz tiles: withheld data', () => {
 });
 
 describe('Motion tiles', () => {
-  it('packs the 10-tile Interactive Motion Lab across 4 hole-free sections with sticky playback bar', () => {
+  it('packs the 11-tile Interactive Motion Lab across 5 hole-free sections with sticky playback bar', () => {
     const root = page('motion');
     expect(root.querySelector('.motion-bar')).not.toBeNull();
-    expect([...root.querySelectorAll(':scope .chap > section.ch.mo-section')].map((s) => s.id)).toEqual(['mo-physics', 'mo-surfaces', 'mo-controls', 'mo-transitions']);
+    expect([...root.querySelectorAll(':scope .chap > section.ch.mo-section')].map((s) => s.id)).toEqual(['mo-physics', 'mo-surfaces', 'mo-controls', 'mo-transitions', 'mo-tactile']);
     expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
       ['curves', 'xl'],
       ['interruptible', 'xl'],
@@ -412,6 +412,7 @@ describe('Motion tiles', () => {
       ['transitions', 'm'],
       ['numbers', 'm'],
       ['pointer', 'xl'],
+      ['tactile-haptics', 'xl'],
     ]);
   });
 

@@ -314,15 +314,15 @@ describe('tiles.css', () => {
 describe('Components as tiles', () => {
   const comp = chapters.find((c) => c.slug === 'components')!;
 
-  it('organizes all 68 tiles into 8 crisp sections in rail order, with h2 section headers and h3 tile titles', () => {
+  it('organizes all 71 tiles into 8 crisp sections in rail order, with h2 section headers and h3 tile titles', () => {
     const { container } = render(<Components />);
     const sections = [...container.querySelectorAll<HTMLElement>('.chap section.cwb-section')];
     expect(sections.length).toBe(8);
     expect(sections.map((s) => s.id)).toEqual(comp.sections.map((s) => s.id));
     expect(sections.map((s) => s.querySelector('.cwb-sec-hd h2')!.textContent)).toEqual(comp.sections.map((s) => s.label));
     const tiles = [...container.querySelectorAll<HTMLElement>('.chap .cwb-section > .wgrid.sgrid > section.stile')];
-    expect(tiles.length).toBe(68);
-    expect(container.querySelectorAll('.chap .cwb-section > .wgrid.sgrid > section.stile h3.stile-name').length).toBe(68);
+    expect(tiles.length).toBe(71);
+    expect(container.querySelectorAll('.chap .cwb-section > .wgrid.sgrid > section.stile h3.stile-name').length).toBe(71);
     expect(tiles.map((t) => t.id)).toEqual(comp.sections.flatMap((s) => ('children' in s && s.children ? s.children.map((c) => c.id) : [])));
   });
 
@@ -335,10 +335,10 @@ describe('Components as tiles', () => {
     for (const t of container.querySelectorAll('section.stile')) expect(['s', 'm', 'l', 'xl'], t.id).toContain(t.getAttribute('data-size'));
   });
 
-  it('maps every tile in SAMPLED in page order and carries 55 legacy samples plus 13 Stage-B/3.x samples', () => {
+  it('maps every tile in SAMPLED in page order and carries 55 legacy samples plus 16 Stage-B/3.x samples', () => {
     const { container } = render(<Components />);
     expect(SAMPLED).toEqual([...container.querySelectorAll('section.stile')].filter((t) => t.querySelector('.specimen')).map((t) => t.id));
-    expect(SAMPLED.length).toBe(68);
+    expect(SAMPLED.length).toBe(71);
     expect(CODE.length).toBe(55);
   });
 

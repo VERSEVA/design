@@ -385,4 +385,45 @@ classes: .spot .magnet .skel .mo-rise .beam
 tokens: --dur-3 --dur-4 --ease-standard --ease-back --accent --surface-2 --r-md
 rule: coalesce pointer rect reads to one rAF per frame; cache Magnetic home rect on pointerenter; pause ambient loops under reduced motion`,
   },
+
+  'tactile-haptics': {
+    cli: 'npx verseva add action-button hold-button feedback-pill haptics',
+    css: `/* 5-Layer Tactile Haptics tokens + intensity axis (tokens.css, 3.3.0) */
+:root {
+  --tactile-press-scale: 0.972;
+  --tactile-icon-scale: 0.92;
+  --tactile-caustic: rgba(255, 255, 255, 0.22);
+  --tactile-shake: 4px;
+}
+[data-tactile="subtle"] { --tactile-press-scale: 0.986; --tactile-icon-scale: 0.96; --tactile-shake: 2.5px; }
+[data-tactile="expressive"] { --tactile-press-scale: 0.955; --tactile-icon-scale: 0.89; --tactile-shake: 5.5px; }`,
+    react: `import { ActionButton } from '@verseva/design/react/action-button';
+import { HoldButton } from '@verseva/design/react/hold-button';
+import { FeedbackPill, useFeedbackPill } from '@verseva/design/react/feedback-pill';
+import { useToast } from '@verseva/design/react/toast';
+
+const pill = useFeedbackPill();
+const toast = useToast();
+
+<ActionButton onClick={saveChanges}>Save changes</ActionButton>
+<HoldButton duration={900} onConfirm={deleteItem}>Hold to delete</HoldButton>
+<FeedbackPill {...pill.props} />`,
+    keys: [
+      ['Enter / Space', 'Activate ActionButton or hold HoldButton for 900ms'],
+      ['ArrowLeft / ArrowRight', 'Switch intensity (Subtle / Standard / Expressive)'],
+      ['Escape', 'Dismiss active stacked toast'],
+    ],
+    aria: [
+      'aria-busy="true" and separated polite/alert live regions on ActionButton',
+      '900ms hold duration preserved under prefers-reduced-motion on HoldButton',
+      'role="status" polite switching to role="alert" on error in FeedbackPill',
+      'opt-in Web Audio synthesis (sound: true, off by default)',
+    ],
+    states: ['subtle', 'standard', 'expressive', 'pending', 'success', 'error', 'holding', 'reduced-motion'],
+    aiSpec: `part: tactile-haptics (5 layers)
+install: npx verseva add action-button hold-button feedback-pill haptics toast switch
+classes: .action-btn .hold-btn .hold-fill .hold-label .fpill .tactile-check .tactile-err .tactile-warn .is-pending .is-confirmed .is-rejected .toast-drain
+tokens: --tactile-press-scale --tactile-icon-scale --tactile-caustic --tactile-shake --dur-1 --dur-2 --ease-spring-snappy --glass-z2-fill --glass-z2-blur --z-toast
+rule: strictly achromatic optical caustics; width-locked async buttons; opt-in Web Audio off by default; zero motion/audio under prefers-reduced-motion`,
+  },
 };
