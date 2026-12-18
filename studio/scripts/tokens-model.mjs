@@ -15,7 +15,7 @@ export const FAMILIES = [
   { id: 'radius', label: 'Radius', match: /^(r-[\w-]+|bw-outer|pad-outer)$/ },
   { id: 'spacing', label: 'Spacing', match: /^(s-\d+|pad-(card|cell-[xy])|(row|control)-h)$/ },
   { id: 'type', label: 'Type', match: /^(font-[\w-]+|(display|heading|btn)-weight|(fs|lh|ls)-[\w-]+)$/ },
-  { id: 'motion', label: 'Motion', match: /^(dur|ease|motion|stagger)-[\w-]+$/ },
+  { id: 'motion', label: 'Motion', match: /^(dur|ease|motion|stagger|tactile)-[\w-]+$/ },
   { id: 'layout', label: 'Layout', match: /^((nav|container|z|ratio)-[\w-]+|dir)$/ },
 ];
 
@@ -66,7 +66,7 @@ export function buildTokens(tokensCss, themes) {
   const base = {};
   const light = {};
   for (const { selector, props } of blocksOf(tokensCss)) {
-    if (selector.startsWith('@') || /\[data-(density|reduced-transparency|gaze)|:dir\(|\[dir=/.test(selector)) continue;
+    if (selector.startsWith('@') || /\[data-(density|tactile|reduced-transparency|reduced-motion|gaze)|:dir\(|\[dir=/.test(selector)) continue;
     if (/\[data-theme="light"\]/.test(selector)) Object.assign(light, props);
     else if (selector.includes(':root')) Object.assign(base, props);
   }

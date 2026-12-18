@@ -68,6 +68,7 @@ module.exports = {
         'glass-well-nested': 'var(--glass-well-nested)',
         'glass-z1-border': 'var(--glass-z1-border)',
         'glass-z2-border': 'var(--glass-z2-border)',
+        'tactile-caustic': 'var(--tactile-caustic)',
       },
       fontFamily: {
         sans: 'var(--font-sans)',
@@ -169,6 +170,13 @@ module.exports = {
         fade: 'var(--dur-fade)',
         'stagger-step': 'var(--stagger-step)',
         'stagger-max': 'var(--stagger-max)',
+      },
+      scale: {
+        'tactile-press': 'var(--tactile-press-scale)',
+        'tactile-icon': 'var(--tactile-icon-scale)',
+      },
+      translate: {
+        'tactile-shake': 'var(--tactile-shake)',
       },
       maxWidth: {
         prose: 'var(--container-prose)',

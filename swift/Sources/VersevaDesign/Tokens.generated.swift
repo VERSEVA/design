@@ -123,6 +123,7 @@ public struct VersevaColorPalette: Sendable, Equatable, Hashable {
   public let surface2: VersevaColorPair
   public let surface3: VersevaColorPair
   public let surfaceSunken: VersevaColorPair
+  public let tactileCaustic: VersevaColorPair
   public let text1: VersevaColorPair
   public let text2: VersevaColorPair
   public let text3: VersevaColorPair
@@ -181,6 +182,7 @@ public struct VersevaColorPalette: Sendable, Equatable, Hashable {
     surface2: VersevaColorPair,
     surface3: VersevaColorPair,
     surfaceSunken: VersevaColorPair,
+    tactileCaustic: VersevaColorPair,
     text1: VersevaColorPair,
     text2: VersevaColorPair,
     text3: VersevaColorPair,
@@ -238,6 +240,7 @@ public struct VersevaColorPalette: Sendable, Equatable, Hashable {
     self.surface2 = surface2
     self.surface3 = surface3
     self.surfaceSunken = surfaceSunken
+    self.tactileCaustic = tactileCaustic
     self.text1 = text1
     self.text2 = text2
     self.text3 = text3
@@ -275,7 +278,7 @@ public enum VersevaPalettes {
     accentHover: VersevaColorPair(dark: VersevaRGBA(r: 0.7686, g: 0.1451, b: 0.1176, a: 1.0), light: VersevaRGBA(r: 0.651, g: 0.1294, b: 0.098, a: 1.0)),
     accentInk: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     accentOn: VersevaColorPair(dark: VersevaRGBA(r: 0.9176, g: 0.5412, b: 0.5294, a: 1.0), light: VersevaRGBA(r: 0.651, g: 0.1294, b: 0.098, a: 1.0)),
-    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.902, g: 0.9059, b: 0.9176, a: 1.0)),
+    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.9647, g: 0.9686, b: 0.9725, a: 1.0)),
     cat1: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.1686, b: 0.1412, a: 1.0), light: VersevaRGBA(r: 0.7686, g: 0.1686, b: 0.1294, a: 1.0)),
     cat2: VersevaColorPair(dark: VersevaRGBA(r: 0.2314, g: 0.5098, b: 0.7686, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.4353, b: 0.8471, a: 1.0)),
     cat3: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -293,7 +296,7 @@ public enum VersevaPalettes {
     data2: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.1686, b: 0.1412, a: 0.64), light: VersevaRGBA(r: 0.7686, g: 0.1686, b: 0.1294, a: 0.64)),
     data3: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.1686, b: 0.1412, a: 1.0), light: VersevaRGBA(r: 0.7686, g: 0.1686, b: 0.1294, a: 1.0)),
     dataAlt: VersevaColorPair(dark: VersevaRGBA(r: 0.2314, g: 0.5098, b: 0.7686, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.4353, b: 0.8471, a: 1.0)),
-    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.8824, g: 0.8863, b: 0.902, a: 1.0)),
+    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.9098, g: 0.9176, b: 0.9294, a: 1.0)),
     disabledBorder: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.07), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.1)),
     disabledInk: VersevaColorPair(dark: VersevaRGBA(r: 0.4157, g: 0.4196, b: 0.4314, a: 1.0), light: VersevaRGBA(r: 0.451, g: 0.4549, b: 0.4667, a: 1.0)),
     divHigh: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -316,7 +319,8 @@ public enum VersevaPalettes {
     surface: VersevaColorPair(dark: VersevaRGBA(r: 0.0667, g: 0.0706, b: 0.0784, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     surface2: VersevaColorPair(dark: VersevaRGBA(r: 0.0902, g: 0.0941, b: 0.1059, a: 1.0), light: VersevaRGBA(r: 0.9412, g: 0.9451, b: 0.9529, a: 1.0)),
     surface3: VersevaColorPair(dark: VersevaRGBA(r: 0.1176, g: 0.1216, b: 0.1373, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
-    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.8627, g: 0.8667, b: 0.8824, a: 1.0)),
+    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.9255, g: 0.9333, b: 0.9412, a: 1.0)),
+    tactileCaustic: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.22), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.09)),
     text1: VersevaColorPair(dark: VersevaRGBA(r: 0.9569, g: 0.9608, b: 0.9686, a: 1.0), light: VersevaRGBA(r: 0.0471, g: 0.051, b: 0.0588, a: 1.0)),
     text2: VersevaColorPair(dark: VersevaRGBA(r: 0.7765, g: 0.7804, b: 0.7922, a: 1.0), light: VersevaRGBA(r: 0.2627, g: 0.2706, b: 0.2824, a: 1.0)),
     text3: VersevaColorPair(dark: VersevaRGBA(r: 0.6275, g: 0.6353, b: 0.6471, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.3647, b: 0.3765, a: 1.0)),
@@ -333,7 +337,7 @@ public enum VersevaPalettes {
     accentHover: VersevaColorPair(dark: VersevaRGBA(r: 0.4353, g: 0.6941, b: 1.0, a: 1.0), light: VersevaRGBA(r: 0.102, g: 0.2471, b: 0.6902, a: 1.0)),
     accentInk: VersevaColorPair(dark: VersevaRGBA(r: 0.0235, g: 0.0627, b: 0.1098, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     accentOn: VersevaColorPair(dark: VersevaRGBA(r: 0.6157, g: 0.7922, b: 1.0, a: 1.0), light: VersevaRGBA(r: 0.102, g: 0.2471, b: 0.6902, a: 1.0)),
-    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.902, g: 0.9059, b: 0.9176, a: 1.0)),
+    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.9647, g: 0.9686, b: 0.9725, a: 1.0)),
     cat1: VersevaColorPair(dark: VersevaRGBA(r: 0.302, g: 0.6235, b: 1.0, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.3059, b: 0.8471, a: 1.0)),
     cat2: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
     cat3: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -351,7 +355,7 @@ public enum VersevaPalettes {
     data2: VersevaColorPair(dark: VersevaRGBA(r: 0.302, g: 0.6235, b: 1.0, a: 0.64), light: VersevaRGBA(r: 0.1137, g: 0.3059, b: 0.8471, a: 0.64)),
     data3: VersevaColorPair(dark: VersevaRGBA(r: 0.302, g: 0.6235, b: 1.0, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.3059, b: 0.8471, a: 1.0)),
     dataAlt: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
-    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.8824, g: 0.8863, b: 0.902, a: 1.0)),
+    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.9098, g: 0.9176, b: 0.9294, a: 1.0)),
     disabledBorder: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.07), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.1)),
     disabledInk: VersevaColorPair(dark: VersevaRGBA(r: 0.4157, g: 0.4196, b: 0.4314, a: 1.0), light: VersevaRGBA(r: 0.451, g: 0.4549, b: 0.4667, a: 1.0)),
     divHigh: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -374,7 +378,8 @@ public enum VersevaPalettes {
     surface: VersevaColorPair(dark: VersevaRGBA(r: 0.0667, g: 0.0706, b: 0.0784, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     surface2: VersevaColorPair(dark: VersevaRGBA(r: 0.0902, g: 0.0941, b: 0.1059, a: 1.0), light: VersevaRGBA(r: 0.9412, g: 0.9451, b: 0.9529, a: 1.0)),
     surface3: VersevaColorPair(dark: VersevaRGBA(r: 0.1176, g: 0.1216, b: 0.1373, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
-    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.8627, g: 0.8667, b: 0.8824, a: 1.0)),
+    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.9255, g: 0.9333, b: 0.9412, a: 1.0)),
+    tactileCaustic: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.22), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.09)),
     text1: VersevaColorPair(dark: VersevaRGBA(r: 0.9569, g: 0.9608, b: 0.9686, a: 1.0), light: VersevaRGBA(r: 0.0471, g: 0.051, b: 0.0588, a: 1.0)),
     text2: VersevaColorPair(dark: VersevaRGBA(r: 0.7765, g: 0.7804, b: 0.7922, a: 1.0), light: VersevaRGBA(r: 0.2627, g: 0.2706, b: 0.2824, a: 1.0)),
     text3: VersevaColorPair(dark: VersevaRGBA(r: 0.6275, g: 0.6353, b: 0.6471, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.3647, b: 0.3765, a: 1.0)),
@@ -391,7 +396,7 @@ public enum VersevaPalettes {
     accentHover: VersevaColorPair(dark: VersevaRGBA(r: 0.3725, g: 0.851, b: 0.6353, a: 1.0), light: VersevaRGBA(r: 0.0431, g: 0.3882, b: 0.2196, a: 1.0)),
     accentInk: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0745, b: 0.0471, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     accentOn: VersevaColorPair(dark: VersevaRGBA(r: 0.5843, g: 0.898, b: 0.7569, a: 1.0), light: VersevaRGBA(r: 0.0431, g: 0.3882, b: 0.2196, a: 1.0)),
-    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.902, g: 0.9059, b: 0.9176, a: 1.0)),
+    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.9647, g: 0.9686, b: 0.9725, a: 1.0)),
     cat1: VersevaColorPair(dark: VersevaRGBA(r: 0.2431, g: 0.8118, b: 0.5569, a: 1.0), light: VersevaRGBA(r: 0.0549, g: 0.4784, b: 0.2745, a: 1.0)),
     cat2: VersevaColorPair(dark: VersevaRGBA(r: 0.2314, g: 0.5098, b: 0.7686, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.4353, b: 0.8471, a: 1.0)),
     cat3: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -409,7 +414,7 @@ public enum VersevaPalettes {
     data2: VersevaColorPair(dark: VersevaRGBA(r: 0.2431, g: 0.8118, b: 0.5569, a: 0.64), light: VersevaRGBA(r: 0.0549, g: 0.4784, b: 0.2745, a: 0.64)),
     data3: VersevaColorPair(dark: VersevaRGBA(r: 0.2431, g: 0.8118, b: 0.5569, a: 1.0), light: VersevaRGBA(r: 0.0549, g: 0.4784, b: 0.2745, a: 1.0)),
     dataAlt: VersevaColorPair(dark: VersevaRGBA(r: 0.2314, g: 0.5098, b: 0.7686, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.4353, b: 0.8471, a: 1.0)),
-    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.8824, g: 0.8863, b: 0.902, a: 1.0)),
+    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.9098, g: 0.9176, b: 0.9294, a: 1.0)),
     disabledBorder: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.07), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.1)),
     disabledInk: VersevaColorPair(dark: VersevaRGBA(r: 0.4157, g: 0.4196, b: 0.4314, a: 1.0), light: VersevaRGBA(r: 0.451, g: 0.4549, b: 0.4667, a: 1.0)),
     divHigh: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -432,7 +437,8 @@ public enum VersevaPalettes {
     surface: VersevaColorPair(dark: VersevaRGBA(r: 0.0667, g: 0.0706, b: 0.0784, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     surface2: VersevaColorPair(dark: VersevaRGBA(r: 0.0902, g: 0.0941, b: 0.1059, a: 1.0), light: VersevaRGBA(r: 0.9412, g: 0.9451, b: 0.9529, a: 1.0)),
     surface3: VersevaColorPair(dark: VersevaRGBA(r: 0.1176, g: 0.1216, b: 0.1373, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
-    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.8627, g: 0.8667, b: 0.8824, a: 1.0)),
+    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.9255, g: 0.9333, b: 0.9412, a: 1.0)),
+    tactileCaustic: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.22), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.09)),
     text1: VersevaColorPair(dark: VersevaRGBA(r: 0.9569, g: 0.9608, b: 0.9686, a: 1.0), light: VersevaRGBA(r: 0.0471, g: 0.051, b: 0.0588, a: 1.0)),
     text2: VersevaColorPair(dark: VersevaRGBA(r: 0.7765, g: 0.7804, b: 0.7922, a: 1.0), light: VersevaRGBA(r: 0.2627, g: 0.2706, b: 0.2824, a: 1.0)),
     text3: VersevaColorPair(dark: VersevaRGBA(r: 0.6275, g: 0.6353, b: 0.6471, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.3647, b: 0.3765, a: 1.0)),
@@ -449,7 +455,7 @@ public enum VersevaPalettes {
     accentHover: VersevaColorPair(dark: VersevaRGBA(r: 0.7059, g: 0.7608, b: 0.8235, a: 1.0), light: VersevaRGBA(r: 0.2275, g: 0.2706, b: 0.3412, a: 1.0)),
     accentInk: VersevaColorPair(dark: VersevaRGBA(r: 0.0392, g: 0.0549, b: 0.0784, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     accentOn: VersevaColorPair(dark: VersevaRGBA(r: 0.7922, g: 0.8314, b: 0.8706, a: 1.0), light: VersevaRGBA(r: 0.2275, g: 0.2706, b: 0.3412, a: 1.0)),
-    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.902, g: 0.9059, b: 0.9176, a: 1.0)),
+    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.9647, g: 0.9686, b: 0.9725, a: 1.0)),
     cat1: VersevaColorPair(dark: VersevaRGBA(r: 0.6235, g: 0.6902, b: 0.7647, a: 1.0), light: VersevaRGBA(r: 0.2863, g: 0.3373, b: 0.4196, a: 1.0)),
     cat2: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
     cat3: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -467,7 +473,7 @@ public enum VersevaPalettes {
     data2: VersevaColorPair(dark: VersevaRGBA(r: 0.6235, g: 0.6902, b: 0.7647, a: 0.64), light: VersevaRGBA(r: 0.2863, g: 0.3373, b: 0.4196, a: 0.64)),
     data3: VersevaColorPair(dark: VersevaRGBA(r: 0.6235, g: 0.6902, b: 0.7647, a: 1.0), light: VersevaRGBA(r: 0.2863, g: 0.3373, b: 0.4196, a: 1.0)),
     dataAlt: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
-    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.8824, g: 0.8863, b: 0.902, a: 1.0)),
+    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.9098, g: 0.9176, b: 0.9294, a: 1.0)),
     disabledBorder: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.07), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.1)),
     disabledInk: VersevaColorPair(dark: VersevaRGBA(r: 0.4157, g: 0.4196, b: 0.4314, a: 1.0), light: VersevaRGBA(r: 0.451, g: 0.4549, b: 0.4667, a: 1.0)),
     divHigh: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -490,7 +496,8 @@ public enum VersevaPalettes {
     surface: VersevaColorPair(dark: VersevaRGBA(r: 0.0667, g: 0.0706, b: 0.0784, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     surface2: VersevaColorPair(dark: VersevaRGBA(r: 0.0902, g: 0.0941, b: 0.1059, a: 1.0), light: VersevaRGBA(r: 0.9412, g: 0.9451, b: 0.9529, a: 1.0)),
     surface3: VersevaColorPair(dark: VersevaRGBA(r: 0.1176, g: 0.1216, b: 0.1373, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
-    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.8627, g: 0.8667, b: 0.8824, a: 1.0)),
+    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.9255, g: 0.9333, b: 0.9412, a: 1.0)),
+    tactileCaustic: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.22), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.09)),
     text1: VersevaColorPair(dark: VersevaRGBA(r: 0.9569, g: 0.9608, b: 0.9686, a: 1.0), light: VersevaRGBA(r: 0.0471, g: 0.051, b: 0.0588, a: 1.0)),
     text2: VersevaColorPair(dark: VersevaRGBA(r: 0.7765, g: 0.7804, b: 0.7922, a: 1.0), light: VersevaRGBA(r: 0.2627, g: 0.2706, b: 0.2824, a: 1.0)),
     text3: VersevaColorPair(dark: VersevaRGBA(r: 0.6275, g: 0.6353, b: 0.6471, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.3647, b: 0.3765, a: 1.0)),
@@ -507,7 +514,7 @@ public enum VersevaPalettes {
     accentHover: VersevaColorPair(dark: VersevaRGBA(r: 0.7373, g: 0.6471, b: 0.9882, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.1294, b: 0.7137, a: 1.0)),
     accentInk: VersevaColorPair(dark: VersevaRGBA(r: 0.0706, g: 0.0392, b: 0.149, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     accentOn: VersevaColorPair(dark: VersevaRGBA(r: 0.8118, g: 0.749, b: 0.9882, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.1294, b: 0.7137, a: 1.0)),
-    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.902, g: 0.9059, b: 0.9176, a: 1.0)),
+    bg: VersevaColorPair(dark: VersevaRGBA(r: 0.0275, g: 0.0314, b: 0.0353, a: 1.0), light: VersevaRGBA(r: 0.9647, g: 0.9686, b: 0.9725, a: 1.0)),
     cat1: VersevaColorPair(dark: VersevaRGBA(r: 0.6549, g: 0.5451, b: 0.9804, a: 1.0), light: VersevaRGBA(r: 0.4275, g: 0.1569, b: 0.851, a: 1.0)),
     cat2: VersevaColorPair(dark: VersevaRGBA(r: 0.2314, g: 0.5098, b: 0.7686, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.4353, b: 0.8471, a: 1.0)),
     cat3: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -525,7 +532,7 @@ public enum VersevaPalettes {
     data2: VersevaColorPair(dark: VersevaRGBA(r: 0.6549, g: 0.5451, b: 0.9804, a: 0.64), light: VersevaRGBA(r: 0.4275, g: 0.1569, b: 0.851, a: 0.64)),
     data3: VersevaColorPair(dark: VersevaRGBA(r: 0.6549, g: 0.5451, b: 0.9804, a: 1.0), light: VersevaRGBA(r: 0.4275, g: 0.1569, b: 0.851, a: 1.0)),
     dataAlt: VersevaColorPair(dark: VersevaRGBA(r: 0.2314, g: 0.5098, b: 0.7686, a: 1.0), light: VersevaRGBA(r: 0.1137, g: 0.4353, b: 0.8471, a: 1.0)),
-    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.8824, g: 0.8863, b: 0.902, a: 1.0)),
+    disabledBg: VersevaColorPair(dark: VersevaRGBA(r: 0.0863, g: 0.0902, b: 0.102, a: 1.0), light: VersevaRGBA(r: 0.9098, g: 0.9176, b: 0.9294, a: 1.0)),
     disabledBorder: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.07), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.1)),
     disabledInk: VersevaColorPair(dark: VersevaRGBA(r: 0.4157, g: 0.4196, b: 0.4314, a: 1.0), light: VersevaRGBA(r: 0.451, g: 0.4549, b: 0.4667, a: 1.0)),
     divHigh: VersevaColorPair(dark: VersevaRGBA(r: 0.851, g: 0.6078, b: 0.2196, a: 1.0), light: VersevaRGBA(r: 0.7059, g: 0.4118, b: 0.0549, a: 1.0)),
@@ -548,7 +555,8 @@ public enum VersevaPalettes {
     surface: VersevaColorPair(dark: VersevaRGBA(r: 0.0667, g: 0.0706, b: 0.0784, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
     surface2: VersevaColorPair(dark: VersevaRGBA(r: 0.0902, g: 0.0941, b: 0.1059, a: 1.0), light: VersevaRGBA(r: 0.9412, g: 0.9451, b: 0.9529, a: 1.0)),
     surface3: VersevaColorPair(dark: VersevaRGBA(r: 0.1176, g: 0.1216, b: 0.1373, a: 1.0), light: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 1.0)),
-    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.8627, g: 0.8667, b: 0.8824, a: 1.0)),
+    surfaceSunken: VersevaColorPair(dark: VersevaRGBA(r: 0.0196, g: 0.0235, b: 0.0275, a: 1.0), light: VersevaRGBA(r: 0.9255, g: 0.9333, b: 0.9412, a: 1.0)),
+    tactileCaustic: VersevaColorPair(dark: VersevaRGBA(r: 1.0, g: 1.0, b: 1.0, a: 0.22), light: VersevaRGBA(r: 0.0588, g: 0.0627, b: 0.0745, a: 0.09)),
     text1: VersevaColorPair(dark: VersevaRGBA(r: 0.9569, g: 0.9608, b: 0.9686, a: 1.0), light: VersevaRGBA(r: 0.0471, g: 0.051, b: 0.0588, a: 1.0)),
     text2: VersevaColorPair(dark: VersevaRGBA(r: 0.7765, g: 0.7804, b: 0.7922, a: 1.0), light: VersevaRGBA(r: 0.2627, g: 0.2706, b: 0.2824, a: 1.0)),
     text3: VersevaColorPair(dark: VersevaRGBA(r: 0.6275, g: 0.6353, b: 0.6471, a: 1.0), light: VersevaRGBA(r: 0.3569, g: 0.3647, b: 0.3765, a: 1.0)),

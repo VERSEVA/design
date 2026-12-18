@@ -13,9 +13,9 @@ describe('token model', () => {
     expect(() => buildTokens(css, {})).toThrow('unsectioned token --zz-unknown');
   });
 
-  it('models the real tokens.css as 201 tokens, each in exactly one family', () => {
+  it('models the real tokens.css as 205 tokens, each in exactly one family', () => {
     const model = buildTokens(read('tokens.css'), themes);
-    expect(model).toHaveLength(201);
+    expect(model).toHaveLength(205);
     const ids = FAMILIES.map((f: { id: string }) => f.id);
     for (const t of model) {
       expect(ids).toContain(t.family);
@@ -25,7 +25,7 @@ describe('token model', () => {
     const size = (id: string) => model.filter((t: { family: string }) => t.family === id).length;
     expect(Object.fromEntries(ids.map((id: string) => [id, size(id)]))).toEqual({
       canvas: 21, accent: 12, status: 14, data: 15, material: 40,
-      radius: 10, spacing: 15, type: 33, motion: 18, layout: 23,
+      radius: 10, spacing: 15, type: 33, motion: 22, layout: 23,
     });
   });
 
@@ -35,8 +35,15 @@ describe('token model', () => {
     const bg = get('--bg');
     expect(bg.family).toBe('canvas');
     expect(bg.dark).toBe('#070809');
-    expect(bg.light).toBe('#E6E7EA');
+    expect(bg.light).toBe('#F6F7F8');
     expect(bg.brands).toEqual({});
+    const caustic = get('--tactile-caustic');
+    expect(caustic.family).toBe('motion');
+    expect(caustic.dark).toBe('rgba(255, 255, 255, 0.22)');
+    expect(caustic.light).toBe('rgba(15, 16, 19, 0.09)');
+    expect(get('--tactile-press-scale').dark).toBe('0.972');
+    expect(get('--tactile-icon-scale').dark).toBe('0.92');
+    expect(get('--tactile-shake').dark).toBe('4px');
     const accent = get('--accent');
     expect(accent.brands.cobalt).toEqual({ dark: '#4D9FFF', light: '#1D4ED8' });
     expect(Object.keys(accent.brands)).toEqual(['cobalt', 'forest', 'slate', 'violet']);
