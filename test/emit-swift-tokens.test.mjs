@@ -34,9 +34,18 @@ test('emitSwiftTokens emits deterministic Swift 6 source excluding web-only z0/g
   assert.match(a, /public enum VersevaRadius/);
   assert.match(a, /public static let rMd: Double = 14\.0/);
   assert.match(a, /public static let rBento: Double = 20\.0/);
+  assert.match(a, /public static let rInner: Double = 12\.0/);
   assert.match(a, /public enum VersevaMotion/);
   assert.match(a, /public static let dur1: Double = 0\.12/);
   assert.match(a, /public enum VersevaElevation/);
+  assert.match(a, /public struct VersevaTactileProfile: Sendable, Equatable, Hashable/);
+  assert.match(a, /public enum VersevaTactile/);
+  assert.match(a, /public static let pressScale: Double = 0\.972/);
+  assert.match(a, /public static let iconScale: Double = 0\.92/);
+  assert.match(a, /public static let shake: Double = 4\.0/);
+  assert.match(a, /public static let standard = VersevaTactileProfile\(pressScale: 0\.972, iconScale: 0\.92, shake: 4\.0\)/);
+  assert.match(a, /public static let subtle = VersevaTactileProfile\(pressScale: 0\.986, iconScale: 0\.96, shake: 2\.5\)/);
+  assert.match(a, /public static let expressive = VersevaTactileProfile\(pressScale: 0\.955, iconScale: 0\.89, shake: 5\.5\)/);
   assert.match(a, /#if canImport\(SwiftUI\)/);
   /* D12: web-only z0, glass, navshell, bloom, and surface-body tokens are omitted on Apple platforms */
   for (const excluded of ['z0Field', 'glassFill3', 'glassBorder', 'glassZ1Fill', 'glassZ1Solid', 'glassZ2Solid', 'glassWell', 'glassGrain', 'navMain', 'accentBloom', 'surfaceBody', 'rPill']) {
@@ -71,4 +80,38 @@ test('CLI emits to --out and --check passes when matching and fails when drifted
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('emitSwiftTokens parses tactile profiles dynamically from CSS modifier blocks', () => {
+  const customCss = `
+    :root {
+      --bg: #070809;
+      --text-1: #F4F5F7;
+      --s-2: 8px;
+      --r-bento: 20px;
+      --tactile-press-scale: 0.97;
+      --tactile-icon-scale: 0.91;
+      --tactile-shake: 3px;
+    }
+    [data-theme="light"] {
+      --bg: #F6F7F8;
+      --text-1: #0C0D0F;
+    }
+    [data-tactile="subtle"] {
+      --tactile-press-scale: 0.99;
+      --tactile-icon-scale: 0.97;
+      --tactile-shake: 1.5px;
+    }
+    [data-tactile="expressive"] {
+      --tactile-press-scale: 0.94;
+      --tactile-icon-scale: 0.87;
+      --tactile-shake: 6px;
+    }
+  `;
+  const resolved = resolveTokens([customCss]);
+  const swift = emitSwiftTokens(resolved, { cssTexts: [customCss] });
+  assert.match(swift, /public static let rInner: Double = 12\.0/);
+  assert.match(swift, /public static let pressScale: Double = 0\.97/);
+  assert.match(swift, /public static let subtle = VersevaTactileProfile\(pressScale: 0\.99, iconScale: 0\.97, shake: 1\.5\)/);
+  assert.match(swift, /public static let expressive = VersevaTactileProfile\(pressScale: 0\.94, iconScale: 0\.87, shake: 6\.0\)/);
 });

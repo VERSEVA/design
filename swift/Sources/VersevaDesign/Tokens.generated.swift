@@ -74,6 +74,18 @@ public struct VersevaShadowPair: Sendable, Equatable, Hashable {
   }
 }
 
+public struct VersevaTactileProfile: Sendable, Equatable, Hashable {
+  public let pressScale: Double
+  public let iconScale: Double
+  public let shake: Double
+
+  public init(pressScale: Double, iconScale: Double, shake: Double) {
+    self.pressScale = pressScale
+    self.iconScale = iconScale
+    self.shake = shake
+  }
+}
+
 public struct VersevaColorPalette: Sendable, Equatable, Hashable {
   public let accent: VersevaColorPair
   public let accent2: VersevaColorPair
@@ -585,6 +597,7 @@ public enum VersevaRadius {
   public static let rSm: Double = 10.0
   public static let rMd: Double = 14.0
   public static let rBento: Double = 20.0
+  public static let rInner: Double = 12.0
   public static let rLg: Double = 22.0
   public static let rBtn: Double = 14.0
 }
@@ -610,4 +623,13 @@ public enum VersevaElevation {
   public static let e1 = VersevaShadowPair(dark: VersevaShadow(y: 1.0, radius: 1.0, color: VersevaRGBA(r: 0.0, g: 0.0, b: 0.0, a: 0.24)), light: VersevaShadow(y: 1.0, radius: 1.0, color: VersevaRGBA(r: 0.0, g: 0.0, b: 0.0, a: 0.1)))
   public static let e2 = VersevaShadowPair(dark: VersevaShadow(y: 6.0, radius: 10.0, color: VersevaRGBA(r: 0.0, g: 0.0, b: 0.0, a: 0.28)), light: VersevaShadow(y: 6.0, radius: 10.0, color: VersevaRGBA(r: 0.0, g: 0.0, b: 0.0, a: 0.14)))
   public static let e3 = VersevaShadowPair(dark: VersevaShadow(y: 20.0, radius: 24.0, color: VersevaRGBA(r: 0.0, g: 0.0, b: 0.0, a: 0.36)), light: VersevaShadow(y: 20.0, radius: 24.0, color: VersevaRGBA(r: 0.0, g: 0.0, b: 0.0, a: 0.2)))
+}
+
+public enum VersevaTactile {
+  public static let pressScale: Double = 0.972
+  public static let iconScale: Double = 0.92
+  public static let shake: Double = 4.0
+  public static let standard = VersevaTactileProfile(pressScale: 0.972, iconScale: 0.92, shake: 4.0)
+  public static let subtle = VersevaTactileProfile(pressScale: 0.986, iconScale: 0.96, shake: 2.5)
+  public static let expressive = VersevaTactileProfile(pressScale: 0.955, iconScale: 0.89, shake: 5.5)
 }
