@@ -356,8 +356,12 @@ test('RN component sources have zero hardcoded color literals and package.json e
   assert.ok(!pkg.files.some((f) => f.includes('types') || f.includes('ambient')), 'ambient types must not be published');
 });
 
-test('strict TypeScript check passes on packages/react-native/tsconfig.json', () => {
+test('strict TypeScript check passes on packages/react-native/tsconfig.json', (t) => {
   const tsc = path.join(root, 'studio', 'node_modules', 'typescript', 'bin', 'tsc');
+  if (!fs.existsSync(tsc)) {
+    t.skip('studio/node_modules/typescript not installed; verified by npm run typecheck after studio:build');
+    return;
+  }
   const tsconfig = path.join(rnDir, 'tsconfig.json');
   const res = spawnSync(process.execPath, [tsc, '--noEmit', '-p', tsconfig], { encoding: 'utf8' });
   assert.equal(res.status, 0, `tsc failed:\n${res.stdout}\n${res.stderr}`);
