@@ -34,3 +34,7 @@ const { primePages } = await import('../src/chapters/pages');
 primePages(Object.fromEntries(await Promise.all(
   Object.entries(import.meta.glob<PageModule>('../src/chapters/pages/*.tsx')).map(async ([file, load]) => [file, await load()] as const),
 )));
+const { primeNativePages, NATIVE_BY_SLUG } = await import('../src/native/pages');
+primeNativePages(Object.fromEntries(await Promise.all(
+  Object.entries(NATIVE_BY_SLUG).map(async ([slug, load]) => [slug, await load()] as const),
+)));

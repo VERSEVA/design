@@ -25,11 +25,13 @@ beforeEach(() => {
 });
 
 describe('sidebar, expanded', () => {
-  it('has three collapsible groups, Gallery listing its examples, and no section anchors', () => {
+  it('has four collapsible groups, Native listing its platforms, Gallery listing its examples, and no section anchors', () => {
     const { container } = render(<App />);
     const side = container.querySelector('.side-full')!;
     const heads = [...side.querySelectorAll('button.sgroup-head')];
-    expect(heads.map((h) => h.textContent)).toEqual(['Studio', 'Chapters', 'Gallery']);
+    expect(heads.map((h) => h.textContent)).toEqual(['Studio', 'Chapters', 'Native', 'Gallery']);
+    const native = within(side.querySelector<HTMLElement>('.sgroup[data-g="native"]')!);
+    for (const r of ROUTES.filter((x) => x.group === 'Native' && !x.parent)) expect(native.getByRole('link', { name: r.label })).toBeTruthy();
     const gallery = within(side.querySelector<HTMLElement>('.sgroup[data-g="gallery"]')!);
     for (const r of ROUTES.filter((x) => x.parent === '/gallery')) expect(gallery.getByRole('link', { name: r.label })).toBeTruthy();
     expect(side.querySelector('a[href*="#"]')).toBeNull();
@@ -84,7 +86,7 @@ describe('icon rail', () => {
     const rail = container.querySelector('.side-rail')!;
     const studio = NAV.find((g) => g.id === 'studio')!.items.map((i) => i.label);
     expect([...rail.querySelectorAll('a.railbtn')].map((a) => a.getAttribute('aria-label'))).toEqual(studio);
-    expect([...rail.querySelectorAll('.railset button.railbtn')].map((b) => b.getAttribute('aria-label'))).toEqual(['Chapters', 'Gallery']);
+    expect([...rail.querySelectorAll('.railset button.railbtn')].map((b) => b.getAttribute('aria-label'))).toEqual(['Chapters', 'Native', 'Gallery']);
     for (const el of rail.querySelectorAll('.railbtn')) expect(el.querySelector('svg')).not.toBeNull();
   });
 
@@ -230,7 +232,7 @@ describe('On this page', () => {
   it('lists icon-prefixed Tree-Rail sections on every route with more than one section', async () => {
     const { container } = render(<App />);
     expect(container.querySelector('.pagetoc')).toBeNull();
-    for (const p of ['/foundations', '/widgets', '/components', '/web-ui', '/data-viz', '/motion', '/decks', '/docs-pdf', '/distribute', '/gallery']) {
+    for (const p of ['/foundations', '/widgets', '/components', '/web-ui', '/data-viz', '/motion', '/decks', '/docs-pdf', '/distribute', '/swift', '/react-native', '/kotlin', '/gallery']) {
       await act(async () => { navigate(p); });
       const toc = container.querySelector('nav.pagetoc')!;
       expect(toc, p).not.toBeNull();
