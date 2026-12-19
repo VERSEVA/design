@@ -9,6 +9,7 @@ import tokens from '../../data/tokens.json';
 import { apcaContrast, parseColor, ratio, type RGB } from '../../contrast';
 import { applyTheme, resolveMode, useHydrated, useTheme, type Brand } from '../../theme';
 import { NativeChapter } from '../NativeChapter';
+import { onStudioLink } from '../../shell/router';
 import { SpecimenGrid, SpecimenTile, tileIcon } from '../../tiles/SpecimenTile';
 import './distribute.css';
 
@@ -115,12 +116,16 @@ type NativePortKey = 'swift' | 'rn' | 'kotlin';
 const NATIVE_PORTS: ReadonlyArray<{
   key: NativePortKey;
   label: string;
+  route: string;
+  routeLabel: string;
   badges: ReadonlyArray<string>;
   steps: ReadonlyArray<{ title: string; cmd: string }>;
 }> = [
   {
     key: 'swift',
     label: 'SwiftPM',
+    route: '/swift',
+    routeLabel: 'Open SwiftUI page',
     badges: ['Swift 6.0', 'iOS 17+ / macOS 14+', 'VersevaDesign'],
     steps: [
       {
@@ -140,6 +145,8 @@ const NATIVE_PORTS: ReadonlyArray<{
   {
     key: 'rn',
     label: 'React Native',
+    route: '/react-native',
+    routeLabel: 'Open React Native page',
     badges: ['React 18+', 'Expo / Bare RN', '@verseva/design-native'],
     steps: [
       {
@@ -159,6 +166,8 @@ const NATIVE_PORTS: ReadonlyArray<{
   {
     key: 'kotlin',
     label: 'Kotlin',
+    route: '/kotlin',
+    routeLabel: 'Open Kotlin page',
     badges: ['API 26+', 'Jetpack Compose', 'com.verseva:design'],
     steps: [
       {
@@ -711,6 +720,9 @@ export function Page() {
                 ))}
                 <a className="btn btn-secondary sm" href="/docs/native.md" target="_blank" rel="noopener">
                   docs/native.md
+                </a>
+                <a className="btn btn-primary sm" href={activePort.route} onClick={onStudioLink}>
+                  {activePort.routeLabel}
                 </a>
               </div>
             </div>

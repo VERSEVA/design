@@ -70,6 +70,27 @@
     "description": "Install from npm, copy parts with npx verseva add, use the registry with coding agents, and apply theme presets."
   },
   {
+    "path": "/swift",
+    "label": "SwiftUI",
+    "group": "Native",
+    "title": "SwiftUI: iOS and macOS Spatial Glass and haptics",
+    "description": "Live Swift 6 and SwiftUI UI/UX examples, iOS 26 Liquid Glass surfaces, 5-layer tactile haptics, tokens, and SwiftPM setup for VersevaDesign."
+  },
+  {
+    "path": "/react-native",
+    "label": "React Native",
+    "group": "Native",
+    "title": "React Native: Expo and bare mobile UI kit and haptics",
+    "description": "Live React Native UI/UX examples for iOS and Android, expo-glass-effect surfaces, 5-layer tactile haptics, shared state machines, and Expo setup."
+  },
+  {
+    "path": "/kotlin",
+    "label": "Kotlin Compose",
+    "group": "Native",
+    "title": "Kotlin Compose: Android Spatial Glass and haptics",
+    "description": "Live Jetpack Compose UI/UX examples with zero Material 3 dependency, 5-layer tactile haptics, generated WCAG tokens, and Gradle setup."
+  },
+  {
     "path": "/gallery",
     "label": "Gallery",
     "group": "Chapters",

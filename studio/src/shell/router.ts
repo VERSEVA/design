@@ -1,6 +1,9 @@
 // History API router: three studio routes, hash anchors within each page.
 import { useSyncExternalStore } from 'react';
 import { pagePending } from '../chapters/pages';
+import { nativePagePending } from '../native/pages';
+
+const routePending = (path: string) => pagePending(path) ?? nativePagePending(path);
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -58,7 +61,7 @@ function onPopState() {
   const own = restoresItself();
   setRestore('manual');
   const show = () => { held = null; notify(); if (own) restoreScroll(); };
-  const wait = pagePending(locationPath());
+  const wait = routePending(locationPath());
   if (!wait) { show(); return; }
   held ??= shown;
   const done = () => { if (id === latest) show(); };
@@ -104,7 +107,7 @@ export function navigate(href: string) {
     if (url.hash) requestAnimationFrame(() => jumpTo(document.getElementById(url.hash.slice(1)), 'auto'));
     else window.scrollTo(0, 0);
   };
-  const wait = pagePending(clean(url.pathname));
+  const wait = routePending(clean(url.pathname));
   if (wait) wait.then(go, go);
   else go();
 }

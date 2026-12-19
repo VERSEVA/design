@@ -138,9 +138,11 @@ dialog.drawer.studio-navdrawer[open] { transform: none; }
 .side-full .sgroup-head { min-height: 32px; padding: 0 var(--s-1); }
 :root[data-nav-shut~="studio"] .sgroup[data-g="studio"]:not(:has([aria-current])) .snav,
 :root[data-nav-shut~="chapters"] .sgroup[data-g="chapters"]:not(:has([aria-current])) .snav,
+:root[data-nav-shut~="native"] .sgroup[data-g="native"]:not(:has([aria-current])) .snav,
 :root[data-nav-shut~="gallery"] .sgroup[data-g="gallery"]:not(:has([aria-current])) .snav { display: none; }
 :root[data-nav-shut~="studio"] .sgroup[data-g="studio"]:not(:has([aria-current])) .sgroup-chev,
 :root[data-nav-shut~="chapters"] .sgroup[data-g="chapters"]:not(:has([aria-current])) .sgroup-chev,
+:root[data-nav-shut~="native"] .sgroup[data-g="native"]:not(:has([aria-current])) .sgroup-chev,
 :root[data-nav-shut~="gallery"] .sgroup[data-g="gallery"]:not(:has([aria-current])) .sgroup-chev { transform: rotate(calc(-90deg * var(--dir, 1))); }
 .snav a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* The toggle stays in view at the bottom of the sidebar, however long the nav: sticky inside its own scroll. */

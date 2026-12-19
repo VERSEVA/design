@@ -9,6 +9,12 @@
 | **React Native (iOS + Android)** | `@verseva/design-native` | React 18+, RN 0.74+ | `expo-glass-effect` -> `expo-blur` -> solid fallback | `bin/emit-rn-tokens.mjs` |
 | **Android (Kotlin + Compose)** | `com.verseva:design` | Android API 26+, Kotlin 2.0.21 | Compose foundation surfaces + concentric corners, zero Material 3 | `bin/emit-kotlin-tokens.mjs` |
 
+Interactive Studio showcase pages (live device playgrounds, D12 material toggles, 5-layer tactile haptics, and generated token maps):
+
+- **SwiftUI Showcase:** [https://design.verseva.com/swift](https://design.verseva.com/swift)
+- **React Native Showcase:** [https://design.verseva.com/react-native](https://design.verseva.com/react-native)
+- **Kotlin Compose Showcase:** [https://design.verseva.com/kotlin](https://design.verseva.com/kotlin)
+
 ## 1. D12 Native Platform Boundary (Law 13)
 
 Craft laws are platform-invariant across Web, Apple, React Native, and Android:

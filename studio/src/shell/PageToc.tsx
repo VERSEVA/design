@@ -95,6 +95,16 @@ function SectionIcon({ name }: { name?: string }): ReactNode {
       return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M3 9h18M7 6.5h.01M10 6.5h.01" /></svg>;
     case 'gal-details':
       return <svg {...ICON_PROPS}><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><circle cx="12" cy="12" r="3" /></svg>;
+    case 'nat-play':
+      return <svg {...ICON_PROPS}><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10 18h4" /></svg>;
+    case 'nat-surfaces':
+      return <svg {...ICON_PROPS}><path d="m12 4 8 4-8 4-8-4z" /><path d="m4 12 8 4 8-4M4 16l8 4 8-4" /></svg>;
+    case 'nat-tactile':
+      return <svg {...ICON_PROPS}><circle cx="12" cy="12" r="3" /><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4" /></svg>;
+    case 'nat-tokens':
+      return <svg {...ICON_PROPS}><circle cx="8.5" cy="9" r="3.5" /><circle cx="15.5" cy="9" r="3.5" /><circle cx="12" cy="15.5" r="3.5" /></svg>;
+    case 'nat-install':
+      return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m7 9 3 3-3 3M13 15h4" /></svg>;
     default:
       return <svg {...ICON_PROPS}><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>;
   }

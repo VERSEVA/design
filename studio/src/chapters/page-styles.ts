@@ -15,3 +15,4 @@ import '../gallery/gallery.css';
 import './pages/gallery.css';
 import './pages/motion.css';
 import './pages/web-ui.css';
+import '../native/native.css';

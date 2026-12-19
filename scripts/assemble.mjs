@@ -25,16 +25,16 @@ function guard(rel, abs) {
   if (fs.lstatSync(abs).isSymbolicLink()) throw new Error(`assemble: refusing symlink ${rel}`);
 }
 
-function walk(dir, rel = '') {
+function walk(dir, rel = '', filterRepo = true) {
   const files = [];
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const r = rel ? `${rel}/${ent.name}` : ent.name;
     if (ent.name.startsWith('.')) continue;
-    if (!rel && SKIP_TOP.has(ent.name)) continue;
-    if (SKIP_PATH.some((re) => re.test(r))) continue;
+    if (filterRepo && !rel && SKIP_TOP.has(ent.name)) continue;
+    if (filterRepo && SKIP_PATH.some((re) => re.test(r))) continue;
     const abs = path.join(dir, ent.name);
     guard(r, abs);
-    if (ent.isDirectory()) files.push(...walk(abs, r));
+    if (ent.isDirectory()) files.push(...walk(abs, r, filterRepo));
     else if (ent.isFile()) files.push(r);
   }
   return files;
@@ -58,7 +58,7 @@ for (const rel of tree.filter((r) => r.startsWith('site/'))) {
   copy(path.join(root, rel), path.join(out, rel.slice('site/'.length)));
   flat++;
 }
-const built = walk(studio);
+const built = walk(studio, '', false);
 /* The studio owns / (index.html); any other overlap would silently replace a served file. */
 const clash = built.filter((rel) => rel !== 'index.html' && fs.existsSync(path.join(out, rel)));
 if (clash.length) throw new Error(`assemble: studio build would overwrite served files: ${clash.join(', ')}`);

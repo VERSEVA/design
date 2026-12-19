@@ -1,4 +1,4 @@
-// The sidebar: expanded (three collapsible groups) or the icon rail (one icon per Studio page
+// The sidebar: expanded (four collapsible groups) or the icon rail (one icon per Studio page
 // and per other group, a flyout for each group), plus MobileNavDrawer on VERSEVA's native
 // <Drawer> for viewports under 900px (reclaiming 61px above the fold).
 import { useEffect, useId, useRef, useState } from 'react';
