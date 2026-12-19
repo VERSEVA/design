@@ -1,4 +1,4 @@
-/* The Distribute chapter, scoped to its page. 7-tile onboarding, MCP,
+/* The Distribute chapter, scoped to its page. 8-tile onboarding, native ports, MCP,
    Paste-to-Prove browser gate sandbox, AI discovery, and live Theme Presets. */
 [data-chapter="distribute"] .stile-spec { gap: var(--s-4); }
 [data-chapter="distribute"] .ds-bar {
@@ -62,6 +62,8 @@
   padding-inline: var(--s-3);
   font-size: 12px;
   line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 [data-chapter="distribute"] .ds-cmdlist {
   display: grid;
@@ -266,7 +268,7 @@
 [data-chapter="distribute"] .ds-clean b {
   font-weight: 600;
 }
-/* AI discovery endpoints & Swift 6 */
+/* AI discovery endpoints & native token check */
 [data-chapter="distribute"] .ds-endpoints {
   display: grid;
   gap: var(--s-2);

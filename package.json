@@ -1,7 +1,7 @@
 {
   "name": "@verseva/design",
-  "version": "3.3.0",
-  "description": "VERSEVA Design: Monochrome Volumetric Glass (Spatial Glass) tokens, Bento primitives, component contract, Tailwind bridge, React source primitives, 13-tool MCP server, and six-gate enforcement suite (hex, contrast, spacing, type, recipe, a11y-craft).",
+  "version": "3.4.0",
+  "description": "VERSEVA Design: Monochrome Volumetric Glass (Spatial Glass) tokens, Bento primitives, component contract, Tailwind bridge, React source primitives, native ports (Swift 6, React Native, Kotlin/Compose), 13-tool MCP server, and six-gate enforcement suite (hex, contrast, spacing, type, recipe, a11y-craft).",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -67,13 +67,15 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "check": "npm test && npm run gate",
-    "gate": "node bin/verseva-gate.mjs --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow test --exclude swift . studio/src studio/index.html",
+    "gate": "node bin/verseva-gate.mjs --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow test --exclude swift --exclude kotlin --exclude packages . studio/src studio/index.html",
     "studio:build": "npm --prefix studio ci --no-audit --no-fund && npm --prefix studio run build && npm run -s gate:studio",
     "assemble": "node scripts/assemble.mjs",
     "tokens:resolve": "node bin/resolve-tokens.mjs",
+    "tokens:emit:all": "node bin/emit-swift-tokens.mjs && node bin/emit-rn-tokens.mjs && node bin/emit-kotlin-tokens.mjs",
+    "tokens:check:all": "node bin/emit-swift-tokens.mjs --check && node bin/emit-rn-tokens.mjs --check && node bin/emit-kotlin-tokens.mjs --check",
     "test:served": "node --test --test-concurrency=1 test/served/*.test.mjs",
-    "typecheck": "node studio/node_modules/typescript/bin/tsc --noEmit -p studio/tsconfig.json && node studio/node_modules/typescript/bin/tsc -p test/react-types/tsconfig.react19.json",
-    "gate:studio": "node bin/verseva-gate.mjs --no-advisory --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow GLTFExporter --exclude swift studio/dist",
+    "typecheck": "node studio/node_modules/typescript/bin/tsc --noEmit -p studio/tsconfig.json && node studio/node_modules/typescript/bin/tsc -p test/react-types/tsconfig.react19.json && node studio/node_modules/typescript/bin/tsc --noEmit -p packages/react-native/tsconfig.json",
+    "gate:studio": "node bin/verseva-gate.mjs --no-advisory --tokens tokens.css --tokens themes/cobalt.css --tokens themes/forest.css --tokens themes/violet.css --tokens themes/slate.css --allow GLTFExporter --exclude swift --exclude kotlin --exclude packages studio/dist",
     "prepublishOnly": "npm test && npm run gate"
   }
 }
