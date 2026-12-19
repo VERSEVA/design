@@ -1,0 +1,1579 @@
+/* ============================================================================
+   VERSEVA Design Studio · Native Platform Showcase (SwiftUI / RN / Kotlin)
+   Layout, hardware device frames, live D12 material modes, tactile telemetry,
+   and responsive grids. Every color, radius, spacing, and motion value draws
+   exclusively from tokens.css.
+   ========================================================================= */
+
+.nat-page {
+  --nat-r-outer: var(--r-bento);
+  --nat-bw-outer: 1px;
+  --nat-pad-outer: calc(var(--s-2) - 1px);
+  --nat-r-inner: calc(var(--r-bento) - var(--nat-bw-outer) - var(--nat-pad-outer));
+  --nat-frame-radius: calc(var(--r-lg) + var(--s-2));
+  --nat-screen-radius: calc(var(--r-lg) + var(--s-1));
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+/* ---- Top header bar: platform switcher, Copy for AI, docs/native.md, title & badges ---- */
+.nat-hero {
+  display: grid;
+  gap: var(--s-4);
+  padding-block-end: var(--s-2);
+}
+
+.nat-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.nat-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline);
+}
+
+.nat-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding-block: var(--s-1);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nat-switch-pill:hover {
+    color: var(--text-1);
+    background: var(--wash-hover);
+  }
+}
+
+.nat-switch-pill[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text-1);
+  font-weight: 600;
+  border-color: var(--hairline-strong);
+  box-shadow: var(--e-1);
+}
+
+.nat-switch-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.nat-topbar-acts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nat-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nat-pkg-badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+}
+
+.nat-page > .nat-section {
+  padding-block-start: var(--s-7);
+}
+
+.nat-page > .nat-section:first-of-type {
+  padding-block-start: var(--s-6);
+}
+
+.nat-page .stile-spec {
+  gap: var(--s-4);
+}
+
+/* ---- Control strip (Scenario, Viewport, Material, Tactile) ---- */
+.nat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-3) var(--s-4);
+}
+
+.nat-ctrl {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.nat-ctrl-lbl {
+  font-family: var(--font-sans);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.nat-controls .seg {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (max-width: 639.98px) {
+  .nat-controls .seg {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    border-radius: var(--r-md);
+  }
+}
+
+.nat-controls .seg button {
+  padding-block: var(--s-1);
+  padding-inline: var(--s-3);
+  min-height: 30px;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+/* ---- Split 2-column playground stage ---- */
+.nat-play-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: stretch;
+}
+
+@media (max-width: 980px) {
+  .nat-play-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-stage-canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--s-5) var(--s-4);
+  border-radius: var(--r-bento);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* ---- Hardware Device Chassis & Screen ---- */
+.nat-device {
+  position: relative;
+  width: 100%;
+  max-width: 348px;
+  border-radius: var(--nat-frame-radius);
+  padding: var(--s-2);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--e-3);
+  transition: max-width var(--dur-3) var(--ease-spring-gentle), border-radius var(--dur-2) var(--ease-standard);
+}
+
+.nat-device[data-frame="desktop"] {
+  max-width: 100%;
+  border-radius: var(--r-lg);
+  padding: 0;
+  overflow: hidden;
+}
+
+.nat-device[data-frame="tablet"] {
+  max-width: 100%;
+  border-radius: var(--r-lg);
+  padding: var(--s-2);
+}
+
+.nat-device-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 468px;
+  border-radius: var(--nat-screen-radius);
+  background-color: var(--bg);
+  background-image: var(--z0-field);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  color: var(--text-1);
+}
+
+.nat-device[data-frame="desktop"] .nat-device-screen {
+  min-height: 452px;
+  border-radius: 0;
+  border: 0;
+}
+
+.nat-device[data-frame="tablet"] .nat-device-screen {
+  min-height: 452px;
+  border-radius: var(--r-md);
+}
+
+/* Live Material Mode overrides inside device preview */
+.nat-device[data-surface-mode="soft-blur"] {
+  --glass-z1-fill: var(--glass-fill-3);
+  --glass-z1-blur: blur(calc(var(--glass-blur) * 0.5)) saturate(var(--glass-sat));
+  --glass-z1-border: var(--hairline-strong);
+  --glass-z1-border-hover: var(--hairline-strong);
+  --glass-z1-shadow: var(--e-1);
+  --glass-z1-shadow-hover: var(--e-2);
+  --glass-z2-fill: var(--surface-3);
+  --glass-z2-blur: blur(calc(var(--glass-blur) * 0.75)) saturate(var(--glass-sat));
+  --glass-z2-border: var(--hairline-strong);
+  --glass-z2-shadow: var(--e-2);
+  --glass-pill-fill: var(--surface-2);
+  --glass-pill-blur: blur(calc(var(--glass-blur) * 0.35)) saturate(var(--glass-sat));
+  --glass-pill-border: var(--hairline-strong);
+  --glass-pill-shadow: var(--e-1);
+  --glass-gaze-glow: none;
+  --glass-fresnel-ring: none;
+  --glass-grain: none;
+}
+
+.nat-device[data-surface-mode="solid"] .nat-device-screen {
+  background-image: none;
+}
+
+/* Dock real FeedbackPill cleanly inside the device screen */
+.nat-device-screen .fpill {
+  position: absolute;
+  top: var(--s-2);
+  inset-inline-start: 50%;
+  max-width: calc(100% - var(--s-4));
+  z-index: var(--z-popover);
+}
+
+/* OS Chrome: iPhone / Android / macOS / Tablet */
+.nat-os-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.nat-os-time {
+  font-weight: 600;
+  color: var(--text-1);
+  justify-self: start;
+}
+
+.nat-os-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  justify-self: end;
+  color: var(--text-2);
+}
+
+.nat-island {
+  width: 82px;
+  height: 20px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-strong);
+}
+
+.nat-punchhole {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-strong);
+}
+
+.nat-mac-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+}
+
+.nat-mac-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  justify-self: start;
+}
+
+.nat-mac-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+}
+
+.nat-mac-dot[data-tone="close"] { background: var(--danger); }
+.nat-mac-dot[data-tone="min"] { background: var(--warn); }
+.nat-mac-dot[data-tone="max"] { background: var(--success); }
+
+.nat-mac-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  justify-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nat-mac-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  justify-self: end;
+}
+
+.nat-device-body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding-block: var(--s-2) var(--s-3);
+  padding-inline: var(--s-3);
+}
+
+.nat-device-foot {
+  display: grid;
+  place-items: center;
+  padding-block: var(--s-2);
+}
+
+.nat-home-bar {
+  width: 104px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--hairline-strong);
+}
+
+.nat-gesture-bar {
+  width: 72px;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--hairline-strong);
+}
+
+/* ---- Device Scenario 1: Workspace ---- */
+.nat-app-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-inline: var(--s-1);
+}
+
+.nat-app-title {
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.nat-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.nat-kpi-tile {
+  padding: var(--s-3);
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.nat-kpi-lbl {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.nat-kpi-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+
+.nat-kpi-num {
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight);
+  font-size: 1.125rem;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+.nat-panel-tile {
+  padding: var(--s-2);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  padding-inline: var(--s-1);
+}
+
+.nat-filter-row .cmd-pill {
+  min-height: 28px;
+  padding-block: var(--s-1);
+  padding-inline: var(--s-2);
+  font-size: var(--fs-caption);
+}
+
+.nat-well-list {
+  display: grid;
+  padding: var(--s-1);
+  gap: var(--s-1);
+  border-radius: var(--r-inner);
+}
+
+.nat-page .nat-wrow {
+  width: 100%;
+  min-height: 44px;
+  padding-block: var(--s-2);
+  padding-inline: var(--s-2);
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  text-align: start;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.nat-wrow-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-wrow-title {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nat-wrow-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nat-wrow-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.nat-wrow-metric {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* ---- Device Scenario 2: Security Flow ---- */
+.nat-sec-card {
+  padding: var(--s-3);
+  display: grid;
+  gap: var(--s-3);
+}
+
+.nat-sec-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.nat-sec-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-sec-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-sec-mask {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.nat-sec-well {
+  padding: var(--s-2) var(--s-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.nat-sec-switch {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.nat-sec-acts {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-sec-acts .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.nat-sec-reset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block-start: var(--s-2);
+  border-block-start: 1px solid var(--hairline);
+}
+
+/* ---- Device Scenario 3: D12 Optics Stack ---- */
+.nat-optics-stack {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-opt-z0 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--hairline-strong);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.nat-opt-platter {
+  padding: var(--s-2);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-opt-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-inline: var(--s-1);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-opt-well {
+  padding: var(--s-2) var(--s-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-caption);
+}
+
+.nat-opt-z2-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nat-opt-z2-row .cmd-pill {
+  min-height: 32px;
+  padding-block: var(--s-1);
+  padding-inline: var(--s-3);
+  font-size: var(--fs-caption);
+}
+
+.nat-opt-api {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Right Code Panel ---- */
+.nat-code-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-bento);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.nat-code-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  background: var(--surface-2);
+  border-block-end: 1px solid var(--hairline);
+}
+
+.nat-code-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.nat-code-file code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nat-code {
+  flex: 1;
+  margin: 0;
+  padding: var(--s-4);
+  max-height: 430px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 1.65;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.nat-code:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.nat-code-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  background: var(--surface);
+  border-block-start: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.nat-code-foot code {
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Haptic Telemetry Console ---- */
+.nat-telem-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.nat-telem-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--s-2);
+  display: grid;
+  gap: var(--s-1);
+}
+
+.nat-telem-row {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  animation: nat-telem-in var(--dur-2) var(--ease-entrance) both;
+}
+
+@media (max-width: 760px) {
+  .nat-telem-row {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+.nat-telem-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.nat-telem-ts {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.nat-telem-api {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-telem-api code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.nat-telem-api span {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.nat-pulse-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.nat-pulse-seg {
+  display: inline-block;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: var(--text-1);
+  transform-origin: center;
+  animation: nat-pulse-pop var(--dur-2) var(--ease-spring-snappy) both;
+}
+
+.nat-pulse-seg[data-kind="gap"] {
+  height: 4px;
+  background: var(--hairline-strong);
+  animation: none;
+}
+
+.nat-pulse-seg[data-dur="s"] { width: 6px; }
+.nat-pulse-seg[data-dur="m"] { width: 12px; }
+.nat-pulse-seg[data-dur="l"] { width: 20px; }
+
+.nat-pulse-seg[data-tone="ok"] { background: var(--success); }
+.nat-pulse-seg[data-tone="err"] { background: var(--danger); }
+.nat-pulse-seg[data-tone="warn"] { background: var(--warn); }
+
+@keyframes nat-telem-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-4px * var(--motion-dist)));
+  }
+}
+
+@keyframes nat-pulse-pop {
+  from {
+    transform: scaleY(0.3);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* ---- Section 2: D12 Surface Kit (3-col interactive grid) ---- */
+.nat-surface-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+@media (max-width: 960px) {
+  .nat-surface-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-surf-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+
+.nat-surf-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.nat-surf-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-surf-id b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-surf-id code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.nat-surf-stage {
+  position: relative;
+  min-height: 118px;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  gap: var(--s-2);
+}
+
+.nat-surf-preview-tile {
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.nat-page .nat-surf-preview-btn {
+  width: 100%;
+  min-height: 54px;
+  justify-content: space-between;
+  padding: var(--s-3);
+  border-radius: inherit;
+}
+
+.nat-surf-preview-well {
+  width: 100%;
+  padding: var(--s-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-xs);
+}
+
+.nat-surf-nested-outer {
+  width: 100%;
+  padding: var(--s-2);
+}
+
+.nat-surf-toggle {
+  justify-self: start;
+}
+
+.nat-surf-toggle .seg button {
+  padding-block: var(--s-1);
+  padding-inline: var(--s-2);
+  min-height: 28px;
+  font-size: var(--fs-caption);
+}
+
+.nat-snip-box {
+  margin-block-start: auto;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-snip-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.nat-snip {
+  margin: 0;
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 1.55;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Section 2: Concentric Geometry & D12 Boundary ---- */
+.nat-conc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .nat-conc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-conc-box {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.nat-conc-stage {
+  display: grid;
+  place-items: center;
+  min-height: 164px;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+}
+
+.nat-conc-outer {
+  width: 100%;
+  max-width: 264px;
+  border-radius: var(--nat-r-outer);
+  padding: var(--nat-pad-outer);
+  transition: border-radius var(--dur-2) var(--ease-spring-snappy), padding var(--dur-2) var(--ease-spring-snappy);
+}
+
+.nat-conc-outer[data-preset="bento"] {
+  --nat-r-outer: var(--r-bento);
+  --nat-bw-outer: 1px;
+  --nat-pad-outer: calc(var(--s-2) - 1px);
+  --nat-r-inner: calc(var(--r-bento) - var(--nat-bw-outer) - var(--nat-pad-outer));
+}
+
+.nat-conc-outer[data-preset="sheet"] {
+  --nat-r-outer: var(--r-lg);
+  --nat-bw-outer: 1px;
+  --nat-pad-outer: calc(var(--s-2) - 1px);
+  --nat-r-inner: calc(var(--r-lg) - var(--nat-bw-outer) - var(--nat-pad-outer));
+}
+
+.nat-conc-outer[data-preset="floor"] {
+  --nat-r-outer: var(--r-bento);
+  --nat-bw-outer: 1px;
+  --nat-pad-outer: var(--s-3);
+  --nat-r-inner: max(calc(var(--r-bento) / 2), calc(var(--r-bento) - var(--nat-bw-outer) - var(--nat-pad-outer)));
+}
+
+.nat-conc-inner {
+  min-height: 76px;
+  padding: var(--s-3);
+  border-radius: var(--nat-r-inner);
+  display: grid;
+  place-items: center;
+  gap: var(--s-1);
+  text-align: center;
+  transition: border-radius var(--dur-2) var(--ease-spring-snappy);
+}
+
+.nat-conc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .nat-conc-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nat-conc-metrics > div {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline);
+  display: grid;
+  gap: 2px;
+}
+
+.nat-conc-metrics dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.nat-conc-metrics dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.nat-boundary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-boundary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline);
+}
+
+.nat-boundary-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-boundary-text b {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-boundary-text code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Section 3: 5-Layer Tactile Kit ---- */
+.nat-layer-list {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.nat-layer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline);
+}
+
+@media (max-width: 860px) {
+  .nat-layer-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-layer-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.nat-layer-num {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-layer-meta {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.nat-layer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nat-layer-head b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-layer-sym {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.nat-layer-code {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.nat-layer-code .nat-snip {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Section 3: 6 Haptic Patterns Matrix ---- */
+.nat-haptic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+@media (max-width: 960px) {
+  .nat-haptic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .nat-haptic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-page .nat-haptic-btn {
+  position: relative;
+  width: 100%;
+  min-height: 112px;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--s-2);
+  text-align: start;
+  line-height: 1.35;
+}
+
+.nat-haptic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.nat-haptic-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-haptic-ring {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--surface-2);
+  flex: none;
+}
+
+.nat-haptic-btn[data-pulsing="true"] .nat-haptic-ring {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.nat-haptic-btn[data-pulsing="true"] .nat-haptic-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  animation: nat-ring-pulse var(--dur-3) var(--ease-entrance) both;
+}
+
+@keyframes nat-ring-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.nat-haptic-apis {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-haptic-api {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.nat-haptic-fb {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.nat-haptic-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block-start: var(--s-1);
+  border-block-start: 1px solid var(--hairline-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Section 4: Tables (Tokens & Package Surface) ---- */
+.nat-table-well {
+  border-radius: var(--r-md);
+}
+
+.nat-table {
+  font-size: var(--fs-xs);
+}
+
+.nat-table code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+#package-map .nat-table td:first-child code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.nat-role-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline-strong);
+  flex: none;
+  background-color: var(--surface-2);
+}
+
+.nat-swatch-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  flex: none;
+}
+
+.nat-val-cell {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ---- Section 5: Install & Verify ---- */
+.nat-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+@media (max-width: 959.98px) {
+  .nat-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  border: 1px solid var(--hairline-soft);
+  min-width: 0;
+}
+
+.nat-step-hd {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nat-step-num {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nat-step-title {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.nat-step pre.cmd {
+  margin: 0;
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 1.55;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nat-cmd-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+@media (max-width: 760px) {
+  .nat-cmd-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nat-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  min-width: 0;
+}
+
+.nat-cmd-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nat-cmd-text span {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.nat-cmd-text code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Coarse pointer targets ---- */
+@media (pointer: coarse) {
+  .nat-switch-pill,
+  .nat-controls .seg button,
+  .nat-surf-toggle .seg button,
+  .nat-filter-row .cmd-pill,
+  .nat-opt-z2-row .cmd-pill {
+    min-height: 44px;
+  }
+}
+
+/* ---- Assistive media: reduced motion & reduced transparency ---- */
+[data-reduced-motion="true"] .nat-switch-pill,
+[data-reduced-motion="true"] .nat-device,
+[data-reduced-motion="true"] .nat-conc-outer,
+[data-reduced-motion="true"] .nat-conc-inner {
+  transition: none;
+}
+
+[data-reduced-motion="true"] .nat-telem-row,
+[data-reduced-motion="true"] .nat-pulse-seg,
+[data-reduced-motion="true"] .nat-haptic-btn[data-pulsing="true"] .nat-haptic-ring::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nat-switch-pill,
+  .nat-device,
+  .nat-conc-outer,
+  .nat-conc-inner {
+    transition: none;
+  }
+
+  .nat-telem-row,
+  .nat-pulse-seg,
+  .nat-haptic-btn[data-pulsing="true"] .nat-haptic-ring::after {
+    animation: none;
+  }
+}
+
+[data-reduced-transparency="true"] .nat-device-screen,
+[data-sim-transparency="reduce"] .nat-device-screen,
+[data-reduced-transparency="true"] .nat-stage-canvas,
+[data-sim-transparency="reduce"] .nat-stage-canvas,
+[data-reduced-transparency="true"] .nat-surf-stage,
+[data-sim-transparency="reduce"] .nat-surf-stage {
+  background-image: none;
+}
+
+[data-reduced-transparency="true"] .nat-device[data-surface-mode="soft-blur"],
+[data-sim-transparency="reduce"] .nat-device[data-surface-mode="soft-blur"] {
+  --glass-z1-blur: none;
+  --glass-z2-blur: none;
+  --glass-pill-blur: none;
+  --glass-z1-fill: var(--glass-z1-solid);
+  --glass-z2-fill: var(--glass-z2-solid);
+  --glass-pill-fill: var(--glass-z2-solid);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nat-device-screen,
+  .nat-stage-canvas,
+  .nat-surf-stage {
+    background-image: none;
+  }
+
+  .nat-device[data-surface-mode="soft-blur"] {
+    --glass-z1-blur: none;
+    --glass-z2-blur: none;
+    --glass-pill-blur: none;
+    --glass-z1-fill: var(--glass-z1-solid);
+    --glass-z2-fill: var(--glass-z2-solid);
+    --glass-pill-fill: var(--glass-z2-solid);
+  }
+}
