@@ -14,14 +14,28 @@ export const RN_CONFIG: PlatformShowcaseConfig = {
   langLabel: 'TSX',
   badges: ['Expo + Bare RN', 'Metro-safe', '9 subpath exports', '0 TS errors'],
   viewports: [
-    { id: 'iphone', label: 'iOS', osTag: 'Expo iOS', frame: 'phone', statusTime: '9:41' },
-    { id: 'android-phone', label: 'Android', osTag: 'Expo Android', frame: 'phone', statusTime: '9:41' },
+    {
+      id: 'iphone',
+      label: 'iPhone 16 Pro',
+      osTag: 'Expo iOS',
+      specLabel: '393 x 852 · 19.5:9',
+      frame: 'phone',
+      statusTime: '9:41',
+    },
+    {
+      id: 'android-phone',
+      label: 'Galaxy S25',
+      osTag: 'Expo Android',
+      specLabel: '412 x 915 · 20:9',
+      frame: 'phone',
+      statusTime: '10:08',
+    },
   ],
   materialModes: [
     {
       id: 'expo-glass',
       label: 'expo-glass-effect',
-      badge: 'Liquid Glass',
+      badge: 'GlassView',
       apiCall: 'configureNativeGlass({ expoGlassEffect }) -> GlassView',
       surfaceMode: 'glass',
     },
@@ -531,6 +545,13 @@ export default function App() {
 }`,
     },
   ],
+  heroMetric: {
+    label: 'Crash-free sessions',
+    value: '99.94%',
+    delta: '+0.04%',
+    caption: 'Expo SDK 52 · Hermes',
+    points: [84, 86, 85, 89, 91, 90, 93, 95, 94, 97, 98, 99],
+  },
   workspaceKpis: [
     { label: 'Active sessions', value: '4,820', delta: '+6.2%' },
     { label: 'Crash-free', value: '99.94%', delta: '+0.04%' },
