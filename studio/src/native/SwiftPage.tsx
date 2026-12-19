@@ -16,8 +16,9 @@ export const SWIFT_CONFIG: PlatformShowcaseConfig = {
   viewports: [
     {
       id: 'iphone',
-      label: 'iPhone 17 Pro',
+      label: 'iPhone 16 Pro',
       osTag: 'iOS 26',
+      specLabel: '393 x 852 · 19.5:9',
       frame: 'phone',
       statusTime: '9:41',
     },
@@ -25,6 +26,7 @@ export const SWIFT_CONFIG: PlatformShowcaseConfig = {
       id: 'macos',
       label: 'macOS Tahoe',
       osTag: 'macOS 26',
+      specLabel: '1440 x 900 · 16:10',
       frame: 'desktop',
       statusTime: '10:09',
     },
@@ -577,6 +579,13 @@ import VersevaDesign
 node bin/emit-swift-tokens.mjs --check`,
     },
   ],
+  heroMetric: {
+    label: 'Weekly availability',
+    value: '99.98%',
+    delta: '+0.02%',
+    caption: 'iOS 26 + macOS 26',
+    points: [86, 89, 88, 92, 91, 95, 96, 94, 98, 99, 98, 100],
+  },
   workspaceKpis: [
     { label: 'Deploy latency', value: '142ms', delta: '-18ms' },
     { label: 'P99 availability', value: '99.98%', delta: '+0.02%' },
@@ -584,21 +593,21 @@ node bin/emit-swift-tokens.mjs --check`,
   workspaceRows: [
     {
       id: 'ios-prod',
-      title: 'iOS App Store · v3.4.0',
+      title: 'iOS App · v3.4.0',
       meta: 'iOS 26 Liquid Glass',
       status: 'active',
       metric: '99.98%',
     },
     {
       id: 'macos-tahoe',
-      title: 'macOS Tahoe · arm64',
+      title: 'macOS · arm64',
       meta: 'AppKit · arm64',
       status: 'active',
       metric: '142ms',
     },
     {
       id: 'testflight-beta',
-      title: 'TestFlight · build 418',
+      title: 'TestFlight · #418',
       meta: 'iOS 17 Material',
       status: 'review',
       metric: '48 seats',

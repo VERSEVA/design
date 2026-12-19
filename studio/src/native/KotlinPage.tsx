@@ -21,15 +21,17 @@ export const KOTLIN_CONFIG: PlatformShowcaseConfig = {
   viewports: [
     {
       id: 'android-phone',
-      label: 'Pixel 9 Pro',
+      label: 'Galaxy S25 Ultra',
       osTag: 'Android 15',
+      specLabel: '412 x 915 · 20:9',
       frame: 'phone',
       statusTime: '10:08',
     },
     {
       id: 'android-tablet',
-      label: 'Pixel Tablet',
+      label: 'Galaxy Tab S10',
       osTag: 'Android 15',
+      specLabel: '1280 x 800 · 16:10',
       frame: 'tablet',
       statusTime: '10:08',
     },
@@ -594,6 +596,13 @@ fun AppRoot() {
 gradle -p kotlin testDebugUnitTest --no-daemon`,
     },
   ],
+  heroMetric: {
+    label: 'Frame stability',
+    value: '120 Hz',
+    delta: '6.4ms p99',
+    caption: 'Zero Material 3',
+    points: [91, 93, 92, 95, 96, 94, 97, 98, 97, 99, 98, 100],
+  },
   workspaceKpis: [
     { label: 'Cold start', value: '312ms', delta: '-18ms' },
     { label: 'Frame p99', value: '6.4ms', delta: '120Hz budget' },
@@ -608,10 +617,10 @@ gradle -p kotlin testDebugUnitTest --no-daemon`,
     },
     {
       id: 'open-beta',
-      title: 'Open testing · 3.4',
-      meta: 'Pixel 9 Pro · 120Hz',
+      title: 'Open beta · 3.4',
+      meta: 'S25 Ultra · 120Hz',
       status: 'review',
-      metric: '6.4ms p99',
+      metric: '6.4ms',
     },
     {
       id: 'internal-track',

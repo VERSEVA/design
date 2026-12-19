@@ -216,6 +216,103 @@ describe('Native Showcase interactive playground, tactile flows, haptics, and su
     expect(container.querySelector('#haptic-telemetry .nat-telem-hd')?.textContent).toContain(expressive.codeValue);
   });
 
+  it('renders real-world hardware spec captions and hero sparkline metrics across all 3 platforms', () => {
+    window.history.replaceState(null, '', '/swift');
+    const swiftView = render(<App />);
+    expect(swiftView.container.querySelector('#playground .nat-device-spec')?.textContent).toBe('iPhone 16 Pro · 393 x 852 · 19.5:9');
+    expect(swiftView.container.querySelector('#playground .nat-hero-bento .nat-sparkline')).not.toBeNull();
+    cleanup();
+
+    window.history.replaceState(null, '', '/react-native');
+    const rnView = render(<App />);
+    const rnPlay = rnView.container.querySelector<HTMLElement>('#playground')!;
+    expect(rnPlay.querySelector('.nat-device-spec')?.textContent).toBe('iPhone 16 Pro · 393 x 852 · 19.5:9');
+    expect(rnPlay.querySelector('.nat-app-head .badge')?.textContent).toBe('GlassView');
+    fireEvent.click(within(rnPlay).getByRole('radio', { name: 'Galaxy S25' }));
+    expect(rnPlay.querySelector('.nat-device-spec')?.textContent).toBe('Galaxy S25 · 412 x 915 · 20:9');
+    cleanup();
+
+    window.history.replaceState(null, '', '/kotlin');
+    const ktView = render(<App />);
+    expect(ktView.container.querySelector('#playground .nat-device-spec')?.textContent).toBe('Galaxy S25 Ultra · 412 x 915 · 20:9');
+    expect(ktView.container.querySelectorAll('#playground .nat-kpi-tile')).toHaveLength(2);
+  });
+
+  it('switches scenarios from the in-phone Z2 Bottom Spatial Dock, syncs top controls + code, and cancels mid-flight timers', async () => {
+    vi.useFakeTimers();
+    window.history.replaceState(null, '', '/swift');
+    const { container } = render(<App />);
+    const play = container.querySelector<HTMLElement>('#playground')!;
+    const telem = container.querySelector<HTMLElement>('#haptic-telemetry')!;
+    const dock = play.querySelector<HTMLElement>('.nat-device-dock')!;
+    expect(dock).not.toBeNull();
+
+    /* Switch Workspace -> Security via in-phone dock */
+    fireEvent.click(within(dock).getByRole('button', { name: 'Security' }));
+    expect(play.querySelector('.nat-sec-card')).not.toBeNull();
+    expect(within(play).getByRole('radio', { name: 'Security flow' }).getAttribute('aria-checked')).toBe('true');
+    expect(play.querySelector('.nat-code-file code')?.textContent).toBe('SecuritySheetView.swift');
+
+    /* Start ActionButton then switch to Optics via dock mid-flight */
+    const actionBtn = play.querySelector<HTMLButtonElement>('button.action-btn')!;
+    fireEvent.click(actionBtn);
+    expect(actionBtn.dataset.state).toBe('pending');
+
+    fireEvent.click(within(dock).getByRole('button', { name: 'Optics' }));
+    expect(play.querySelector('.nat-optics-stack')).not.toBeNull();
+    expect(within(play).getByRole('radio', { name: 'D12 optics' }).getAttribute('aria-checked')).toBe('true');
+    expect(play.querySelector('.nat-code-file code')?.textContent).toBe('OpticsStackView.swift');
+    const rowsAfterSwitch = [...telem.querySelectorAll('.nat-telem-row')].map((r) => r.textContent ?? '');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1200);
+    });
+    expect(play.querySelector('.nat-device-pill')?.textContent?.trim() ?? '').not.toContain(SWIFT_CONFIG.securityTarget.actionDone);
+    expect([...telem.querySelectorAll('.nat-telem-row')].map((r) => r.textContent ?? '')).toEqual(rowsAfterSwitch);
+
+    /* Switch back to Workspace and confirm Security key stayed Active */
+    fireEvent.click(within(dock).getByRole('button', { name: 'Workspace' }));
+    expect(play.querySelector('.nat-hero-bento')).not.toBeNull();
+    expect(play.querySelector('.nat-code-file code')?.textContent).toBe('WorkspaceView.swift');
+    fireEvent.click(within(dock).getByRole('button', { name: 'Security' }));
+    expect(play.querySelector('.nat-sec-top .badge')?.textContent).toBe('Active');
+  });
+
+  it('flips .nat-play-split to data-layout="wide" with frosted left nav rail on macOS Tahoe and Galaxy Tab S10', () => {
+    window.history.replaceState(null, '', '/swift');
+    const swiftView = render(<App />);
+    const swiftPlay = swiftView.container.querySelector<HTMLElement>('#playground')!;
+    const swiftSplit = swiftPlay.querySelector<HTMLElement>('.nat-play-split')!;
+    expect(swiftSplit.getAttribute('data-layout')).toBe('split');
+    expect(swiftPlay.querySelector('.nat-wide-rail')).toBeNull();
+
+    fireEvent.click(within(swiftPlay).getByRole('radio', { name: 'macOS Tahoe' }));
+    expect(swiftSplit.getAttribute('data-layout')).toBe('wide');
+    expect(swiftPlay.querySelector('.nat-device-spec')?.textContent).toBe('macOS Tahoe · 1440 x 900 · 16:10');
+    expect(swiftPlay.querySelector('.nat-device-dock')).toBeNull();
+    const macRail = swiftPlay.querySelector<HTMLElement>('.nat-wide-rail')!;
+    expect(macRail).not.toBeNull();
+    fireEvent.click(within(macRail).getByRole('button', { name: 'Optics' }));
+    expect(swiftPlay.querySelector('.nat-optics-stack')).not.toBeNull();
+    expect(swiftPlay.querySelector('.nat-code-file code')?.textContent).toBe('OpticsStackView.swift');
+    cleanup();
+
+    window.history.replaceState(null, '', '/kotlin');
+    const ktView = render(<App />);
+    const ktPlay = ktView.container.querySelector<HTMLElement>('#playground')!;
+    const ktSplit = ktPlay.querySelector<HTMLElement>('.nat-play-split')!;
+    expect(ktSplit.getAttribute('data-layout')).toBe('split');
+
+    fireEvent.click(within(ktPlay).getByRole('radio', { name: 'Galaxy Tab S10' }));
+    expect(ktSplit.getAttribute('data-layout')).toBe('wide');
+    expect(ktPlay.querySelector('.nat-device-spec')?.textContent).toBe('Galaxy Tab S10 · 1280 x 800 · 16:10');
+    const tabRail = ktPlay.querySelector<HTMLElement>('.nat-wide-rail')!;
+    expect(tabRail).not.toBeNull();
+    fireEvent.click(within(tabRail).getByRole('button', { name: 'Security' }));
+    expect(ktPlay.querySelector('.nat-sec-card')).not.toBeNull();
+    expect(ktPlay.querySelector('.nat-code-file code')?.textContent).toBe('SecurityActionSheet.kt');
+  });
+
   it('filters Workspace rows with CommandPill and toggles row confirmation state + telemetry', () => {
     window.history.replaceState(null, '', '/swift');
     const { container } = render(<App />);
