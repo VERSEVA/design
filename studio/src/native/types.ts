@@ -19,8 +19,17 @@ export interface ViewportOption {
   id: DeviceChrome;
   label: string;
   osTag: string;
+  specLabel: string;
   frame: 'phone' | 'desktop' | 'tablet';
   statusTime: string;
+}
+
+export interface HeroMetricSpec {
+  label: string;
+  value: string;
+  delta: string;
+  caption: string;
+  points: ReadonlyArray<number>;
 }
 
 export interface MaterialModeOption {
@@ -126,6 +135,7 @@ export interface PlatformShowcaseConfig {
   packageTableTitle: string;
   packageRows: ReadonlyArray<PackageRow>;
   installSteps: ReadonlyArray<InstallStep>;
+  heroMetric: HeroMetricSpec;
   workspaceRows: ReadonlyArray<WorkspaceRowItem>;
   workspaceKpis: ReadonlyArray<{ label: string; value: string; delta: string }>;
   securityTarget: {

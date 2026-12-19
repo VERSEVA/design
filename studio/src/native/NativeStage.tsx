@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { ActionButton } from '../../../react/action-button';
 import { CopyButton } from '../../../react/copy-button';
 import { FeedbackPill, useFeedbackPill } from '../../../react/feedback-pill';
@@ -56,6 +56,96 @@ const ROW_CHECK_ICON = (
     <path d="M3.2 8.5 6.6 11.8 12.8 4.6" />
   </svg>
 );
+
+const EMBLEM_MARK = (
+  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 4.5 8 12.5 13 4.5" />
+  </svg>
+);
+
+const KEY_ICON = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="8" cy="15" r="4" />
+    <path d="m11 12 8-8M16 7l3 3M14 9l2 2" />
+  </svg>
+);
+
+const DOCK_TABS: ReadonlyArray<{ id: ScenarioId; label: string; icon: ReactNode }> = [
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'security',
+    label: 'Security',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" />
+        <path d="m9.5 12 1.8 1.8 3.6-3.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'optics',
+    label: 'Optics',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m12 4 8 4-8 4-8-4 8-4Z" />
+        <path d="m4 12 8 4 8-4M4 16l8 4 8-4" />
+      </svg>
+    ),
+  },
+];
+
+interface SecurityLogEntry {
+  id: number;
+  label: string;
+  detail: string;
+  tone: 'ok' | 'err' | 'warn' | 'neutral';
+}
+
+const INITIAL_SEC_EVENTS: ReadonlyArray<SecurityLogEntry> = [
+  { id: 0, label: 'Credential verified', detail: 'Active', tone: 'ok' },
+];
+
+function buildSparkline(points: ReadonlyArray<number>): { linePath: string; areaPath: string; lastX: number; lastY: number } {
+  const w = 240;
+  const h = 44;
+  const padX = 4;
+  const padY = 6;
+  const safe = points.length >= 2 ? points : [50, 50];
+  let min = safe[0]!;
+  let max = safe[0]!;
+  for (const v of safe) {
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  const span = max - min || 1;
+  const coords = safe.map((v, i) => {
+    const x = padX + (i / (safe.length - 1)) * (w - padX * 2);
+    const norm = (v - min) / span;
+    const y = h - padY - norm * (h - padY * 2);
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+  });
+  let linePath = `M ${coords[0]!.x} ${coords[0]!.y}`;
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1]!;
+    const cur = coords[i]!;
+    const midX = Number(((prev.x + cur.x) / 2).toFixed(1));
+    linePath += ` C ${midX} ${prev.y}, ${midX} ${cur.y}, ${cur.x} ${cur.y}`;
+  }
+  const last = coords[coords.length - 1]!;
+  const areaPath = `${linePath} L ${last.x} ${h} L ${coords[0]!.x} ${h} Z`;
+  return { linePath, areaPath, lastX: last.x, lastY: last.y };
+}
 
 type WorkspaceFilter = 'all' | 'active' | 'review';
 type KeyState = 'active' | 'rotated' | 'revoked';
@@ -264,6 +354,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
   const [simulateError, setSimulateError] = useState(false);
   const [keyStatus, setKeyStatus] = useState<KeyState>('active');
   const [holdGen, setHoldGen] = useState(0);
+  const [secEvents, setSecEvents] = useState<ReadonlyArray<SecurityLogEntry>>(INITIAL_SEC_EVENTS);
   const [opticsPillActive, setOpticsPillActive] = useState(true);
 
   const [bentoDemoCount, setBentoDemoCount] = useState(0);
@@ -275,6 +366,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
   const [telemetry, setTelemetry] = useState<ReadonlyArray<TelemetryEntry>>([]);
 
   const seqRef = useRef(0);
+  const secSeqRef = useRef(0);
   const mountedRef = useRef(true);
   const prevConfigIdRef = useRef(config.id);
   const activeScenarioRef = useRef<ScenarioId>(scenarioId);
@@ -366,6 +458,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
     setSimulateError(false);
     setKeyStatus('active');
     setHoldGen((g) => g + 1);
+    setSecEvents(INITIAL_SEC_EVENTS);
     setOpticsPillActive(true);
     setBentoDemoCount(0);
     setWellDemoNested(false);
@@ -419,6 +512,23 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
     },
     [hapticByPattern, config.haptics, tactileWeight],
   );
+
+  const pushSecEvent = useCallback((label: string, detail: string, tone: SecurityLogEntry['tone']) => {
+    const entry: SecurityLogEntry = { id: ++secSeqRef.current, label, detail, tone };
+    setSecEvents((prev) => [entry, ...prev].slice(0, 3));
+  }, []);
+
+  const selectScenario = useCallback((next: ScenarioId, logToTelemetry = false) => {
+    if (next === activeScenarioRef.current) return;
+    activeScenarioRef.current = next;
+    cancelInteractiveTimers();
+    setScenarioId(next);
+    if (logToTelemetry) {
+      logHaptic('detent', `Tab: ${next}`, true);
+    } else {
+      triggerHaptic('detent', { weight: tactileWeight });
+    }
+  }, [cancelInteractiveTimers, logHaptic, tactileWeight]);
 
   const handleCopyAi = () => {
     const brief = buildNativeAgentBrief(config);
@@ -478,6 +588,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
     clearActionTimer();
     const runId = ++actionRunRef.current;
     const shouldFail = simulateError;
+    const shakeLabel = `${activeTactile.shakePx}px shake`;
     logHaptic('tap', config.securityTarget.actionLabel, false);
     pill.pending(config.securityTarget.actionPending);
     const delay = isReducedMotion() ? 180 : 650;
@@ -489,11 +600,13 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
         }
         if (shouldFail) {
           logHaptic('error', config.securityTarget.actionError, false);
+          pushSecEvent('Rotation failed', shakeLabel, 'err');
           pill.error(config.securityTarget.actionError);
           reject(new Error(config.securityTarget.actionError));
         } else {
           setKeyStatus('rotated');
           logHaptic('success', config.securityTarget.actionDone, false);
+          pushSecEvent('Key rotated', `${delay}ms`, 'ok');
           pill.success(config.securityTarget.actionDone);
           resolve();
         }
@@ -529,6 +642,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
     clearHoldTimers();
     if (activeScenarioRef.current !== 'security') return;
     logHaptic('warning', 'Hold longer', true);
+    pushSecEvent('Hold cancelled', 'Hold longer', 'warn');
     pill.error('Hold longer', 1500);
   };
 
@@ -539,6 +653,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
     holdConfirmedRef.current = true;
     setKeyStatus('revoked');
     logHaptic('success', config.securityTarget.holdDone, false);
+    pushSecEvent('Key revoked', '900ms hold', 'err');
     pill.success(config.securityTarget.holdDone, 0);
   };
 
@@ -547,6 +662,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
     holdConfirmedRef.current = false;
     setKeyStatus('active');
     setHoldGen((g) => g + 1);
+    pushSecEvent('Key restored', 'Reset', 'neutral');
     logHaptic('detent', 'Reset key state', true);
   };
 
@@ -586,6 +702,300 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
       : keyStatus === 'rotated'
         ? { cls: 'badge info', label: 'Rotated' }
         : { cls: 'badge ok', label: 'Active' };
+
+  const isWideViewport = activeViewport.frame !== 'phone';
+  const heroMetric = config.heroMetric;
+  const spark = useMemo(() => buildSparkline(heroMetric?.points ?? [82, 86, 90, 94, 98]), [heroMetric?.points]);
+
+  const scenarioContent = (
+    <div className="nat-device-body">
+      {activeScenario.id === 'workspace' && (
+        <>
+          <div className="nat-app-head">
+            <span className="nat-app-id">
+              <span className="nat-app-emblem" aria-hidden="true">{EMBLEM_MARK}</span>
+              <span className="nat-app-title">{config.packageName}</span>
+            </span>
+            <span className="badge neutral">{activeMaterial.badge}</span>
+          </div>
+
+          <div className="nat-ws-top">
+            {heroMetric && (
+              <BentoTile className="nat-hero-bento">
+                <div className="nat-hero-bento-top">
+                  <span className="nat-hero-lbl">{heroMetric.label}</span>
+                  <span className="badge ok">{heroMetric.delta}</span>
+                </div>
+                <div className="nat-hero-bento-val">
+                  <span className="nat-hero-num kpi-value">{heroMetric.value}</span>
+                  <span className="nat-hero-cap">{heroMetric.caption}</span>
+                </div>
+                <svg
+                  className="nat-sparkline"
+                  viewBox="0 0 240 44"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path className="nat-spark-area" d={spark.areaPath} />
+                  <path className="nat-spark-line" d={spark.linePath} />
+                  <circle className="nat-spark-dot" cx={spark.lastX} cy={spark.lastY} r="2.75" />
+                </svg>
+              </BentoTile>
+            )}
+
+            <div className="nat-kpi-grid">
+              {config.workspaceKpis.map((kpi) => (
+                <BentoTile key={kpi.label} className="nat-kpi-tile">
+                  <span className="nat-kpi-lbl">{kpi.label}</span>
+                  <div className="nat-kpi-row">
+                    <span className="nat-kpi-num kpi-value">{kpi.value}</span>
+                    <span className="badge ok">{kpi.delta}</span>
+                  </div>
+                </BentoTile>
+              ))}
+            </div>
+          </div>
+
+          <BentoTile className="nat-panel-tile">
+            <div className="nat-filter-row" role="group" aria-label="Filter workspace rows">
+              <CommandPill
+                active={workspaceFilter === 'all'}
+                onClick={() => handleFilterChange('all', 'All')}
+              >
+                {`All (${config.workspaceRows.length})`}
+              </CommandPill>
+              <CommandPill
+                active={workspaceFilter === 'active'}
+                onClick={() => handleFilterChange('active', 'Active')}
+              >
+                {`Active (${activeCount})`}
+              </CommandPill>
+              <CommandPill
+                active={workspaceFilter === 'review'}
+                onClick={() => handleFilterChange('review', 'Review')}
+              >
+                {`Review (${reviewCount})`}
+              </CommandPill>
+            </div>
+
+            <GlassWell className="nat-well-list">
+              {filteredRows.map((row) => {
+                const confirmed = confirmedRows.includes(row.id);
+                const settling = settlingRow === row.id;
+                return (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className={`btn btn-ghost nat-wrow${settling ? ' is-confirmed' : ''}`}
+                    data-caustic=""
+                    aria-pressed={confirmed}
+                    onClick={(e) => handleRowToggle(row.id, row.title, e)}
+                  >
+                    <span className="nat-wrow-info">
+                      <span className="nat-wrow-title">{row.title}</span>
+                      <span className="nat-wrow-meta">{row.meta}</span>
+                    </span>
+                    <span className="nat-wrow-end">
+                      <span className="nat-wrow-metric">{row.metric}</span>
+                      {confirmed ? (
+                        <span className="badge ok">
+                          {ROW_CHECK_ICON}
+                          <span>Synced</span>
+                        </span>
+                      ) : (
+                        <span className={row.status === 'active' ? 'badge ok' : 'badge warn'}>
+                          {row.status === 'active' ? 'Active' : 'Review'}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </GlassWell>
+          </BentoTile>
+        </>
+      )}
+
+      {activeScenario.id === 'security' && (
+        <>
+          <div className="nat-app-head">
+            <span className="nat-app-title">Access &amp; Keys</span>
+            <span className="badge neutral">{`${activeTactile.label} · ${activeTactile.shakePx}px`}</span>
+          </div>
+
+          <BentoTile className="nat-sec-card">
+            <div className="nat-sec-top">
+              <div className="nat-sec-lead">
+                <span className="nat-sec-icon" aria-hidden="true">{KEY_ICON}</span>
+                <div className="nat-sec-id">
+                  <span className="nat-sec-name">{config.securityTarget.keyName}</span>
+                  <code className="nat-sec-mask">{config.securityTarget.keyMask}</code>
+                </div>
+              </div>
+              <span className={keyBadge.cls}>{keyBadge.label}</span>
+            </div>
+
+            <div className="nat-sec-chips">
+              <span className="tchip">Production</span>
+              <span className="tchip">84d TTL</span>
+            </div>
+
+            <GlassWell className="nat-sec-well">
+              <label className="sel switch-wrap nat-sec-switch" htmlFor={errorSwitchId}>
+                <input
+                  id={errorSwitchId}
+                  type="checkbox"
+                  className="sw"
+                  checked={simulateError}
+                  onChange={(e) => handleErrorSwitchToggle(e.target.checked)}
+                />
+                <span className="switch" aria-hidden="true" />
+                <span>Simulate error</span>
+              </label>
+              <span className={simulateError ? 'badge err' : 'badge ok'}>
+                {simulateError ? 'Reject' : 'Resolve'}
+              </span>
+            </GlassWell>
+
+            <div className="nat-sec-acts">
+              <ActionButton
+                key={`action-${holdGen}`}
+                variant="primary"
+                weight={tactileWeight}
+                pendingLabel={config.securityTarget.actionPending}
+                successLabel={config.securityTarget.actionDone}
+                errorLabel={config.securityTarget.actionError}
+                onClick={runSecurityAction}
+              >
+                {config.securityTarget.actionLabel}
+              </ActionButton>
+
+              <HoldButton
+                key={holdGen}
+                duration={900}
+                variant="destructive"
+                weight={tactileWeight}
+                confirmedLabel={config.securityTarget.holdDone}
+                shortHoldLabel="Hold longer"
+                onConfirm={handleHoldConfirm}
+                onPointerDown={(e) => {
+                  if (typeof e.button === 'number' && e.button !== 0) return;
+                  beginHoldTelemetry();
+                }}
+                onPointerUp={abortHoldTelemetry}
+                onPointerLeave={abortHoldTelemetry}
+                onPointerCancel={abortHoldTelemetry}
+                onKeyDown={(e) => {
+                  if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+                    beginHoldTelemetry();
+                  }
+                }}
+                onKeyUp={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    abortHoldTelemetry();
+                  }
+                }}
+                onBlur={abortHoldTelemetry}
+              >
+                {config.securityTarget.holdLabel}
+              </HoldButton>
+            </div>
+
+            {keyStatus === 'revoked' && (
+              <div className="nat-sec-reset-row">
+                <span className="badge err">{config.securityTarget.holdDone}</span>
+                <button
+                  type="button"
+                  className="btn btn-secondary sm"
+                  onClick={handleResetSecurity}
+                >
+                  Reset
+                </button>
+              </div>
+            )}
+          </BentoTile>
+
+          <GlassWell className="nat-sec-log">
+            <div className="nat-sec-log-hd">
+              <span>Security activity</span>
+              <span className="badge neutral">{`${secEvents.length} / 3`}</span>
+            </div>
+            <ul className="nat-sec-log-list" aria-live="polite" aria-label="Security activity log">
+              {secEvents.map((ev) => (
+                <li key={ev.id} className="nat-sec-log-row">
+                  <span className="nat-sec-log-lbl">{ev.label}</span>
+                  <span className={`badge ${ev.tone} nat-sec-log-meta`}>{ev.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </GlassWell>
+        </>
+      )}
+
+      {activeScenario.id === 'optics' && (
+        <>
+          <div className="nat-app-head">
+            <span className="nat-app-title">D12 Optics</span>
+            <span className="badge neutral">{activeMaterial.badge}</span>
+          </div>
+
+          <div className="nat-optics-stack">
+            <div className="nat-opt-z0">
+              <span>Z0 Canvas</span>
+              <span className="mono">--bg · --z0-field</span>
+            </div>
+
+            <BentoTile className="nat-opt-platter">
+              <div className="nat-opt-hd">
+                <span>Z1 Bento Platter</span>
+                <span className="badge neutral">r = 20px</span>
+              </div>
+              <GlassWell className="nat-opt-well">
+                <span>Nested GlassWell</span>
+                <span className="mono">r = 12px · 1px · 7px</span>
+              </GlassWell>
+            </BentoTile>
+
+            <GlassWell className="nat-opt-well">
+              <span>Top-level GlassWell (Z0)</span>
+              <span className="mono">--glass-well</span>
+            </GlassWell>
+
+            <div className="nat-opt-z2-row">
+              <CommandPill
+                active={opticsPillActive}
+                onClick={() => {
+                  const next = !opticsPillActive;
+                  setOpticsPillActive(next);
+                  logHaptic('detent', 'Z2 CommandPill', true);
+                  pill.success(`Optics: ${activeMaterial.badge}`);
+                }}
+              >
+                Z2 CommandPill
+              </CommandPill>
+              <button
+                type="button"
+                className="btn btn-secondary sm"
+                data-caustic=""
+                onClick={(e) => {
+                  stampOpticalContact(e.currentTarget, e.clientX || undefined, e.clientY || undefined);
+                  logHaptic('detent', 'Preview FeedbackPill', true);
+                  pill.success(`Z2 · ${activeMaterial.badge}`);
+                }}
+              >
+                Preview FeedbackPill
+              </button>
+            </div>
+
+            <div className="nat-opt-api">
+              <code>{activeMaterial.apiCall}</code>
+              <span>{`${activeTactile.codeValue} · press ${activeTactile.pressScale} · shake ${activeTactile.shakePx}px`}</span>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
 
   return (
     <section className="page nat-page" data-platform={config.id}>
@@ -652,13 +1062,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
                 label="Scenario"
                 options={config.scenarios.map((s) => ({ id: s.id, label: s.label }))}
                 value={activeScenario.id}
-                onChange={(next) => {
-                  if (next === activeScenario.id) return;
-                  activeScenarioRef.current = next;
-                  cancelInteractiveTimers();
-                  setScenarioId(next);
-                  triggerHaptic('detent', { weight: tactileWeight });
-                }}
+                onChange={(next) => selectScenario(next, false)}
               />
               <RadioSeg
                 label="Viewport"
@@ -689,7 +1093,7 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
               />
             </div>
 
-            <div className="nat-play-split">
+            <div className="nat-play-split" data-layout={isWideViewport ? 'wide' : 'split'}>
               <SpatialStage
                 className="nat-stage-canvas"
                 gaze={activeMaterial.surfaceMode === 'glass'}
@@ -701,8 +1105,25 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
                   data-frame={activeViewport.frame}
                   data-surface-mode={activeMaterial.surfaceMode}
                   data-tactile={activeTactile.id}
+                  data-pill-open={pill.props.visible ? 'true' : undefined}
                   data-reduced-transparency={activeMaterial.surfaceMode === 'solid' ? 'true' : undefined}
                 >
+                  {activeViewport.id === 'iphone' && (
+                    <>
+                      <span className="nat-hw-btn" data-key="action" aria-hidden="true" />
+                      <span className="nat-hw-btn" data-key="vol-up" aria-hidden="true" />
+                      <span className="nat-hw-btn" data-key="vol-down" aria-hidden="true" />
+                      <span className="nat-hw-btn" data-key="power" aria-hidden="true" />
+                    </>
+                  )}
+
+                  {activeViewport.id === 'android-phone' && (
+                    <>
+                      <span className="nat-hw-btn" data-key="galaxy-vol" aria-hidden="true" />
+                      <span className="nat-hw-btn" data-key="galaxy-power" aria-hidden="true" />
+                    </>
+                  )}
+
                   {activeViewport.id === 'macos' && (
                     <div className="nat-mac-bar" aria-hidden="true">
                       <span className="nat-mac-dots">
@@ -720,7 +1141,9 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
                       <div className="nat-os-bar" aria-hidden="true">
                         <span className="nat-os-time">{activeViewport.statusTime}</span>
                         {activeViewport.id === 'iphone' ? (
-                          <span className="nat-island" />
+                          <span className="nat-island">
+                            <span className="nat-island-lens" />
+                          </span>
                         ) : (
                           <span className="nat-punchhole" />
                         )}
@@ -733,228 +1156,65 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
 
                     <FeedbackPill {...pill.props} className="nat-device-pill" />
 
-                    <div className="nat-device-body">
-                      {activeScenario.id === 'workspace' && (
-                        <>
-                          <div className="nat-app-head">
-                            <span className="nat-app-title">{config.packageName}</span>
-                            <span className="badge neutral">{activeMaterial.badge}</span>
-                          </div>
-
-                          <div className="nat-kpi-grid">
-                            {config.workspaceKpis.map((kpi) => (
-                              <BentoTile key={kpi.label} className="nat-kpi-tile">
-                                <span className="nat-kpi-lbl">{kpi.label}</span>
-                                <div className="nat-kpi-row">
-                                  <span className="nat-kpi-num kpi-value">{kpi.value}</span>
-                                  <span className="badge ok">{kpi.delta}</span>
-                                </div>
-                              </BentoTile>
-                            ))}
-                          </div>
-
-                          <BentoTile className="nat-panel-tile">
-                            <div className="nat-filter-row" role="group" aria-label="Filter workspace rows">
-                              <CommandPill
-                                active={workspaceFilter === 'all'}
-                                onClick={() => handleFilterChange('all', 'All')}
-                              >
-                                {`All (${config.workspaceRows.length})`}
-                              </CommandPill>
-                              <CommandPill
-                                active={workspaceFilter === 'active'}
-                                onClick={() => handleFilterChange('active', 'Active')}
-                              >
-                                {`Active (${activeCount})`}
-                              </CommandPill>
-                              <CommandPill
-                                active={workspaceFilter === 'review'}
-                                onClick={() => handleFilterChange('review', 'Review')}
-                              >
-                                {`Review (${reviewCount})`}
-                              </CommandPill>
+                    {isWideViewport ? (
+                      <div className="nat-wide-shell">
+                        <aside className="nat-wide-rail" aria-label="Device navigation">
+                          <div className="nat-wide-brand">
+                            <span className="nat-app-emblem" aria-hidden="true">{EMBLEM_MARK}</span>
+                            <div className="nat-wide-brand-tx">
+                              <b>{config.packageName}</b>
+                              <span>{activeViewport.osTag}</span>
                             </div>
-
-                            <GlassWell className="nat-well-list">
-                              {filteredRows.map((row) => {
-                                const confirmed = confirmedRows.includes(row.id);
-                                const settling = settlingRow === row.id;
-                                return (
-                                  <button
-                                    key={row.id}
-                                    type="button"
-                                    className={`btn btn-ghost nat-wrow${settling ? ' is-confirmed' : ''}`}
-                                    data-caustic=""
-                                    aria-pressed={confirmed}
-                                    onClick={(e) => handleRowToggle(row.id, row.title, e)}
-                                  >
-                                    <span className="nat-wrow-info">
-                                      <span className="nat-wrow-title">{row.title}</span>
-                                      <span className="nat-wrow-meta">{row.meta}</span>
-                                    </span>
-                                    <span className="nat-wrow-end">
-                                      <span className="nat-wrow-metric">{row.metric}</span>
-                                      {confirmed ? (
-                                        <span className="badge ok">
-                                          {ROW_CHECK_ICON}
-                                          <span>Synced</span>
-                                        </span>
-                                      ) : (
-                                        <span className={row.status === 'active' ? 'badge ok' : 'badge warn'}>
-                                          {row.status === 'active' ? 'Active' : 'Review'}
-                                        </span>
-                                      )}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </GlassWell>
-                          </BentoTile>
-                        </>
-                      )}
-
-                      {activeScenario.id === 'security' && (
-                        <>
-                          <div className="nat-app-head">
-                            <span className="nat-app-title">Security flow</span>
-                            <span className="badge neutral">{`${activeTactile.label} · ${activeTactile.shakePx}px`}</span>
                           </div>
-
-                          <BentoTile className="nat-sec-card">
-                            <div className="nat-sec-top">
-                              <div className="nat-sec-id">
-                                <span className="nat-sec-name">{config.securityTarget.keyName}</span>
-                                <code className="nat-sec-mask">{config.securityTarget.keyMask}</code>
-                              </div>
-                              <span className={keyBadge.cls}>{keyBadge.label}</span>
-                            </div>
-
-                            <GlassWell className="nat-sec-well">
-                              <label className="sel switch-wrap nat-sec-switch" htmlFor={errorSwitchId}>
-                                <input
-                                  id={errorSwitchId}
-                                  type="checkbox"
-                                  className="sw"
-                                  checked={simulateError}
-                                  onChange={(e) => handleErrorSwitchToggle(e.target.checked)}
-                                />
-                                <span className="switch" aria-hidden="true" />
-                                <span>Simulate error</span>
-                              </label>
-                              <span className={simulateError ? 'badge err' : 'badge ok'}>
-                                {simulateError ? 'Reject' : 'Resolve'}
-                              </span>
-                            </GlassWell>
-
-                            <div className="nat-sec-acts">
-                              <ActionButton
-                                key={`action-${holdGen}`}
-                                variant="primary"
-                                weight={tactileWeight}
-                                pendingLabel={config.securityTarget.actionPending}
-                                successLabel={config.securityTarget.actionDone}
-                                errorLabel={config.securityTarget.actionError}
-                                onClick={runSecurityAction}
-                              >
-                                {config.securityTarget.actionLabel}
-                              </ActionButton>
-
-                              <HoldButton
-                                key={holdGen}
-                                duration={900}
-                                variant="destructive"
-                                weight={tactileWeight}
-                                confirmedLabel={config.securityTarget.holdDone}
-                                shortHoldLabel="Hold longer"
-                                onConfirm={handleHoldConfirm}
-                                onPointerDown={(e) => {
-                                  if (typeof e.button === 'number' && e.button !== 0) return;
-                                  beginHoldTelemetry();
-                                }}
-                                onPointerUp={abortHoldTelemetry}
-                                onPointerLeave={abortHoldTelemetry}
-                                onPointerCancel={abortHoldTelemetry}
-                                onKeyDown={(e) => {
-                                  if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
-                                    beginHoldTelemetry();
-                                  }
-                                }}
-                                onKeyUp={(e) => {
-                                  if (e.key === ' ' || e.key === 'Enter') {
-                                    abortHoldTelemetry();
-                                  }
-                                }}
-                                onBlur={abortHoldTelemetry}
-                              >
-                                {config.securityTarget.holdLabel}
-                              </HoldButton>
-                            </div>
-
-                            {keyStatus === 'revoked' && (
-                              <div className="nat-sec-reset-row">
-                                <span className="badge err">{config.securityTarget.holdDone}</span>
+                          <nav className="nat-wide-nav" aria-label="Device views">
+                            {DOCK_TABS.map((tab) => {
+                              const active = activeScenario.id === tab.id;
+                              return (
                                 <button
+                                  key={tab.id}
                                   type="button"
-                                  className="btn btn-secondary sm"
-                                  onClick={handleResetSecurity}
+                                  className="btn btn-ghost nat-wide-nav-btn"
+                                  data-active={active ? 'true' : undefined}
+                                  aria-current={active ? 'page' : undefined}
+                                  onClick={() => selectScenario(tab.id, true)}
                                 >
-                                  Reset
+                                  {tab.icon}
+                                  <span>{tab.label}</span>
                                 </button>
-                              </div>
-                            )}
-                          </BentoTile>
-                        </>
-                      )}
-
-                      {activeScenario.id === 'optics' && (
-                        <>
-                          <div className="nat-app-head">
-                            <span className="nat-app-title">D12 material stack</span>
+                              );
+                            })}
+                          </nav>
+                          <div className="nat-wide-rail-foot">
                             <span className="badge neutral">{activeMaterial.badge}</span>
                           </div>
-
-                          <div className="nat-optics-stack">
-                            <div className="nat-opt-z0">
-                              <span>Z0 Canvas</span>
-                              <span className="mono">--bg · --z0-field</span>
-                            </div>
-
-                            <BentoTile className="nat-opt-platter">
-                              <div className="nat-opt-hd">
-                                <span>Z1 Bento Platter</span>
-                                <span className="badge neutral">r = 20px</span>
-                              </div>
-                              <GlassWell className="nat-opt-well">
-                                <span>Nested GlassWell</span>
-                                <span className="mono">r = 12px</span>
-                              </GlassWell>
-                            </BentoTile>
-
-                            <GlassWell className="nat-opt-well">
-                              <span>Top-level GlassWell (Z0)</span>
-                              <span className="mono">--glass-well</span>
-                            </GlassWell>
-
-                            <div className="nat-opt-z2-row">
-                              <CommandPill
-                                active={opticsPillActive}
-                                onClick={() => {
-                                  const next = !opticsPillActive;
-                                  setOpticsPillActive(next);
-                                  logHaptic('detent', 'Z2 CommandPill', true);
-                                  pill.success(`Optics: ${activeMaterial.badge}`);
-                                }}
-                              >
-                                Z2 CommandPill
-                              </CommandPill>
-                              <span className="badge neutral">Z2 FeedbackPill</span>
-                            </div>
-
-                            <div className="nat-opt-api">{activeMaterial.apiCall}</div>
-                          </div>
-                        </>
-                      )}
-                    </div>
+                        </aside>
+                        {scenarioContent}
+                      </div>
+                    ) : (
+                      <>
+                        {scenarioContent}
+                        <div className="nat-device-dock-wrap">
+                          <nav className="nat-device-dock" aria-label="Device navigation">
+                            {DOCK_TABS.map((tab) => {
+                              const active = activeScenario.id === tab.id;
+                              return (
+                                <button
+                                  key={tab.id}
+                                  type="button"
+                                  className="btn btn-ghost nat-dock-tab"
+                                  data-active={active ? 'true' : undefined}
+                                  aria-pressed={active}
+                                  onClick={() => selectScenario(tab.id, true)}
+                                >
+                                  {tab.icon}
+                                  <span>{tab.label}</span>
+                                </button>
+                              );
+                            })}
+                          </nav>
+                        </div>
+                      </>
+                    )}
 
                     {activeViewport.id !== 'macos' && (
                       <div className="nat-device-foot" aria-hidden="true">
@@ -963,6 +1223,12 @@ export function NativePlatformPage({ config }: { config: PlatformShowcaseConfig 
                     )}
                   </div>
                 </div>
+
+                {activeViewport.specLabel && (
+                  <div className="nat-device-spec">
+                    {`${activeViewport.label} · ${activeViewport.specLabel}`}
+                  </div>
+                )}
               </SpatialStage>
 
               <div className="nat-code-card">
