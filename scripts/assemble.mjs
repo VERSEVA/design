@@ -17,8 +17,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'out');
 const studio = path.join(root, 'studio/dist');
 
-const SKIP_TOP = new Set(['node_modules', '.git', '.github', '.vercel', '.claude', 'out', 'studio', 'test', 'scripts']);
-const SKIP_PATH = [/^board\/_themes(\/|$)/, /^board\/theme-manifest\.json$/, /^site\/[^/]+\.html$/];
+const SKIP_TOP = new Set(['node_modules', '.git', '.github', '.vercel', '.claude', 'out', 'studio', 'test', 'scripts', 'swift', 'kotlin', 'packages']);
+const SKIP_PATH = [/^board\/_themes(\/|$)/, /^board\/theme-manifest\.json$/, /^site\/[^/]+\.html$/, /^Package\.(swift|resolved)$/];
 
 function guard(rel, abs) {
   if (/Brand Assets/i.test(rel)) throw new Error(`assemble: refusing brand asset path ${rel}`);

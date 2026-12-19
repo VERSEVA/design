@@ -118,6 +118,13 @@ const INTENT_SYNONYMS = {
   print: ['document', 'deck'],
   theme: ['cobalt', 'forest', 'violet', 'slate'],
   color: ['cobalt', 'forest', 'violet', 'slate'],
+  native: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
+  swift: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
+  ios: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
+  kotlin: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
+  android: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
+  compose: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
+  mobile: ['haptics', 'action-button', 'hold-button', 'feedback-pill', 'spatial-glass'],
 };
 
 const TOOLS = [
@@ -156,12 +163,12 @@ const TOOLS = [
   },
   {
     name: 'get_tokens',
-    description: 'tokens.css verbatim (205 signature tokens in 3.3.0): Dark #070809 and Studio Snow #F6F7F8 Light Z0 ladders, one accent, type trio, spacing scale, radius posture, motion, Spatial Glass tiers, and 4 --tactile-* tokens with [data-tactile="subtle"|"expressive"]. Every value you are allowed to use.',
+    description: 'tokens.css verbatim (205 signature tokens in 3.4.0): Dark #070809 and Studio Snow #F6F7F8 Light Z0 ladders, one accent, type trio, spacing scale, radius posture, motion, Spatial Glass tiers, and 4 --tactile-* tokens with [data-tactile="subtle"|"expressive"]. Synced to SwiftPM VersevaDesign, React Native @verseva/design-native, and Kotlin/Compose com.verseva:design via npm run tokens:check:all.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'get_laws',
-    description: 'The laws of the signature, dated and amended in the open. Binding on every surface built on the package.',
+    description: 'The 14 laws of the signature, dated and amended in the open (including Law 13 D12 Native Platform Boundary across Web, Apple SwiftUI, React Native, and Android Jetpack Compose). Binding on every surface built on the package.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -658,7 +665,7 @@ function onLine(line) {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
         serverInfo: { name: 'verseva', version: pkg.version },
-        instructions: 'VERSEVA Design 3.3.0 (Spatial Glass, Studio Snow #F6F7F8 Light Z0, 205 tokens, Floating Morph-Capsule .cdock, and 5-Layer Tactile Haptics) as a server. Use search_components + get_component_schema + get_brief before building; add_component for source; audit_snippet for fast inline checks; run_doctor for drift; ALWAYS finish surface work with run_gate: done means proven.',
+        instructions: 'VERSEVA Design 3.4.0 (Spatial Glass, Studio Snow #F6F7F8 Light Z0, 205 tokens, Floating Morph-Capsule .cdock, 5-Layer Tactile Haptics, and D12 multi-platform native ports: SwiftPM VersevaDesign, React Native @verseva/design-native, and Kotlin/Compose com.verseva:design verified by npm run tokens:check:all) as a server. Use search_components + get_component_schema + get_brief before building; add_component for source; audit_snippet for fast inline checks; run_doctor for drift; ALWAYS finish surface work with run_gate: done means proven.',
       },
     });
     return;

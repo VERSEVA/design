@@ -34,7 +34,8 @@ const CLI_COMMANDS = [
   ['npx verseva doctor [--json] [--strict]', 'Report version lag, copied component drift, gate wiring, and local CSS/SCSS overrides of contract classes.'],
   ['npx verseva board --manifest themes.json', 'Serve live specimen board with computed contrast and material-ban verification.'],
   ['npx verseva mcp init --client claude|cursor|vscode', 'Configure the zero-dependency stdio MCP server.'],
-  ['node bin/emit-swift-tokens.mjs [--check]', 'Emit deterministic Swift 6 token declarations from bin/token-resolver.mjs.'],
+  ['npm run tokens:emit:all', 'Emit deterministic Swift 6, React Native, and Kotlin tokens from bin/token-resolver.mjs.'],
+  ['npm run tokens:check:all', 'Verify zero token drift across Swift 6, React Native, and Kotlin generated files.'],
 ];
 
 function stripEmDashes(text) {
@@ -131,7 +132,7 @@ export function buildLlmsTxt(root = defaultRoot) {
   const lines = [
     `# VERSEVA Design (${pkg.name} v${pkg.version})`,
     '',
-    '> VERSEVA Spatial Glass (Monochrome Volumetric Glass) design system, fourteen dated craft laws, modular Bento and zero-dependency React source components, six-gate static enforcement suite, 13-tool MCP server, tiered llms*.txt endpoints, and Swift 6 native token emitter.',
+    '> VERSEVA Spatial Glass (Monochrome Volumetric Glass) design system, fourteen dated craft laws, modular Bento and zero-dependency React source components, native ports (Swift 6 + SwiftUI, React Native, Kotlin + Jetpack Compose), six-gate static enforcement suite, 13-tool MCP server, and tiered llms*.txt endpoints.',
     '',
     '## Quickstart',
     '',
@@ -144,8 +145,8 @@ export function buildLlmsTxt(root = defaultRoot) {
     '',
     `- [Concise Index](${home}/llms.txt): Compact map of laws, token families, registry entries, CLI, gates, and 13 MCP tools.`,
     `- [Components Reference](${home}/llms-components.txt): Structured props, exports, classes, ARIA, keyboard keys, deps, and binding laws for all ${components.length} components, ${utils.length} utilities, ${blocks.length} blocks, and ${templates.length} templates.`,
-    `- [Tokens Reference](${home}/llms-tokens.txt): Complete resolved dark/light/high-contrast token tables, shipped theme presets, contrast-pair floors, runtime modifiers, and Swift 6 parity.`,
-    `- [Full Context Bundle](${home}/llms-full.txt): Single-file bundle combining all four doctrine documents and the full registry.`,
+    `- [Tokens Reference](${home}/llms-tokens.txt): Complete resolved dark/light/high-contrast token tables, shipped theme presets, contrast-pair floors, runtime modifiers, and multi-platform native parity.`,
+    `- [Full Context Bundle](${home}/llms-full.txt): Single-file bundle combining all five doctrine documents and the full registry.`,
     '',
     '## Primary Documentation',
     '',
@@ -153,6 +154,7 @@ export function buildLlmsTxt(root = defaultRoot) {
     `- [Token Architecture](${home}/docs/tokens.md): Achromatic optical Z-plane color ladders, Monochrome Volumetric Glass (--z0-field, --glass-z1-*, --glass-z2-*, --glass-pill-*, --glass-gaze-glow, --glass-fresnel-ring, --glass-well, --glass-grain, aliased --glass-rim), --r-bento + concentric --r-inner, matte button roles, fluid type ramp, 4px spacing, compact density, RTL --dir scalar, 11-step --z-* stacking, --motion-scale, precision linear() springs, data-viz scales, and assistive media.`,
     `- [Component Contract](${home}/docs/component-contract.md): Accessibility floor, Split-End action footer grammar, RTL mirroring matrix, choice budgets, UX microcopy rules, and per-component state/ARIA contracts.`,
     `- [Theming Guide](${home}/docs/theming.md): [data-brand] scoping, --data-alt hue separation, banning/nulling material tokens, and enforcement.`,
+    `- [Native Ports](${home}/docs/native.md): D12 multi-platform guide for Swift 6 + SwiftUI (VersevaDesign), React Native (@verseva/design-native), Kotlin + Jetpack Compose (com.verseva:design), token emitters, and 5-Layer Tactile Haptics parity.`,
     '',
     `## Laws (1-${parsedLaws.size})`,
     '',
@@ -315,7 +317,7 @@ export function buildLlmsTokensTxt(root = defaultRoot) {
     '- Compact density: `[data-density="compact"]` adjusts `--pad-card`, `--pad-cell-y`, `--pad-cell-x`, `--row-h`, `--control-h`.',
     '- RTL mirroring: `[dir="rtl"]` / `:dir(rtl)` flips `--dir` from `1` to `-1` with 100% logical CSS properties.',
     '- Motion playback & assistive media: `--motion-scale: 1`, `@media (prefers-reduced-motion: reduce)`, `@media (prefers-reduced-transparency: reduce)` (`[data-reduced-transparency="true"]` solid `--glass-z1-solid` / `--glass-z2-solid` fallback), `[data-gaze="off"]`, `@media (prefers-contrast: more)` (AAA 7:1 text / 3:1 hairlines), `@media (forced-colors: active)`.',
-    '- Native Swift 6 parity: `node bin/emit-swift-tokens.mjs --check` emits Swift 6 token structs (`VersevaRadius.rBento` included) while keeping `--z0-*`, `--glass-*`, `--nav-*`, `--accent-bloom`, and `--surface-body` web-only (Law 13 / D12).',
+    '- Multi-platform native parity: `npm run tokens:check:all` runs `bin/emit-swift-tokens.mjs --check`, `bin/emit-rn-tokens.mjs --check`, and `bin/emit-kotlin-tokens.mjs --check` (emitting `rBento`/`bento`, `rInner`/`inner`, and tactile profiles across all 5 themes). Swift 6 and Kotlin exclude web-only `--z0-*`, `--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`, and `--r-pill` (inheriting Apple Liquid Glass / `Capsule` and Android Compose `CircleShape`), while React Native emits `VERSEVA_MATERIALS` fallback tokens and `VERSEVA_RADIUS.pill` for `expo-glass-effect` / `expo-blur` (Law 13 / D12).',
     '',
     `## Resolved Signature Tokens (${tokenNames.length})`,
     '',
@@ -379,6 +381,7 @@ export function buildLlmsFullTxt(root = defaultRoot) {
     ['docs/tokens.md', 'Token Architecture (`docs/tokens.md`)'],
     ['docs/component-contract.md', 'Component Contract (`docs/component-contract.md`)'],
     ['docs/theming.md', 'Theming (`docs/theming.md`)'],
+    ['docs/native.md', 'Native Ports (`docs/native.md`)'],
   ];
 
   const parts = [index];
