@@ -253,18 +253,28 @@ describe('Web UI tiles', () => {
 });
 
 describe('Distribute tiles', () => {
-  it('holds the 7-tile onboarding hub across 3 sections: Install & CLI, Governance & gates, and AI & themes', () => {
+  it('holds the 8-tile onboarding hub across 3 sections: Install & CLI (with Native ports), Governance & gates, and AI & themes', () => {
     const root = page('distribute');
     expect([...root.querySelectorAll(':scope .chap > section.ch.dist-section')].map((s) => s.id)).toEqual(['dist-install', 'dist-govern', 'dist-ai']);
     expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
       ['quickstart', 'xl'],
       ['cli', 'xl'],
+      ['native-ports', 'xl'],
       ['registries', 'xl'],
       ['paste-to-prove', 'xl'],
       ['agents', 'xl'],
       ['ai-native', 'm'],
       ['theme-presets', 'm'],
     ]);
+    const nativeTile = root.querySelector('#native-ports')!;
+    expect(nativeTile.querySelector('.wtile-meta')!.textContent).toBe('3 platforms');
+    const portRadios = [...nativeTile.querySelectorAll<HTMLButtonElement>('[role="radiogroup"] [role="radio"]')];
+    expect(portRadios.map((b) => b.textContent)).toEqual(['SwiftPM', 'React Native', 'Kotlin']);
+    expect(nativeTile.textContent).toContain('https://github.com/VERSEVA/design');
+    fireEvent.click(portRadios[1]);
+    expect(nativeTile.textContent).toContain('@verseva/design-native');
+    fireEvent.click(portRadios[2]);
+    expect(nativeTile.textContent).toContain('com.verseva:design:3.4.0');
     expect(root.querySelector('#registries .wtile-meta')!.textContent).toBe('6 gates');
     expect(root.querySelectorAll('#agents tbody tr').length).toBe(13);
     expect(root.querySelector('#paste-to-prove textarea')).not.toBeNull();

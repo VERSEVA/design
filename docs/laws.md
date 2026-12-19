@@ -205,7 +205,17 @@ contract rather than by gate.
     neutral RGB channel spread `<= 6`) and `hover-blur-jank` (forbidding `backdrop-filter` blur
     mutation on `:hover`, `:focus`, `:focus-within`, or `:active`); under D12, `--z0-*` and
     `--glass-*` remain web-only so Apple platforms inherit native system Liquid Glass while
-    `--r-bento` is emitted to Swift 6 `VersevaRadius`.)
+    `--r-bento` is emitted to Swift 6 `VersevaRadius`.) (Amended 2026-12-19, Multi-Platform Native
+    Ports 3.4: extends the D12 Native Platform Boundary across Apple SwiftUI (`VersevaDesign`,
+    `bin/emit-swift-tokens.mjs`), React Native (`@verseva/design-native`, `bin/emit-rn-tokens.mjs`),
+    and Android Jetpack Compose (`com.verseva:design`, `bin/emit-kotlin-tokens.mjs`), all emitted
+    deterministically from `bin/token-resolver.mjs` and verified in CI via `npm run tokens:check:all`.
+    Swift 6 and Kotlin exclude web CSS material mechanics (`--z0-*`, `--glass-*`, `--nav-*`,
+    `--accent-bloom`, `--surface-body`, `--r-pill`) so Apple inherits Liquid Glass / `Capsule` and
+    Android uses Compose `CircleShape` / elevation optics; React Native excludes web-only `--z0-*`,
+    `--nav-*`, `--accent-bloom`, and `--surface-body` while emitting `VERSEVA_MATERIALS`
+    solid/well/blur fallback tokens and `VERSEVA_RADIUS.pill` for `expo-glass-effect` / `expo-blur`
+    with mandatory reduced-transparency and reduced-motion fallbacks; see `docs/native.md`.)
 14. **Signature carriage.** Named engagements carry the credit line ("Built on VERSEVA
     Design.") by default; white-label surfaces carry the craft only, no credit, unless the
     contract says otherwise. Public naming of any client engagement still requires that

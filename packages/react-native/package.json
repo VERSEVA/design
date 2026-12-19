@@ -1,0 +1,57 @@
+{
+  "name": "@verseva/design-native",
+  "version": "3.4.0",
+  "description": "VERSEVA Design React Native native port: Spatial Glass 3.4 generated tokens, D12 native material wrappers, 5-layer tactile haptics, ActionButton, HoldButton, FeedbackPill, and platform-agnostic state logic.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VERSEVA/design.git",
+    "directory": "packages/react-native"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens": "./src/tokens.generated.ts",
+    "./theme": "./src/theme.tsx",
+    "./haptics": "./src/haptics.ts",
+    "./state": "./src/state.ts",
+    "./glass": "./src/glass.tsx",
+    "./action-button": "./src/action-button.tsx",
+    "./hold-button": "./src/hold-button.tsx",
+    "./feedback-pill": "./src/feedback-pill.tsx",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.74.0",
+    "expo-haptics": ">=12.0.0",
+    "expo-blur": ">=12.0.0",
+    "expo-glass-effect": ">=0.1.0",
+    "react-native-reanimated": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "expo-haptics": {
+      "optional": true
+    },
+    "expo-blur": {
+      "optional": true
+    },
+    "expo-glass-effect": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    }
+  }
+}

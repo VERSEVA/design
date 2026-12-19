@@ -672,7 +672,7 @@
     "slug": "distribute",
     "file": "distribute.html",
     "label": "Distribute",
-    "tiles": 7,
+    "tiles": 8,
     "sections": [
       {
         "id": "dist-install",
@@ -686,6 +686,10 @@
           {
             "id": "cli",
             "label": "Source CLI & diagnostics"
+          },
+          {
+            "id": "native-ports",
+            "label": "Native ports"
           }
         ]
       },
@@ -715,7 +719,7 @@
           },
           {
             "id": "ai-native",
-            "label": "AI discovery & Swift 6"
+            "label": "AI discovery & native"
           },
           {
             "id": "theme-presets",

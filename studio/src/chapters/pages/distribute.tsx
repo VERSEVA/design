@@ -1,6 +1,6 @@
-// Distribute: 7-tile onboarding, 13-tool MCP server, Paste-to-Prove browser gate sandbox,
-// tiered llms*.txt & Swift 6 discovery, and interactive contrast-proven Theme Presets
-// across 3 hole-free sections ([xl, xl], [xl, xl], [xl, m, m]).
+// Distribute: 8-tile onboarding, native ports (SwiftPM / React Native / Kotlin), 13-tool MCP server,
+// Paste-to-Prove browser gate sandbox, tiered llms*.txt discovery, and interactive contrast-proven
+// Theme Presets across 3 hole-free sections ([xl, xl, xl], [xl, xl], [xl, m, m]).
 import { useId, useMemo, useState } from 'react';
 import registry from '../../../../registry.json';
 import { PAIRS } from '../../../../bin/contrast-pairs.mjs';
@@ -51,6 +51,7 @@ const ALLOWED_HEXES: ReadonlySet<string> = (() => {
 
 const ICON = {
   cli: tileIcon(<><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m7 9 3 3-3 3M13 15h4" /></>),
+  native: tileIcon(<><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10 18h4" /></>),
   shield: tileIcon(<><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" /><path d="m9 12 2 2 4-4" /></>),
   mcp: tileIcon(<><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="7" r="2.5" /><circle cx="18" cy="17" r="2.5" /><path d="m8.3 11 7.4-3M8.3 13l7.4 3" /></>),
   ai: tileIcon(<><path d="M4 6h16M4 12h10M4 18h13" /></>),
@@ -108,6 +109,72 @@ const CLI_COMMANDS: ReadonlyArray<{ cmd: string; desc: string }> = [
   { cmd: 'npx verseva doctor --strict', desc: 'Report version lag, copied component drift, and CSS overrides' },
   { cmd: 'npx verseva brief modal', desc: 'Emit source, binding laws, and contract bans for one part' },
   { cmd: 'npx verseva list', desc: 'Inspect every component, block, template, and theme slug' },
+];
+
+type NativePortKey = 'swift' | 'rn' | 'kotlin';
+const NATIVE_PORTS: ReadonlyArray<{
+  key: NativePortKey;
+  label: string;
+  badges: ReadonlyArray<string>;
+  steps: ReadonlyArray<{ title: string; cmd: string }>;
+}> = [
+  {
+    key: 'swift',
+    label: 'SwiftPM',
+    badges: ['Swift 6.0', 'iOS 17+ / macOS 14+', 'VersevaDesign'],
+    steps: [
+      {
+        title: 'Package.swift',
+        cmd: '.package(\n  url: "https://github.com/VERSEVA/design",\n  from: "3.4.0"\n)',
+      },
+      {
+        title: 'Apply theme',
+        cmd: 'import VersevaDesign\n\nContentView()\n  .versevaTheme(brand: .signature)',
+      },
+      {
+        title: 'Check & test',
+        cmd: 'npm run tokens:check:all\nswift test',
+      },
+    ],
+  },
+  {
+    key: 'rn',
+    label: 'React Native',
+    badges: ['React 18+', 'Expo / Bare RN', '@verseva/design-native'],
+    steps: [
+      {
+        title: 'Install package',
+        cmd: 'npm i @verseva/design-native\nnpx expo install expo-haptics expo-blur',
+      },
+      {
+        title: 'Wrap provider',
+        cmd: 'import {\n  VersevaProvider,\n} from \'@verseva/design-native\';\n\n<VersevaProvider\n  brand="signature"\n  mode="system"\n/>',
+      },
+      {
+        title: 'Check tokens',
+        cmd: 'npm run tokens:check:all',
+      },
+    ],
+  },
+  {
+    key: 'kotlin',
+    label: 'Kotlin',
+    badges: ['API 26+', 'Jetpack Compose', 'com.verseva:design'],
+    steps: [
+      {
+        title: 'build.gradle.kts',
+        cmd: 'dependencies {\n  implementation(\n    "com.verseva:design:3.4.0"\n  )\n}',
+      },
+      {
+        title: 'Wrap theme',
+        cmd: 'import com.verseva.design.VersevaTheme\n\nVersevaTheme {\n  SettingsScreen()\n}',
+      },
+      {
+        title: 'Check & test',
+        cmd: 'npm run tokens:check:all\ngradle -p kotlin testDebugUnitTest',
+      },
+    ],
+  },
 ];
 
 const SIX_GATES: ReadonlyArray<{ id: string; mode: 'Enforcing' | 'Advisory'; desc: string }> = [
@@ -171,7 +238,7 @@ const LLMS_ENDPOINTS: ReadonlyArray<{ href: string; desc: string }> = [
   { href: '/llms.txt', desc: 'Compact index, laws summary, CLI & MCP catalog' },
   { href: '/llms-full.txt', desc: 'Full combined documentation, tokens, and component reference' },
   { href: '/llms-components.txt', desc: 'Split-End grammar plus props, ARIA, keys, and classes per part' },
-  { href: '/llms-tokens.txt', desc: 'Dark/light token tables, contrast floors, and Swift 6 parity' },
+  { href: '/llms-tokens.txt', desc: 'Dark/light token tables, contrast floors, and native parity' },
 ];
 
 /* ---- Breakthrough #3: Paste-to-Prove Browser Gate Sandbox ---- */
@@ -517,7 +584,7 @@ function buildFixPrompt(code: string, findings: ReadonlyArray<SandboxFinding>): 
   return [
     '# Fix VERSEVA Design Gate Violations',
     '',
-    'Update the snippet below to comply with `@verseva/design` 3.0.0 tokens, contract classes, and Split-End action footers:',
+    'Update the snippet below to comply with `@verseva/design` 3.4.0 tokens, contract classes, and Split-End action footers:',
     '',
     '## Findings',
     list || '- No violations found.',
@@ -536,6 +603,7 @@ function buildFixPrompt(code: string, findings: ReadonlyArray<SandboxFinding>): 
 
 export function Page() {
   const [fw, setFw] = useState<FrameworkKey>('next');
+  const [nativePort, setNativePort] = useState<NativePortKey>('swift');
   const [client, setClient] = useState<McpClientKey>('claude');
   const [snippet, setSnippet] = useState(CLEAN_FIXTURE);
   const [preset, setPreset] = useState<'broken' | 'clean' | 'custom'>('clean');
@@ -545,6 +613,7 @@ export function Page() {
   const mode = hydrated ? resolveMode(theme.mode) : 'dark';
 
   const activeFw = FRAMEWORKS.find((f) => f.key === fw) ?? FRAMEWORKS[0];
+  const activePort = NATIVE_PORTS.find((p) => p.key === nativePort) ?? NATIVE_PORTS[0];
   const activeClient = MCP_CLIENTS.find((c) => c.key === client) ?? MCP_CLIENTS[0];
   const findings = useMemo(() => runBrowserGates(snippet), [snippet]);
   const failedGates = useMemo(() => new Set(findings.map((f) => f.gate)), [findings]);
@@ -563,7 +632,7 @@ export function Page() {
       </section>
       <section className="ch dist-section" id="dist-install" data-icon="dist-install">
         <header className="cwb-sec-hd">
-          <h2>Install &amp; CLI<span className="sr-only"> · </span><span className="badge neutral">2</span></h2>
+          <h2>Install &amp; CLI<span className="sr-only"> · </span><span className="badge neutral">3</span></h2>
           <span className="cwb-sec-rule" aria-hidden="true" />
         </header>
         <SpecimenGrid>
@@ -615,6 +684,45 @@ export function Page() {
                     <span>{item.desc}</span>
                   </div>
                   <CopyButton value={item.cmd} label="Copy" aria-label={`Copy ${item.cmd}`} />
+                </div>
+              ))}
+            </div>
+          </SpecimenTile>
+
+          {/* 3. #native-ports (xl) */}
+          <SpecimenTile id="native-ports" name="Native ports" level={3} icon={ICON.native} size="xl" meta="3 platforms">
+            <div className="ds-bar">
+              <div className="seg" role="radiogroup" aria-label="Native platform">
+                {NATIVE_PORTS.map((port) => (
+                  <button
+                    key={port.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={nativePort === port.key}
+                    onClick={() => setNativePort(port.key)}
+                  >
+                    {port.label}
+                  </button>
+                ))}
+              </div>
+              <div className="ds-stats">
+                {activePort.badges.map((badge) => (
+                  <span className="badge neutral" key={badge}>{badge}</span>
+                ))}
+                <a className="btn btn-secondary sm" href="/docs/native.md" target="_blank" rel="noopener">
+                  docs/native.md
+                </a>
+              </div>
+            </div>
+            <div className="ds-steps">
+              {activePort.steps.map((step, i) => (
+                <div className="ds-step" key={`${activePort.key}-${step.title}`}>
+                  <div className="ds-step-hd">
+                    <span className="ds-step-num" aria-hidden="true">{i + 1}</span>
+                    <span className="ds-step-title">{step.title}</span>
+                    <CopyButton value={step.cmd} label="Copy" aria-label={`Copy ${activePort.label} ${step.title}`} />
+                  </div>
+                  <pre className="cmd">{step.cmd}</pre>
                 </div>
               ))}
             </div>
@@ -795,8 +903,8 @@ export function Page() {
             </div>
           </SpecimenTile>
 
-          {/* 6. #ai-native (m) */}
-          <SpecimenTile id="ai-native" name="AI discovery & Swift 6" level={3} icon={ICON.ai} size="m" meta="4 endpoints">
+          {/* 7. #ai-native (m) */}
+          <SpecimenTile id="ai-native" name="AI discovery & native" level={3} icon={ICON.ai} size="m" meta="4 endpoints">
             <div className="ds-endpoints">
               {LLMS_ENDPOINTS.map((ep) => (
                 <a key={ep.href} className="ds-ep" href={ep.href} target="_blank" rel="noopener">
@@ -809,13 +917,13 @@ export function Page() {
               ))}
             </div>
             <div className="ds-swift">
-              <span className="ds-swift-lbl">Swift 6 token parity emitter</span>
+              <span className="ds-swift-lbl">Multi-platform token drift check</span>
               <div className="ds-cmdrow">
                 <div className="ds-cmdrow-text">
-                  <code>npx verseva tokens emit --swift</code>
-                  <span>Emits Tokens.generated.swift, omitting web-only glass tokens</span>
+                  <code>npm run tokens:check:all</code>
+                  <span>Verifies Swift 6, React Native, and Kotlin tokens</span>
                 </div>
-                <CopyButton value="npx verseva tokens emit --swift" label="Copy" aria-label="Copy Swift 6 emitter command" />
+                <CopyButton value="npm run tokens:check:all" label="Copy" aria-label="Copy token drift check command" />
               </div>
             </div>
           </SpecimenTile>

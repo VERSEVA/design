@@ -1,7 +1,10 @@
 # Token architecture
 
 Role-based: every token is a ROLE with a fixed meaning; `tokens.css` supplies the 205 signature
-values (3.3.0), brand themes override values via `[data-brand]` blocks (see `theming.md`). Roles are
+values (3.4.0), brand themes override values via `[data-brand]` blocks (see `theming.md`), and
+deterministic emitters project platform-invariant craft tokens into Swift 6 (`VersevaDesign`),
+React Native (`@verseva/design-native`), and Kotlin + Jetpack Compose (`com.verseva:design`; see
+`native.md` and `npm run tokens:check:all`). Roles are
 fixed portfolio-wide; a brand that needs a new role proposes it here first, for every brand,
 or it does not exist.
 
@@ -125,7 +128,9 @@ class level, never per-screen inline margins.
 Signature posture is **soft-large** (law 7): `--r-sm` (10px) inputs, chips and standalone controls;
 `--r-md` (14px) compact product cards, panels and buttons (`--r-btn: var(--r-md)`); `--r-bento`
 (20px) volumetric Spatial Glass Bento tiles (paired with concentric `--r-inner: 12px` inside tiles;
-emitted to Swift 6 `VersevaRadius.rBento` under D12); `--r-lg` (22px) modals, drawers and elevated
+emitted to Swift 6 `VersevaRadius.rBento` / `VersevaRadius.rInner`, React Native
+`VERSEVA_RADIUS.bento` / `VERSEVA_RADIUS.inner`, and Kotlin `VersevaRadius.rBento` /
+`VersevaRadius.rInner` under D12); `--r-lg` (22px) modals, drawers and elevated
 surfaces (sheets 26–30px); `--r-pill` (999px) pills, capsules and avatars; decorative and data
 marks 4–8px and never on a control. Themes declare ONE posture and map the roles to it.
 
@@ -164,7 +169,8 @@ One canonical 11-step stacking scale replaces all raw `z-index` literals:
 Durations: `--dur-1` (`120ms`), `--dur-2` (`200ms`), `--dur-3` (`320ms`), `--dur-4` (`480ms`),
 `--dur-exit` (`150ms` accelerating exit), `--dur-fade` (`120ms` calm reduced-motion crossfade),
 `--stagger-step` (`40ms`), `--stagger-max` (`240ms`), `--motion-scale` (`1`, simulation multiplier
-keeping raw `ms` literals on `--dur-*`/`--stagger-*` in `:root` for Swift 6 emitter parity), and
+keeping raw `ms` literals on `--dur-*`/`--stagger-*` in `:root` for Swift 6, React Native, and
+Kotlin emitter parity), and
 `--motion-dist` (`1`, collapsed to `0` under reduced motion). Eight named easings: `--ease-standard`,
 `--ease-emph`, `--ease-spring`, `--ease-spring-snappy`, `--ease-spring-gentle`, `--ease-entrance`,
 `--ease-exit`, and `--ease-back`.
@@ -228,7 +234,8 @@ The 3.0 VERSEVA surface language (**VERSEVA Spatial Glass**: Monochrome Volumetr
 2026-12-17 in Law 1) evolves soft-glass into three physically separated achromatic Z-planes plus
 recessed optical reading wells, lit by ONE overhead studio light field and coupled to live gaze
 Fresnel optics. All `--z0-*` and `--glass-*` tokens remain web-only under D12 (Law 13) so Apple
-platforms inherit native system Liquid Glass chrome.
+SwiftUI, React Native, and Android Jetpack Compose surfaces use native system glass and foundation
+materials (see `native.md`).
 
 ### 3.0 Spatial Glass token roles
 

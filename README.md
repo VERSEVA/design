@@ -5,14 +5,16 @@
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
 The signature design system of [VERSEVA](https://verseva.com): **VERSEVA Spatial Glass**
-(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.3.0`), 205 signature tokens
+(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.4.0`), 205 signature tokens
 including Studio Snow (`#F6F7F8`) Light calibration, three constant frost strata
 (`30px / 20px / 12px`), Floating Morph-Capsule `.cdock`, 5-Layer Tactile Haptics
-(`ActionButton`, `HoldButton`, `FeedbackPill`, `haptics`, `toast.promise()`), live gaze Fresnel
-optics, Data Storytelling executive charts (`BulletChart`, `WaterfallChart`, `SlopeChart`), one
-energetic red accent, a fourteen-law canon, and a six-gate pipeline (four enforcing gates
-including composited Spatial Glass contrast checks, plus the advisory recipe and a11y-craft gates)
-that enforces it. Two CSS files, no build step. MIT.
+(`ActionButton`, `HoldButton`, `FeedbackPill`, `haptics`, `toast.promise()`), native ports for
+**Swift 6 + SwiftUI** (`VersevaDesign`), **React Native** (`@verseva/design-native`), and **Kotlin +
+Jetpack Compose** (`com.verseva:design`), live gaze Fresnel optics, Data Storytelling executive
+charts (`BulletChart`, `WaterfallChart`, `SlopeChart`), one energetic red accent, a fourteen-law
+canon, and a six-gate pipeline (four enforcing gates including composited Spatial Glass contrast
+checks, plus the advisory recipe and a11y-craft gates) that enforces it. Two CSS files, no build
+step. MIT.
 
 [![The VERSEVA Design site](https://raw.githubusercontent.com/verseva/design/main/docs/media/site-home.png)](https://design.verseva.com)
 
@@ -319,20 +321,34 @@ tokens, component contract, theming guide, and registry bundle),
 `design.verseva.com/llms-components.txt` (component schemas, props, ARIA, and contract briefs), and
 `design.verseva.com/llms-tokens.txt` (complete token reference and CSS custom properties).
 
-## Native (Swift 6)
+## Native Ports (Swift 6, React Native, Kotlin)
 
-Craft laws (color ladders, contrast floors, spacing, radius including `--r-bento: 20px` as
-`VersevaRadius.rBento`, motion curves, elevation) are platform-invariant across Web and Apple
-platforms (D12 Native Platform Boundary in `docs/laws.md`), while web-only material tokens
-(`--z0-*`, `--glass-*`, `--nav-*`, `--accent-bloom`, `--surface-body`) stay on the web so Apple
-surfaces inherit native system Liquid Glass chrome.
+Craft laws (all 5 theme presets in Dark `#070809` and Studio Snow `#F6F7F8` Light, contrast floors,
+4px spacing scale, soft-large radius including `--r-bento: 20px` and concentric `--r-inner: 12px`,
+motion curves, elevation, and 5-Layer Tactile Haptics profiles) are platform-invariant across Web,
+Apple, React Native, and Android under the **D12 Native Platform Boundary** (`docs/laws.md` Law 13).
+Swift 6 and Kotlin exclude web-only CSS material tokens (`--z0-*`, `--glass-*`, `--nav-*`,
+`--accent-bloom`, `--surface-body`, `--r-pill`) to inherit native Liquid Glass / `Capsule` and
+Compose `CircleShape` optics, while React Native emits `VERSEVA_MATERIALS` fallback tokens and
+`VERSEVA_RADIUS.pill` for `expo-glass-effect` / `expo-blur` with mandatory reduced-transparency and
+reduced-motion fallbacks.
+
+| Platform | Artifact | Install / Consume |
+|---|---|---|
+| **Swift 6 + SwiftUI** | `VersevaDesign` (`Package.swift`) | SwiftPM: `https://github.com/VERSEVA/design` (`from: "3.4.0"`) |
+| **React Native** | `@verseva/design-native` (`packages/react-native/`) | `npm install @verseva/design-native` (optional Expo / RN peers) |
+| **Kotlin + Jetpack Compose** | `com.verseva:design` (`kotlin/`) | `implementation("com.verseva:design:3.4.0")` (zero Material 3) |
+
+All three native token sets are emitted deterministically from `bin/token-resolver.mjs` and verified
+in CI:
 
 ```sh
-node bin/emit-swift-tokens.mjs --check
+npm run tokens:emit:all
+npm run tokens:check:all
 ```
 
-Consumes `bin/token-resolver.mjs` directly to emit deterministic Swift 6 token declarations into
-`swift/Sources/VersevaDesign/Tokens.generated.swift`.
+Full setup, API reference, D12 boundaries, and the 5-Layer Tactile Haptics cross-platform parity
+table live in [`docs/native.md`](docs/native.md).
 
 ## Themes
 
@@ -354,7 +370,7 @@ Link it after `tokens.css`, set `<html data-brand="cobalt">`. One accent, matte
 | `components.css` | The component contract: buttons, fields, cards, tables, badges, toasts, modals, chips, stats, the viz kit, the motion kit, the navshell, plus scale-mapped spacing utilities (`mt-5`, `pb-4`, `gap-3`). Every contract state ships |
 | `tailwind.css` / `preset` | The Tailwind bridge for utility-first stacks |
 | `bin/` | The gate suite (below) |
-| `docs/` | The laws, token reference, component contract, theming guide |
+| `docs/` | The laws, token reference, component contract, theming guide, and multi-platform native ports guide (`docs/native.md`) |
 | `templates/starter.html` | Delete the copy, keep the bones |
 
 ## The gate suite

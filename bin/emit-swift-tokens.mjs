@@ -6,8 +6,10 @@
  *   - Color palettes (dark + light sRGB + alpha per theme, skipping web-only
  *     z0, glass, navshell, bloom, and surface-body tokens per D12 system material)
  *   - Spacing scale (--s-1..10, 1px = 1pt)
- *   - Radius constants (--r-sm, --r-md, --r-bento, --r-lg, --r-btn; pill uses Capsule)
+ *   - Radius constants (--r-sm, --r-md, --r-bento, --r-inner, --r-lg, --r-btn; pill uses Capsule)
  *   - Motion durations (ms -> seconds) and cubic-bezier timing curves
+ *   - Tactile haptics profiles (--tactile-press-scale, --tactile-icon-scale, --tactile-shake
+ *     for standard, subtle, and expressive profiles read from tokens.css)
  *   - Shadow approximations (--e-1..3: y, blur/2 radius, RGBA; spread dropped)
  *
  * Usage:
@@ -58,6 +60,56 @@ function parsePx(token) {
   return m ? parseFloat(m[1]) : null;
 }
 
+function parseNumber(token) {
+  if (!token || token.type !== 'string') return null;
+  const m = token.value.trim().match(/^(-?\d+(?:\.\d+)?)$/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function parseRawPx(raw) {
+  if (typeof raw !== 'string') return null;
+  const m = raw.trim().match(/^(-?\d+(?:\.\d+)?)px$/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function parseRawNumber(raw) {
+  if (typeof raw !== 'string') return null;
+  const m = raw.trim().match(/^(-?\d+(?:\.\d+)?)$/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+/** Extract `[data-tactile="subtle"]` and `[data-tactile="expressive"]` blocks from raw CSS texts. */
+function parseTactileModifiers(cssTexts) {
+  const profiles = {};
+  for (const raw of cssTexts) {
+    const clean = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+    const blockRe = /\[data-tactile=["']?(subtle|expressive)["']?\]\s*\{([^}]*)\}/g;
+    let m;
+    while ((m = blockRe.exec(clean)) !== null) {
+      const name = m[1];
+      const body = m[2];
+      const entry = profiles[name] ?? (profiles[name] = {});
+      for (const decl of body.split(';')) {
+        const d = decl.match(/^\s*--(tactile-[a-z0-9-]+)\s*:\s*([^;]+)$/);
+        if (!d) continue;
+        const prop = d[1];
+        const val = d[2].trim();
+        if (prop === 'tactile-press-scale') {
+          const n = parseRawNumber(val);
+          if (n !== null) entry.pressScale = n;
+        } else if (prop === 'tactile-icon-scale') {
+          const n = parseRawNumber(val);
+          if (n !== null) entry.iconScale = n;
+        } else if (prop === 'tactile-shake') {
+          const n = parseRawPx(val);
+          if (n !== null) entry.shake = n;
+        }
+      }
+    }
+  }
+  return profiles;
+}
+
 function parseMsToSeconds(token) {
   if (!token || token.type !== 'string') return null;
   const ms = token.value.trim().match(/^(\d+(?:\.\d+)?)ms$/);
@@ -89,7 +141,7 @@ function parseShadow(token) {
 }
 
 /** Generate deterministic Swift 6 token declarations from `resolveTokens()` output. */
-export function emitSwiftTokens(resolved) {
+export function emitSwiftTokens(resolved, options = {}) {
   if (!resolved?.themes?.[SIGNATURE]?.dark || !resolved?.themes?.[SIGNATURE]?.light) {
     throw new Error('emit-swift-tokens: resolved output is missing signature dark/light themes');
   }
@@ -108,6 +160,9 @@ export function emitSwiftTokens(resolved) {
     .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
 
   const radiusTokens = ['r-sm', 'r-md', 'r-bento', 'r-lg', 'r-btn'].filter((name) => parsePx(sigDark[name]) !== null);
+  const rBentoPx = parsePx(sigDark['r-bento']);
+  const s2Px = parsePx(sigDark['s-2']);
+  const rInnerPx = parsePx(sigDark['r-inner']) ?? (rBentoPx !== null && s2Px !== null ? Math.max(rBentoPx / 2, rBentoPx - s2Px) : null);
 
   const durTokens = Object.keys(sigDark)
     .filter((name) => name.startsWith('dur-') && parseMsToSeconds(sigDark[name]) !== null)
@@ -118,6 +173,36 @@ export function emitSwiftTokens(resolved) {
     .sort();
 
   const shadowTokens = ['e-1', 'e-2', 'e-3'].filter((name) => parseShadow(sigDark[name]) !== null && parseShadow(sigLight[name]) !== null);
+
+  const standardTactile = {
+    pressScale: parseNumber(sigDark['tactile-press-scale']),
+    iconScale: parseNumber(sigDark['tactile-icon-scale']),
+    shake: parsePx(sigDark['tactile-shake']),
+  };
+  let cssTexts = options.cssTexts;
+  if (!cssTexts) {
+    const defaultTokensPath = path.join(pkgRoot, 'tokens.css');
+    cssTexts = fs.existsSync(defaultTokensPath) ? [fs.readFileSync(defaultTokensPath, 'utf8')] : [];
+  }
+  const tactileMods = parseTactileModifiers(cssTexts);
+  const hasTactile =
+    standardTactile.pressScale !== null &&
+    standardTactile.iconScale !== null &&
+    standardTactile.shake !== null;
+  const subtleTactile = hasTactile
+    ? {
+        pressScale: tactileMods.subtle?.pressScale ?? standardTactile.pressScale,
+        iconScale: tactileMods.subtle?.iconScale ?? standardTactile.iconScale,
+        shake: tactileMods.subtle?.shake ?? standardTactile.shake,
+      }
+    : null;
+  const expressiveTactile = hasTactile
+    ? {
+        pressScale: tactileMods.expressive?.pressScale ?? standardTactile.pressScale,
+        iconScale: tactileMods.expressive?.iconScale ?? standardTactile.iconScale,
+        shake: tactileMods.expressive?.shake ?? standardTactile.shake,
+      }
+    : null;
 
   const lines = [
     '// Generated by bin/emit-swift-tokens.mjs from tokens.css and themes/*.css.',
@@ -196,6 +281,18 @@ export function emitSwiftTokens(resolved) {
     '  }',
     '}',
     '',
+    'public struct VersevaTactileProfile: Sendable, Equatable, Hashable {',
+    '  public let pressScale: Double',
+    '  public let iconScale: Double',
+    '  public let shake: Double',
+    '',
+    '  public init(pressScale: Double, iconScale: Double, shake: Double) {',
+    '    self.pressScale = pressScale',
+    '    self.iconScale = iconScale',
+    '    self.shake = shake',
+    '  }',
+    '}',
+    '',
     'public struct VersevaColorPalette: Sendable, Equatable, Hashable {',
     ...colorTokens.map((name) => `  public let ${swiftIdent(name)}: VersevaColorPair`),
     '',
@@ -242,6 +339,12 @@ export function emitSwiftTokens(resolved) {
   lines.push('public enum VersevaRadius {');
   for (const name of radiusTokens) {
     lines.push(`  public static let ${swiftIdent(name)}: Double = ${fmt(parsePx(sigDark[name]))}`);
+    if (name === 'r-bento' && rInnerPx !== null) {
+      lines.push(`  public static let rInner: Double = ${fmt(rInnerPx)}`);
+    }
+  }
+  if (!radiusTokens.includes('r-bento') && rInnerPx !== null) {
+    lines.push(`  public static let rInner: Double = ${fmt(rInnerPx)}`);
   }
   lines.push('}', '');
 
@@ -263,6 +366,18 @@ export function emitSwiftTokens(resolved) {
     lines.push(`  public static let ${swiftIdent(name)} = VersevaShadowPair(dark: ${fmtS(sd)}, light: ${fmtS(sl)})`);
   }
   lines.push('}', '');
+
+  if (hasTactile) {
+    const fmtT = (t) => `VersevaTactileProfile(pressScale: ${fmt(t.pressScale)}, iconScale: ${fmt(t.iconScale)}, shake: ${fmt(t.shake)})`;
+    lines.push('public enum VersevaTactile {');
+    lines.push(`  public static let pressScale: Double = ${fmt(standardTactile.pressScale)}`);
+    lines.push(`  public static let iconScale: Double = ${fmt(standardTactile.iconScale)}`);
+    lines.push(`  public static let shake: Double = ${fmt(standardTactile.shake)}`);
+    lines.push(`  public static let standard = ${fmtT(standardTactile)}`);
+    lines.push(`  public static let subtle = ${fmtT(subtleTactile)}`);
+    lines.push(`  public static let expressive = ${fmtT(expressiveTactile)}`);
+    lines.push('}', '');
+  }
 
   return `${lines.join('\n')}`;
 }
@@ -304,8 +419,9 @@ if (isMain) {
     if (!fs.existsSync(p)) { console.error(`emit-swift-tokens: no such file: ${p}`); process.exit(2); }
   }
   let resolved;
+  const cssTexts = tokens.map((p) => fs.readFileSync(p, 'utf8'));
   try {
-    resolved = resolveTokens(tokens.map((p) => fs.readFileSync(p, 'utf8')), tokens);
+    resolved = resolveTokens(cssTexts, tokens);
   } catch (e) {
     console.error(`emit-swift-tokens: ${e.message}`);
     process.exit(1);
@@ -314,7 +430,7 @@ if (isMain) {
     console.error(`emit-swift-tokens: ${resolved.unresolved.length} unresolved token value(s)`);
     process.exit(1);
   }
-  const swift = emitSwiftTokens(resolved);
+  const swift = emitSwiftTokens(resolved, { cssTexts });
   if (stdout) {
     process.stdout.write(swift);
     process.exit(0);
