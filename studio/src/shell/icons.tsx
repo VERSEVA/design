@@ -13,6 +13,7 @@ export const HomeIcon = () => <I><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4
 export const SwatchIcon = () => <I><circle cx="8" cy="8" r="4" /><circle cx="16" cy="8" r="4" /><circle cx="12" cy="15.5" r="4" /></I>;
 export const GridIcon = () => <I><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></I>;
 export const BookIcon = () => <I><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13Z" /></I>;
+export const DeviceIcon = () => <I><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10 18h4" /></I>;
 export const FramesIcon = () => <I><rect x="3" y="6" width="14" height="12" rx="2" /><path d="M7 3h12a2 2 0 0 1 2 2v10M3 15l4-4 4 4 2-2 4 4" /></I>;
 export const SidebarIcon = () => <I><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M15 10l-2 2 2 2" /></I>;
 export const MenuIcon = () => <I><path d="M4 7h16M4 12h16M4 17h16" /></I>;
@@ -25,4 +26,4 @@ export const PAGE_ICONS: Readonly<Record<string, () => ReactNode>> = {
   '/foundations': SwatchIcon,
   '/widgets': GridIcon,
 };
-export const GROUP_ICONS: Readonly<Record<string, () => ReactNode>> = { chapters: BookIcon, gallery: FramesIcon };
+export const GROUP_ICONS: Readonly<Record<string, () => ReactNode>> = { chapters: BookIcon, native: DeviceIcon, gallery: FramesIcon };

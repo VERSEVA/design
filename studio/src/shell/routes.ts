@@ -5,6 +5,8 @@ import { FoundationsPage, SECTIONS as FOUNDATIONS } from '../foundations/Foundat
 import { ChapterPage } from '../chapters/ChapterPage';
 import { PAGE_SLUGS, usePage } from '../chapters/pages';
 import { WidgetsPage, SECTIONS as WIDGETS } from '../widgets/WidgetsPage';
+import { NATIVE_SECTIONS } from '../native/types';
+import { useNativePage, type NativeSlug } from '../native/pages';
 import { ChunkError } from './chunk';
 import { NotFoundPage } from './NotFoundPage';
 import { NOT_FOUND_HEAD } from './head';
@@ -21,10 +23,21 @@ export interface Section { id: string; label: string; icon?: string; children?: 
 export interface Route extends RouteMeta { sections: ReadonlyArray<Section>; count: number | null; Page: () => React.ReactElement }
 type View = Pick<Route, 'sections' | 'count' | 'Page'>;
 
+function nativeRoute(slug: NativeSlug): () => React.ReactElement {
+  return function NativeRoute() {
+    const { page, failed, retry } = useNativePage(slug);
+    if (page) return React.createElement(page.Page);
+    return failed ? React.createElement(ChunkError, { label: 'Page did not load', onRetry: retry }) : React.createElement(React.Fragment);
+  };
+}
+
 const STUDIO_VIEWS: Record<string, View> = {
   '/': { sections: FRONT, count: null, Page: FrontDoorPage },
   '/foundations': { sections: FOUNDATIONS, count: tokens.length || null, Page: FoundationsPage },
   '/widgets': { sections: WIDGETS, count: null, Page: WidgetsPage },
+  '/swift': { sections: NATIVE_SECTIONS, count: null, Page: nativeRoute('swift') },
+  '/react-native': { sections: NATIVE_SECTIONS, count: null, Page: nativeRoute('react-native') },
+  '/kotlin': { sections: NATIVE_SECTIONS, count: null, Page: nativeRoute('kotlin') },
 };
 
 /* Ported chapters: one module per chapter at chapters/pages/<slug>.tsx, exporting Page

@@ -8,11 +8,21 @@ import { LIVE_ROUTES } from './shell/routes-table';
 import { headFor } from './shell/head';
 import { primeSources } from './gallery/sources';
 import { primePages, type PageModule } from './chapters/pages';
+import { primeNativePages } from './native/pages';
+import { SwiftPage } from './native/SwiftPage';
+import { ReactNativePage } from './native/ReactNativePage';
+import { KotlinPage } from './native/KotlinPage';
 
 /* The pre-render holds every gallery source, so each code page ships its full text in the HTML. */
 primeSources(import.meta.glob<string>('../../site/examples/*.html', { query: '?raw', import: 'default', eager: true }));
 /* And every chapter page, so each chapter route ships its full page in the HTML. */
 primePages(import.meta.glob<PageModule>('./chapters/pages/*.tsx', { eager: true }));
+/* And every native showcase page, so /swift, /react-native, and /kotlin ship complete HTML. */
+primeNativePages({
+  swift: { Page: SwiftPage },
+  'react-native': { Page: ReactNativePage },
+  kotlin: { Page: KotlinPage },
+});
 
 export const PRERENDER_PATHS: ReadonlyArray<string> = LIVE_ROUTES.map((r) => r.path);
 
