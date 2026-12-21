@@ -11,3 +11,15 @@ studio/dist-ssr/
 .swiftpm/
 kotlin/.gradle/
 kotlin/build/
+
+# Vendor-specific AI / IDE configs (enforced by repo-doctor)
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.windsurfrules
+claude-ready.md
+.cursor/
+.codex/
+.gemini/
+.worktrees/
+.verify/

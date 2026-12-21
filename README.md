@@ -388,7 +388,7 @@ npx verseva-gate --tokens node_modules/@verseva/design/tokens.css src
 | `verseva-hex-gate` | Any hardcoded hex, `rgb()`, `rgba()`, `hsl()`, `hsla()`, or `oklch()` literal not drawn from tokens | `hex-ok` + reason |
 | `verseva-contrast-gate` | A token pair below 4.5:1 body / 3:1 parts, in dark, light, `prefers-contrast: more`, any `[data-brand]` block, or composited Spatial Glass worst-case peak Z0 light + live gaze and `--glass-well` floors, alpha composited | none: craft law |
 | `verseva-spacing-gate` | Inline margin/padding/gap (the seam law), multi-line JSX style objects included | `sp-ok` + reason |
-| `verseva-type-gate` | Off-token faces, consumer sizes below 11px (preserving 9.5–10.5px Law 4 mono microlabels), Tailwind `text-[Npx]`, uppercase mono, `font:` shorthand | `type-ok` + reason |
+| `verseva-type-gate` | Off-token faces, consumer sizes below 11px (preserving 9.5-10.5px Law 4 mono microlabels), Tailwind `text-[Npx]`, uppercase mono, `font:` shorthand | `type-ok` + reason |
 
 Two advisory gates run after the four and print under an `advisory:` heading without changing the
 exit code (stopped after 60 seconds; `--no-advisory` skips them):
