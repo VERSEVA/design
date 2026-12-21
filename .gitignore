@@ -7,3 +7,15 @@ out/
 studio/dist/
 studio/node_modules/
 studio/dist-ssr/
+
+# Vendor-specific AI / IDE configs (enforced by repo-doctor)
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.windsurfrules
+claude-ready.md
+.cursor/
+.codex/
+.gemini/
+.worktrees/
+.verify/
