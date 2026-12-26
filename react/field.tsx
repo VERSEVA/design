@@ -2,8 +2,10 @@
 import * as React from 'react';
 import { cx } from './cx';
 import { FORM_ERROR_SUMMARY_LABELS, type FormErrorSummaryLabels } from './labels';
+import { Select, type SelectEntry, type SelectOption } from './select';
 
 export type { FormErrorSummaryLabels } from './labels';
+export type { SelectEntry, SelectGroup, SelectLabels, SelectOption } from './select';
 export {
   /** @deprecated Import from './labels'. Read from this client file, a server component gets a client reference, not the values. */
   FORM_ERROR_SUMMARY_LABELS,
@@ -36,35 +38,143 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 );
 Field.displayName = 'Field';
 
-export interface SelectOption {
-  value: string;
+export interface SelectFieldProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange' | 'value' | 'defaultValue'> {
   label: string;
-  disabled?: boolean;
-}
-
-export interface SelectFieldProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  label: string;
-  /** Convenience option list; omit to pass `<option>` / `<optgroup>` children directly. */
-  options?: readonly SelectOption[];
+  /** Convenience option/group list; omit to pass `<option>` / `<optgroup>` children directly. */
+  options?: readonly SelectEntry[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  /** Direct string value callback for custom Select consumers. */
+  onValueChange?: (value: string) => void;
+  placeholder?: string;
+  loading?: boolean;
+  emptyMessage?: string;
+  loadError?: string;
+  onRetry?: () => void;
+  /** Opt out to the native OS <select> element when explicitly needed. Default false. */
+  native?: boolean;
   help?: string;
   error?: string;
 }
 
+function parseOptionChildren(children: React.ReactNode): SelectEntry[] {
+  const entries: SelectEntry[] = [];
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return;
+    const props = child.props as { value?: string | number; disabled?: boolean; label?: string; children?: React.ReactNode };
+    if (child.type === 'optgroup') {
+      const items: SelectOption[] = [];
+      React.Children.forEach(props.children, (sub) => {
+        if (!React.isValidElement(sub) || sub.type !== 'option') return;
+        const sp = sub.props as { value?: string | number; disabled?: boolean; children?: React.ReactNode };
+        const text = typeof sp.children === 'string' || typeof sp.children === 'number' ? String(sp.children) : '';
+        items.push({ value: sp.value !== undefined ? String(sp.value) : text, label: text, disabled: Boolean(sp.disabled) });
+      });
+      entries.push({ group: String(props.label ?? ''), items });
+    } else if (child.type === 'option') {
+      const text = typeof props.children === 'string' || typeof props.children === 'number' ? String(props.children) : '';
+      entries.push({ value: props.value !== undefined ? String(props.value) : text, label: text, disabled: Boolean(props.disabled) });
+    }
+  });
+  return entries;
+}
+
 export const SelectField = React.forwardRef<HTMLSelectElement, SelectFieldProps>(
-  ({ label, options, help, error, id, className, children, 'aria-describedby': describedByProp, ...rest }, ref) => {
+  ({
+    label, options, help, error, id, className, children, value, defaultValue,
+    onChange, onValueChange, placeholder, loading, emptyMessage, loadError, onRetry,
+    native = false, name, disabled, required, 'aria-describedby': describedByProp, ...rest
+  }, ref) => {
     const autoId = React.useId();
     const selectId = id ?? autoId;
+    const labelId = `${selectId}-lbl`;
     const helpId = `${selectId}-help`;
     const errId = `${selectId}-err`;
     const describedBy = [describedByProp, error ? errId : undefined, help ? helpId : undefined].filter(Boolean).join(' ') || undefined;
+
+    if (native) {
+      return (
+        <div className={cx('field', error && 'error', className)}>
+          <label htmlFor={selectId}>{label}</label>
+          <select
+            ref={ref}
+            id={selectId}
+            name={name}
+            value={value}
+            defaultValue={defaultValue}
+            disabled={disabled}
+            required={required}
+            aria-invalid={!!error || undefined}
+            aria-describedby={describedBy}
+            onChange={(e) => {
+              onChange?.(e);
+              onValueChange?.(e.currentTarget.value);
+            }}
+            {...rest}
+          >
+            {options ? options.map((o) => {
+              if ('group' in o) {
+                return (
+                  <optgroup key={o.group} label={o.group}>
+                    {o.items.map((item) => (
+                      <option key={item.value} value={item.value} disabled={item.disabled}>{item.label}</option>
+                    ))}
+                  </optgroup>
+                );
+              }
+              return <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>;
+            }) : children}
+          </select>
+          {help && <div className="help" id={helpId}>{help}</div>}
+          {error && <div className="field-err" id={errId} role="alert">{error}</div>}
+        </div>
+      );
+    }
+
+    const entries = options ?? parseOptionChildren(children);
+    const firstEnabled = (() => {
+      for (const e of entries) {
+        if ('group' in e) {
+          const hit = e.items.find((i) => !i.disabled);
+          if (hit) return hit.value;
+        } else if (!e.disabled) return e.value;
+      }
+      return '';
+    })();
+    const resolvedDefault = defaultValue ?? (placeholder ? '' : firstEnabled);
+
     return (
       <div className={cx('field', error && 'error', className)}>
-        <label htmlFor={selectId}>{label}</label>
-        <select ref={ref} id={selectId} aria-invalid={!!error || undefined} aria-describedby={describedBy} {...rest}>
-          {options ? options.map((o) => (
-            <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
-          )) : children}
-        </select>
+        <label id={labelId} htmlFor={selectId}>{label}</label>
+        <Select
+          id={selectId}
+          name={name}
+          options={entries}
+          value={value}
+          defaultValue={resolvedDefault}
+          placeholder={placeholder}
+          title={label}
+          disabled={disabled}
+          required={required}
+          loading={loading}
+          emptyMessage={emptyMessage}
+          loadError={loadError}
+          onRetry={onRetry}
+          aria-labelledby={labelId}
+          aria-invalid={!!error || undefined}
+          aria-describedby={describedBy}
+          onChange={(nextVal) => {
+            onValueChange?.(nextVal);
+            if (onChange) {
+              const synth = {
+                target: { value: nextVal, name: name ?? '' },
+                currentTarget: { value: nextVal, name: name ?? '' },
+              } as React.ChangeEvent<HTMLSelectElement>;
+              onChange(synth);
+            }
+          }}
+        />
         {help && <div className="help" id={helpId}>{help}</div>}
         {error && <div className="field-err" id={errId} role="alert">{error}</div>}
       </div>

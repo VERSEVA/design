@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
+import { CheckIcon } from './icons';
 
 export type MenuItemRole = 'menuitem' | 'menuitemradio' | 'menuitemcheckbox';
 
@@ -57,11 +58,7 @@ export interface MenuProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-const TICK = (
-  <svg className="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m5 12 5 5 9-10" />
-  </svg>
-);
+const TICK = <CheckIcon size={14} className="tick" aria-hidden="true" />;
 
 const TYPEAHEAD_MS = 500;
 

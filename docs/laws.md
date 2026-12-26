@@ -78,7 +78,13 @@ contract rather than by gate.
    **Budget (amended 2026-10-31, operator ruling):** per view the accent appears on the ONE primary action and on the
    active nav item or tab (the bloom, with no outer glow: `--accent-active-glow` is `none`). Content selection (filter chips,
    segmented pressed states), counts and info badges are neutral. Danger and status keep their own roles. The org mark in
-   the switcher is identity, not spend. (Amended 2026-12-16: matte button dimensionality is tokenized
+   the switcher is identity, not spend. (Amended 2026-12-26: **Dropdown Focus Clarification**:
+   content selection inside `.select-list`, `.menu-list`, and `.combo-list` remains strictly
+   neutral with `--wash-hover`, `font-weight: 600`, and a `--text-1` trailing checkmark; no
+   `--selected-bg` wash or accent tick is spent on resting, hovered, or committed options.
+   Ephemeral keyboard roving focus (`[data-kb-active="true"]`) renders as a quiet 2px
+   inline-start `--focus` rail paired with neutral `--wash-active`, never shown on pointer hover
+   or mouse click-open.) (Amended 2026-12-16: matte button dimensionality is tokenized
    via `--accent-fill` / `--accent-fill-hover`, `--btn-inset`, `--btn-shadow`, `--sec-fill`, and
    `--sec-border` so opaque themes can null it cleanly; dark signature `--accent` is `#D92B24` with
    `#FFFFFF` `--accent-ink` holding both WCAG AA 4.86:1 and APCA Lc -77.4.)

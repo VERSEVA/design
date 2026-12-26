@@ -1480,7 +1480,37 @@ Token-driven motion primitives (`npx verseva add motion`) backed by `components.
 
 Searchable single-select and multi-select autocomplete (`npx verseva add combobox`, state helpers in
 `combobox-state.ts`). Built on `.combo`, `.combo-box`, `.combo-tags`, `.combo-input`,
-`.combo-clear`, `.combo-list`, `.combo-opt`, and `.combo-empty`.
+`.combo-clear`, `.combo-list`, `.combo-opt`, and `.combo-empty`, sharing the Spatial Glass Z2
+floating surface (`.select-list` / `.menu-list` / `.combo-list`).
+
+## Select: `.select`
+
+Custom VERSEVA Spatial Glass Z2 single-select and grouped listbox (`npx verseva add select`, pure
+state helpers in `select-state.ts`, also backing `SelectField` by default in `react/field.tsx`).
+Replaces raw OS `<select>` popups with a unified floating surface across `Select`, `Menu`, and
+`Combobox`, plus `@supports (appearance: base-select)` progressive CSS enhancement for static HTML.
+
+- **Portal & transparent group headers:** mounts `.select-list` in a body-root portal at
+  `--z-popover` with automatic `getBoundingClientRect()` flip-up and `<560px` bottom-sheet mode
+  (`[data-sheet="true"]`). `.select-group-label` is strictly `background: transparent` and
+  non-sticky (no opaque slab over glass), separated by `border-top: 1px solid var(--hairline-soft)`
+  on groups after the first.
+- **Neutral Law 3 selection & calm keyboard rail:** pointer hover uses `--wash-hover`; selected
+  options carry `font-weight: 600` + trailing bespoke `CheckIcon`. Mouse click-open shows zero
+  loud focus rings; keyboard Arrow/Home/End/typeahead roving applies `[data-kb-active="true"]` with
+  a quiet 2px inline-start `--focus` rail and `--wash-active`.
+- **Form parity & states:** hidden `<input type="hidden" name={...}>` syncs for native HTML form
+  submission. Full support for `loading`, `empty`, `loadError` (+ `onRetry`), `disabled`, and
+  `error` states, plus `prefers-reduced-transparency` solid fallback and `>=44px` coarse targets.
+
+## Icons: `.vsv-icon`
+
+240 bespoke **Dual-Plane Volumetric Optical** icons (`npx verseva add icons`, pure data in
+`react/icon-data.ts`, standalone SVGs in `icons/*.svg`, React exports in `react/icons.tsx`). Built
+on a `24x24` grid with `1.75px` `currentColor` contours (`.vi-stroke`) paired with translucent
+optical planes (`.vi-plane`, `.vi-plane-hi`, `.vi-plane-lo`, `.vi-mark`) driven by
+`--icon-plane-opacity*`. Sizes `<= 16px` set `data-compact="true"` to drop `.vi-plane-compact`
+backing fills for micro-legibility; `@media (forced-colors: active)` strips fills to pure outline.
 
 - **ARIA & keyboard:** input carries `role="combobox"`, `aria-autocomplete="list"`,
   `aria-expanded`, `aria-controls`, and `aria-activedescendant` pointing to the highlighted option;
