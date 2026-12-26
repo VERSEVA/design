@@ -151,8 +151,8 @@
                   <th scope="col" aria-sort="none" data-col="route"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="route">Route</button></th>
                   <th scope="col" class="col-carrier" aria-sort="none" data-col="carrier"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="carrier">Carrier</button></th>
                   <th scope="col" aria-sort="none" data-col="status"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="status">Status</button></th>
-                  <th scope="col" class="num" aria-sort="none" data-col="value"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="value">Declared value</button></th>
-                  <th scope="col"><span class="sr-only">Inspect</span></th>
+                  <th scope="col" class="num" data-align="right" aria-sort="none" data-col="value"><button type="button" class="btn btn-ghost sm sort-btn" data-sort="value">Declared value</button></th>
+                  <th scope="col" data-align="right"><span class="sr-only">Inspect</span></th>
                 </tr>
               </thead>
               <tbody id="ship-tbody"></tbody>
@@ -480,15 +480,20 @@
 
       const tdVal = document.createElement('td');
       tdVal.className = 'num';
+      tdVal.dataset.align = 'right';
       tdVal.textContent = fmtMoney(r.value);
 
       const tdAct = document.createElement('td');
+      tdAct.dataset.align = 'right';
+      const acts = document.createElement('div');
+      acts.className = 'table-actions';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-ghost sm';
       btn.textContent = 'Inspect';
       btn.addEventListener('click', () => openDrawer(r.id, btn));
-      tdAct.append(btn);
+      acts.append(btn);
+      tdAct.append(acts);
 
       tr.append(tdPick, tdId, tdRoute, tdCarrier, tdStatus, tdVal, tdAct);
       tbody.append(tr);

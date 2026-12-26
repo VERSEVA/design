@@ -869,10 +869,18 @@
       "description": "Structured five-type state view (empty, filtered, error, denied, offline) with semantic iconography and recovery actions"
     },
     {
+      "name": "table-state",
+      "file": "react/table-state.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Pure helpers for table column alignment (left | center | right), column widths, and grouped row flattening; server-importable"
+    },
+    {
       "name": "data-table",
       "file": "react/data-table.tsx",
       "kind": "component",
       "deps": [
+        "table-state",
         "labels",
         "cx"
       ],
@@ -883,11 +891,12 @@
         4,
         5,
         7,
+        8,
         10,
         11
       ],
       "contract": "data-table-datatable-bulkbar",
-      "description": "DataTable and BulkBar: sortable button headers with aria-sort, pinned sticky headers, row selection with indeterminate header checkbox and page-vs-all bulk scope"
+      "description": "DataTable, TableActions, and BulkBar: collective .table-frame wrapper, per-column logical alignment (left | center | right), fixed/colgroup widths, unified grouped sections sharing one header, sortable headers with aria-sort, pinned sticky headers, row selection with indeterminate checkbox, and page-vs-all bulk scope"
     },
     {
       "name": "copy-button",

@@ -1,0 +1,12 @@
+{
+  "name": "table-state",
+  "kind": "util",
+  "description": "Pure helpers for table column alignment (left | center | right), column widths, and grouped row flattening; server-importable",
+  "deps": [],
+  "files": [
+    {
+      "path": "react/table-state.ts",
+      "content": "/**\n * Pure, React-free helpers for table column alignment, widths, and row grouping.\n * Server-importable (zero 'use client').\n */\n\nexport type TableAlign = 'left' | 'center' | 'right';\nexport type TableLayout = 'auto' | 'fixed';\n\nexport interface TableColumnAlignInput {\n  readonly align?: TableAlign;\n  readonly numeric?: boolean;\n}\n\n/**\n * Resolves the effective logical alignment for a table column (both <th> and <td>):\n * explicit `align` wins, else `numeric` defaults to 'right', else `tableAlign` ('left').\n */\nexport function resolveColumnAlign(\n  col: TableColumnAlignInput,\n  tableAlign: TableAlign = 'left',\n): TableAlign {\n  if (col.align === 'left' || col.align === 'center' || col.align === 'right') {\n    return col.align;\n  }\n  if (col.numeric) return 'right';\n  return tableAlign;\n}\n\n/** Formats a column width prop (number -> px, non-empty string trimmed) or returns undefined. */\nexport function formatColumnWidth(width?: string | number): string | undefined {\n  if (typeof width === 'number') {\n    return Number.isFinite(width) && width > 0 ? `${width}px` : undefined;\n  }\n  if (typeof width === 'string') {\n    const trimmed = width.trim();\n    return trimmed.length > 0 ? trimmed : undefined;\n  }\n  return undefined;\n}\n\n/** Returns flattened rows from `groups` when provided, otherwise `rows`. */\nexport function flattenTableRows<T>(\n  rows?: readonly T[],\n  groups?: readonly { readonly rows: readonly T[] }[],\n): readonly T[] {\n  if (groups !== undefined) {\n    return groups.flatMap((g) => g.rows);\n  }\n  return rows ?? [];\n}\n"
+    }
+  ]
+}

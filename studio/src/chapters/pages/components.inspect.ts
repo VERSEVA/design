@@ -381,13 +381,13 @@ export const COMPONENT_INSPECT: Record<string, SpecimenInspect> = {
     aiSpec: `part: glass\nclasses: .glass .hd .bd .lrows .empty\ntokens: --glass-z1-fill --glass-z1-blur --glass-z1-border --glass-z1-shadow --r-bento`,
   },
   table: {
-    css: `.table th { text-align: start; font-family: var(--font-sans); font-size: .75rem; font-weight: 600; }\n.table .num { text-align: end; font-variant-numeric: tabular-nums; }`,
-    react: `import { DataTable } from '@verseva/design/react/data-table';\n\n<DataTable\n  rows={rows}\n  getRowId={(r) => r.id}\n  columns={columns}\n  sort={sort}\n  onSortChange={setSort}\n/>`,
+    css: `.table-frame { border-radius: var(--r-md); border: 1px solid var(--hairline); overflow: clip; }\n.table th[data-align="center"], .table td[data-align="center"] { text-align: center; }\n.table th[data-align="right"], .table td[data-align="right"] { text-align: end; }\n.table tbody.table-group + tbody.table-group tr.table-group-row th { border-top: 1px solid var(--hairline-strong); }`,
+    react: `import { DataTable, TableActions } from '@verseva/design/react/data-table';\n\n<DataTable\n  title="Organizations"\n  groups={groupedOrgs}\n  getRowId={(r) => r.id}\n  layout="fixed"\n  columns={[\n    { key: 'name', header: 'Company', align: 'left', width: '28%', cell: (r) => r.name },\n    { key: 'status', header: 'Status', align: 'center', width: '14%', cell: (r) => r.status },\n    { key: 'members', header: 'Members', numeric: true, width: '10%', cell: (r) => r.members },\n    { key: 'open', header: 'Open', align: 'right', nowrap: true, cell: (r) => <TableActions>{...}</TableActions> },\n  ]}\n/>`,
     keys: [['Tab', 'Focus sortable headers / row controls'], ['Enter / Space', 'Toggle sort']],
-    aria: ['<th scope="col">', 'aria-sort="ascending | descending | none"', 'tabular-nums', '.ident wraps long emails'],
-    states: ['default', 'sorted', 'compact', 'hover-row', 'empty'],
+    aria: ['<th scope="col">', '<th scope="colgroup">', 'data-align="left | center | right"', 'aria-sort="ascending | descending | none"', 'tabular-nums', '.ident wraps long emails'],
+    states: ['default', 'grouped', 'aligned', 'sorted', 'compact', 'hover-row', 'empty'],
     cli: 'npx verseva add data-table',
-    aiSpec: `part: data-table\ninstall: npx verseva add data-table\nclasses: .table-wrap .table .num .ident\ntokens: --pad-cell-y --pad-cell-x --row-h --hairline`,
+    aiSpec: `part: data-table\ninstall: npx verseva add data-table\nclasses: .table-frame .table-wrap .table .table-group .table-group-row .table-actions .num .ident\nprops: align layout framed groups columns[].align columns[].width columns[].nowrap\ntokens: --pad-cell-y --pad-cell-x --row-h --hairline --hairline-strong --r-md`,
   },
   'table-pin': {
     css: `.pin { overflow: clip; }\n.pin thead th { position: sticky; top: var(--sticky-top, 0px); z-index: var(--z-sticky); background: var(--surface); }`,

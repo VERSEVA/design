@@ -9,6 +9,8 @@ import { FilterChips } from '../../../../react/chips';
 import { Combobox, type ComboboxOption } from '../../../../react/combobox';
 import { ConfirmDialog, EraseDialog } from '../../../../react/confirm-dialog';
 import { CopyButton } from '../../../../react/copy-button';
+import { DataTable, TableActions, type DataTableColumn, type DataTableGroup } from '../../../../react/data-table';
+import type { TableAlign } from '../../../../react/table-state';
 import { DateRange, type DateRangeProps, type DateRangeValue } from '../../../../react/date-range';
 import { Drawer } from '../../../../react/drawer';
 import { FeedbackPill, useFeedbackPill } from '../../../../react/feedback-pill';
@@ -957,6 +959,86 @@ export function Page() {
   const [comboAssignees, setComboAssignees] = useState<string[]>(['sr', 'kw']);
   const [selectMachine, setSelectMachine] = useState<string>('line-12');
   const [selectEnv, setSelectEnv] = useState<string>('us-west-prod-01');
+  const [tableMidAlign, setTableMidAlign] = useState<TableAlign>('center');
+
+  type OrgRow = { id: string; name: string; slug: string; status: string; tier: string; branches: number; members: number; modules: number };
+  const orgGroups = useMemo<readonly DataTableGroup<OrgRow>[]>(() => [
+    {
+      key: 'northline',
+      label: 'Northline Holdings',
+      count: '1 company',
+      rows: [
+        { id: 'nl-foods', name: 'Northline Foods', slug: 'northline', status: 'Active', tier: 'Live', branches: 1, members: 2, modules: 0 },
+      ],
+    },
+    {
+      key: 'harbor',
+      label: 'Harbor Group',
+      count: '3 companies',
+      rows: [
+        { id: 'hb-labs', name: 'Crestpoint Labs', slug: 'crestpoint', status: 'Active', tier: 'Live', branches: 1, members: 1, modules: 4 },
+        { id: 'hb-goods', name: 'Meridian Goods', slug: 'meridian', status: 'Active', tier: 'Live', branches: 1, members: 1, modules: 3 },
+        { id: 'hb-ops', name: 'Saltmarsh Co.', slug: 'saltmarsh', status: 'Active', tier: 'Live', branches: 1, members: 4, modules: 6 },
+      ],
+    },
+    {
+      key: 'standalone',
+      label: 'Standalone',
+      count: '1 company',
+      rows: [
+        { id: 'st-bot', name: 'Harbor Botanics', slug: 'harbor', status: 'Active', tier: 'Live', branches: 1, members: 7, modules: 0 },
+      ],
+    },
+  ], []);
+
+  const orgColumns = useMemo<readonly DataTableColumn<OrgRow>[]>(() => [
+    {
+      key: 'company',
+      header: 'Company',
+      align: 'left',
+      width: '28%',
+      minWidth: 180,
+      cell: (r) => (
+        <span className="ident">
+          <b>{r.name}</b>
+          <small>{r.slug}</small>
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      align: tableMidAlign,
+      width: '13%',
+      minWidth: 96,
+      cell: (r) => <span className="badge ok">{r.status}</span>,
+    },
+    {
+      key: 'tier',
+      header: 'Suite',
+      align: tableMidAlign,
+      width: '10%',
+      minWidth: 76,
+      cell: (r) => <span className="badge neutral">{r.tier}</span>,
+    },
+    { key: 'branches', header: 'Branches', numeric: true, align: 'right', width: '9%', minWidth: 84, cell: (r) => r.branches },
+    { key: 'members', header: 'Members', numeric: true, align: 'right', width: '9%', minWidth: 84, cell: (r) => r.members },
+    { key: 'modules', header: 'Modules', numeric: true, align: 'right', width: '9%', minWidth: 84, cell: (r) => r.modules },
+    {
+      key: 'open',
+      header: 'Open',
+      align: 'right',
+      width: '22%',
+      minWidth: 168,
+      nowrap: true,
+      cell: () => (
+        <TableActions>
+          <button type="button" className="btn btn-secondary sm">Modules</button>
+          <button type="button" className="btn btn-secondary sm">Open</button>
+        </TableActions>
+      ),
+    },
+  ], [tableMidAlign]);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [glassPopoverOpen, setGlassPopoverOpen] = useState(false);
   const [popOnlyOpen, setPopOnlyOpen] = useState(true);
@@ -2373,34 +2455,24 @@ export function Page() {
                                 </tr>
                               </tbody>
                             </table>
-                            <table className="table">
-                              <thead>
-                                <tr>
-                                  <th>Quote</th>
-                                  <th>Client</th>
-                                  <th>Status</th>
-                                  <th className="num">Amount</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                  <td>Q-2081</td>
-                                  <td>Northline Foods</td>
-                                  <td>
-                                    <span className="badge ok">Verified</span>
-                                  </td>
-                                  <td className="num">48,220.00</td>
-                                </tr>
-                                <tr>
-                                  <td>Q-2080</td>
-                                  <td>Harbor Botanics</td>
-                                  <td>
-                                    <span className="badge warn">Pending</span>
-                                  </td>
-                                  <td className="num">12,940.00</td>
-                                </tr>
-                              </tbody>
-                            </table>
+                            <DataTable
+                              title="Companies"
+                              meta="5 total"
+                              layout="fixed"
+                              minWidth={772}
+                              toolbar={(
+                                <Segmented
+                                  options={['Left', 'Center', 'Right']}
+                                  value={tableMidAlign === 'left' ? 'Left' : tableMidAlign === 'center' ? 'Center' : 'Right'}
+                                  onChange={(v) => setTableMidAlign(v.toLowerCase() as TableAlign)}
+                                  aria-label="Status and suite column alignment"
+                                />
+                              )}
+                              columns={orgColumns}
+                              groups={orgGroups}
+                              getRowId={(r) => r.id}
+                              caption="Grouped companies overview"
+                            />
                           </div>
                         </div>
                       </div>
@@ -2459,7 +2531,7 @@ export function Page() {
                                 <tr>
                                   <th>Quote</th>
                                   <th>Client</th>
-                                  <th className="num">Amount</th>
+                                  <th className="num" data-align="right">Amount</th>
                                 </tr>
                               </thead>
                               <tbody className="bounded-rows">
@@ -2467,7 +2539,7 @@ export function Page() {
                                   <tr key={q.id}>
                                     <td>{q.id}</td>
                                     <td>{q.client}</td>
-                                    <td className="num">{q.amount}</td>
+                                    <td className="num" data-align="right">{q.amount}</td>
                                   </tr>
                                 ))}
                               </tbody>
