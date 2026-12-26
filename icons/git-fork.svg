@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <rect x="4.1" y="3.75" width="5.2" height="5.2" rx="2.1" fill="currentColor" fill-opacity="0.28"/>
+  <rect x="14.7" y="3.75" width="5.2" height="5.2" rx="2.1" fill="currentColor" fill-opacity="0.28"/>
+  <rect x="9.4" y="15.05" width="5.2" height="5.2" rx="2.1" fill="currentColor" fill-opacity="0.11"/>
+  <circle cx="12" cy="17.65" r="1" fill="currentColor" fill-opacity="0.72"/>
+  <rect x="4.1" y="3.75" width="5.2" height="5.2" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="14.7" y="3.75" width="5.2" height="5.2" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="9.4" y="15.05" width="5.2" height="5.2" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6.7 8.95V10.15C6.7 11.12 7.48 11.9 8.45 11.9H15.55C16.52 11.9 17.3 11.12 17.3 10.15V8.95" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 11.9V15.05" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
