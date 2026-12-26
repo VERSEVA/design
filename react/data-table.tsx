@@ -1,7 +1,9 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
+import { MoreHorizontalIcon } from './icons';
 import { DATA_TABLE_LABELS, type DataTableLabels } from './labels';
+import { Menu, type MenuEntry } from './menu';
 import {
   flattenTableRows,
   formatColumnWidth,
@@ -52,12 +54,53 @@ export interface DataTableGroup<T> {
 
 export interface TableActionsProps {
   children?: React.ReactNode;
+  /** Renders as a joined icon button group (.btn-group). Default true. */
+  grouped?: boolean;
+  /** Accessible group name (aria-label) when grouped. */
+  label?: string;
+  /** Trailing triple-dot overflow menu items rendered inside a Top Layer floating <Menu>. */
+  more?: readonly MenuEntry[];
+  /** Accessible label and tooltip for the trailing triple-dot overflow button. */
+  moreLabel?: string;
   className?: string;
 }
 
-/** Keeps row action buttons together on one clean line with consistent token spacing. */
-export function TableActions({ children, className }: TableActionsProps) {
-  return <div className={cx('table-actions', className)}>{children}</div>;
+/** Keeps row action buttons together as a joined icon button group (.btn-group) with an optional trailing triple-dot overflow menu. */
+export function TableActions({
+  children,
+  grouped = true,
+  label,
+  more,
+  moreLabel = 'More actions',
+  className,
+}: TableActionsProps) {
+  return (
+    <div
+      className={cx('table-actions', grouped && 'btn-group', className)}
+      role={grouped ? 'group' : undefined}
+      aria-label={grouped ? label : undefined}
+    >
+      {children}
+      {more && more.length > 0 && (
+        <Menu
+          align="end"
+          floating
+          label={moreLabel}
+          items={more}
+          renderTrigger={(p) => (
+            <button
+              {...p}
+              className="btn btn-ghost sm icon"
+              aria-label={moreLabel}
+              title={moreLabel}
+            >
+              <MoreHorizontalIcon size={15} />
+            </button>
+          )}
+        />
+      )}
+    </div>
+  );
 }
 
 export interface BulkBarProps {

@@ -54,6 +54,8 @@ export interface MenuProps {
   listClassName?: string;
   /** 'end' right-aligns the list. Default 'start'. */
   align?: 'start' | 'end';
+  /** Render the list in Top Layer (popover="manual") with viewport flip-up positioning. Auto-enables inside .table-wrap, .table-frame, .btn-group, .tscroll, .doc-scroll, .pin, or .bounded. */
+  floating?: boolean;
   /** Called whenever the open state changes. */
   onOpenChange?: (open: boolean) => void;
 }
@@ -61,6 +63,10 @@ export interface MenuProps {
 const TICK = <CheckIcon size={14} className="tick" aria-hidden="true" />;
 
 const TYPEAHEAD_MS = 500;
+const FLOAT_ANCESTOR_SELECTOR = '.table-wrap, .table-frame, .btn-group, .tscroll, .doc-scroll, .pin, .bounded';
+const FLOAT_VIEWPORT_PAD = 12;
+const FLOAT_GAP = 6;
+const FLOAT_MAX_H = 360;
 
 function isMenuGroup(entry: MenuEntry): entry is MenuGroupDef {
   return typeof entry === 'object' && entry !== null && 'group' in entry && Array.isArray(entry.items);
@@ -72,8 +78,11 @@ function isMenuGroup(entry: MenuEntry): entry is MenuGroupDef {
  * disabled items, Home/End jump, 500ms printable typeahead matches item labels, Escape
  * closes and returns focus to the trigger, Tab and outside click close.
  */
-export function Menu({ trigger, renderTrigger, items, className, label, listClassName, align = 'start', onOpenChange }: MenuProps) {
+export function Menu({ trigger, renderTrigger, items, className, label, listClassName, align = 'start', floating, onOpenChange }: MenuProps) {
   const [open, setOpen] = React.useState(false);
+  const [isFloating, setIsFloating] = React.useState(floating === true);
+  const [placement, setPlacement] = React.useState<'bottom' | 'top'>('bottom');
+  const [floatStyle, setFloatStyle] = React.useState<React.CSSProperties>({});
   const triggerId = React.useId();
   const listId = React.useId();
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -82,6 +91,37 @@ export function Menu({ trigger, renderTrigger, items, className, label, listClas
   const openAt = React.useRef<'checked' | 'first' | 'last'>('checked');
   const notified = React.useRef(open);
   const typeahead = React.useRef<{ buf: string; timer: ReturnType<typeof setTimeout> | null }>({ buf: '', timer: null });
+
+  const reposition = React.useCallback(() => {
+    const trig = triggerRef.current;
+    const list = listRef.current;
+    if (!trig || !list || typeof window === 'undefined') return;
+    const r = trig.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const measuredW = list.offsetWidth || 180;
+    const measuredH = list.offsetHeight || 160;
+    const spaceBelow = vh - r.bottom - (FLOAT_VIEWPORT_PAD + FLOAT_GAP);
+    const spaceAbove = r.top - (FLOAT_VIEWPORT_PAD + FLOAT_GAP);
+    const flipUp = spaceBelow < Math.min(measuredH, 220) && spaceAbove > spaceBelow;
+    const maxH = Math.max(120, Math.min(FLOAT_MAX_H, flipUp ? spaceAbove : spaceBelow));
+    const isRtl = typeof window.getComputedStyle === 'function' && window.getComputedStyle(trig).direction === 'rtl';
+    const alignEnd = isRtl ? align === 'start' : align === 'end';
+    const rawLeft = alignEnd ? r.right - measuredW : r.left;
+    const maxLeft = Math.max(FLOAT_VIEWPORT_PAD, vw - FLOAT_VIEWPORT_PAD - measuredW);
+    const left = Math.min(Math.max(FLOAT_VIEWPORT_PAD, rawLeft), maxLeft);
+    setPlacement(flipUp ? 'top' : 'bottom');
+    setFloatStyle({
+      left: `${Math.round(left)}px`,
+      right: 'auto',
+      maxHeight: `${Math.round(maxH)}px`,
+      overflowY: 'auto',
+      ...(flipUp
+        ? { bottom: `${Math.round(vh - r.top + FLOAT_GAP)}px`, top: 'auto' }
+        : { top: `${Math.round(r.bottom + FLOAT_GAP)}px`, bottom: 'auto' }),
+    });
+  }, [align]);
 
   const clearTypeahead = React.useCallback(() => {
     if (typeahead.current.timer !== null) {
@@ -156,9 +196,32 @@ export function Menu({ trigger, renderTrigger, items, className, label, listClas
   }, [open, onOpenChange]);
 
   React.useEffect(() => {
+    if (floating !== undefined) {
+      setIsFloating(floating);
+      return;
+    }
+    const auto = Boolean(rootRef.current?.closest(FLOAT_ANCESTOR_SELECTOR));
+    setIsFloating(auto);
+  }, [floating, open]);
+
+  React.useEffect(() => {
+    const el = listRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void; matches?: (s: string) => boolean }) | null;
     if (!open) {
       clearTypeahead();
+      if (el && typeof el.hidePopover === 'function') {
+        try {
+          if (el.matches?.(':popover-open')) el.hidePopover();
+        } catch { /* fallback */ }
+      }
       return;
+    }
+    if (isFloating) {
+      if (el && typeof el.showPopover === 'function') {
+        try {
+          if (!el.matches?.(':popover-open')) el.showPopover();
+        } catch { /* fallback to fixed z-index positioning */ }
+      }
+      reposition();
     }
     if (openAt.current === 'last') {
       focusEdge(true);
@@ -173,8 +236,22 @@ export function Menu({ trigger, renderTrigger, items, className, label, listClas
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, [open, clearTypeahead]);
+    if (!isFloating) {
+      return () => window.removeEventListener('pointerdown', onDown);
+    }
+    const onResize = () => reposition();
+    const onScroll = (e: Event) => {
+      if (listRef.current?.contains(e.target as Node)) return;
+      reposition();
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [open, isFloating, reposition, clearTypeahead]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!open) {
@@ -238,7 +315,7 @@ export function Menu({ trigger, renderTrigger, items, className, label, listClas
   };
 
   return (
-    <div className={cx('menu', align === 'end' && 'end', className)} ref={rootRef} onKeyDown={onKeyDown}>
+    <div className={cx('menu', align === 'end' && 'end', className)} data-menu-root="react" ref={rootRef} onKeyDown={onKeyDown}>
       {renderTrigger ? renderTrigger(triggerProps, open) : (
         <button {...triggerProps} className="btn btn-secondary sm">
           {trigger}
@@ -251,6 +328,10 @@ export function Menu({ trigger, renderTrigger, items, className, label, listClas
         aria-label={label}
         aria-labelledby={label ? undefined : triggerId}
         hidden={!open}
+        data-floating={isFloating ? 'true' : undefined}
+        data-placement={isFloating ? placement : undefined}
+        style={isFloating ? floatStyle : undefined}
+        {...(isFloating ? ({ popover: 'manual' } as React.HTMLAttributes<HTMLDivElement>) : {})}
         ref={listRef}
       >
         {items.map((entry, i) => {

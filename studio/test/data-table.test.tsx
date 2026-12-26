@@ -9,7 +9,7 @@ const GROUPS: readonly DataTableGroup<Row>[] = [
   { key: 'g2', label: 'Group Two', count: '2 items', rows: [{ id: 'b', name: 'Beta', status: 'Live', count: 5 }, { id: 'c', name: 'Gamma', status: 'Idle', count: 0 }] },
 ];
 
-const COLS: readonly DataTableColumn<Row>[] = [
+const makeCols = (onMore: (action: string, id: string) => void): readonly DataTableColumn<Row>[] => [
   { key: 'name', header: 'Name', align: 'left', width: '40%', cell: (r) => r.name },
   { key: 'status', header: 'Status', align: 'center', width: '20%', cell: (r) => r.status },
   { key: 'count', header: 'Count', numeric: true, width: '20%', cell: (r) => r.count },
@@ -19,9 +19,25 @@ const COLS: readonly DataTableColumn<Row>[] = [
     align: 'right',
     width: '20%',
     nowrap: true,
-    cell: () => <TableActions><button type="button" className="btn btn-secondary sm">Open</button></TableActions>,
+    cell: (r) => (
+      <TableActions
+        label={`Actions for ${r.name}`}
+        moreLabel={`More actions for ${r.name}`}
+        more={[
+          { label: 'Duplicate', onSelect: () => onMore('duplicate', r.id) },
+          'separator',
+          { label: 'Archive', danger: true, onSelect: () => onMore('archive', r.id) },
+        ]}
+      >
+        <button type="button" className="btn btn-ghost sm icon" aria-label={`Open ${r.name}`} title="Open">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M7 17 17 7" /></svg>
+        </button>
+      </TableActions>
+    ),
   },
 ];
+
+const COLS = makeCols(() => {});
 
 describe('DataTable alignment, framing, and unified grouping', () => {
   it('wraps inside .table-frame with header/meta/footer slots, <colgroup>, fixed layout, and matching data-align on th and td', () => {
@@ -71,5 +87,41 @@ describe('DataTable alignment, framing, and unified grouping', () => {
     expect(headerChk.indeterminate).toBe(true);
     fireEvent.click(headerChk);
     expect(onSelectionChange).toHaveBeenCalledWith(['a', 'b', 'c']);
+  });
+
+  it('renders joined .btn-group row actions with trailing floating triple-dot overflow menu and supports grouped={false}', () => {
+    const onMore = vi.fn();
+    const { container, getByRole } = render(
+      <DataTable
+        layout="fixed"
+        columns={makeCols(onMore)}
+        groups={GROUPS}
+        getRowId={(r) => r.id}
+      />,
+    );
+    const firstGroup = container.querySelector('.table-actions.btn-group');
+    expect(firstGroup).not.toBeNull();
+    expect(firstGroup?.getAttribute('role')).toBe('group');
+    const trigger = getByRole('button', { name: 'More actions for Alpha' });
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const menu = getByRole('menu', { name: 'More actions for Alpha' });
+    expect(menu.getAttribute('data-floating')).toBe('true');
+    expect(menu.hidden).toBe(false);
+
+    fireEvent.click(getByRole('menuitem', { name: 'Duplicate' }));
+    expect(onMore).toHaveBeenCalledWith('duplicate', 'a');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    const ungrouped = render(
+      <TableActions grouped={false} label="Ungrouped">
+        <button type="button" className="btn btn-ghost sm icon" aria-label="Open" />
+      </TableActions>,
+    );
+    expect(ungrouped.container.querySelector('.table-actions')?.classList.contains('btn-group')).toBe(false);
+    expect(ungrouped.container.querySelector('.table-actions')?.getAttribute('role')).toBeNull();
   });
 });
