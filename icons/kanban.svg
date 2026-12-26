@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <rect x="3.75" y="4.25" width="3.7" height="6.5" rx="1.35" fill="currentColor" fill-opacity="0.28"/>
+  <rect x="3.75" y="13.5" width="3.7" height="6.25" rx="1.35" fill="currentColor" fill-opacity="0.11"/>
+  <rect x="10.15" y="4.25" width="3.7" height="11" rx="1.35" fill="currentColor" fill-opacity="0.2"/>
+  <rect x="16.55" y="4.25" width="3.7" height="5" rx="1.35" fill="currentColor" fill-opacity="0.11"/>
+  <rect x="16.55" y="12" width="3.7" height="6" rx="1.35" fill="currentColor" fill-opacity="0.28"/>
+  <rect x="3.75" y="4.25" width="3.7" height="6.5" rx="1.35" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="3.75" y="13.5" width="3.7" height="6.25" rx="1.35" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="10.15" y="4.25" width="3.7" height="11" rx="1.35" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16.55" y="4.25" width="3.7" height="5" rx="1.35" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16.55" y="12" width="3.7" height="6" rx="1.35" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

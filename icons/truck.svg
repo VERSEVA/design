@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <path d="M5.25 5.75H13.25V16.25H9.4A2.15 2.15 0 0 0 5.1 16.25H4.75C3.92 16.25 3.25 15.58 3.25 14.75V7.75C3.25 6.65 4.15 5.75 5.25 5.75Z" fill="currentColor" fill-opacity="0.11"/>
+  <path d="M13.25 9.25H16.3L20.41 12.95C20.63 13.14 20.75 13.42 20.75 13.71V15.25C20.75 15.8 20.3 16.25 19.75 16.25H18.9A2.15 2.15 0 0 0 14.6 16.25H13.25Z" fill="currentColor" fill-opacity="0.28"/>
+  <path d="M15.15 10.65H16.15L18.1 12.4H15.15Z" fill="currentColor" fill-opacity="0.72"/>
+  <circle cx="7.25" cy="16.25" r="2.15" fill="currentColor" fill-opacity="0.2"/>
+  <circle cx="16.75" cy="16.25" r="2.15" fill="currentColor" fill-opacity="0.2"/>
+  <path d="M5.1 16.25H4.75C3.92 16.25 3.25 15.58 3.25 14.75V7.75C3.25 6.65 4.15 5.75 5.25 5.75H13.25V16.25H9.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.25 9.25H16.3L20.41 12.95C20.63 13.14 20.75 13.42 20.75 13.71V15.25C20.75 15.8 20.3 16.25 19.75 16.25H18.9M14.6 16.25H13.25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="7.25" cy="16.25" r="2.15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16.75" cy="16.25" r="2.15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

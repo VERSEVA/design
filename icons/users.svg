@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <path d="M14.35 5.35C14.72 5.1 15.16 4.95 15.65 4.95H16.45C17.8 4.95 18.9 6.05 18.9 7.4V7.85C18.9 9.2 17.8 10.3 16.45 10.3H15.65C15.16 10.3 14.72 10.15 14.35 9.9Z" fill="currentColor" fill-opacity="0.11"/>
+  <path d="M12.3 13.95C13.65 14.85 14.5 16.6 14.5 18.6C14.5 19.05 14.33 19.46 14.05 19.75H19.35C19.98 19.75 20.5 19.24 20.5 18.6V17.5C20.5 15.4 18.85 13.75 16.75 13.75H14.5C13.7 13.75 12.95 13.82 12.3 13.95Z" fill="currentColor" fill-opacity="0.11"/>
+  <rect x="5.9" y="4.5" width="6.2" height="6.2" rx="2.65" fill="currentColor" fill-opacity="0.28"/>
+  <path d="M3.5 18.6C3.5 15.75 5.75 13.5 8.6 13.5H9.4C12.25 13.5 14.5 15.75 14.5 18.6C14.5 19.51 13.76 20.25 12.85 20.25H5.15C4.24 20.25 3.5 19.51 3.5 18.6Z" fill="currentColor" fill-opacity="0.2"/>
+  <rect x="5.9" y="4.5" width="6.2" height="6.2" rx="2.65" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M3.5 18.6C3.5 15.75 5.75 13.5 8.6 13.5H9.4C12.25 13.5 14.5 15.75 14.5 18.6C14.5 19.51 13.76 20.25 12.85 20.25H5.15C4.24 20.25 3.5 19.51 3.5 18.6Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14.7 5.15C14.99 5.02 15.31 4.95 15.65 4.95H16.45C17.8 4.95 18.9 6.05 18.9 7.4V7.85C18.9 9.2 17.8 10.3 16.45 10.3H15.65C15.31 10.3 14.99 10.23 14.7 10.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.15 13.75H16.75C18.85 13.75 20.5 15.4 20.5 17.5V18.6C20.5 19.24 19.98 19.75 19.35 19.75H17.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

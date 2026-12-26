@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <path fill-rule="evenodd" d="M3.75 5.75C3.75 4.65 4.65 3.75 5.75 3.75H10.42C10.95 3.75 11.46 3.96 11.83 4.34L16.75 9.25L9.25 16.75L4.34 11.83C3.96 11.46 3.75 10.95 3.75 10.42Z M8 6.55A1.45 1.45 0 1 0 8 9.45A1.45 1.45 0 1 0 8 6.55Z" fill="currentColor" fill-opacity="0.11"/>
+  <path d="M16.75 9.25L18.84 11.34Q20.25 12.75 18.84 14.16L14.16 18.84Q12.75 20.25 11.34 18.84L9.25 16.75Z" fill="currentColor" fill-opacity="0.28"/>
+  <circle cx="8" cy="8" r="1.45" fill="currentColor" fill-opacity="0.72"/>
+  <path d="M3.75 5.75C3.75 4.65 4.65 3.75 5.75 3.75H10.42C10.95 3.75 11.46 3.96 11.83 4.34L18.84 11.34Q20.25 12.75 18.84 14.16L14.16 18.84Q12.75 20.25 11.34 18.84L4.34 11.83C3.96 11.46 3.75 10.95 3.75 10.42Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <ellipse cx="12" cy="6.25" rx="7.75" ry="2.85" fill="currentColor" fill-opacity="0.28"/>
+  <path d="M4.25 6.25V12C4.25 13.57 7.72 14.85 12 14.85C16.28 14.85 19.75 13.57 19.75 12V6.25C19.75 7.82 16.28 9.1 12 9.1C7.72 9.1 4.25 7.82 4.25 6.25Z" fill="currentColor" fill-opacity="0.2"/>
+  <path d="M4.25 12V17.75C4.25 19.32 7.72 20.6 12 20.6C16.28 20.6 19.75 19.32 19.75 17.75V12C19.75 13.57 16.28 14.85 12 14.85C7.72 14.85 4.25 13.57 4.25 12Z" fill="currentColor" fill-opacity="0.11"/>
+  <circle cx="7.5" cy="11.15" r="0.95" fill="currentColor" fill-opacity="0.72"/>
+  <circle cx="7.5" cy="16.9" r="0.95" fill="currentColor" fill-opacity="0.72"/>
+  <ellipse cx="12" cy="6.25" rx="7.75" ry="2.85" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4.25 6.25V17.75C4.25 19.32 7.72 20.6 12 20.6C16.28 20.6 19.75 19.32 19.75 17.75V6.25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4.25 12C4.25 13.57 7.72 14.85 12 14.85C16.28 14.85 19.75 13.57 19.75 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

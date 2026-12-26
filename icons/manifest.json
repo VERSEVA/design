@@ -1,0 +1,2789 @@
+{
+  "version": "1.0.0",
+  "grid": 24,
+  "strokeWidth": 1.75,
+  "count": 240,
+  "categories": [
+    {
+      "label": "Navigation",
+      "count": 20
+    },
+    {
+      "label": "Actions",
+      "count": 20
+    },
+    {
+      "label": "Forms",
+      "count": 20
+    },
+    {
+      "label": "Status",
+      "count": 20
+    },
+    {
+      "label": "Data",
+      "count": 20
+    },
+    {
+      "label": "Engineering",
+      "count": 20
+    },
+    {
+      "label": "Files",
+      "count": 20
+    },
+    {
+      "label": "People",
+      "count": 20
+    },
+    {
+      "label": "Commerce",
+      "count": 20
+    },
+    {
+      "label": "AI & Workflows",
+      "count": 20
+    },
+    {
+      "label": "Media & Devices",
+      "count": 20
+    },
+    {
+      "label": "Interface",
+      "count": 20
+    }
+  ],
+  "icons": [
+    {
+      "name": "chevron-down",
+      "component": "ChevronDownIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevron",
+        "down"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chevron-down.svg"
+    },
+    {
+      "name": "chevron-up",
+      "component": "ChevronUpIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevron",
+        "up"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chevron-up.svg"
+    },
+    {
+      "name": "chevron-left",
+      "component": "ChevronLeftIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevron",
+        "left"
+      ],
+      "rtlFlip": true,
+      "file": "icons/chevron-left.svg"
+    },
+    {
+      "name": "chevron-right",
+      "component": "ChevronRightIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevron",
+        "right"
+      ],
+      "rtlFlip": true,
+      "file": "icons/chevron-right.svg"
+    },
+    {
+      "name": "chevrons-up-down",
+      "component": "ChevronsUpDownIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevrons",
+        "up",
+        "down"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chevrons-up-down.svg"
+    },
+    {
+      "name": "chevrons-left",
+      "component": "ChevronsLeftIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevrons",
+        "left"
+      ],
+      "rtlFlip": true,
+      "file": "icons/chevrons-left.svg"
+    },
+    {
+      "name": "chevrons-right",
+      "component": "ChevronsRightIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "chevrons",
+        "right"
+      ],
+      "rtlFlip": true,
+      "file": "icons/chevrons-right.svg"
+    },
+    {
+      "name": "arrow-up",
+      "component": "ArrowUpIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "arrow",
+        "up"
+      ],
+      "rtlFlip": false,
+      "file": "icons/arrow-up.svg"
+    },
+    {
+      "name": "arrow-down",
+      "component": "ArrowDownIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "arrow",
+        "down"
+      ],
+      "rtlFlip": false,
+      "file": "icons/arrow-down.svg"
+    },
+    {
+      "name": "arrow-left",
+      "component": "ArrowLeftIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "arrow",
+        "left"
+      ],
+      "rtlFlip": true,
+      "file": "icons/arrow-left.svg"
+    },
+    {
+      "name": "arrow-right",
+      "component": "ArrowRightIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "arrow",
+        "right"
+      ],
+      "rtlFlip": true,
+      "file": "icons/arrow-right.svg"
+    },
+    {
+      "name": "arrow-up-right",
+      "component": "ArrowUpRightIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "arrow",
+        "up",
+        "right"
+      ],
+      "rtlFlip": true,
+      "file": "icons/arrow-up-right.svg"
+    },
+    {
+      "name": "arrow-down-left",
+      "component": "ArrowDownLeftIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "arrow",
+        "down",
+        "left"
+      ],
+      "rtlFlip": true,
+      "file": "icons/arrow-down-left.svg"
+    },
+    {
+      "name": "home",
+      "component": "HomeIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "home"
+      ],
+      "rtlFlip": false,
+      "file": "icons/home.svg"
+    },
+    {
+      "name": "compass",
+      "component": "CompassIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "compass"
+      ],
+      "rtlFlip": false,
+      "file": "icons/compass.svg"
+    },
+    {
+      "name": "map",
+      "component": "MapIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "map"
+      ],
+      "rtlFlip": false,
+      "file": "icons/map.svg"
+    },
+    {
+      "name": "menu",
+      "component": "MenuIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "menu"
+      ],
+      "rtlFlip": false,
+      "file": "icons/menu.svg"
+    },
+    {
+      "name": "sidebar-left",
+      "component": "SidebarLeftIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "sidebar",
+        "left"
+      ],
+      "rtlFlip": true,
+      "file": "icons/sidebar-left.svg"
+    },
+    {
+      "name": "sidebar-right",
+      "component": "SidebarRightIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "sidebar",
+        "right"
+      ],
+      "rtlFlip": true,
+      "file": "icons/sidebar-right.svg"
+    },
+    {
+      "name": "command",
+      "component": "CommandIcon",
+      "category": "Navigation",
+      "tags": [
+        "navigation",
+        "command"
+      ],
+      "rtlFlip": false,
+      "file": "icons/command.svg"
+    },
+    {
+      "name": "plus",
+      "component": "PlusIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "plus"
+      ],
+      "rtlFlip": false,
+      "file": "icons/plus.svg"
+    },
+    {
+      "name": "minus",
+      "component": "MinusIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "minus"
+      ],
+      "rtlFlip": false,
+      "file": "icons/minus.svg"
+    },
+    {
+      "name": "close",
+      "component": "CloseIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "close"
+      ],
+      "rtlFlip": false,
+      "file": "icons/close.svg"
+    },
+    {
+      "name": "trash",
+      "component": "TrashIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "trash"
+      ],
+      "rtlFlip": false,
+      "file": "icons/trash.svg"
+    },
+    {
+      "name": "copy",
+      "component": "CopyIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "copy"
+      ],
+      "rtlFlip": false,
+      "file": "icons/copy.svg"
+    },
+    {
+      "name": "clipboard",
+      "component": "ClipboardIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "clipboard"
+      ],
+      "rtlFlip": false,
+      "file": "icons/clipboard.svg"
+    },
+    {
+      "name": "edit",
+      "component": "EditIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "edit"
+      ],
+      "rtlFlip": false,
+      "file": "icons/edit.svg"
+    },
+    {
+      "name": "pen-line",
+      "component": "PenLineIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "pen",
+        "line"
+      ],
+      "rtlFlip": false,
+      "file": "icons/pen-line.svg"
+    },
+    {
+      "name": "archive",
+      "component": "ArchiveIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "archive"
+      ],
+      "rtlFlip": false,
+      "file": "icons/archive.svg"
+    },
+    {
+      "name": "undo",
+      "component": "UndoIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "undo"
+      ],
+      "rtlFlip": true,
+      "file": "icons/undo.svg"
+    },
+    {
+      "name": "redo",
+      "component": "RedoIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "redo"
+      ],
+      "rtlFlip": true,
+      "file": "icons/redo.svg"
+    },
+    {
+      "name": "refresh",
+      "component": "RefreshIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "refresh"
+      ],
+      "rtlFlip": false,
+      "file": "icons/refresh.svg"
+    },
+    {
+      "name": "download",
+      "component": "DownloadIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "download"
+      ],
+      "rtlFlip": false,
+      "file": "icons/download.svg"
+    },
+    {
+      "name": "upload",
+      "component": "UploadIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "upload"
+      ],
+      "rtlFlip": false,
+      "file": "icons/upload.svg"
+    },
+    {
+      "name": "share",
+      "component": "ShareIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "share"
+      ],
+      "rtlFlip": false,
+      "file": "icons/share.svg"
+    },
+    {
+      "name": "external-link",
+      "component": "ExternalLinkIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "external",
+        "link"
+      ],
+      "rtlFlip": true,
+      "file": "icons/external-link.svg"
+    },
+    {
+      "name": "save",
+      "component": "SaveIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "save"
+      ],
+      "rtlFlip": false,
+      "file": "icons/save.svg"
+    },
+    {
+      "name": "duplicate",
+      "component": "DuplicateIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "duplicate"
+      ],
+      "rtlFlip": false,
+      "file": "icons/duplicate.svg"
+    },
+    {
+      "name": "move",
+      "component": "MoveIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "move"
+      ],
+      "rtlFlip": false,
+      "file": "icons/move.svg"
+    },
+    {
+      "name": "pin",
+      "component": "PinIcon",
+      "category": "Actions",
+      "tags": [
+        "actions",
+        "pin"
+      ],
+      "rtlFlip": false,
+      "file": "icons/pin.svg"
+    },
+    {
+      "name": "check",
+      "component": "CheckIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "check"
+      ],
+      "rtlFlip": false,
+      "file": "icons/check.svg"
+    },
+    {
+      "name": "check-double",
+      "component": "CheckDoubleIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "check",
+        "double"
+      ],
+      "rtlFlip": false,
+      "file": "icons/check-double.svg"
+    },
+    {
+      "name": "search",
+      "component": "SearchIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "search"
+      ],
+      "rtlFlip": false,
+      "file": "icons/search.svg"
+    },
+    {
+      "name": "filter",
+      "component": "FilterIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "filter"
+      ],
+      "rtlFlip": false,
+      "file": "icons/filter.svg"
+    },
+    {
+      "name": "sliders",
+      "component": "SlidersIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "sliders"
+      ],
+      "rtlFlip": false,
+      "file": "icons/sliders.svg"
+    },
+    {
+      "name": "calendar",
+      "component": "CalendarIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "calendar"
+      ],
+      "rtlFlip": false,
+      "file": "icons/calendar.svg"
+    },
+    {
+      "name": "clock",
+      "component": "ClockIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "clock"
+      ],
+      "rtlFlip": false,
+      "file": "icons/clock.svg"
+    },
+    {
+      "name": "eye",
+      "component": "EyeIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "eye"
+      ],
+      "rtlFlip": false,
+      "file": "icons/eye.svg"
+    },
+    {
+      "name": "eye-off",
+      "component": "EyeOffIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "eye",
+        "off"
+      ],
+      "rtlFlip": false,
+      "file": "icons/eye-off.svg"
+    },
+    {
+      "name": "lock",
+      "component": "LockIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "lock"
+      ],
+      "rtlFlip": false,
+      "file": "icons/lock.svg"
+    },
+    {
+      "name": "unlock",
+      "component": "UnlockIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "unlock"
+      ],
+      "rtlFlip": false,
+      "file": "icons/unlock.svg"
+    },
+    {
+      "name": "hash",
+      "component": "HashIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "hash"
+      ],
+      "rtlFlip": false,
+      "file": "icons/hash.svg"
+    },
+    {
+      "name": "at-sign",
+      "component": "AtSignIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "at",
+        "sign"
+      ],
+      "rtlFlip": false,
+      "file": "icons/at-sign.svg"
+    },
+    {
+      "name": "link",
+      "component": "LinkIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "link"
+      ],
+      "rtlFlip": false,
+      "file": "icons/link.svg"
+    },
+    {
+      "name": "unlink",
+      "component": "UnlinkIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "unlink"
+      ],
+      "rtlFlip": false,
+      "file": "icons/unlink.svg"
+    },
+    {
+      "name": "paperclip",
+      "component": "PaperclipIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "paperclip"
+      ],
+      "rtlFlip": false,
+      "file": "icons/paperclip.svg"
+    },
+    {
+      "name": "sort-asc",
+      "component": "SortAscIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "sort",
+        "asc"
+      ],
+      "rtlFlip": false,
+      "file": "icons/sort-asc.svg"
+    },
+    {
+      "name": "sort-desc",
+      "component": "SortDescIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "sort",
+        "desc"
+      ],
+      "rtlFlip": false,
+      "file": "icons/sort-desc.svg"
+    },
+    {
+      "name": "select-caret",
+      "component": "SelectCaretIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "select",
+        "caret"
+      ],
+      "rtlFlip": false,
+      "file": "icons/select-caret.svg"
+    },
+    {
+      "name": "drag-handle",
+      "component": "DragHandleIcon",
+      "category": "Forms",
+      "tags": [
+        "forms",
+        "drag",
+        "handle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/drag-handle.svg"
+    },
+    {
+      "name": "shield",
+      "component": "ShieldIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "shield"
+      ],
+      "rtlFlip": false,
+      "file": "icons/shield.svg"
+    },
+    {
+      "name": "shield-check",
+      "component": "ShieldCheckIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "shield",
+        "check"
+      ],
+      "rtlFlip": false,
+      "file": "icons/shield-check.svg"
+    },
+    {
+      "name": "shield-alert",
+      "component": "ShieldAlertIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "shield",
+        "alert"
+      ],
+      "rtlFlip": false,
+      "file": "icons/shield-alert.svg"
+    },
+    {
+      "name": "bell",
+      "component": "BellIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "bell"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bell.svg"
+    },
+    {
+      "name": "bell-off",
+      "component": "BellOffIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "bell",
+        "off"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bell-off.svg"
+    },
+    {
+      "name": "bell-dot",
+      "component": "BellDotIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "bell",
+        "dot"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bell-dot.svg"
+    },
+    {
+      "name": "info",
+      "component": "InfoIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "info"
+      ],
+      "rtlFlip": false,
+      "file": "icons/info.svg"
+    },
+    {
+      "name": "alert-circle",
+      "component": "AlertCircleIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "alert",
+        "circle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/alert-circle.svg"
+    },
+    {
+      "name": "alert-triangle",
+      "component": "AlertTriangleIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "alert",
+        "triangle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/alert-triangle.svg"
+    },
+    {
+      "name": "x-circle",
+      "component": "XCircleIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "x",
+        "circle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/x-circle.svg"
+    },
+    {
+      "name": "check-circle",
+      "component": "CheckCircleIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "check",
+        "circle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/check-circle.svg"
+    },
+    {
+      "name": "help-circle",
+      "component": "HelpCircleIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "help",
+        "circle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/help-circle.svg"
+    },
+    {
+      "name": "ban",
+      "component": "BanIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "ban"
+      ],
+      "rtlFlip": false,
+      "file": "icons/ban.svg"
+    },
+    {
+      "name": "flag",
+      "component": "FlagIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "flag"
+      ],
+      "rtlFlip": false,
+      "file": "icons/flag.svg"
+    },
+    {
+      "name": "bookmark",
+      "component": "BookmarkIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "bookmark"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bookmark.svg"
+    },
+    {
+      "name": "star",
+      "component": "StarIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "star"
+      ],
+      "rtlFlip": false,
+      "file": "icons/star.svg"
+    },
+    {
+      "name": "heart",
+      "component": "HeartIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "heart"
+      ],
+      "rtlFlip": false,
+      "file": "icons/heart.svg"
+    },
+    {
+      "name": "verified",
+      "component": "VerifiedIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "verified"
+      ],
+      "rtlFlip": false,
+      "file": "icons/verified.svg"
+    },
+    {
+      "name": "pulse",
+      "component": "PulseIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "pulse"
+      ],
+      "rtlFlip": false,
+      "file": "icons/pulse.svg"
+    },
+    {
+      "name": "loader",
+      "component": "LoaderIcon",
+      "category": "Status",
+      "tags": [
+        "status",
+        "loader"
+      ],
+      "rtlFlip": false,
+      "file": "icons/loader.svg"
+    },
+    {
+      "name": "layers",
+      "component": "LayersIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "layers"
+      ],
+      "rtlFlip": false,
+      "file": "icons/layers.svg"
+    },
+    {
+      "name": "chart-bar",
+      "component": "ChartBarIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "chart",
+        "bar"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chart-bar.svg"
+    },
+    {
+      "name": "chart-line",
+      "component": "ChartLineIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "chart",
+        "line"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chart-line.svg"
+    },
+    {
+      "name": "chart-area",
+      "component": "ChartAreaIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "chart",
+        "area"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chart-area.svg"
+    },
+    {
+      "name": "chart-pie",
+      "component": "ChartPieIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "chart",
+        "pie"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chart-pie.svg"
+    },
+    {
+      "name": "chart-donut",
+      "component": "ChartDonutIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "chart",
+        "donut"
+      ],
+      "rtlFlip": false,
+      "file": "icons/chart-donut.svg"
+    },
+    {
+      "name": "trending-up",
+      "component": "TrendingUpIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "trending",
+        "up"
+      ],
+      "rtlFlip": false,
+      "file": "icons/trending-up.svg"
+    },
+    {
+      "name": "trending-down",
+      "component": "TrendingDownIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "trending",
+        "down"
+      ],
+      "rtlFlip": false,
+      "file": "icons/trending-down.svg"
+    },
+    {
+      "name": "target",
+      "component": "TargetIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "target"
+      ],
+      "rtlFlip": false,
+      "file": "icons/target.svg"
+    },
+    {
+      "name": "gauge",
+      "component": "GaugeIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "gauge"
+      ],
+      "rtlFlip": false,
+      "file": "icons/gauge.svg"
+    },
+    {
+      "name": "table",
+      "component": "TableIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "table"
+      ],
+      "rtlFlip": false,
+      "file": "icons/table.svg"
+    },
+    {
+      "name": "grid",
+      "component": "GridIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "grid"
+      ],
+      "rtlFlip": false,
+      "file": "icons/grid.svg"
+    },
+    {
+      "name": "list",
+      "component": "ListIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "list"
+      ],
+      "rtlFlip": false,
+      "file": "icons/list.svg"
+    },
+    {
+      "name": "columns",
+      "component": "ColumnsIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "columns"
+      ],
+      "rtlFlip": false,
+      "file": "icons/columns.svg"
+    },
+    {
+      "name": "rows",
+      "component": "RowsIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "rows"
+      ],
+      "rtlFlip": false,
+      "file": "icons/rows.svg"
+    },
+    {
+      "name": "kanban",
+      "component": "KanbanIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "kanban"
+      ],
+      "rtlFlip": false,
+      "file": "icons/kanban.svg"
+    },
+    {
+      "name": "funnel",
+      "component": "FunnelIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "funnel"
+      ],
+      "rtlFlip": false,
+      "file": "icons/funnel.svg"
+    },
+    {
+      "name": "heatmap",
+      "component": "HeatmapIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "heatmap"
+      ],
+      "rtlFlip": false,
+      "file": "icons/heatmap.svg"
+    },
+    {
+      "name": "percent",
+      "component": "PercentIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "percent"
+      ],
+      "rtlFlip": false,
+      "file": "icons/percent.svg"
+    },
+    {
+      "name": "sigma",
+      "component": "SigmaIcon",
+      "category": "Data",
+      "tags": [
+        "data",
+        "sigma"
+      ],
+      "rtlFlip": false,
+      "file": "icons/sigma.svg"
+    },
+    {
+      "name": "settings",
+      "component": "SettingsIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "settings"
+      ],
+      "rtlFlip": false,
+      "file": "icons/settings.svg"
+    },
+    {
+      "name": "code",
+      "component": "CodeIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "code"
+      ],
+      "rtlFlip": false,
+      "file": "icons/code.svg"
+    },
+    {
+      "name": "terminal",
+      "component": "TerminalIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "terminal"
+      ],
+      "rtlFlip": false,
+      "file": "icons/terminal.svg"
+    },
+    {
+      "name": "git-branch",
+      "component": "GitBranchIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "git",
+        "branch"
+      ],
+      "rtlFlip": false,
+      "file": "icons/git-branch.svg"
+    },
+    {
+      "name": "git-commit",
+      "component": "GitCommitIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "git",
+        "commit"
+      ],
+      "rtlFlip": false,
+      "file": "icons/git-commit.svg"
+    },
+    {
+      "name": "git-merge",
+      "component": "GitMergeIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "git",
+        "merge"
+      ],
+      "rtlFlip": false,
+      "file": "icons/git-merge.svg"
+    },
+    {
+      "name": "git-pull-request",
+      "component": "GitPullRequestIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "git",
+        "pull",
+        "request"
+      ],
+      "rtlFlip": false,
+      "file": "icons/git-pull-request.svg"
+    },
+    {
+      "name": "database",
+      "component": "DatabaseIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "database"
+      ],
+      "rtlFlip": false,
+      "file": "icons/database.svg"
+    },
+    {
+      "name": "server",
+      "component": "ServerIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "server"
+      ],
+      "rtlFlip": false,
+      "file": "icons/server.svg"
+    },
+    {
+      "name": "cpu",
+      "component": "CpuIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "cpu"
+      ],
+      "rtlFlip": false,
+      "file": "icons/cpu.svg"
+    },
+    {
+      "name": "cloud",
+      "component": "CloudIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "cloud"
+      ],
+      "rtlFlip": false,
+      "file": "icons/cloud.svg"
+    },
+    {
+      "name": "cloud-upload",
+      "component": "CloudUploadIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "cloud",
+        "upload"
+      ],
+      "rtlFlip": false,
+      "file": "icons/cloud-upload.svg"
+    },
+    {
+      "name": "cloud-off",
+      "component": "CloudOffIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "cloud",
+        "off"
+      ],
+      "rtlFlip": false,
+      "file": "icons/cloud-off.svg"
+    },
+    {
+      "name": "webhook",
+      "component": "WebhookIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "webhook"
+      ],
+      "rtlFlip": false,
+      "file": "icons/webhook.svg"
+    },
+    {
+      "name": "api",
+      "component": "ApiIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "api"
+      ],
+      "rtlFlip": false,
+      "file": "icons/api.svg"
+    },
+    {
+      "name": "key",
+      "component": "KeyIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "key"
+      ],
+      "rtlFlip": false,
+      "file": "icons/key.svg"
+    },
+    {
+      "name": "bug",
+      "component": "BugIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "bug"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bug.svg"
+    },
+    {
+      "name": "wrench",
+      "component": "WrenchIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "wrench"
+      ],
+      "rtlFlip": false,
+      "file": "icons/wrench.svg"
+    },
+    {
+      "name": "box",
+      "component": "BoxIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "box"
+      ],
+      "rtlFlip": false,
+      "file": "icons/box.svg"
+    },
+    {
+      "name": "package",
+      "component": "PackageIcon",
+      "category": "Engineering",
+      "tags": [
+        "engineering",
+        "package"
+      ],
+      "rtlFlip": false,
+      "file": "icons/package.svg"
+    },
+    {
+      "name": "file",
+      "component": "FileIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file.svg"
+    },
+    {
+      "name": "file-text",
+      "component": "FileTextIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "text"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-text.svg"
+    },
+    {
+      "name": "file-code",
+      "component": "FileCodeIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "code"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-code.svg"
+    },
+    {
+      "name": "file-spreadsheet",
+      "component": "FileSpreadsheetIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "spreadsheet"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-spreadsheet.svg"
+    },
+    {
+      "name": "file-image",
+      "component": "FileImageIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "image"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-image.svg"
+    },
+    {
+      "name": "file-pdf",
+      "component": "FilePdfIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "pdf"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-pdf.svg"
+    },
+    {
+      "name": "file-plus",
+      "component": "FilePlusIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "plus"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-plus.svg"
+    },
+    {
+      "name": "file-check",
+      "component": "FileCheckIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "file",
+        "check"
+      ],
+      "rtlFlip": false,
+      "file": "icons/file-check.svg"
+    },
+    {
+      "name": "folder",
+      "component": "FolderIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "folder"
+      ],
+      "rtlFlip": false,
+      "file": "icons/folder.svg"
+    },
+    {
+      "name": "folder-open",
+      "component": "FolderOpenIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "folder",
+        "open"
+      ],
+      "rtlFlip": false,
+      "file": "icons/folder-open.svg"
+    },
+    {
+      "name": "folder-plus",
+      "component": "FolderPlusIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "folder",
+        "plus"
+      ],
+      "rtlFlip": false,
+      "file": "icons/folder-plus.svg"
+    },
+    {
+      "name": "inbox",
+      "component": "InboxIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "inbox"
+      ],
+      "rtlFlip": false,
+      "file": "icons/inbox.svg"
+    },
+    {
+      "name": "send",
+      "component": "SendIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "send"
+      ],
+      "rtlFlip": true,
+      "file": "icons/send.svg"
+    },
+    {
+      "name": "mail",
+      "component": "MailIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "mail"
+      ],
+      "rtlFlip": false,
+      "file": "icons/mail.svg"
+    },
+    {
+      "name": "mail-open",
+      "component": "MailOpenIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "mail",
+        "open"
+      ],
+      "rtlFlip": false,
+      "file": "icons/mail-open.svg"
+    },
+    {
+      "name": "book",
+      "component": "BookIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "book"
+      ],
+      "rtlFlip": false,
+      "file": "icons/book.svg"
+    },
+    {
+      "name": "book-open",
+      "component": "BookOpenIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "book",
+        "open"
+      ],
+      "rtlFlip": false,
+      "file": "icons/book-open.svg"
+    },
+    {
+      "name": "newspaper",
+      "component": "NewspaperIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "newspaper"
+      ],
+      "rtlFlip": false,
+      "file": "icons/newspaper.svg"
+    },
+    {
+      "name": "scroll",
+      "component": "ScrollIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "scroll"
+      ],
+      "rtlFlip": false,
+      "file": "icons/scroll.svg"
+    },
+    {
+      "name": "notes",
+      "component": "NotesIcon",
+      "category": "Files",
+      "tags": [
+        "files",
+        "notes"
+      ],
+      "rtlFlip": false,
+      "file": "icons/notes.svg"
+    },
+    {
+      "name": "user",
+      "component": "UserIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "user"
+      ],
+      "rtlFlip": false,
+      "file": "icons/user.svg"
+    },
+    {
+      "name": "user-plus",
+      "component": "UserPlusIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "user",
+        "plus"
+      ],
+      "rtlFlip": false,
+      "file": "icons/user-plus.svg"
+    },
+    {
+      "name": "user-check",
+      "component": "UserCheckIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "user",
+        "check"
+      ],
+      "rtlFlip": false,
+      "file": "icons/user-check.svg"
+    },
+    {
+      "name": "user-minus",
+      "component": "UserMinusIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "user",
+        "minus"
+      ],
+      "rtlFlip": false,
+      "file": "icons/user-minus.svg"
+    },
+    {
+      "name": "users",
+      "component": "UsersIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "users"
+      ],
+      "rtlFlip": false,
+      "file": "icons/users.svg"
+    },
+    {
+      "name": "user-circle",
+      "component": "UserCircleIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "user",
+        "circle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/user-circle.svg"
+    },
+    {
+      "name": "building",
+      "component": "BuildingIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "building"
+      ],
+      "rtlFlip": false,
+      "file": "icons/building.svg"
+    },
+    {
+      "name": "briefcase",
+      "component": "BriefcaseIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "briefcase"
+      ],
+      "rtlFlip": false,
+      "file": "icons/briefcase.svg"
+    },
+    {
+      "name": "id-card",
+      "component": "IdCardIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "id",
+        "card"
+      ],
+      "rtlFlip": false,
+      "file": "icons/id-card.svg"
+    },
+    {
+      "name": "badge-check",
+      "component": "BadgeCheckIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "badge",
+        "check"
+      ],
+      "rtlFlip": false,
+      "file": "icons/badge-check.svg"
+    },
+    {
+      "name": "crown",
+      "component": "CrownIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "crown"
+      ],
+      "rtlFlip": false,
+      "file": "icons/crown.svg"
+    },
+    {
+      "name": "globe",
+      "component": "GlobeIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "globe"
+      ],
+      "rtlFlip": false,
+      "file": "icons/globe.svg"
+    },
+    {
+      "name": "languages",
+      "component": "LanguagesIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "languages"
+      ],
+      "rtlFlip": false,
+      "file": "icons/languages.svg"
+    },
+    {
+      "name": "message-square",
+      "component": "MessageSquareIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "message",
+        "square"
+      ],
+      "rtlFlip": false,
+      "file": "icons/message-square.svg"
+    },
+    {
+      "name": "message-circle",
+      "component": "MessageCircleIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "message",
+        "circle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/message-circle.svg"
+    },
+    {
+      "name": "phone",
+      "component": "PhoneIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "phone"
+      ],
+      "rtlFlip": false,
+      "file": "icons/phone.svg"
+    },
+    {
+      "name": "at-user",
+      "component": "AtUserIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "at",
+        "user"
+      ],
+      "rtlFlip": false,
+      "file": "icons/at-user.svg"
+    },
+    {
+      "name": "handshake",
+      "component": "HandshakeIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "handshake"
+      ],
+      "rtlFlip": false,
+      "file": "icons/handshake.svg"
+    },
+    {
+      "name": "award",
+      "component": "AwardIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "award"
+      ],
+      "rtlFlip": false,
+      "file": "icons/award.svg"
+    },
+    {
+      "name": "scale",
+      "component": "ScaleIcon",
+      "category": "People",
+      "tags": [
+        "people",
+        "scale"
+      ],
+      "rtlFlip": false,
+      "file": "icons/scale.svg"
+    },
+    {
+      "name": "wallet",
+      "component": "WalletIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "wallet"
+      ],
+      "rtlFlip": false,
+      "file": "icons/wallet.svg"
+    },
+    {
+      "name": "credit-card",
+      "component": "CreditCardIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "credit",
+        "card"
+      ],
+      "rtlFlip": false,
+      "file": "icons/credit-card.svg"
+    },
+    {
+      "name": "banknote",
+      "component": "BanknoteIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "banknote"
+      ],
+      "rtlFlip": false,
+      "file": "icons/banknote.svg"
+    },
+    {
+      "name": "coins",
+      "component": "CoinsIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "coins"
+      ],
+      "rtlFlip": false,
+      "file": "icons/coins.svg"
+    },
+    {
+      "name": "receipt",
+      "component": "ReceiptIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "receipt"
+      ],
+      "rtlFlip": false,
+      "file": "icons/receipt.svg"
+    },
+    {
+      "name": "invoice",
+      "component": "InvoiceIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "invoice"
+      ],
+      "rtlFlip": false,
+      "file": "icons/invoice.svg"
+    },
+    {
+      "name": "tag",
+      "component": "TagIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "tag"
+      ],
+      "rtlFlip": false,
+      "file": "icons/tag.svg"
+    },
+    {
+      "name": "tags",
+      "component": "TagsIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "tags"
+      ],
+      "rtlFlip": false,
+      "file": "icons/tags.svg"
+    },
+    {
+      "name": "shopping-bag",
+      "component": "ShoppingBagIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "shopping",
+        "bag"
+      ],
+      "rtlFlip": false,
+      "file": "icons/shopping-bag.svg"
+    },
+    {
+      "name": "shopping-cart",
+      "component": "ShoppingCartIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "shopping",
+        "cart"
+      ],
+      "rtlFlip": false,
+      "file": "icons/shopping-cart.svg"
+    },
+    {
+      "name": "store",
+      "component": "StoreIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "store"
+      ],
+      "rtlFlip": false,
+      "file": "icons/store.svg"
+    },
+    {
+      "name": "truck",
+      "component": "TruckIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "truck"
+      ],
+      "rtlFlip": false,
+      "file": "icons/truck.svg"
+    },
+    {
+      "name": "warehouse",
+      "component": "WarehouseIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "warehouse"
+      ],
+      "rtlFlip": false,
+      "file": "icons/warehouse.svg"
+    },
+    {
+      "name": "barcode",
+      "component": "BarcodeIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "barcode"
+      ],
+      "rtlFlip": false,
+      "file": "icons/barcode.svg"
+    },
+    {
+      "name": "qr-code",
+      "component": "QrCodeIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "qr",
+        "code"
+      ],
+      "rtlFlip": false,
+      "file": "icons/qr-code.svg"
+    },
+    {
+      "name": "calculator",
+      "component": "CalculatorIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "calculator"
+      ],
+      "rtlFlip": false,
+      "file": "icons/calculator.svg"
+    },
+    {
+      "name": "landmark",
+      "component": "LandmarkIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "landmark"
+      ],
+      "rtlFlip": false,
+      "file": "icons/landmark.svg"
+    },
+    {
+      "name": "pie-ledger",
+      "component": "PieLedgerIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "pie",
+        "ledger"
+      ],
+      "rtlFlip": false,
+      "file": "icons/pie-ledger.svg"
+    },
+    {
+      "name": "vault",
+      "component": "VaultIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "vault"
+      ],
+      "rtlFlip": false,
+      "file": "icons/vault.svg"
+    },
+    {
+      "name": "ticket",
+      "component": "TicketIcon",
+      "category": "Commerce",
+      "tags": [
+        "commerce",
+        "ticket"
+      ],
+      "rtlFlip": false,
+      "file": "icons/ticket.svg"
+    },
+    {
+      "name": "sparkles",
+      "component": "SparklesIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "sparkles"
+      ],
+      "rtlFlip": false,
+      "file": "icons/sparkles.svg"
+    },
+    {
+      "name": "spark",
+      "component": "SparkIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "spark"
+      ],
+      "rtlFlip": false,
+      "file": "icons/spark.svg"
+    },
+    {
+      "name": "bot",
+      "component": "BotIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "bot"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bot.svg"
+    },
+    {
+      "name": "brain",
+      "component": "BrainIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "brain"
+      ],
+      "rtlFlip": false,
+      "file": "icons/brain.svg"
+    },
+    {
+      "name": "workflow",
+      "component": "WorkflowIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "workflow"
+      ],
+      "rtlFlip": false,
+      "file": "icons/workflow.svg"
+    },
+    {
+      "name": "nodes",
+      "component": "NodesIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "nodes"
+      ],
+      "rtlFlip": false,
+      "file": "icons/nodes.svg"
+    },
+    {
+      "name": "git-fork",
+      "component": "GitForkIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "git",
+        "fork"
+      ],
+      "rtlFlip": false,
+      "file": "icons/git-fork.svg"
+    },
+    {
+      "name": "wand",
+      "component": "WandIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "wand"
+      ],
+      "rtlFlip": false,
+      "file": "icons/wand.svg"
+    },
+    {
+      "name": "bolt",
+      "component": "BoltIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "bolt"
+      ],
+      "rtlFlip": false,
+      "file": "icons/bolt.svg"
+    },
+    {
+      "name": "flame",
+      "component": "FlameIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "flame"
+      ],
+      "rtlFlip": false,
+      "file": "icons/flame.svg"
+    },
+    {
+      "name": "play",
+      "component": "PlayIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "play"
+      ],
+      "rtlFlip": false,
+      "file": "icons/play.svg"
+    },
+    {
+      "name": "pause",
+      "component": "PauseIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "pause"
+      ],
+      "rtlFlip": false,
+      "file": "icons/pause.svg"
+    },
+    {
+      "name": "stop",
+      "component": "StopIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "stop"
+      ],
+      "rtlFlip": false,
+      "file": "icons/stop.svg"
+    },
+    {
+      "name": "skip-forward",
+      "component": "SkipForwardIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "skip",
+        "forward"
+      ],
+      "rtlFlip": true,
+      "file": "icons/skip-forward.svg"
+    },
+    {
+      "name": "skip-back",
+      "component": "SkipBackIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "skip",
+        "back"
+      ],
+      "rtlFlip": true,
+      "file": "icons/skip-back.svg"
+    },
+    {
+      "name": "repeat",
+      "component": "RepeatIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "repeat"
+      ],
+      "rtlFlip": false,
+      "file": "icons/repeat.svg"
+    },
+    {
+      "name": "shuffle",
+      "component": "ShuffleIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "shuffle"
+      ],
+      "rtlFlip": false,
+      "file": "icons/shuffle.svg"
+    },
+    {
+      "name": "split",
+      "component": "SplitIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "split"
+      ],
+      "rtlFlip": false,
+      "file": "icons/split.svg"
+    },
+    {
+      "name": "merge",
+      "component": "MergeIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "merge"
+      ],
+      "rtlFlip": false,
+      "file": "icons/merge.svg"
+    },
+    {
+      "name": "radar",
+      "component": "RadarIcon",
+      "category": "AI & Workflows",
+      "tags": [
+        "ai workflows",
+        "radar"
+      ],
+      "rtlFlip": false,
+      "file": "icons/radar.svg"
+    },
+    {
+      "name": "sun",
+      "component": "SunIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "sun"
+      ],
+      "rtlFlip": false,
+      "file": "icons/sun.svg"
+    },
+    {
+      "name": "moon",
+      "component": "MoonIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "moon"
+      ],
+      "rtlFlip": false,
+      "file": "icons/moon.svg"
+    },
+    {
+      "name": "contrast",
+      "component": "ContrastIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "contrast"
+      ],
+      "rtlFlip": false,
+      "file": "icons/contrast.svg"
+    },
+    {
+      "name": "monitor",
+      "component": "MonitorIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "monitor"
+      ],
+      "rtlFlip": false,
+      "file": "icons/monitor.svg"
+    },
+    {
+      "name": "laptop",
+      "component": "LaptopIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "laptop"
+      ],
+      "rtlFlip": false,
+      "file": "icons/laptop.svg"
+    },
+    {
+      "name": "smartphone",
+      "component": "SmartphoneIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "smartphone"
+      ],
+      "rtlFlip": false,
+      "file": "icons/smartphone.svg"
+    },
+    {
+      "name": "tablet",
+      "component": "TabletIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "tablet"
+      ],
+      "rtlFlip": false,
+      "file": "icons/tablet.svg"
+    },
+    {
+      "name": "watch",
+      "component": "WatchIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "watch"
+      ],
+      "rtlFlip": false,
+      "file": "icons/watch.svg"
+    },
+    {
+      "name": "image",
+      "component": "ImageIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "image"
+      ],
+      "rtlFlip": false,
+      "file": "icons/image.svg"
+    },
+    {
+      "name": "images",
+      "component": "ImagesIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "images"
+      ],
+      "rtlFlip": false,
+      "file": "icons/images.svg"
+    },
+    {
+      "name": "camera",
+      "component": "CameraIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "camera"
+      ],
+      "rtlFlip": false,
+      "file": "icons/camera.svg"
+    },
+    {
+      "name": "video",
+      "component": "VideoIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "video"
+      ],
+      "rtlFlip": false,
+      "file": "icons/video.svg"
+    },
+    {
+      "name": "film",
+      "component": "FilmIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "film"
+      ],
+      "rtlFlip": false,
+      "file": "icons/film.svg"
+    },
+    {
+      "name": "mic",
+      "component": "MicIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "mic"
+      ],
+      "rtlFlip": false,
+      "file": "icons/mic.svg"
+    },
+    {
+      "name": "mic-off",
+      "component": "MicOffIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "mic",
+        "off"
+      ],
+      "rtlFlip": false,
+      "file": "icons/mic-off.svg"
+    },
+    {
+      "name": "volume-high",
+      "component": "VolumeHighIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "volume",
+        "high"
+      ],
+      "rtlFlip": false,
+      "file": "icons/volume-high.svg"
+    },
+    {
+      "name": "volume-mute",
+      "component": "VolumeMuteIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "volume",
+        "mute"
+      ],
+      "rtlFlip": false,
+      "file": "icons/volume-mute.svg"
+    },
+    {
+      "name": "headphones",
+      "component": "HeadphonesIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "headphones"
+      ],
+      "rtlFlip": false,
+      "file": "icons/headphones.svg"
+    },
+    {
+      "name": "maximize",
+      "component": "MaximizeIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "maximize"
+      ],
+      "rtlFlip": false,
+      "file": "icons/maximize.svg"
+    },
+    {
+      "name": "minimize",
+      "component": "MinimizeIcon",
+      "category": "Media & Devices",
+      "tags": [
+        "media devices",
+        "minimize"
+      ],
+      "rtlFlip": false,
+      "file": "icons/minimize.svg"
+    },
+    {
+      "name": "more-horizontal",
+      "component": "MoreHorizontalIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "more",
+        "horizontal"
+      ],
+      "rtlFlip": false,
+      "file": "icons/more-horizontal.svg"
+    },
+    {
+      "name": "more-vertical",
+      "component": "MoreVerticalIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "more",
+        "vertical"
+      ],
+      "rtlFlip": false,
+      "file": "icons/more-vertical.svg"
+    },
+    {
+      "name": "layout-dashboard",
+      "component": "LayoutDashboardIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "layout",
+        "dashboard"
+      ],
+      "rtlFlip": false,
+      "file": "icons/layout-dashboard.svg"
+    },
+    {
+      "name": "layout-bento",
+      "component": "LayoutBentoIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "layout",
+        "bento"
+      ],
+      "rtlFlip": false,
+      "file": "icons/layout-bento.svg"
+    },
+    {
+      "name": "panel-bottom",
+      "component": "PanelBottomIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "panel",
+        "bottom"
+      ],
+      "rtlFlip": false,
+      "file": "icons/panel-bottom.svg"
+    },
+    {
+      "name": "panel-top",
+      "component": "PanelTopIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "panel",
+        "top"
+      ],
+      "rtlFlip": false,
+      "file": "icons/panel-top.svg"
+    },
+    {
+      "name": "window",
+      "component": "WindowIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "window"
+      ],
+      "rtlFlip": false,
+      "file": "icons/window.svg"
+    },
+    {
+      "name": "tabs",
+      "component": "TabsIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "tabs"
+      ],
+      "rtlFlip": false,
+      "file": "icons/tabs.svg"
+    },
+    {
+      "name": "palette",
+      "component": "PaletteIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "palette"
+      ],
+      "rtlFlip": false,
+      "file": "icons/palette.svg"
+    },
+    {
+      "name": "swatch",
+      "component": "SwatchIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "swatch"
+      ],
+      "rtlFlip": false,
+      "file": "icons/swatch.svg"
+    },
+    {
+      "name": "droplet",
+      "component": "DropletIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "droplet"
+      ],
+      "rtlFlip": false,
+      "file": "icons/droplet.svg"
+    },
+    {
+      "name": "ruler",
+      "component": "RulerIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "ruler"
+      ],
+      "rtlFlip": false,
+      "file": "icons/ruler.svg"
+    },
+    {
+      "name": "crop",
+      "component": "CropIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "crop"
+      ],
+      "rtlFlip": false,
+      "file": "icons/crop.svg"
+    },
+    {
+      "name": "zoom-in",
+      "component": "ZoomInIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "zoom",
+        "in"
+      ],
+      "rtlFlip": false,
+      "file": "icons/zoom-in.svg"
+    },
+    {
+      "name": "zoom-out",
+      "component": "ZoomOutIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "zoom",
+        "out"
+      ],
+      "rtlFlip": false,
+      "file": "icons/zoom-out.svg"
+    },
+    {
+      "name": "scan",
+      "component": "ScanIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "scan"
+      ],
+      "rtlFlip": false,
+      "file": "icons/scan.svg"
+    },
+    {
+      "name": "fingerprint",
+      "component": "FingerprintIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "fingerprint"
+      ],
+      "rtlFlip": false,
+      "file": "icons/fingerprint.svg"
+    },
+    {
+      "name": "power",
+      "component": "PowerIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "power"
+      ],
+      "rtlFlip": false,
+      "file": "icons/power.svg"
+    },
+    {
+      "name": "log-in",
+      "component": "LogInIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "log",
+        "in"
+      ],
+      "rtlFlip": true,
+      "file": "icons/log-in.svg"
+    },
+    {
+      "name": "log-out",
+      "component": "LogOutIcon",
+      "category": "Interface",
+      "tags": [
+        "interface",
+        "log",
+        "out"
+      ],
+      "rtlFlip": true,
+      "file": "icons/log-out.svg"
+    }
+  ]
+}

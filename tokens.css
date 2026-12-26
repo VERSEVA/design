@@ -184,6 +184,9 @@
   --tactile-icon-scale: 0.92;
   --tactile-caustic: rgba(255, 255, 255, 0.22);
   --tactile-shake: 4px;
+  --icon-plane-opacity: 0.20;
+  --icon-plane-opacity-hi: 0.28;
+  --icon-plane-opacity-lo: 0.11;
 
   /* ---- CRAFT · data-viz (single-hue magnitude ladder + CVD-safe categorical & diverging).
      Series identity: --data-3 (accent) is series one, --data-alt the second hue
@@ -298,6 +301,9 @@
   --e-2: 0 6px 20px -6px rgba(0, 0, 0, .14);
   --e-3: 0 20px 48px -12px rgba(0, 0, 0, .20);
   --tactile-caustic: rgba(15, 16, 19, 0.09);
+  --icon-plane-opacity: 0.16;
+  --icon-plane-opacity-hi: 0.23;
+  --icon-plane-opacity-lo: 0.09;
 
   /* SIGNATURE · VERSEVA Spatial Glass, light: frosted white quartz over calm studio snow dome */
   --z0-field: radial-gradient(ellipse 78% 44% at 50% -8%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.40) 46%, transparent 76%);
