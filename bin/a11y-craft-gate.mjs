@@ -16,6 +16,7 @@
  *  - table-blanket-center: table/tbody centers all cells or every column including column 0 is centered
  *  - table-stacked-ungrouped: 2+ tables in one file share the same >=3-column header signature without data-layout="fixed" or <colgroup>
  *  - table-unwrapped: .table without a wrapping .table-wrap/.table-frame/.tscroll/.doc-scroll/.pin/.bounded ancestor
+ *  - table-row-word-buttons: repeating word buttons inside .table-actions or <TableActions> instead of icon-only buttons in .btn-group
  *
  * Usage:
  *   verseva-a11y-craft-gate [--tokens <tokens.css>]... [--allow <substr>]...
@@ -785,6 +786,44 @@ function scanTables(clean, file, lineOf, rawLines, severity) {
           colIdx++;
         }
       }
+    }
+  }
+
+  /* 5. table-row-word-buttons: trailing row actions inside .table-actions / <TableActions> must be icon buttons */
+  const actRe = /<(div|TableActions)\b([^>]*)>/g;
+  let am;
+  while ((am = actRe.exec(clean))) {
+    const aTag = am[1];
+    const aEnd = findTagEnd(clean, am.index);
+    if (aEnd === -1) break;
+    if (clean[aEnd - 1] === '/') continue;
+    const aAttrs = am[2];
+    if (aTag === 'div' && !extractClasses(aAttrs).has('table-actions')) continue;
+    const aClose = findMatchingClose(clean, aTag, aEnd + 1, 4000);
+    if (aClose === -1) continue;
+    const aLine = lineOf(am.index);
+    if (isWaived(rawLines, aLine)) continue;
+    const inner = clean.slice(aEnd + 1, aClose);
+    const btnRe = /<(button|Button)\b([^>]*)>([\s\S]*?)<\/\1>/g;
+    let bm;
+    while ((bm = btnRe.exec(inner))) {
+      const bAttrs = bm[2];
+      const bClasses = extractClasses(bAttrs);
+      if (bClasses.has('icon') || bClasses.has('ibtn') || bClasses.has('menu-item')) continue;
+      if (/\brole\s*=\s*["']menuitem(?:radio|checkbox)?["']/i.test(bAttrs)) continue;
+      const text = stripInnerMarkup(bm[3]);
+      if (!text) continue;
+      const bLine = lineOf(aEnd + 1 + bm.index);
+      if (isWaived(rawLines, bLine)) continue;
+      findings.push({
+        gate: 'a11y-craft',
+        severity,
+        file,
+        line: bLine,
+        rule: 'table-row-word-buttons',
+        message: `row action button "${text}" repeats a word label inside .table-actions instead of an icon button`,
+        fixHint: 'Use icon-only buttons (.btn.btn-ghost.sm.icon or .ibtn) with aria-label and title inside <TableActions> (.btn-group) instead of repeating word buttons across table rows.',
+      });
     }
   }
   return findings;

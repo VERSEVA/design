@@ -217,8 +217,9 @@ contract rather than by gate.
     `--glass-well` floors; `verseva-a11y-craft-gate` adds `achromatic-neutrality` (non-accent
     neutral RGB channel spread `<= 6`) and `hover-blur-jank` (forbidding `backdrop-filter` blur
     mutation on `:hover`, `:focus`, `:focus-within`, or `:active`); (Amended 2026-12-26: adds
-   advisory rules `table-align-mismatch`, `table-blanket-center`, `table-stacked-ungrouped`, and
-   `table-unwrapped`.) under D12, `--z0-*` and
+   advisory rules `table-align-mismatch`, `table-blanket-center`, `table-stacked-ungrouped`,
+   `table-unwrapped`, and `table-row-word-buttons`; trailing row actions use joined `.btn-group`
+   icon buttons with an optional Top Layer floating triple-dot overflow `<Menu>`.) under D12, `--z0-*` and
     `--glass-*` remain web-only so Apple platforms inherit native system Liquid Glass while
     `--r-bento` is emitted to Swift 6 `VersevaRadius`.) (Amended 2026-12-19, Multi-Platform Native
     Ports 3.4: extends the D12 Native Platform Boundary across Apple SwiftUI (`VersevaDesign`,

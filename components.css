@@ -160,6 +160,17 @@
 .table td[data-align="center"]>.ident{align-items:center;text-align:center}
 .table td[data-align="right"]>.ident,.table td[data-align="end"]>.ident{align-items:flex-end;text-align:end}
 .table-actions{display:inline-flex;align-items:center;gap:var(--s-2);white-space:nowrap}
+.btn-group{display:inline-flex;align-items:center;isolation:isolate;gap:0;border-radius:var(--r-sm);border:1px solid var(--sec-border);background:var(--sec-fill);box-shadow:var(--btn-inset);white-space:nowrap}
+.btn-group>.btn,.btn-group>.ibtn,.btn-group>.menu>:is(.btn,.ibtn){border:0;border-radius:0;box-shadow:none;background:transparent;min-height:30px;height:30px}
+.btn-group>.btn.icon,.btn-group>.ibtn,.btn-group>.menu>:is(.btn.icon,.ibtn){width:32px;padding:0}
+.btn-group>.menu{display:inline-flex;align-items:center}
+.btn-group>*+*{border-inline-start:1px solid var(--hairline)}
+.btn-group>:first-child:is(.btn,.ibtn),.btn-group>:first-child.menu>:is(.btn,.ibtn){border-start-start-radius:calc(var(--r-sm) - 1px);border-end-start-radius:calc(var(--r-sm) - 1px)}
+.btn-group>:last-child:is(.btn,.ibtn),.btn-group>:last-child.menu>:is(.btn,.ibtn){border-start-end-radius:calc(var(--r-sm) - 1px);border-end-end-radius:calc(var(--r-sm) - 1px)}
+@media (hover:hover) and (pointer:fine){.btn-group>:is(.btn,.ibtn):hover:not(:disabled):not([aria-disabled="true"]),.btn-group>.menu>:is(.btn,.ibtn):hover:not(:disabled):not([aria-disabled="true"]){background:var(--wash-hover);color:var(--text-1)}}
+.btn-group>.menu>:is(.btn,.ibtn)[aria-expanded="true"]{background:var(--wash-hover);color:var(--text-1)}
+.btn-group>:is(.btn,.ibtn):focus-visible,.btn-group>.menu>:is(.btn,.ibtn):focus-visible{position:relative;z-index:var(--z-sticky);outline:2px solid var(--focus);outline-offset:-2px}
+@media (pointer:coarse){.btn-group>.btn,.btn-group>.ibtn,.btn-group>.menu>:is(.btn,.ibtn){min-height:44px;height:44px}.btn-group>.btn.icon,.btn-group>.ibtn,.btn-group>.menu>:is(.btn.icon,.ibtn){width:44px}}
 .table tbody.table-group+tbody.table-group tr.table-group-row th{border-top:1px solid var(--hairline-strong)}
 .table tr.table-group-row th{padding:var(--s-2) var(--pad-cell-x);background:var(--surface-2);border-bottom:1px solid var(--hairline);text-align:start;font-size:.8125rem;font-weight:600;color:var(--text-1)}
 .table-frame .table th,.table-frame .table td{padding-inline:var(--s-4)}
@@ -846,7 +857,10 @@ button.notif,a.notif{cursor:pointer;text-decoration:none;transition:background v
 .menu-item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .menu-item.danger{color:var(--danger)}
 .menu-sep{height:1px;background:var(--hairline);margin:4px 6px}
-.menu.end .menu-list{inset-inline-start:auto;inset-inline-end:0}
+.menu.end .menu-list:not([data-floating="true"]){inset-inline-start:auto;inset-inline-end:0}
+.menu-list[data-floating="true"]{position:fixed;inset:unset;margin:0;z-index:var(--z-popover);transform-origin:top center}
+.menu-list[data-floating="true"][data-placement="top"]{transform-origin:bottom center}
+.menu-list[data-floating="true"][data-placement="top"][hidden]{transform:translateY(calc(4px * var(--motion-dist)))}
 .menu-item:disabled,.menu-item[aria-disabled="true"]{opacity:var(--disabled-opacity);cursor:not-allowed;background:none}
 .menu-item[aria-busy="true"]{cursor:progress}
 .menu-item[aria-busy="true"] .spinner{margin-inline-start:auto;width:12px;height:12px;flex:none;color:var(--text-2)}
@@ -2015,7 +2029,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 
 @media (forced-colors:active){
   .btn:focus-visible,.sel input.sw:focus-visible+.switch,.modal.erase .ft .btn-destructive:focus-visible,.cshell .skip:focus{outline:2px solid transparent;outline-offset:2px}
-  .card,.table-frame,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide{border:1px solid CanvasText}
+  .card,.table-frame,.btn-group,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide{border:1px solid CanvasText}
   .vi-plane,.vi-plane-hi,.vi-plane-lo{fill:none}
   .vi-mark{fill:CanvasText;fill-opacity:1}
   .glass-z1::before,.glass-z1::after,.bento-tile::before,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.wtile::after,.glass::before,.cside::before,.tbar::before{display:none}

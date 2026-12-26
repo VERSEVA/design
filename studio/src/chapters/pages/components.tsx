@@ -16,7 +16,7 @@ import { Drawer } from '../../../../react/drawer';
 import { FeedbackPill, useFeedbackPill } from '../../../../react/feedback-pill';
 import { FormErrorSummary, SelectField } from '../../../../react/field';
 import type { SelectEntry } from '../../../../react/select-state';
-import { CalendarIcon, FilterIcon, LayersIcon, ShieldIcon, SparklesIcon, TrashIcon } from '../../../../react/icons';
+import { ArrowUpRightIcon, CalendarIcon, CopyIcon, FilterIcon, GridIcon, LayersIcon, SettingsIcon, ShieldIcon, SparklesIcon, TrashIcon } from '../../../../react/icons';
 import { HoldButton } from '../../../../react/hold-button';
 import { Modal } from '../../../../react/modal';
 import { Pagination } from '../../../../react/pagination';
@@ -723,10 +723,10 @@ const ICON = {
    clobbering React-controlled DateRange specimens (.range-ctl / [data-range]). */
 function snapshot(root: HTMLElement, onCleanup: (fn: () => void) => void) {
   const attrs = [...root.querySelectorAll('*')]
-    .filter((el) => !el.closest('.range-ctl, [data-range]'))
+    .filter((el) => !el.closest('.range-ctl, [data-range], .menu[data-menu-root="react"]'))
     .map((el) => [el, [...el.attributes].map((a) => [a.name, a.value] as const)] as const);
   const inputs = [...root.querySelectorAll('input')]
-    .filter((i) => !i.closest('.range-ctl, [data-range]'))
+    .filter((i) => !i.closest('.range-ctl, [data-range], .menu[data-menu-root="react"]'))
     .map((i) => [i, i.checked, i.indeterminate, i.value] as const);
   onCleanup(() => {
     for (const [el, list] of attrs) {
@@ -801,11 +801,11 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
       return;
     }
 
-    /* Standard static menu toggle (guard against DateRange [data-range] and React Popover without .menu-list) */
+    /* Standard static menu toggle (guard against DateRange [data-range] and React Menu [data-menu-root]) */
     const menuTrigger = target.closest('.menu [aria-haspopup]');
     if (menuTrigger) {
       const menu = menuTrigger.closest('.menu');
-      if (menu && !menu.hasAttribute('data-range')) {
+      if (menu && !menu.hasAttribute('data-range') && !menu.hasAttribute('data-menu-root')) {
         const list = menu.querySelector<HTMLElement>('.menu-list');
         if (list) {
           const open = list.hidden;
@@ -842,7 +842,7 @@ export const script: ChapterScript = (root, signal, onCleanup) => {
 
   on(window, 'pointerdown', (e) => {
     root.querySelectorAll('.menu').forEach((menu) => {
-      if (menu.hasAttribute('data-range')) return;
+      if (menu.hasAttribute('data-range') || menu.hasAttribute('data-menu-root')) return;
       const trigger = menu.querySelector<HTMLElement>('[aria-haspopup]');
       const list = menu.querySelector<HTMLElement>('.menu-list');
       if (!trigger || !list) return;
@@ -960,6 +960,7 @@ export function Page() {
   const [selectMachine, setSelectMachine] = useState<string>('line-12');
   const [selectEnv, setSelectEnv] = useState<string>('us-west-prod-01');
   const [tableMidAlign, setTableMidAlign] = useState<TableAlign>('center');
+  const [tableActionNote, setTableActionNote] = useState<string>('');
 
   type OrgRow = { id: string; name: string; slug: string; status: string; tier: string; branches: number; members: number; modules: number };
   const orgGroups = useMemo<readonly DataTableGroup<OrgRow>[]>(() => [
@@ -996,7 +997,7 @@ export function Page() {
       key: 'company',
       header: 'Company',
       align: 'left',
-      width: '28%',
+      width: '30%',
       minWidth: 180,
       cell: (r) => (
         <span className="ident">
@@ -1018,23 +1019,36 @@ export function Page() {
       header: 'Suite',
       align: tableMidAlign,
       width: '10%',
-      minWidth: 76,
+      minWidth: 74,
       cell: (r) => <span className="badge neutral">{r.tier}</span>,
     },
-    { key: 'branches', header: 'Branches', numeric: true, align: 'right', width: '9%', minWidth: 84, cell: (r) => r.branches },
-    { key: 'members', header: 'Members', numeric: true, align: 'right', width: '9%', minWidth: 84, cell: (r) => r.members },
-    { key: 'modules', header: 'Modules', numeric: true, align: 'right', width: '9%', minWidth: 84, cell: (r) => r.modules },
+    { key: 'branches', header: 'Branches', numeric: true, align: 'right', width: '10%', minWidth: 84, cell: (r) => r.branches },
+    { key: 'members', header: 'Members', numeric: true, align: 'right', width: '10%', minWidth: 84, cell: (r) => r.members },
+    { key: 'modules', header: 'Modules', numeric: true, align: 'right', width: '10%', minWidth: 84, cell: (r) => r.modules },
     {
       key: 'open',
-      header: 'Open',
+      header: 'Actions',
       align: 'right',
-      width: '22%',
-      minWidth: 168,
+      width: '17%',
+      minWidth: 132,
       nowrap: true,
-      cell: () => (
-        <TableActions>
-          <button type="button" className="btn btn-secondary sm">Modules</button>
-          <button type="button" className="btn btn-secondary sm">Open</button>
+      cell: (r) => (
+        <TableActions
+          label={`Actions for ${r.name}`}
+          moreLabel={`More actions for ${r.name}`}
+          more={[
+            { label: 'Configure', icon: <SettingsIcon size={14} />, onSelect: () => setTableActionNote(`Configured ${r.name}`) },
+            { label: 'Duplicate', icon: <CopyIcon size={14} />, onSelect: () => setTableActionNote(`Duplicated ${r.name}`) },
+            'separator',
+            { label: 'Archive', icon: <TrashIcon size={14} />, danger: true, onSelect: () => setTableActionNote(`Archived ${r.name}`) },
+          ]}
+        >
+          <button type="button" className="btn btn-ghost sm icon" aria-label={`Modules for ${r.name}`} title="Modules" onClick={() => setTableActionNote(`Modules: ${r.name}`)}>
+            <GridIcon size={15} />
+          </button>
+          <button type="button" className="btn btn-ghost sm icon" aria-label={`Open ${r.name}`} title="Open" onClick={() => setTableActionNote(`Opened ${r.name}`)}>
+            <ArrowUpRightIcon size={15} />
+          </button>
         </TableActions>
       ),
     },
@@ -2457,9 +2471,9 @@ export function Page() {
                             </table>
                             <DataTable
                               title="Companies"
-                              meta="5 total"
+                              meta={tableActionNote || '5 total'}
                               layout="fixed"
-                              minWidth={772}
+                              minWidth={740}
                               toolbar={(
                                 <Segmented
                                   options={['Left', 'Center', 'Right']}

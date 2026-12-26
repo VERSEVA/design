@@ -240,8 +240,13 @@ sideways.
 - **Per-column logical alignment:** set `data-align="left" | "center" | "right"` (`start`/`end`
   aliases supported) identically on BOTH `<th>` and `<td>`. Lead text and identity columns stay
   left-aligned; numeric columns default right with `.num` (`tabular-nums`); short status/badge
-  columns may opt into `center`; action columns sit `right` with `.table-actions`. Blanket centering
-  across all columns is forbidden.
+  columns may opt into `center`; action columns sit `right` as icon-only buttons inside a joined
+  button group (`.table-actions.btn-group` / `<TableActions>`, each icon button carrying
+  `aria-label` and `title`, never repeated word buttons across rows). Put secondary row actions
+  behind a trailing triple-dot overflow `<Menu>` (`<TableActions more={[...]} />` or
+  `.btn-group > .menu` using `popover="manual"` Top Layer floating via `data-floating="true"` so
+  bottom-row menus never clip inside `.table-wrap` or `.table-frame`). Blanket centering across all
+  columns is forbidden.
 - **Unified grouped tables:** when grouped sections share the same columns, render ONE `.table`
   with one `<thead>` and multiple `<tbody class="table-group">` blocks headed by
   `<tr class="table-group-row"><th scope="colgroup" colSpan={n}>...</th></tr>`. Do not stack
@@ -252,7 +257,8 @@ sideways.
   `aria-sort="ascending" | "descending" | "none"` on the `<th>`. Never bind click handlers directly
   to bare `<th>` cells.
 - **Enforcement (`verseva-a11y-craft-gate`):** `table-align-mismatch`, `table-blanket-center`,
-  `table-stacked-ungrouped`, and `table-unwrapped` flag regressions statically.
+  `table-stacked-ungrouped`, `table-unwrapped`, and `table-row-word-buttons` flag regressions
+  statically.
 
 Selectable rows and the bulk bar: see Bulk selection.
 

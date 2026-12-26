@@ -882,6 +882,8 @@
       "deps": [
         "table-state",
         "labels",
+        "menu",
+        "icons",
         "cx"
       ],
       "laws": [
@@ -896,7 +898,7 @@
         11
       ],
       "contract": "data-table-datatable-bulkbar",
-      "description": "DataTable, TableActions, and BulkBar: collective .table-frame wrapper, per-column logical alignment (left | center | right), fixed/colgroup widths, unified grouped sections sharing one header, sortable headers with aria-sort, pinned sticky headers, row selection with indeterminate checkbox, and page-vs-all bulk scope"
+      "description": "DataTable, TableActions, and BulkBar: collective .table-frame wrapper, per-column logical alignment (left | center | right), fixed/colgroup widths, unified grouped sections sharing one header, joined .btn-group icon row actions with trailing triple-dot overflow Menu, sortable headers with aria-sort, pinned sticky headers, row selection with indeterminate checkbox, and page-vs-all bulk scope"
     },
     {
       "name": "copy-button",

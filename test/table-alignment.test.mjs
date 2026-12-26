@@ -49,6 +49,12 @@ describe('table CSS contract', () => {
     assert.match(css, /\.table th\[data-align="center"\],\.table td\[data-align="center"\]\{text-align:center\}/);
     assert.match(css, /\.table th\[data-align="right"\],\.table td\[data-align="right"\],\.table th\[data-align="end"\],\.table td\[data-align="end"\]\{text-align:end\}/);
     assert.match(css, /\.table-actions\{/);
+    assert.match(css, /\.btn-group\{[^}]*gap:0/);
+    assert.doesNotMatch(css, /\.btn-group\{[^}]*overflow:hidden/);
+    assert.match(css, /\.btn-group>\.menu\{display:inline-flex/);
+    assert.match(css, /border-start-start-radius:calc\(var\(--r-sm\) - 1px\)/);
+    assert.match(css, /border-start-end-radius:calc\(var\(--r-sm\) - 1px\)/);
+    assert.match(css, /\.menu-list\[data-floating="true"\]\{position:fixed;inset:unset;margin:0/);
     assert.match(css, /\.table tbody\.table-group\+tbody\.table-group tr\.table-group-row th\{/);
     assert.match(css, /\.table-group-bar\{/);
     assert.equal(materialClasses().has('table'), false, '.table must not become a material class');
@@ -100,5 +106,34 @@ describe('a11y-craft-gate table rules', () => {
       </div>`;
     const tableFindings = scanA11yCraftText(clean, 'ok.html').filter((f) => f.rule.startsWith('table-'));
     assert.deepEqual(tableFindings, []);
+  });
+
+  test('table-row-word-buttons flags repeated word buttons inside .table-actions and allows icon buttons plus overflow menu items', () => {
+    const wordBtn = `
+      <div class="table-frame"><div class="table-wrap"><table class="table">
+        <thead><tr><th data-align="left">Name</th><th data-align="right">Actions</th></tr></thead>
+        <tbody><tr><td data-align="left">A</td><td data-align="right">
+          <div class="table-actions btn-group"><button type="button" class="btn btn-secondary sm">Open</button></div>
+        </td></tr></tbody>
+      </table></div></div>`;
+    assert.ok(scanA11yCraftText(wordBtn, 'word.html').some((f) => f.rule === 'table-row-word-buttons'));
+
+    const iconWithMenu = `
+      <div class="table-frame"><div class="table-wrap"><table class="table">
+        <thead><tr><th data-align="left">Name</th><th data-align="right">Actions</th></tr></thead>
+        <tbody><tr><td data-align="left">A</td><td data-align="right">
+          <div class="table-actions btn-group" role="group" aria-label="Actions">
+            <button type="button" class="btn btn-ghost sm icon" aria-label="Open" title="Open"><svg viewBox="0 0 24 24" width="15" height="15"></svg></button>
+            <div class="menu end">
+              <button type="button" class="btn btn-ghost sm icon" aria-label="More" title="More"><svg viewBox="0 0 24 24" width="15" height="15"></svg></button>
+              <div class="menu-list" role="menu" data-floating="true" hidden>
+                <button type="button" class="menu-item" role="menuitem">Duplicate</button>
+                <button type="button" class="menu-item danger" role="menuitem">Archive</button>
+              </div>
+            </div>
+          </div>
+        </td></tr></tbody>
+      </table></div></div>`;
+    assert.deepEqual(scanA11yCraftText(iconWithMenu, 'icon.html').filter((f) => f.rule === 'table-row-word-buttons'), []);
   });
 });

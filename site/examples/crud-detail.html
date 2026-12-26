@@ -486,13 +486,97 @@
       const tdAct = document.createElement('td');
       tdAct.dataset.align = 'right';
       const acts = document.createElement('div');
-      acts.className = 'table-actions';
+      acts.className = 'table-actions btn-group';
+      acts.setAttribute('role', 'group');
+      acts.setAttribute('aria-label', `Actions for ${r.id}`);
+      const svgNs = 'http://www.w3.org/2000/svg';
+      const makeSvg = (build) => {
+        const svg = document.createElementNS(svgNs, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '15');
+        svg.setAttribute('height', '15');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.75');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        build(svg);
+        return svg;
+      };
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn btn-ghost sm';
-      btn.textContent = 'Inspect';
+      btn.className = 'btn btn-ghost sm icon';
+      btn.setAttribute('aria-label', `Inspect ${r.id}`);
+      btn.title = 'Inspect';
+      btn.append(makeSvg((svg) => {
+        const p = document.createElementNS(svgNs, 'path');
+        p.setAttribute('d', 'M7 17 17 7M9 7h8v8');
+        svg.append(p);
+      }));
       btn.addEventListener('click', () => openDrawer(r.id, btn));
-      acts.append(btn);
+
+      const menuWrap = document.createElement('div');
+      menuWrap.className = 'menu end';
+      const moreId = `row-menu-${r.id}`;
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn btn-ghost sm icon';
+      moreBtn.setAttribute('aria-haspopup', 'menu');
+      moreBtn.setAttribute('aria-expanded', 'false');
+      moreBtn.setAttribute('aria-controls', moreId);
+      moreBtn.setAttribute('aria-label', `More actions for ${r.id}`);
+      moreBtn.title = 'More';
+      moreBtn.append(makeSvg((svg) => {
+        for (const cx of ['5', '12', '19']) {
+          const c = document.createElementNS(svgNs, 'circle');
+          c.setAttribute('cx', cx);
+          c.setAttribute('cy', '12');
+          c.setAttribute('r', '1.4');
+          c.setAttribute('fill', 'currentColor');
+          svg.append(c);
+        }
+      }));
+
+      const menuList = document.createElement('div');
+      menuList.id = moreId;
+      menuList.className = 'menu-list';
+      menuList.setAttribute('role', 'menu');
+      menuList.setAttribute('aria-label', `More actions for ${r.id}`);
+      menuList.dataset.floating = 'true';
+      menuList.setAttribute('popover', 'manual');
+      menuList.hidden = true;
+
+      const makeItem = (label, onSelect, danger) => {
+        const it = document.createElement('button');
+        it.type = 'button';
+        it.className = danger ? 'menu-item danger' : 'menu-item';
+        it.setAttribute('role', 'menuitem');
+        it.tabIndex = -1;
+        it.textContent = label;
+        it.addEventListener('click', () => {
+          closeRowMenu(true);
+          onSelect();
+        });
+        return it;
+      };
+      menuList.append(
+        makeItem('Inspect', () => openDrawer(r.id, moreBtn), false),
+        makeItem('Copy ID', () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(r.id).catch(() => {});
+          showToast(`Copied ${r.id}.`);
+        }, false),
+        (() => { const sep = document.createElement('div'); sep.className = 'menu-sep'; sep.setAttribute('role', 'separator'); return sep; })(),
+        makeItem('Flag hold', () => {
+          r.status = 'Hold';
+          r.events.unshift({ title: 'Flagged for hold', meta: 'Kai Webb · Just now', badge: 'warn', badgeText: 'Hold' });
+          renderTable();
+          showToast(`Flagged ${r.id} for hold.`);
+        }, true),
+      );
+      moreBtn.addEventListener('click', () => toggleRowMenu(moreBtn, menuList));
+      menuWrap.append(moreBtn, menuList);
+      acts.append(btn, menuWrap);
       tdAct.append(acts);
 
       tr.append(tdPick, tdId, tdRoute, tdCarrier, tdStatus, tdVal, tdAct);
@@ -614,9 +698,66 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
+  let activeRowMenu = null;
+  function closeRowMenu(refocus) {
+    if (!activeRowMenu) return;
+    const { trigger, list } = activeRowMenu;
+    activeRowMenu = null;
+    try { if (list.matches(':popover-open')) list.hidePopover(); } catch {}
+    list.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (refocus) trigger.focus();
+  }
+  function positionRowMenu(trigger, list) {
+    const r = trigger.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const w = list.offsetWidth || 180;
+    const h = list.offsetHeight || 160;
+    const below = vh - r.bottom - 18;
+    const above = r.top - 18;
+    const flipUp = below < Math.min(h, 220) && above > below;
+    const left = Math.min(Math.max(12, r.right - w), Math.max(12, vw - 12 - w));
+    list.dataset.placement = flipUp ? 'top' : 'bottom';
+    list.style.left = `${Math.round(left)}px`;
+    list.style.right = 'auto';
+    list.style.maxHeight = `${Math.max(120, Math.min(360, flipUp ? above : below))}px`;
+    list.style.overflowY = 'auto';
+    if (flipUp) { list.style.bottom = `${Math.round(vh - r.top + 6)}px`; list.style.top = 'auto'; }
+    else { list.style.top = `${Math.round(r.bottom + 6)}px`; list.style.bottom = 'auto'; }
+  }
+  function toggleRowMenu(trigger, list) {
+    if (activeRowMenu && activeRowMenu.trigger === trigger) {
+      closeRowMenu(true);
+      return;
+    }
+    closeRowMenu(false);
+    activeRowMenu = { trigger, list };
+    list.hidden = false;
+    try { if (typeof list.showPopover === 'function' && !list.matches(':popover-open')) list.showPopover(); } catch {}
+    positionRowMenu(trigger, list);
+    trigger.setAttribute('aria-expanded', 'true');
+    list.querySelector('.menu-item')?.focus();
+  }
+  window.addEventListener('pointerdown', (e) => {
+    if (!activeRowMenu) return;
+    if (activeRowMenu.trigger.contains(e.target) || activeRowMenu.list.contains(e.target)) return;
+    closeRowMenu(false);
+  });
+  window.addEventListener('resize', () => { if (activeRowMenu) positionRowMenu(activeRowMenu.trigger, activeRowMenu.list); });
+  window.addEventListener('scroll', (e) => {
+    if (!activeRowMenu || activeRowMenu.list.contains(e.target)) return;
+    positionRowMenu(activeRowMenu.trigger, activeRowMenu.list);
+  }, true);
+
   document.getElementById('drawer-close').addEventListener('click', requestCloseDrawer);
   scrim.addEventListener('click', requestCloseDrawer);
   document.addEventListener('keydown', (e) => {
+    if (activeRowMenu && e.key === 'Escape') {
+      e.preventDefault();
+      closeRowMenu(true);
+      return;
+    }
     if (!drawer.hidden && !dirtyModal.open) {
       if (e.key === 'Escape') {
         e.preventDefault();
