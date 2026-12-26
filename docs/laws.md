@@ -152,7 +152,14 @@ contract rather than by gate.
    plus stacked `toast.promise()` in-place morphing with countdown drain. Tactile intensity scales
    via `[data-tactile="subtle"|"expressive"]`, and `prefers-reduced-motion: reduce` /
    `[data-reduced-motion="true"]` collapses press scales to `1`, shake to `0px`, and suppresses
-   caustics, vibration, and audio while preserving `HoldButton`'s safety hold duration.)
+   caustics, vibration, and audio while preserving `HoldButton`'s safety hold duration.) (Amended
+   2026-12-26, **Table Alignment & Unified Grouping**: every table column declares logical alignment
+   (`data-align="left|center|right"`, mapped to `start | center | end`) identically on both `<th>`
+   and `<td>`; lead text/identity columns default left, numeric columns default right with
+   `tabular-nums`, blanket centering across all columns is forbidden, and tables wrap collectively
+   inside `.table-frame` + `.table-wrap`. Grouped rows sharing the same columns render as
+   `<tbody class="table-group">` sections inside ONE `<DataTable>` with one `<thead>` and shared
+   column widths rather than stacked separate tables.)
 9. **Themes are one flip block; accent is a separate axis.** Light and dark re-value the SAME
    tokens in one scoped block; nothing per-screen. Consumer surfaces boot LIGHT by default
    (Studio Snow `#F6F7F8` in 3.3); consoles carry both. Appearance (`data-theme`), brand accent
@@ -209,7 +216,9 @@ contract rather than by gate.
     Z0 `--z0-field` studio light, Z1/Z2 glass fills, live `--glass-gaze-glow`, and recessed
     `--glass-well` floors; `verseva-a11y-craft-gate` adds `achromatic-neutrality` (non-accent
     neutral RGB channel spread `<= 6`) and `hover-blur-jank` (forbidding `backdrop-filter` blur
-    mutation on `:hover`, `:focus`, `:focus-within`, or `:active`); under D12, `--z0-*` and
+    mutation on `:hover`, `:focus`, `:focus-within`, or `:active`); (Amended 2026-12-26: adds
+   advisory rules `table-align-mismatch`, `table-blanket-center`, `table-stacked-ungrouped`, and
+   `table-unwrapped`.) under D12, `--z0-*` and
     `--glass-*` remain web-only so Apple platforms inherit native system Liquid Glass while
     `--r-bento` is emitted to Swift 6 `VersevaRadius`.) (Amended 2026-12-19, Multi-Platform Native
     Ports 3.4: extends the D12 Native Platform Boundary across Apple SwiftUI (`VersevaDesign`,

@@ -31,6 +31,7 @@
     "./react/inert": "./react/inert.ts",
     "./react/labels": "./react/labels.ts",
     "./react/select-state": "./react/select-state.ts",
+    "./react/table-state": "./react/table-state.ts",
     "./react/widget-state": "./react/widget-state.ts",
     "./icons/*": "./icons/*",
     "./package.json": "./package.json"

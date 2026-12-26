@@ -127,10 +127,15 @@
 
 /* ---- Table (board name: .table-demo) ---- */
 .table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-frame{display:flex;flex-direction:column;width:100%;max-width:100%;border-radius:var(--r-md);border:1px solid var(--hairline);background:var(--surface);overflow:clip}
+.table-frame-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--hairline)}
+.table-frame-title{margin:0;font-size:.875rem;font-weight:600;color:var(--text-1)}
+.table-frame-meta{display:inline-flex;align-items:center;gap:var(--s-2);margin-inline-start:auto;font-size:.8125rem;color:var(--text-2)}
+.table-frame-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-top:1px solid var(--hairline);font-size:.8125rem;color:var(--text-2)}
 .table{width:100%;border-collapse:collapse;font-size:.9375rem}
 /* Header labels are human words: quiet sentence-case body, never tracked mono (law 4) */
 .table th{text-align:start;font-family:var(--font-sans);font-size:.75rem;font-weight:600;color:var(--text-2);padding:var(--pad-cell-y) var(--pad-cell-x);border-bottom:1px solid var(--hairline)}
-.table td{padding:var(--pad-cell-y) var(--pad-cell-x);border-bottom:1px solid var(--hairline)}
+.table td{text-align:start;padding:var(--pad-cell-y) var(--pad-cell-x);border-bottom:1px solid var(--hairline)}
 /* 1.5.0: every cell centres vertically, so a two-line identity beside one-line cells and controls lines up */
 .table th,.table td{vertical-align:middle}
 @media (hover:hover) and (pointer:fine){.table tr:hover td{background:var(--surface-2)}}
@@ -140,6 +145,30 @@
 .table .ident b{font-weight:600;color:var(--text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .table .ident small{font-size:.8125rem;color:var(--text-2);overflow-wrap:anywhere}
 .table th.num{text-align:end}
+/* Per-column logical alignment, fixed layout, collective framing, and grouped rows */
+.table[data-layout="fixed"]{table-layout:fixed}
+.table th[data-align="left"],.table td[data-align="left"],.table th[data-align="start"],.table td[data-align="start"]{text-align:start}
+.table th[data-align="center"],.table td[data-align="center"]{text-align:center}
+.table th[data-align="right"],.table td[data-align="right"],.table th[data-align="end"],.table td[data-align="end"]{text-align:end}
+.table th[data-nowrap="true"],.table td[data-nowrap="true"]{white-space:nowrap}
+.table th>.table-sort{display:inline-flex;align-items:center;gap:var(--s-1);padding:0;min-height:28px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.table th>.table-sort:hover{color:var(--text-1)}}
+.table th>.table-sort:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+@media (pointer:coarse){.table th>.table-sort{min-height:44px}}
+.table th[data-align="center"]>.btn,.table th[data-align="center"]>.table-sort{margin-inline:auto}
+.table th[data-align="right"]>.btn,.table th[data-align="end"]>.btn,.table th[data-align="right"]>.table-sort,.table th[data-align="end"]>.table-sort{margin-inline-start:auto}
+.table td[data-align="center"]>.ident{align-items:center;text-align:center}
+.table td[data-align="right"]>.ident,.table td[data-align="end"]>.ident{align-items:flex-end;text-align:end}
+.table-actions{display:inline-flex;align-items:center;gap:var(--s-2);white-space:nowrap}
+.table tbody.table-group+tbody.table-group tr.table-group-row th{border-top:1px solid var(--hairline-strong)}
+.table tr.table-group-row th{padding:var(--s-2) var(--pad-cell-x);background:var(--surface-2);border-bottom:1px solid var(--hairline);text-align:start;font-size:.8125rem;font-weight:600;color:var(--text-1)}
+.table-frame .table th,.table-frame .table td{padding-inline:var(--s-4)}
+.table-frame .table tr.table-group-row th{padding-inline:var(--s-4)}
+.table-frame .table tbody:last-of-type tr:last-child td{border-bottom:0}
+.table-group-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.table-group-title{font-weight:600;color:var(--text-1)}
+.table-group-count{font-size:.75rem;font-weight:500;color:var(--text-2);font-variant-numeric:tabular-nums}
+.glass .table-frame,.glass-well .table-frame,.bento-tile .table-frame,.card .table-frame{border:0;border-radius:0;background:transparent}
 
 /* ---- Pinned list header (contract: long lists only, opt-in on the wrapper) ----
    Pins under the surface's sticky chrome (--sticky-top). overflow:clip, never hidden:
@@ -1986,7 +2015,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 
 @media (forced-colors:active){
   .btn:focus-visible,.sel input.sw:focus-visible+.switch,.modal.erase .ft .btn-destructive:focus-visible,.cshell .skip:focus{outline:2px solid transparent;outline-offset:2px}
-  .card,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide{border:1px solid CanvasText}
+  .card,.table-frame,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide{border:1px solid CanvasText}
   .vi-plane,.vi-plane-hi,.vi-plane-lo{fill:none}
   .vi-mark{fill:CanvasText;fill-opacity:1}
   .glass-z1::before,.glass-z1::after,.bento-tile::before,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.wtile::after,.glass::before,.cside::before,.tbar::before{display:none}

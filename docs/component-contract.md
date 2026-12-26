@@ -232,13 +232,27 @@ focus trapped, Escape closes.
 Header `label` type (`0.75rem`/600 sentence-case sans in `--text-2`; never uppercase tracked mono,
 law 4) + `--hairline` underline, rows >=44px (`36px` under `[data-density="compact"]`), hover
 `--surface-2`, numerics right-aligned `tabular-nums`, pinned header on long tables (`.pin`,
-below), states trio applies. Wrap wide tables in `.table-wrap` (`overflow-x: auto`) and add
-`.scroll-fade-x` when clipped columns exist so `320px` viewports scroll cleanly with a subtle edge
-hint and never scroll the page sideways.
+below), states trio applies. Wrap every table collectively in `.table-frame` (`overflow: clip` so
+`.pin` stays intact) + `.table-wrap` (`overflow-x: auto`), and add `.scroll-fade-x` when clipped
+columns exist so `320px` viewports scroll cleanly with a subtle edge hint and never scroll the page
+sideways.
 
+- **Per-column logical alignment:** set `data-align="left" | "center" | "right"` (`start`/`end`
+  aliases supported) identically on BOTH `<th>` and `<td>`. Lead text and identity columns stay
+  left-aligned; numeric columns default right with `.num` (`tabular-nums`); short status/badge
+  columns may opt into `center`; action columns sit `right` with `.table-actions`. Blanket centering
+  across all columns is forbidden.
+- **Unified grouped tables:** when grouped sections share the same columns, render ONE `.table`
+  with one `<thead>` and multiple `<tbody class="table-group">` blocks headed by
+  `<tr class="table-group-row"><th scope="colgroup" colSpan={n}>...</th></tr>`. Do not stack
+  separate auto-layout tables with identical headers unless `data-layout="fixed"` and explicit
+  `<colgroup>` widths lock every column edge.
 - **Sortable columns:** wrap sortable `<th>` labels in a `<button type="button">` (carrying
-  contract button classes such as `.btn.btn-ghost.sm`) and set `aria-sort="ascending" |
-  "descending" | "none"` on the `<th>`. Never bind click handlers directly to bare `<th>` cells.
+  contract button classes such as `.btn.btn-ghost.sm` or `.table-sort`) and set
+  `aria-sort="ascending" | "descending" | "none"` on the `<th>`. Never bind click handlers directly
+  to bare `<th>` cells.
+- **Enforcement (`verseva-a11y-craft-gate`):** `table-align-mismatch`, `table-blanket-center`,
+  `table-stacked-ungrouped`, and `table-unwrapped` flag regressions statically.
 
 Selectable rows and the bulk bar: see Bulk selection.
 
@@ -1574,11 +1588,16 @@ Composed of `.state-view-icon`, `.state-view-title`, `.state-view-desc`, and `.s
 
 ## Data table: `DataTable`, `BulkBar`
 
-Composed data-grid workflow (`npx verseva add data-table`) combining `.table-wrap` / `.scroll-fade-x`,
+Composed data-grid workflow (`npx verseva add data-table`, including `TableActions`) combining `.table-frame` collective
+wrapping (`framed` defaults to `true`, with `title`, `meta`, `toolbar`, and `footer` slots),
+`.table-wrap` / `.scroll-fade-x`, per-column logical alignment (`align`, `columns[].align`),
+optional `<colgroup>` widths (`columns[].width`, `layout="fixed"`), unified grouped sections
+(`groups={[{ key, label, count, rows }]}`), `.table-actions` row action alignment,
 `.pin` sticky headers on long lists, sortable `<th>` `<button type="button">` headers with
 `aria-sort`, row selection `.pick`, cross-page scope banner `.bulkscope` (`.bulkscope-btn`
 toggling "N selected on this page" to "Select all M matching"), and floating Whisper-Glass
-`.bulkbar` (`BulkBar`, `--z-chrome`).
+`.bulkbar` (`BulkBar`, `--z-chrome`). Pure alignment, width, and row-flattening helpers live in
+`react/table-state.ts` (`@verseva/design/react/table-state`).
 
 - **Density & states:** honors `[data-density="compact"]` (`--row-h: 36px`, `--pad-cell-y: var(--s-2)`),
   renders skeleton rows while loading (`aria-busy="true"`), falls back to `.state-view` for empty,

@@ -2,8 +2,16 @@
 import * as React from 'react';
 import { cx } from './cx';
 import { DATA_TABLE_LABELS, type DataTableLabels } from './labels';
+import {
+  flattenTableRows,
+  formatColumnWidth,
+  resolveColumnAlign,
+  type TableAlign,
+  type TableLayout,
+} from './table-state';
 
 export type { DataTableLabels } from './labels';
+export type { TableAlign, TableLayout } from './table-state';
 export {
   /** @deprecated Import from './labels'. Read from this client file, a server component gets a client reference, not the values. */
   DATA_TABLE_LABELS,
@@ -25,6 +33,31 @@ export interface DataTableColumn<T> {
   sortable?: boolean;
   /** Right-aligns with tabular numerals (.num). */
   numeric?: boolean;
+  /** Explicit logical alignment applied to BOTH <th> and <td> ('left' | 'center' | 'right'). */
+  align?: TableAlign;
+  /** Optional explicit column width emitted via <colgroup> (number -> px, or CSS length string). */
+  width?: string | number;
+  /** Optional minimum column width applied to both <th> and <td>. */
+  minWidth?: string | number;
+  /** Prevents wrapping inside the column header and cells. */
+  nowrap?: boolean;
+}
+
+export interface DataTableGroup<T> {
+  key?: string;
+  label: React.ReactNode;
+  count?: React.ReactNode;
+  rows: readonly T[];
+}
+
+export interface TableActionsProps {
+  children?: React.ReactNode;
+  className?: string;
+}
+
+/** Keeps row action buttons together on one clean line with consistent token spacing. */
+export function TableActions({ children, className }: TableActionsProps) {
+  return <div className={cx('table-actions', className)}>{children}</div>;
 }
 
 export interface BulkBarProps {
@@ -51,13 +84,32 @@ export interface BulkBarProps {
 
 export interface DataTableProps<T> {
   columns: readonly DataTableColumn<T>[];
-  rows: readonly T[];
+  /** Flat row list (omit or leave empty when supplying `groups`). */
+  rows?: readonly T[];
+  /** Grouped sections sharing ONE table, ONE header, and unified column widths. */
+  groups?: readonly DataTableGroup<T>[];
   getRowId: (row: T) => string;
   /** Accessible row name for selection checkboxes; defaults to getRowId(row). */
   getRowLabel?: (row: T) => string;
   caption?: string;
   /** Visually hides the caption while keeping it for screen readers. Default true. */
   captionHidden?: boolean;
+  /** Default horizontal alignment for non-numeric columns without explicit `col.align`. Default 'left'. */
+  align?: TableAlign;
+  /** Table layout algorithm. Use 'fixed' with explicit column widths when stacking separate tables. */
+  layout?: TableLayout;
+  /** Minimum table width inside .table-wrap so fixed columns scroll horizontally on narrow viewports instead of crushing. */
+  minWidth?: string | number;
+  /** Collectively wraps header bar, table scroller, and footer inside .table-frame. Default true. */
+  framed?: boolean;
+  /** Optional title rendered in .table-frame-hd. */
+  title?: React.ReactNode;
+  /** Optional trailing metadata or controls rendered in .table-frame-hd. */
+  meta?: React.ReactNode;
+  /** Optional toolbar rendered in .table-frame-hd alongside title/meta. */
+  toolbar?: React.ReactNode;
+  /** Optional footer rendered in .table-frame-ft. */
+  footer?: React.ReactNode;
   sort?: DataTableSort | null;
   onSortChange?: (sort: DataTableSort) => void;
   /** Sticky header wrapper: true adds .pin, 'box' adds .pin.box capped scroller. */
@@ -142,12 +194,15 @@ export function BulkBar({
 }
 
 /**
- * Data table (.table) inside a horizontal scroll wrapper (.table-wrap), with optional
- * sticky headers (.pin / .pin.box), sortable <button> column headers wired to aria-sort,
+ * Data table (.table) collectively wrapped inside .table-frame (opt out with framed={false})
+ * and horizontal scroll wrapper (.table-wrap), with per-column logical alignment ('left' | 'center' | 'right'),
+ * unified grouped <tbody class="table-group"> sections sharing one <thead> and column grid,
+ * optional sticky headers (.pin / .pin.box), sortable <button> column headers wired to aria-sort,
  * row selection (.pick) with indeterminate header checkbox, and integrated BulkBar + .bulkscope.
  */
 export function DataTable<T>({
-  columns, rows, getRowId, getRowLabel, caption, captionHidden = true,
+  columns, rows, groups, getRowId, getRowLabel, caption, captionHidden = true,
+  align = 'left', layout = 'auto', minWidth, framed = true, title, meta, toolbar, footer,
   sort, onSortChange, pin = false, selectable = false, selectedIds, onSelectionChange,
   totalMatching, allMatchingSelected = false, onSelectAllMatching, onClearScope,
   bulkActions, bulkBusy = false, empty, labels, className,
@@ -156,11 +211,12 @@ export function DataTable<T>({
   const uid = React.useId();
   const headerChkRef = React.useRef<HTMLInputElement>(null);
 
+  const allRows = React.useMemo(() => flattenTableRows(rows, groups), [rows, groups]);
   const selectedSet = React.useMemo(
     () => (selectedIds instanceof Set ? selectedIds : new Set(selectedIds ?? [])),
     [selectedIds],
   );
-  const rowIds = React.useMemo(() => rows.map(getRowId), [rows, getRowId]);
+  const rowIds = React.useMemo(() => allRows.map(getRowId), [allRows, getRowId]);
   const selectedOnPage = React.useMemo(
     () => rowIds.filter((id) => selectedSet.has(id)).length,
     [rowIds, selectedSet],
@@ -198,103 +254,173 @@ export function DataTable<T>({
     onSortChange({ key, direction: nextDir });
   };
 
+  const colMeta = React.useMemo(
+    () => columns.map((col) => ({
+      col,
+      align: resolveColumnAlign(col, align),
+      width: formatColumnWidth(col.width),
+      minWidth: formatColumnWidth(col.minWidth),
+    })),
+    [columns, align],
+  );
+  const hasWidths = colMeta.some((c) => c.width !== undefined);
+  const tableMinWidth = formatColumnWidth(minWidth);
+  const totalCols = columns.length + (selectable ? 1 : 0);
   const totalCount = allMatchingSelected && typeof totalMatching === 'number' ? totalMatching : selectedSet.size;
-  const wrapClass = cx('table-wrap', pin && 'pin', pin === 'box' && 'box', className);
+  const wrapClass = cx('table-wrap', pin && 'pin', pin === 'box' && 'box', !framed && className);
+  const showHeader = framed && (title !== undefined || meta !== undefined || toolbar !== undefined);
+
+  const renderRow = (row: T) => {
+    const id = getRowId(row);
+    const checked = selectedSet.has(id);
+    const rowLabel = getRowLabel ? getRowLabel(row) : id;
+    return (
+      <tr key={id} aria-selected={selectable ? (checked ? true : undefined) : undefined}>
+        {selectable && (
+          <td className="pick">
+            <label htmlFor={`${uid}-r-${id}`}>
+              <input
+                id={`${uid}-r-${id}`}
+                type="checkbox"
+                className="chk"
+                checked={checked}
+                aria-label={L.selectRow(rowLabel)}
+                onChange={() => toggleRow(id)}
+              />
+            </label>
+          </td>
+        )}
+        {colMeta.map(({ col, align: colAlign, minWidth }) => (
+          <td
+            key={col.key}
+            className={col.numeric ? 'num' : undefined}
+            data-align={colAlign}
+            data-nowrap={col.nowrap ? 'true' : undefined}
+            style={minWidth ? { minWidth } : undefined}
+          >
+            {col.cell(row)}
+          </td>
+        ))}
+      </tr>
+    );
+  };
+
+  const scroller = (
+    <div className={wrapClass}>
+      <table
+        className="table"
+        data-layout={layout === 'fixed' ? 'fixed' : undefined}
+        style={tableMinWidth ? { minWidth: tableMinWidth } : undefined}
+      >
+        {caption && <caption className={captionHidden ? 'sr-only' : undefined}>{caption}</caption>}
+        {hasWidths && (
+          <colgroup>
+            {selectable && <col style={{ width: '44px' }} />}
+            {colMeta.map(({ col, width }) => (
+              <col key={col.key} style={width ? { width } : undefined} />
+            ))}
+          </colgroup>
+        )}
+        <thead>
+          <tr>
+            {selectable && (
+              <th scope="col" className="pick">
+                <label htmlFor={`${uid}-all`}>
+                  <input
+                    ref={headerChkRef}
+                    id={`${uid}-all`}
+                    type="checkbox"
+                    className="chk"
+                    checked={allSelected}
+                    disabled={allRows.length === 0}
+                    aria-label={L.selectAll}
+                    onChange={toggleAll}
+                  />
+                </label>
+              </th>
+            )}
+            {colMeta.map(({ col, align: colAlign, minWidth }) => {
+              const isSorted = sort?.key === col.key;
+              const ariaSort: 'ascending' | 'descending' | 'none' | undefined = col.sortable
+                ? (isSorted ? sort.direction : 'none')
+                : undefined;
+              const glyph = isSorted ? (sort.direction === 'ascending' ? '↑' : '↓') : '↕';
+              return (
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={col.numeric ? 'num' : undefined}
+                  data-align={colAlign}
+                  data-nowrap={col.nowrap ? 'true' : undefined}
+                  style={minWidth ? { minWidth } : undefined}
+                  aria-sort={ariaSort}
+                >
+                  {col.sortable && onSortChange ? (
+                    <button
+                      type="button"
+                      className="btn btn-ghost sm"
+                      aria-label={col.headerLabel}
+                      onClick={() => toggleSort(col.key)}
+                    >
+                      <span>{col.header}</span>
+                      <span aria-hidden="true">{glyph}</span>
+                    </button>
+                  ) : col.header}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        {allRows.length === 0 ? (
+          <tbody>
+            <tr>
+              <td colSpan={totalCols}>
+                {empty ?? <div className="empty"><b>{L.empty}</b></div>}
+              </td>
+            </tr>
+          </tbody>
+        ) : groups !== undefined ? (
+          groups.map((group, gi) => (
+            <tbody key={group.key ?? `group-${gi}`} className="table-group">
+              <tr className="table-group-row">
+                <th scope="colgroup" colSpan={totalCols}>
+                  <div className="table-group-bar">
+                    <span className="table-group-title">{group.label}</span>
+                    {group.count !== undefined && (
+                      <span className="table-group-count">{group.count}</span>
+                    )}
+                  </div>
+                </th>
+              </tr>
+              {group.rows.map(renderRow)}
+            </tbody>
+          ))
+        ) : (
+          <tbody>{allRows.map(renderRow)}</tbody>
+        )}
+      </table>
+    </div>
+  );
 
   return (
     <>
-      <div className={wrapClass}>
-        <table className="table">
-          {caption && <caption className={captionHidden ? 'sr-only' : undefined}>{caption}</caption>}
-          <thead>
-            <tr>
-              {selectable && (
-                <th scope="col" className="pick">
-                  <label htmlFor={`${uid}-all`}>
-                    <input
-                      ref={headerChkRef}
-                      id={`${uid}-all`}
-                      type="checkbox"
-                      className="chk"
-                      checked={allSelected}
-                      disabled={rows.length === 0}
-                      aria-label={L.selectAll}
-                      onChange={toggleAll}
-                    />
-                  </label>
-                </th>
-              )}
-              {columns.map((col) => {
-                const isSorted = sort?.key === col.key;
-                const ariaSort: 'ascending' | 'descending' | 'none' | undefined = col.sortable
-                  ? (isSorted ? sort.direction : 'none')
-                  : undefined;
-                const glyph = isSorted ? (sort.direction === 'ascending' ? '↑' : '↓') : '↕';
-                return (
-                  <th
-                    key={col.key}
-                    scope="col"
-                    className={col.numeric ? 'num' : undefined}
-                    aria-sort={ariaSort}
-                  >
-                    {col.sortable && onSortChange ? (
-                      <button
-                        type="button"
-                        className="btn btn-ghost sm"
-                        aria-label={col.headerLabel}
-                        onClick={() => toggleSort(col.key)}
-                      >
-                        <span>{col.header}</span>
-                        <span aria-hidden="true">{glyph}</span>
-                      </button>
-                    ) : col.header}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length + (selectable ? 1 : 0)}>
-                  {empty ?? <div className="empty"><b>{L.empty}</b></div>}
-                </td>
-              </tr>
-            ) : rows.map((row) => {
-              const id = getRowId(row);
-              const checked = selectedSet.has(id);
-              const rowLabel = getRowLabel ? getRowLabel(row) : id;
-              return (
-                <tr key={id} aria-selected={selectable ? (checked ? true : undefined) : undefined}>
-                  {selectable && (
-                    <td className="pick">
-                      <label htmlFor={`${uid}-r-${id}`}>
-                        <input
-                          id={`${uid}-r-${id}`}
-                          type="checkbox"
-                          className="chk"
-                          checked={checked}
-                          aria-label={L.selectRow(rowLabel)}
-                          onChange={() => toggleRow(id)}
-                        />
-                      </label>
-                    </td>
-                  )}
-                  {columns.map((col) => (
-                    <td key={col.key} className={col.numeric ? 'num' : undefined}>
-                      {col.cell(row)}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {framed ? (
+        <div className={cx('table-frame', className)}>
+          {showHeader && (
+            <div className="table-frame-hd">
+              {title !== undefined && <h3 className="table-frame-title">{title}</h3>}
+              {toolbar}
+              {meta !== undefined && <div className="table-frame-meta">{meta}</div>}
+            </div>
+          )}
+          {scroller}
+          {footer !== undefined && <div className="table-frame-ft">{footer}</div>}
+        </div>
+      ) : scroller}
       {selectable && bulkActions !== undefined && (
         <BulkBar
           count={totalCount}
-          pageCount={rows.length}
+          pageCount={allRows.length}
           selectedOnPage={selectedOnPage}
           totalMatching={totalMatching}
           allMatchingSelected={allMatchingSelected}
