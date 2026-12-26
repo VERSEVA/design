@@ -24,6 +24,7 @@ export const ChevronIcon = () => <svg className="sgroup-chev" viewBox="0 0 24 24
 export const PAGE_ICONS: Readonly<Record<string, () => ReactNode>> = {
   '/': HomeIcon,
   '/foundations': SwatchIcon,
+  '/icons': SparkIcon,
   '/widgets': GridIcon,
 };
 export const GROUP_ICONS: Readonly<Record<string, () => ReactNode>> = { chapters: BookIcon, native: DeviceIcon, gallery: FramesIcon };

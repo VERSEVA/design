@@ -5,6 +5,7 @@ import { FoundationsPage, SECTIONS as FOUNDATIONS } from '../foundations/Foundat
 import { ChapterPage } from '../chapters/ChapterPage';
 import { PAGE_SLUGS, usePage } from '../chapters/pages';
 import { WidgetsPage, SECTIONS as WIDGETS } from '../widgets/WidgetsPage';
+import { ICON_COUNT, ICON_SECTIONS } from '../chapters/pages/icons.meta';
 import { NATIVE_SECTIONS } from '../native/types';
 import { useNativePage, type NativeSlug } from '../native/pages';
 import { ChunkError } from './chunk';
@@ -34,6 +35,7 @@ function nativeRoute(slug: NativeSlug): () => React.ReactElement {
 const STUDIO_VIEWS: Record<string, View> = {
   '/': { sections: FRONT, count: null, Page: FrontDoorPage },
   '/foundations': { sections: FOUNDATIONS, count: tokens.length || null, Page: FoundationsPage },
+  '/icons': { sections: ICON_SECTIONS, count: ICON_COUNT, Page: chapterRoute('icons') },
   '/widgets': { sections: WIDGETS, count: null, Page: WidgetsPage },
   '/swift': { sections: NATIVE_SECTIONS, count: null, Page: nativeRoute('swift') },
   '/react-native': { sections: NATIVE_SECTIONS, count: null, Page: nativeRoute('react-native') },

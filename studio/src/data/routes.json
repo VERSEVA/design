@@ -14,6 +14,13 @@
     "description": "Every token in the signature: color ladders, status, data colors, glass material, radius and spacing, type, motion and live contrast ratios."
   },
   {
+    "path": "/icons",
+    "label": "Icons",
+    "group": "Studio",
+    "title": "Icons: 240 bespoke Dual-Plane Volumetric Optical icons",
+    "description": "240 bespoke VERSEVA icons on a 24x24 optical grid with dual-plane glass opacity, compact <=16px outline mode, SVG/JSX export, and live component previews."
+  },
+  {
     "path": "/widgets",
     "label": "Widgets",
     "group": "Studio",
