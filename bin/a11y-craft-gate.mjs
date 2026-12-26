@@ -12,6 +12,10 @@
  *  - action-footer-order: primary/destructive preceding Cancel/Close/Keep in .ft/.drawer-ft/.popover-ft/.form-ft, or overlay Cancel using .btn-ghost beside a primary/destructive CTA
  *  - achromatic-neutrality: non-accent neutral surface/glass/shadow tokens with RGB channel spread > 6 (Law 1 & Law 2)
  *  - hover-blur-jank: backdrop-filter blur() inside :hover/:focus/:focus-within/:active rules (Law 8 60fps lock)
+ *  - table-align-mismatch: <td> explicit alignment (.num or data-align) differs from its column <th>
+ *  - table-blanket-center: table/tbody centers all cells or every column including column 0 is centered
+ *  - table-stacked-ungrouped: 2+ tables in one file share the same >=3-column header signature without data-layout="fixed" or <colgroup>
+ *  - table-unwrapped: .table without a wrapping .table-wrap/.table-frame/.tscroll/.doc-scroll/.pin/.bounded ancestor
  *
  * Usage:
  *   verseva-a11y-craft-gate [--tokens <tokens.css>]... [--allow <substr>]...
@@ -573,6 +577,219 @@ function scanActionFooters(clean, file, lineOf, rawLines, severity) {
   return findings;
 }
 
+const TABLE_WRAP_CLASS_RE = /^(?:table-wrap|table-frame|tscroll|doc-scroll|pin|bounded|sr-only)$/;
+const TABLE_HEADER_ALIGN_MAP = { left: 'left', start: 'left', center: 'center', right: 'right', end: 'right' };
+
+function normalizeTableAlign(attrs, classes) {
+  const m = attrs.match(/\bdata-align\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*['"]([^'"]*)['"]\s*\})/i);
+  const raw = (m?.[1] ?? m?.[2] ?? m?.[3] ?? '').trim().toLowerCase();
+  if (raw && TABLE_HEADER_ALIGN_MAP[raw]) return { align: TABLE_HEADER_ALIGN_MAP[raw], explicit: true };
+  if (classes.has('num')) return { align: 'right', explicit: true };
+  return { align: 'left', explicit: false };
+}
+
+function stripInnerMarkup(html) {
+  let out = '';
+  for (let i = 0, tagDepth = 0, exprDepth = 0; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '<') { tagDepth++; out += ' '; }
+    else if (ch === '>' && tagDepth > 0) tagDepth--;
+    else if (ch === '{' && tagDepth === 0) { exprDepth++; out += ' '; }
+    else if (ch === '}' && exprDepth > 0) exprDepth--;
+    else if (tagDepth === 0 && exprDepth === 0) out += ch;
+  }
+  return out.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function hasTableWrapperAncestor(clean, tableStart) {
+  const winStart = Math.max(0, tableStart - 3000);
+  const re = /<(div|section|article|main|aside|GlassWell|DataTable)(?=[\s/>])/g;
+  re.lastIndex = winStart;
+  let m;
+  while ((m = re.exec(clean)) && m.index < tableStart) {
+    const end = findTagEnd(clean, m.index);
+    if (end === -1 || end >= tableStart) continue;
+    if (clean[end - 1] === '/') continue;
+    const tag = m[1];
+    if (tag === 'DataTable') return true;
+    const attrs = clean.slice(m.index + 1 + tag.length, end);
+    const classes = extractClasses(attrs);
+    let wrapped = [...classes].some((c) => TABLE_WRAP_CLASS_RE.test(c));
+    if (!wrapped) {
+      const varRef = attrs.match(/\bclassName\s*=\s*\{([a-zA-Z_$][\w$]*)\}/)?.[1];
+      if (varRef) {
+        const declRe = new RegExp(`\\b(?:const|let|var)\\s+${varRef}\\s*=([^;\\n]+)`, 'm');
+        const decl = clean.match(declRe)?.[1] ?? '';
+        if (/\b(?:table-wrap|table-frame|tscroll|doc-scroll|pin|bounded)\b/.test(decl)) wrapped = true;
+      }
+    }
+    if (!wrapped) continue;
+    const closeIdx = findMatchingClose(clean, tag, end + 1, 12000);
+    if (closeIdx === -1 || closeIdx > tableStart) return true;
+  }
+  return false;
+}
+
+function scanTables(clean, file, lineOf, rawLines, severity) {
+  const findings = [];
+  const headerSigs = new Map();
+  const tableRe = /<table(?=[\s/>])/gi;
+  let m;
+  while ((m = tableRe.exec(clean))) {
+    const tEnd = findTagEnd(clean, m.index);
+    if (tEnd === -1) break;
+    if (clean[tEnd - 1] === '/') continue;
+    const tAttrs = clean.slice(m.index + 6, tEnd);
+    const tClasses = extractClasses(tAttrs);
+    if (!tClasses.has('table')) continue;
+    if (/\brole\s*=\s*["']presentation["']/i.test(tAttrs)) continue;
+
+    const closeIdx = findMatchingClose(clean, 'table', tEnd + 1, 20000);
+    if (closeIdx === -1) continue;
+    const tableLine = lineOf(m.index);
+    const body = clean.slice(tEnd + 1, closeIdx);
+    const hasTableWaiver = isWaived(rawLines, tableLine);
+
+    /* 1. table-unwrapped */
+    if (!hasTableWaiver && !hasTableWrapperAncestor(clean, m.index)) {
+      findings.push({
+        gate: 'a11y-craft',
+        severity,
+        file,
+        line: tableLine,
+        rule: 'table-unwrapped',
+        message: '.table is not wrapped inside .table-wrap, .table-frame, .tscroll, .doc-scroll, .pin, or .bounded',
+        fixHint: 'Wrap the table in <div class="table-frame"><div class="table-wrap">...</div></div> (or use <DataTable>), or waive with craft-ok: <reason>.',
+      });
+    }
+
+    /* Check table-level blanket center */
+    const tableCentered = tClasses.has('text-center') || /text-align\s*:\s*center/i.test(tAttrs);
+    if (!hasTableWaiver && tableCentered) {
+      findings.push({
+        gate: 'a11y-craft',
+        severity,
+        file,
+        line: tableLine,
+        rule: 'table-blanket-center',
+        message: 'table applies blanket center alignment across all columns including lead text',
+        fixHint: 'Keep lead text/identity columns left-aligned (data-align="left") and opt in per column with data-align="center" or data-align="right".',
+      });
+    }
+
+    /* Parse thead first row <th> alignments & signature */
+    const thInfos = [];
+    const theadMatch = body.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/i);
+    if (theadMatch) {
+      const trMatch = theadMatch[1].match(/<tr\b[^>]*>([\s\S]*?)<\/tr>/i);
+      if (trMatch) {
+        const thRe = /<th\b([^>]*)>([\s\S]*?)<\/th>/gi;
+        let tm;
+        while ((tm = thRe.exec(trMatch[1]))) {
+          const attrs = tm[1];
+          const classes = extractClasses(attrs);
+          const { align, explicit } = normalizeTableAlign(attrs, classes);
+          thInfos.push({ align, explicit, text: stripInnerMarkup(tm[2]) });
+        }
+      }
+    }
+
+    /* 2. table-blanket-center when >= 3 columns and ALL including col 0 are explicitly centered */
+    if (!hasTableWaiver && !tableCentered && thInfos.length >= 3 && thInfos.every((th) => th.explicit && th.align === 'center')) {
+      findings.push({
+        gate: 'a11y-craft',
+        severity,
+        file,
+        line: tableLine,
+        rule: 'table-blanket-center',
+        message: 'every column header including column 0 is explicitly centered',
+        fixHint: 'Left-align lead text/identity columns (data-align="left") and center only short status/tier badges intentionally.',
+      });
+    }
+
+    /* 3. table-stacked-ungrouped: 2+ tables in one file sharing same >=3-col header signature without fixed layout or <colgroup> */
+    const isFixed = /data-layout\s*=\s*["']fixed["']/i.test(tAttrs);
+    const hasColgroup = /<colgroup\b/i.test(body);
+    if (!hasTableWaiver && !isFixed && !hasColgroup && thInfos.length >= 3) {
+      const sig = thInfos.map((t) => t.text).join('|');
+      if (sig.replace(/\|/g, '').length > 0) {
+        if (headerSigs.has(sig)) {
+          findings.push({
+            gate: 'a11y-craft',
+            severity,
+            file,
+            line: tableLine,
+            rule: 'table-stacked-ungrouped',
+            message: 'multiple tables in one file share the same column headers without data-layout="fixed" or <colgroup>',
+            fixHint: 'Combine grouped sections inside ONE <DataTable groups={...}> / <tbody class="table-group"> wrapped in .table-frame, or apply data-layout="fixed" with explicit <colgroup> widths.',
+          });
+        } else {
+          headerSigs.set(sig, tableLine);
+        }
+      }
+    }
+
+    /* 4. table-align-mismatch + tbody-level blanket center */
+    const flaggedCols = new Set();
+    const tbodyRe = /<tbody\b([^>]*)>([\s\S]*?)<\/tbody>/gi;
+    let tb;
+    while ((tb = tbodyRe.exec(body))) {
+      const tbAttrs = tb[1];
+      const tbClasses = extractClasses(tbAttrs);
+      const tbOffset = tEnd + 1 + tb.index;
+      if (!hasTableWaiver && !tableCentered && (tbClasses.has('text-center') || /text-align\s*:\s*center/i.test(tbAttrs))) {
+        const tbLine = lineOf(tbOffset);
+        if (!isWaived(rawLines, tbLine)) {
+          findings.push({
+            gate: 'a11y-craft',
+            severity,
+            file,
+            line: tbLine,
+            rule: 'table-blanket-center',
+            message: 'tbody applies blanket center alignment across all columns',
+            fixHint: 'Set data-align per column on both <th> and <td> instead of centering the whole <tbody>.',
+          });
+        }
+      }
+
+      if (!thInfos.length) continue;
+      const trRe = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi;
+      let tr;
+      while ((tr = trRe.exec(tb[2]))) {
+        const trClasses = extractClasses(tr[1]);
+        if (trClasses.has('table-group-row')) continue;
+        if (/\bcolspan\s*=/i.test(tr[2])) continue;
+        const cellRe = /<(td|th)\b([^>]*)>/gi;
+        let cm;
+        let colIdx = 0;
+        while ((cm = cellRe.exec(tr[2]))) {
+          const cAttrs = cm[2];
+          const cClasses = extractClasses(cAttrs);
+          const { align, explicit } = normalizeTableAlign(cAttrs, cClasses);
+          const th = thInfos[colIdx];
+          if (th && explicit && align !== th.align && !flaggedCols.has(colIdx)) {
+            const cellLine = lineOf(tbOffset + tb[0].indexOf(tr[0]) + tr[0].indexOf(cm[0]));
+            if (!hasTableWaiver && !isWaived(rawLines, cellLine)) {
+              flaggedCols.add(colIdx);
+              findings.push({
+                gate: 'a11y-craft',
+                severity,
+                file,
+                line: cellLine,
+                rule: 'table-align-mismatch',
+                message: `column ${colIdx + 1} (${th.text || 'column'}) cell alignment (${align}) does not match header (${th.align})`,
+                fixHint: `Set data-align="${align}" on both <th> and <td> (or align: '${align}' on DataTableColumn) so header and cells share one edge.`,
+              });
+            }
+          }
+          colIdx++;
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 export function scanA11yCraftText(text, file, {
   definedTokens = collectDefinedTokens(),
   extraDefinedTokens = null,
@@ -654,6 +871,8 @@ export function scanA11yCraftText(text, file, {
     }
     /* 8. Split-End action footer order & overlay Cancel variant */
     findings.push(...scanActionFooters(clean, file, lineOf, rawLines, severity));
+    /* 11. Table alignment, blanket centering, collective wrapping & unified grouping */
+    findings.push(...scanTables(clean, file, lineOf, rawLines, severity));
   }
 
   /* 5. Em dashes (\u2014) and 7. generic confirmation copy */
