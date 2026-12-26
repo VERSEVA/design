@@ -86,7 +86,8 @@
       "kind": "component",
       "deps": [
         "cx",
-        "labels"
+        "labels",
+        "select"
       ],
       "laws": [
         2,
@@ -95,7 +96,61 @@
         11
       ],
       "contract": "input--field-field",
-      "description": "Field, SelectField, TextareaField, Fieldset and FormErrorSummary with persistent help and fix-it error states"
+      "description": "Field, SelectField (backed by custom Spatial Glass Select), TextareaField, Fieldset and FormErrorSummary with persistent help and fix-it error states"
+    },
+    {
+      "name": "select-state",
+      "file": "react/select-state.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Select logic and built-in words: option/group flattening, wrapping index moves, prefix typeahead cycling; pure, so server code can read it"
+    },
+    {
+      "name": "select",
+      "file": "react/select.tsx",
+      "kind": "component",
+      "deps": [
+        "select-state",
+        "icons",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        10,
+        11
+      ],
+      "contract": "select-select",
+      "description": "Custom VERSEVA Spatial Glass Z2 Select listbox with body-root portal, viewport flip-up, transparent group headers, neutral Law 3 selection, quiet 2px inline-start keyboard focus rail, 500ms typeahead, hidden input sync, and <560px bottom sheet"
+    },
+    {
+      "name": "icon-data",
+      "file": "react/icon-data.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "240 bespoke Dual-Plane Volumetric Optical VERSEVA icon definitions, categories, and standalone SVG serializer; pure, zero client directive"
+    },
+    {
+      "name": "icons",
+      "file": "react/icons.tsx",
+      "kind": "component",
+      "deps": [
+        "icon-data",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        4,
+        7,
+        13
+      ],
+      "contract": "icons-vsv-icon",
+      "description": "240 bespoke VERSEVA Dual-Plane Volumetric Optical icons (VersevaIcon + named *Icon exports) with automatic <=16px compact plane suppression and forced-colors outline fallback"
     },
     {
       "name": "secret-field",
@@ -480,9 +535,11 @@
       "file": "react/menu.tsx",
       "kind": "component",
       "deps": [
-        "cx"
+        "cx",
+        "icons"
       ],
       "laws": [
+        1,
         2,
         3,
         4,
@@ -491,7 +548,7 @@
         10
       ],
       "contract": "row-menu-menuinline--checkable-menu-item",
-      "description": "Dropdown menu; checkable items and custom triggers; closes on select, Escape, outside click"
+      "description": "Dropdown menu on unified Spatial Glass Z2; checkable items and custom triggers; closes on select, Escape, outside click"
     },
     {
       "name": "accordion",
@@ -710,9 +767,11 @@
       "kind": "component",
       "deps": [
         "combobox-state",
+        "icons",
         "cx"
       ],
       "laws": [
+        1,
         2,
         3,
         4,
@@ -721,7 +780,7 @@
         11
       ],
       "contract": "combobox-combo",
-      "description": "Searchable single- or multi-select combobox with .tchip tags, aria-activedescendant, loading/empty/error states and Backspace tag removal"
+      "description": "Searchable single- or multi-select combobox on unified Spatial Glass Z2 with .tchip tags, aria-activedescendant, loading/empty/error states and Backspace tag removal"
     },
     {
       "name": "popover",

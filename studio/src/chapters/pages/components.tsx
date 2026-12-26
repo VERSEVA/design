@@ -12,7 +12,9 @@ import { CopyButton } from '../../../../react/copy-button';
 import { DateRange, type DateRangeProps, type DateRangeValue } from '../../../../react/date-range';
 import { Drawer } from '../../../../react/drawer';
 import { FeedbackPill, useFeedbackPill } from '../../../../react/feedback-pill';
-import { FormErrorSummary } from '../../../../react/field';
+import { FormErrorSummary, SelectField } from '../../../../react/field';
+import type { SelectEntry } from '../../../../react/select-state';
+import { CalendarIcon, FilterIcon, LayersIcon, ShieldIcon, SparklesIcon, TrashIcon } from '../../../../react/icons';
 import { HoldButton } from '../../../../react/hold-button';
 import { Modal } from '../../../../react/modal';
 import { Pagination } from '../../../../react/pagination';
@@ -659,6 +661,37 @@ function RangeSpecimen({ name, typed, start = RANGE_WEEK, presets = RANGE_PRESET
   );
 }
 
+const SELECT_MACHINES: ReadonlyArray<SelectEntry> = [
+  { value: 'line-12', label: 'Line 12 · 500ml', description: '1,240 units/hr · Calibrated', tone: 'ok' },
+  { value: 'line-14', label: 'Line 14 · 1L', description: '980 units/hr · Calibrated', tone: 'ok' },
+  { value: 'line-18', label: 'Line 18 · 250ml', description: '1,620 units/hr · Warmup', tone: 'warn' },
+  { value: 'line-22', label: 'Line 22 · Bulk', description: 'Scheduled maintenance', tone: 'neutral', disabled: true },
+];
+
+const SELECT_ENVS: ReadonlyArray<SelectEntry> = [
+  {
+    group: 'Production',
+    items: [
+      { value: 'us-west-prod-01', label: 'US West Production', description: 'us-west-prod-01', hint: 'live', tone: 'ok', icon: <ShieldIcon size={16} /> },
+      { value: 'eu-central-prod-01', label: 'EU Central Production', description: 'eu-central-prod-01', hint: 'live', tone: 'ok', icon: <CalendarIcon size={16} /> },
+    ],
+  },
+  {
+    group: 'Staging',
+    items: [
+      { value: 'us-east-stg-01', label: 'US East Staging', description: 'us-east-stg-01', hint: 'v3.4', tone: 'info', icon: <SparklesIcon size={16} /> },
+      { value: 'eu-west-stg-02', label: 'EU West Staging', description: 'eu-west-stg-02', hint: 'v3.4', tone: 'warn', icon: <FilterIcon size={16} /> },
+    ],
+  },
+  {
+    group: 'Archive',
+    items: [
+      { value: 'archive-2026-q3', label: 'Archive 2026 Q3', description: 's3-archive', hint: 'ro', tone: 'neutral', icon: <LayersIcon size={16} /> },
+      { value: 'purge-queue', label: 'Purge Queue', description: 'maintenance', hint: 'ro', tone: 'neutral', disabled: true, icon: <TrashIcon size={16} /> },
+    ],
+  },
+];
+
 const COMBO_REGIONS: ReadonlyArray<ComboboxOption> = [
   { value: 'us-west', label: 'US West', description: 'Portland, OR' },
   { value: 'us-east', label: 'US East', description: 'Virginia' },
@@ -922,6 +955,8 @@ export function Page() {
 
   const [comboRegion, setComboRegion] = useState<string>('us-west');
   const [comboAssignees, setComboAssignees] = useState<string[]>(['sr', 'kw']);
+  const [selectMachine, setSelectMachine] = useState<string>('line-12');
+  const [selectEnv, setSelectEnv] = useState<string>('us-west-prod-01');
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [glassPopoverOpen, setGlassPopoverOpen] = useState(false);
   const [popOnlyOpen, setPopOnlyOpen] = useState(true);
@@ -1711,17 +1746,26 @@ export function Page() {
                   )}
 
                   {show('select') && (
-                    <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size={TILE_BY_ID.get('select')!.size} meta="2 variants" cli="npx verseva add field" stage code={sample('select')}>
+                    <SpecimenTile id="select" name="Select + textarea" icon={ICON.control} size={TILE_BY_ID.get('select')!.size} meta="3 variants" cli="npx verseva add select" stage code={sample('select')}>
                       <div className="demo">
                         <div className="specimen">
-                          <div className="field">
-                            <label htmlFor="doc-machine">Machine</label>
-                            <select id="doc-machine">
-                              <option>Line 12 · 500ml</option>
-                              <option>Line 14 · 1L</option>
-                            </select>
-                            <div className="help">Assignment can change until the run starts.</div>
-                          </div>
+                          <SelectField
+                            id="doc-machine"
+                            label="Machine"
+                            options={SELECT_MACHINES}
+                            value={selectMachine}
+                            onValueChange={setSelectMachine}
+                            loadError={stressErr ? 'Machine list unavailable.' : undefined}
+                            help="Assignment can change until the run starts."
+                          />
+                          <SelectField
+                            id="doc-env"
+                            label="Environment"
+                            options={SELECT_ENVS}
+                            value={selectEnv}
+                            onValueChange={setSelectEnv}
+                            help="Target environment for this run."
+                          />
                           <div className="field">
                             <label htmlFor="doc-notes">Run notes</label>
                             <textarea id="doc-notes" placeholder="Anything the operator should know" />

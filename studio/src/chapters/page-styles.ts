@@ -7,6 +7,7 @@ import './chapters.css';
 import './native.css';
 import '../tiles/tiles.css';
 import './pages/components.css';
+import './pages/icons.css';
 import './pages/data-viz.css';
 import './pages/decks.css';
 import './pages/distribute.css';
