@@ -82,19 +82,21 @@ export function Page() {
                 {isPrint ? (
                   <>
                     <div className="dp-break">page break · repeating thead</div>
-                    <table className="table dp-mini-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Week</th>
-                          <th scope="col" className="num">Accounts</th>
-                          <th scope="col" className="num">Within 7 days</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr><td>Week 01</td><td className="num">21</td><td className="num">63%</td></tr>
-                        <tr><td>Week 02</td><td className="num">19</td><td className="num">68%</td></tr>
-                      </tbody>
-                    </table>
+                    <div className="table-wrap">
+                      <table className="table dp-mini-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Week</th>
+                            <th scope="col" className="num" data-align="right">Accounts</th>
+                            <th scope="col" className="num" data-align="right">Within 7 days</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr><td>Week 01</td><td className="num" data-align="right">21</td><td className="num" data-align="right">63%</td></tr>
+                          <tr><td>Week 02</td><td className="num" data-align="right">19</td><td className="num" data-align="right">68%</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
                     <div className="dp-print-foot">
                       <span>Operations team</span>
                       <span>A4 · 22mm 18mm 18mm</span>

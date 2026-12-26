@@ -459,6 +459,7 @@
     "/react/stat.tsx": "file",
     "/react/state-view.tsx": "file",
     "/react/switch.tsx": "file",
+    "/react/table-state.ts": "file",
     "/react/tabs.tsx": "file",
     "/react/tenant-dock.tsx": "file",
     "/react/toast.tsx": "file",

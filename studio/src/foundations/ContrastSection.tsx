@@ -14,18 +14,18 @@ export function ContrastSection() {
   return (
     <Section id="contrast" title="Contrast" count={rows.length}>
       <SpecimenTile name="Pairs" level={3} icon={FAMILY_ICON.contrast} meta={live ? `${rows.length - failing} of ${rows.length} pass` : `${rows.length} pairs`} size="xl">
-        <div className="fd-scroll">
+        <div className="table-wrap fd-scroll">
           <table className="table fd-table">
             <thead>
-              <tr><th>Pair</th><th className="num">Ratio</th><th className="num">APCA</th><th className="num">Floor</th><th>Status</th></tr>
+              <tr><th>Pair</th><th className="num" data-align="right">Ratio</th><th className="num" data-align="right">APCA</th><th className="num" data-align="right">Floor</th><th>Status</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={`${r.fg} ${r.bg}`} data-pair={`${r.fg}/${r.bg}`}>
                   <td className="mono">{r.fg} on {r.bg}</td>
-                  <td className="num mono">{live ? r.ratio.toFixed(2) : ''}</td>
-                  <td className="num mono">{live && <Badge tone="neutral">{`Lc ${r.lc > 0 ? '+' : ''}${r.lc.toFixed(1)}`}</Badge>}</td>
-                  <td className="num mono">{r.floor}</td>
+                  <td className="num mono" data-align="right">{live ? r.ratio.toFixed(2) : ''}</td>
+                  <td className="num mono" data-align="right">{live && <Badge tone="neutral">{`Lc ${r.lc > 0 ? '+' : ''}${r.lc.toFixed(1)}`}</Badge>}</td>
+                  <td className="num mono" data-align="right">{r.floor}</td>
                   <td>{live && <Badge tone={r.pass ? 'ok' : 'err'}>{r.pass ? 'Pass' : 'Fail'}</Badge>}</td>
                 </tr>
               ))}
