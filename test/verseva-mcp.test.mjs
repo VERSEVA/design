@@ -258,7 +258,7 @@ test('resolveRegistryDeps resolves transitive closures in dependency-first order
 
 test('add_component installs all transitive deps for account-capsule, funnel, and widget-grid', async () => {
   const cases = [
-    ['account-capsule', ['account-capsule.tsx', 'menu.tsx', 'console-state.ts', 'cx.ts']],
+    ['account-capsule', ['account-capsule.tsx', 'menu.tsx', 'console-state.ts', 'cx.ts', 'icon-data.ts', 'icons.tsx']],
     ['funnel', ['funnel.tsx', 'viz.tsx', 'bounded-state.ts', 'inert.ts', 'labels.ts', 'cx.ts']],
     ['widget-grid', ['widget-grid.tsx', 'widget-gallery.tsx', 'widget-state.ts', 'inert.ts', 'cx.ts']],
   ];
