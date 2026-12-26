@@ -174,8 +174,9 @@ export function Page() {
   const inspectorHidden = isNarrow && !drawerOpen;
 
   return (
-    <div className="icp-page" data-chapter="icons">
-      <header className="icp-head" id="library">
+    <div data-chapter="icons">
+      <div className="icp-page">
+        <header className="icp-head" id="library">
         <div className="icp-title-wrap">
           <h1 className="icp-title">Icon library</h1>
         </div>
@@ -404,6 +405,7 @@ export function Page() {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 }
