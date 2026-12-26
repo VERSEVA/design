@@ -11,6 +11,7 @@ export const REDESIGNED: Readonly<Record<string, string>> = {
   'data-viz': 'studio specimen tiles with one focus tile (law 3), specimens as the recipe source and samples generated from them (1.7.0, feat/tiles-chapters-b); tested by chapter-tiles.test.tsx and specimen-code.test.tsx',
   motion: 'studio specimen tiles, demo controls in the tile footers, samples still from the frozen page (1.7.0, feat/tiles-chapters-b); tested by chapter-tiles.test.tsx and chapter-scripts.test.tsx',
   decks: 'studio specimen tiles: the slide and the structure table side by side (1.7.0, feat/tiles-chapters-b); tested by chapter-tiles.test.tsx',
+  icons: 'studio-native 240-icon browser and optical inspector (no legacy site/icons.html); tested by test/icons.test.mjs and test/served/page-chunks.test.mjs',
 };
 
 /* Routes that are not chapters but were ported element for element from a frozen page, and

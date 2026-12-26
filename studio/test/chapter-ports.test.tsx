@@ -91,7 +91,8 @@ describe('ported chapters', () => {
 
   it('ports at least one chapter and only known slugs', () => {
     expect(ported.length).toBeGreaterThan(0);
-    for (const slug of Object.keys(NATIVE_CHAPTERS)) expect(chapters.map((c) => c.slug)).toContain(slug);
+    const knownSlugs = [...chapters.map((c) => c.slug), 'icons'];
+    for (const slug of Object.keys(NATIVE_CHAPTERS)) expect(knownSlugs).toContain(slug);
   });
 
   it('writes deviations only for ported chapters', () => {
