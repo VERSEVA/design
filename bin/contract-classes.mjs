@@ -39,7 +39,7 @@ export const ROOT_FLOOR = {
     'btn', 'btn-primary', 'btn-secondary', 'btn-ghost', 'btn-destructive', 'ibtn', 'menu-item', 'fchip',
     'switcher', 'collapse-row', 'platform', 'panel-ft', 'sgroup-head', 'cdock-tile', 'cdock-pin', 'cmdk-trigger', 'lact', 'tab',
     'wgrid-add', 'wstack-dot', 'wstack-pause', 'wstack-step', 'wtile-x', 'wtile-handle',
-    'combo-clear', 'combo-opt', 'select-trigger', 'select-opt', 'select-sheet-close', 'bulkscope-btn', 'copy-btn', 'fpill-dismiss',
+    'combo-clear', 'combo-opt', 'select-trigger', 'select-opt', 'select-sheet-close', 'table-sort', 'bulkscope-btn', 'copy-btn', 'fpill-dismiss',
   ],
   table: ['table'],
   field: ['cmdk-input'],
