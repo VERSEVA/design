@@ -271,7 +271,7 @@ test('add installs full transitive deps for account-capsule and funnel, and refu
   const r1 = run(['add', 'account-capsule'], cwd1);
   assert.equal(r1.code, 0, r1.out);
   const dir1 = path.join(cwd1, 'src', 'components', 'verseva');
-  assert.deepEqual(fs.readdirSync(dir1).sort(), ['account-capsule.tsx', 'console-state.ts', 'cx.ts', 'menu.tsx']);
+  assert.deepEqual(fs.readdirSync(dir1).sort(), ['account-capsule.tsx', 'console-state.ts', 'cx.ts', 'icon-data.ts', 'icons.tsx', 'menu.tsx']);
 
   const cwd2 = tmp();
   const r2 = run(['add', 'funnel'], cwd2);
