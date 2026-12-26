@@ -6,6 +6,7 @@ import {
   type ComboboxLabels, type ComboboxOption,
 } from './combobox-state';
 import { cx } from './cx';
+import { CheckIcon, CloseIcon } from './icons';
 
 export type { ComboboxLabels, ComboboxOption } from './combobox-state';
 export {
@@ -43,23 +44,11 @@ export interface ComboboxProps {
   className?: string;
 }
 
-const CLOSE_ICON = (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-  </svg>
-);
+const CLOSE_ICON = <CloseIcon size={14} aria-hidden="true" />;
 
-const TAG_REMOVE_ICON = (
-  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-  </svg>
-);
+const TAG_REMOVE_ICON = <CloseIcon size={12} aria-hidden="true" />;
 
-const TICK_ICON = (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M3.5 8.5l3 3 6-7" />
-  </svg>
-);
+const TICK_ICON = <CheckIcon size={14} aria-hidden="true" />;
 
 function toList(v: string | readonly string[] | undefined): string[] {
   if (v === undefined) return [];

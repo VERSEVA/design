@@ -26,9 +26,13 @@
     "./react/cx": "./react/cx.ts",
     "./react/date-range-state": "./react/date-range-state.ts",
     "./react/haptics": "./react/haptics.ts",
+    "./react/icon-data": "./react/icon-data.ts",
+    "./react/icons": "./react/icons.tsx",
     "./react/inert": "./react/inert.ts",
     "./react/labels": "./react/labels.ts",
+    "./react/select-state": "./react/select-state.ts",
     "./react/widget-state": "./react/widget-state.ts",
+    "./icons/*": "./icons/*",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -59,6 +63,7 @@
     "site/site.css",
     "site/theme.js",
     "react",
+    "icons",
     "blocks",
     "themes",
     "registry.json",
