@@ -319,9 +319,9 @@ test('triggerNativeHaptic respects reducedMotion and falls back cleanly expo -> 
 test('pure state module runs in Node with zero DOM dependencies', () => {
   const store = createMemoryStore();
   assert.equal(readSeen(store), null);
-  writeSeen(store, '3.4.0');
-  assert.equal(readSeen(store), '3.4.0');
-  assert.equal(compareVersions('3.3.0', '3.4.0'), -1);
+  writeSeen(store, '3.5.0');
+  assert.equal(readSeen(store), '3.5.0');
+  assert.equal(compareVersions('3.4.0', '3.5.0'), -1);
 
   const opts = [
     { value: 'sig', label: 'Signature' },
@@ -352,7 +352,7 @@ test('RN component sources have zero hardcoded color literals and package.json e
 
   const pkg = JSON.parse(fs.readFileSync(path.join(rnDir, 'package.json'), 'utf8'));
   assert.equal(pkg.name, '@verseva/design-native');
-  assert.equal(pkg.version, '3.4.0');
+  assert.equal(pkg.version, '3.5.0');
   assert.ok(!pkg.files.some((f) => f.includes('types') || f.includes('ambient')), 'ambient types must not be published');
 });
 

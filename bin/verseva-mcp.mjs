@@ -172,7 +172,7 @@ const TOOLS = [
   },
   {
     name: 'get_tokens',
-    description: 'tokens.css verbatim (205 signature tokens in 3.4.0): Dark #070809 and Studio Snow #F6F7F8 Light Z0 ladders, one accent, type trio, spacing scale, radius posture, motion, Spatial Glass tiers, and 4 --tactile-* tokens with [data-tactile="subtle"|"expressive"]. Synced to SwiftPM VersevaDesign, React Native @verseva/design-native, and Kotlin/Compose com.verseva:design via npm run tokens:check:all.',
+    description: 'tokens.css verbatim (208 signature tokens in 3.5.0): Dark #070809 and Studio Snow #F6F7F8 Light Z0 ladders, one accent, type trio, spacing scale, radius posture, motion, Spatial Glass tiers, 4 --tactile-* tokens, unified Z2 select & 240 Dual-Plane Volumetric Optical icons. Synced to SwiftPM VersevaDesign, React Native @verseva/design-native, and Kotlin/Compose com.verseva:design via npm run tokens:check:all.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -674,7 +674,7 @@ function onLine(line) {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
         serverInfo: { name: 'verseva', version: pkg.version },
-        instructions: 'VERSEVA Design 3.4.0 (Spatial Glass, Studio Snow #F6F7F8 Light Z0, 205 tokens, Floating Morph-Capsule .cdock, 5-Layer Tactile Haptics, and D12 multi-platform native ports: SwiftPM VersevaDesign, React Native @verseva/design-native, and Kotlin/Compose com.verseva:design verified by npm run tokens:check:all) as a server. Use search_components + get_component_schema + get_brief before building; add_component for source; audit_snippet for fast inline checks; run_doctor for drift; ALWAYS finish surface work with run_gate: done means proven.',
+        instructions: 'VERSEVA Design 3.5.0 (Spatial Glass, Studio Snow #F6F7F8 Light Z0, 208 tokens, 240 Dual-Plane Volumetric Optical VERSEVA icons, unified Spatial Glass Z2 SelectField, per-column DataTable with .table-frame & TableActions joined icon .btn-group, Floating Morph-Capsule .cdock, 5-Layer Tactile Haptics, and D12 multi-platform native ports verified by npm run tokens:check:all) as a server. Use search_components + get_component_schema + get_brief before building; add_component for source; audit_snippet for fast inline checks; run_doctor for drift; ALWAYS finish surface work with run_gate: done means proven.',
       },
     });
     return;

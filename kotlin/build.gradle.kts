@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.verseva"
-version = "3.4.0"
+version = "3.5.0"
 
 android {
   namespace = "com.verseva.design"
@@ -66,7 +66,7 @@ afterEvaluate {
       register<MavenPublication>("release") {
         groupId = "com.verseva"
         artifactId = "design"
-        version = "3.4.0"
+        version = "3.5.0"
 
         from(components["release"])
 

@@ -38,7 +38,7 @@ Add the dependency to your app `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-  implementation("com.verseva:design:3.4.0")
+  implementation("com.verseva:design:3.5.0")
 }
 ```
 

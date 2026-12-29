@@ -130,7 +130,7 @@ const NATIVE_PORTS: ReadonlyArray<{
     steps: [
       {
         title: 'Package.swift',
-        cmd: '.package(\n  url: "https://github.com/VERSEVA/design",\n  from: "3.4.0"\n)',
+        cmd: '.package(\n  url: "https://github.com/VERSEVA/design",\n  from: "3.5.0"\n)',
       },
       {
         title: 'Apply theme',
@@ -172,7 +172,7 @@ const NATIVE_PORTS: ReadonlyArray<{
     steps: [
       {
         title: 'build.gradle.kts',
-        cmd: 'dependencies {\n  implementation(\n    "com.verseva:design:3.4.0"\n  )\n}',
+        cmd: 'dependencies {\n  implementation(\n    "com.verseva:design:3.5.0"\n  )\n}',
       },
       {
         title: 'Wrap theme',
@@ -593,7 +593,7 @@ function buildFixPrompt(code: string, findings: ReadonlyArray<SandboxFinding>): 
   return [
     '# Fix VERSEVA Design Gate Violations',
     '',
-    'Update the snippet below to comply with `@verseva/design` 3.4.0 tokens, contract classes, and Split-End action footers:',
+    'Update the snippet below to comply with `@verseva/design` 3.5.0 tokens, contract classes, and Split-End action footers:',
     '',
     '## Findings',
     list || '- No violations found.',

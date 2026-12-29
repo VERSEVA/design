@@ -1,6 +1,6 @@
 {
   "name": "@verseva/design-native",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "VERSEVA Design React Native native port: Spatial Glass 3.4 generated tokens, D12 native material wrappers, 5-layer tactile haptics, ActionButton, HoldButton, FeedbackPill, and platform-agnostic state logic.",
   "license": "MIT",
   "repository": {

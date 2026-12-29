@@ -1,6 +1,6 @@
 # Native Ports (D12 Multi-Platform Reference)
 
-`@verseva/design@3.4.0` extends VERSEVA Spatial Glass and 5-Layer Tactile Haptics across four platforms from a single token source of truth (`tokens.css` and `themes/*.css`):
+`@verseva/design@3.5.0` extends VERSEVA Spatial Glass and 5-Layer Tactile Haptics across four platforms from a single token source of truth (`tokens.css` and `themes/*.css`):
 
 | Platform | Package / Artifact | Runtime Floor | Material Engine | Token Emitter |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Add the repository package URL in Xcode or `Package.swift`:
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/VERSEVA/design", from: "3.4.0"),
+  .package(url: "https://github.com/VERSEVA/design", from: "3.5.0"),
 ]
 ```
 
@@ -151,7 +151,7 @@ Zero Material 3 dependency: built directly on `androidx.compose.ui`, `androidx.c
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-  implementation("com.verseva:design:3.4.0")
+  implementation("com.verseva:design:3.5.0")
 }
 ```
 
