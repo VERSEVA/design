@@ -1,7 +1,7 @@
 # Token architecture
 
-Role-based: every token is a ROLE with a fixed meaning; `tokens.css` supplies the 205 signature
-values (3.4.0), brand themes override values via `[data-brand]` blocks (see `theming.md`), and
+Role-based: every token is a ROLE with a fixed meaning; `tokens.css` supplies the 208 signature
+values (3.5.0), brand themes override values via `[data-brand]` blocks (see `theming.md`), and
 deterministic emitters project platform-invariant craft tokens into Swift 6 (`VersevaDesign`),
 React Native (`@verseva/design-native`), and Kotlin + Jetpack Compose (`com.verseva:design`; see
 `native.md` and `npm run tokens:check:all`). Roles are

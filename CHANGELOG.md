@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.5.0] - 2026-12-29
+
+The **240 Volumetric Optical Icons, Unified Z2 Select & Table System** release. `@verseva/design@3.5.0` ships 240 bespoke Dual-Plane Volumetric Optical VERSEVA icons (`@verseva/design/react/icons`, `./react/icon-data`, `./icons/*`), a unified Spatial Glass Z2 dropdown system and upgraded `SelectField`, and the ratified table grammar (per-column logical alignment, `.table-frame` collective wrapper, grouped `DataTable`, and `TableActions` joined icon `.btn-group` with trailing Top-Layer overflow `<Menu>`), enforced by `verseva-a11y-craft-gate`.
+
+### Added
+
+- **240 Dual-Plane Volumetric Optical VERSEVA icons (`icons/`, `react/icons.tsx`, `react/icon-data.ts`, Studio `/icons`).** Added 240 bespoke monochrome optical icons across workspace, navigation, commerce, security, data, media, and action categories with an interactive `/icons` Studio browser and full package exports.
+- **Unified Spatial Glass Z2 Select system (`components.css`, `react/select-field.tsx`, `react/select-state.ts`).** Upgraded `SelectField` and dropdown menus to a unified Z2 Spatial Glass popover surface with keyboard navigation, accessible focus management, and 208 resolved signature tokens.
+- **Per-column Table alignment, `.table-frame`, grouped `DataTable`, and `TableActions` (`components.css`, `react/data-table.tsx`, `react/table-actions.tsx`, `bin/a11y-craft-gate.mjs`).** Added `data-align` logical alignment on `<th>`/`<td>`, `.table-frame` collective wrapper, single-`<thead>` grouped `<tbody class="table-group">` rendering, joined icon `.btn-group` row actions with trailing overflow `<Menu>`, and advisory craft-gate checks (`table-align-mismatch`, `table-blanket-center`, `table-stacked-ungrouped`, `table-unwrapped`, `table-row-word-buttons`).
+
 ## [3.4.0] - 2026-12-19
 
 The **Multi-Platform Native Ports** release. `@verseva/design@3.4.0` extends VERSEVA Spatial Glass, Studio Snow (`#F6F7F8`) Light calibration, all 5 contrast-proven themes, and 5-Layer Tactile Haptics natively across **Swift 6 + SwiftUI** (`VersevaDesign` via SwiftPM), **React Native** (`@verseva/design-native`), and **Kotlin + Jetpack Compose** (`com.verseva:design`, zero Material 3 dependency) under the amended Law 13 **D12 Native Platform Boundary**, backed by deterministic cross-platform token emitters (`npm run tokens:emit:all` / `npm run tokens:check:all`) and multi-platform CI gates (`swift-check`, `kotlin-check`, React Native `tsc --noEmit`).

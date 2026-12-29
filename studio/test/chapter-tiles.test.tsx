@@ -274,7 +274,7 @@ describe('Distribute tiles', () => {
     fireEvent.click(portRadios[1]);
     expect(nativeTile.textContent).toContain('@verseva/design-native');
     fireEvent.click(portRadios[2]);
-    expect(nativeTile.textContent).toContain('com.verseva:design:3.4.0');
+    expect(nativeTile.textContent).toContain('com.verseva:design:3.5.0');
     expect(root.querySelector('#registries .wtile-meta')!.textContent).toBe('6 gates');
     expect(root.querySelectorAll('#agents tbody tr').length).toBe(13);
     expect(root.querySelector('#paste-to-prove textarea')).not.toBeNull();

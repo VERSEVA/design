@@ -5,7 +5,7 @@
 [![license](https://img.shields.io/badge/license-MIT-white)](LICENSE)
 
 The signature design system of [VERSEVA](https://verseva.com): **VERSEVA Spatial Glass**
-(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.4.0`), 205 signature tokens
+(Monochrome Volumetric Glass + Modular Bento in `@verseva/design@3.5.0`), 208 signature tokens
 including Studio Snow (`#F6F7F8`) Light calibration, three constant frost strata
 (`30px / 20px / 12px`), Floating Morph-Capsule `.cdock`, 5-Layer Tactile Haptics
 (`ActionButton`, `HoldButton`, `FeedbackPill`, `haptics`, `toast.promise()`), native ports for
@@ -335,9 +335,9 @@ reduced-motion fallbacks.
 
 | Platform | Artifact | Install / Consume |
 |---|---|---|
-| **Swift 6 + SwiftUI** | `VersevaDesign` (`Package.swift`) | SwiftPM: `https://github.com/VERSEVA/design` (`from: "3.4.0"`) |
+| **Swift 6 + SwiftUI** | `VersevaDesign` (`Package.swift`) | SwiftPM: `https://github.com/VERSEVA/design` (`from: "3.5.0"`) |
 | **React Native** | `@verseva/design-native` (`packages/react-native/`) | `npm install @verseva/design-native` (optional Expo / RN peers) |
-| **Kotlin + Jetpack Compose** | `com.verseva:design` (`kotlin/`) | `implementation("com.verseva:design:3.4.0")` (zero Material 3) |
+| **Kotlin + Jetpack Compose** | `com.verseva:design` (`kotlin/`) | `implementation("com.verseva:design:3.5.0")` (zero Material 3) |
 
 All three native token sets are emitted deterministically from `bin/token-resolver.mjs` and verified
 in CI:
