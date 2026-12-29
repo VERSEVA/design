@@ -110,6 +110,15 @@ contract rather than by gate.
    (Amended 2026-12-17, Volumetric Bento Scaling: adds `--r-bento: 20px` paired with concentric
    nested `--r-inner: 12px` for volumetric Bento tiles while retaining `--r-md` (14px) for compact
    utility cards, `--r-lg` (22px) for modals, and `--r-pill` (999px) for floating capsules.)
+   (Amended 2026-12-29, HTML Email Surface Exception: HTML email templates retain Law 7 soft-large
+   radii (16px outer sheet, 10px recessed data/OTP wells, 12px matte primary/secondary buttons) in
+   CSS-capable email clients, with two scoped permissions: (1) semantic security/error
+   `<div role="alert">` callouts may use asymmetric `border-radius: 0 10px 10px 0` paired with a
+   3px solid left status bar and pure HTML/CSS copy (zero inline `<svg>` inside email bodies);
+   (2) Outlook Windows Word engines may degrade `border-radius` to 0px inside `<!--[if mso]>`
+   600px ghost tables with `border-collapse: separate` rather than authoring VML rounded-rect
+   hacks. Scoped strictly to HTML email templates; non-precedent for web, desktop, or native app
+   surfaces. No `verseva-gate` relaxation for app builds.)
 8. **Hierarchy comes from FILL, not size.** Primary/secondary pairs sit equal-sized;
    accent-filled vs surface-filled. Press feedback at `--dur-1`/`--ease-standard`: `.btn` and
    full-width bar controls sit down (`translateY(1px)`); navshell tabs and icon-only controls
