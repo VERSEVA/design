@@ -83,6 +83,7 @@ describe('OtpInput', () => {
     const { container } = render(<OtpInput length={6} onComplete={onComplete} />);
     const slots = screen.getAllByRole('textbox') as HTMLInputElement[];
     expect(slots).toHaveLength(6);
+    expect(container.querySelectorAll('.cc-otp-sep')).toHaveLength(1);
     expect(slots[0].autocomplete).toBe('one-time-code');
     expect(slots[0].inputMode).toBe('numeric');
 

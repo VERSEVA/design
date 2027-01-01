@@ -17,6 +17,7 @@ import {
   followThroughClipPath,
   thinkingOrbTarget,
   distortionScaleAt,
+  levelToDb,
 } from '../react/high-craft-state.ts';
 
 test('clamp01 bounds values cleanly and guards NaN', () => {
@@ -168,4 +169,12 @@ test('distortionScaleAt envelopes smoothly from 0 -> peak -> 0', () => {
   assert.ok(Math.abs(distortionScaleAt(0.25, 28) - Math.SQRT1_2 * 28) < 0.01);
   assert.equal(distortionScaleAt(-0.4, 28), 0);
   assert.equal(distortionScaleAt(1.4, 28), 0);
+});
+
+test('levelToDb formats normalized [0, 1] RMS audio levels into bounded tabular dB readouts', () => {
+  assert.equal(levelToDb(0), '-60.0 dB');
+  assert.equal(levelToDb(-1), '-60.0 dB');
+  assert.equal(levelToDb(Number.NaN), '-60.0 dB');
+  assert.equal(levelToDb(1), '0.0 dB');
+  assert.equal(levelToDb(0.5), '-6.0 dB');
 });
