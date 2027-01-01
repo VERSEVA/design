@@ -233,3 +233,39 @@ export interface FeedbackPillLabels {
 export const FEEDBACK_PILL_LABELS: FeedbackPillLabels = {
   dismiss: 'Dismiss',
 };
+
+export interface HighCraftLabels {
+  working: string;
+  searching: string;
+  listening: string;
+  speaking: string;
+  idle: string;
+  create: string;
+  comparison: string;
+  before: string;
+  after: string;
+  confirming: string;
+  confirmed: string;
+  confirmFailed: string;
+  mergedClusters: (clusters: number, items: number) => string;
+}
+
+export const HIGH_CRAFT_LABELS: HighCraftLabels = {
+  working: 'Working',
+  searching: 'Searching',
+  listening: 'Listening',
+  speaking: 'Speaking',
+  idle: 'Idle',
+  create: 'Create',
+  comparison: 'Before and after comparison',
+  before: 'Before',
+  after: 'After',
+  confirming: 'Confirming...',
+  confirmed: 'Confirmed',
+  confirmFailed: 'Action failed. Try again.',
+  mergedClusters: (clusters, items) => (
+    clusters === 1
+      ? `1 cluster of ${items}`
+      : `${clusters} clusters of ${items}`
+  ),
+};

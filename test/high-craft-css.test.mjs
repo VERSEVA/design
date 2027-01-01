@@ -26,7 +26,7 @@ const FAMILIES = [
 ];
 
 function blockFor(source, query) {
-  const idx = source.indexOf(query);
+  const idx = source.lastIndexOf(query);
   assert.ok(idx >= 0, `missing block: ${query}`);
   const open = source.indexOf('{', idx);
   let depth = 1;
