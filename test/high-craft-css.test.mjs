@@ -46,9 +46,24 @@ test('components.css defines all 10 high-craft primitive class families', () => 
   assert.match(css, /@keyframes\s+dc-hc-beam\b/, 'missing @keyframes dc-hc-beam');
 });
 
+test('components.css ships full-width VoiceGlow meniscus, ImageAccordion :has() hover takeover, and dual-layer BorderBeam', () => {
+  assert.match(css, /\.hc-vglow-edge\{[^}]*inset-inline:0/, 'VoiceGlow .hc-vglow-edge must span inset-inline:0 edge-to-edge');
+  assert.doesNotMatch(css, /\.hc-vglow-edge\{[^}]*inset-inline:var\(--s-3\)/, 'VoiceGlow must not clip at 12px side insets');
+  assert.ok(css.includes('.hc-vglow-edge::after{'), 'VoiceGlow must render transparent-edged bottom meniscus');
+  assert.ok(css.includes('.hc-vglow-sweep{'), 'VoiceGlow must render subtle caustic sweep');
+
+  assert.ok(css.includes('.hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover)'), 'ImageAccordion must yield active slice on hover via :has()');
+  assert.ok(css.includes('.hc-accord-slice::before{'), 'ImageAccordion slice must carry top specular hairline');
+  assert.ok(css.includes('.hc-accord-motif{'), 'ImageAccordion must style top-inline-end motif slot');
+
+  assert.ok(css.includes('.hc-beam-aura{'), 'BorderBeam must ship dual-layer blurred aura alongside specular core');
+});
+
 test('components.css guards high-craft primitives for reduced motion, reduced transparency, focus, and forced colors', () => {
   const rm = blockFor(css, '@media (prefers-reduced-motion:reduce)');
   assert.ok(rm.includes('.hc-beam-rotor'), 'reduced-motion must disable .hc-beam-rotor animation');
+  assert.ok(rm.includes('.hc-beam-aura'), 'reduced-motion must disable .hc-beam-aura animation');
+  assert.ok(rm.includes('.hc-vglow-sweep'), 'reduced-motion must disable .hc-vglow-sweep animation');
   assert.ok(rm.includes('.hc-accord-slice'), 'reduced-motion must neutralize .hc-accord-slice transition');
   assert.ok(rm.includes('.hc-vglow-edge'), 'reduced-motion must neutralize .hc-vglow-edge pulse');
   assert.ok(css.includes('[data-motion-sim="reduced"]'), 'must honor /motion [data-motion-sim="reduced"] cascade');

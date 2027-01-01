@@ -157,6 +157,8 @@ describe('VoiceGlow', () => {
     const root = container.querySelector<HTMLElement>('.hc-vglow')!;
     expect(root.dataset.listening).toBe('true');
     expect(root.style.getPropertyValue('--hc-level')).toBe('0.620');
+    expect(root.querySelector('.hc-vglow-edge')).not.toBeNull();
+    expect(root.querySelector('.hc-vglow-sweep')).not.toBeNull();
     await expectNoA11yViolations(container);
 
     rerender(
@@ -209,6 +211,7 @@ describe('ImageAccordion', () => {
 
     fireEvent.click(slices[3]);
     expect(slices[3].getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelectorAll('.hc-accord-motif')).toHaveLength(4);
     await expectNoA11yViolations(container);
   });
 });
@@ -219,12 +222,14 @@ describe('BorderBeam', () => {
     const root = container.querySelector<HTMLElement>('.hc-beam')!;
     expect(root.dataset.active).toBe('true');
     expect(container.querySelector('.hc-beam-rotor')).not.toBeNull();
+    expect(container.querySelector('.hc-beam-aura')).not.toBeNull();
     expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe('Working');
     await expectNoA11yViolations(container);
 
     rerender(<BorderBeam active={false}>Prompt</BorderBeam>);
     expect(root.dataset.active).toBe('false');
     expect(container.querySelector('.hc-beam-rotor')).toBeNull();
+    expect(container.querySelector('.hc-beam-aura')).toBeNull();
     expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe('');
   });
 });
