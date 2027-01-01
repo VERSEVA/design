@@ -1778,6 +1778,39 @@ hidden.
   `[data-motion-sim="reduced"]`. Floating `.hc-morph-panel` swaps to opaque `--glass-z2-solid`
   under `prefers-reduced-transparency: reduce` and `[data-sim-transparency="reduce"]`.
 
+## AI and agent ergonomics: `SuggestedPrompts`, `AgentSteps`, `ReasoningScroll`, `ApprovalCard`, `CitationPopover`, `DotMatrixLoader`
+
+Six zero-dependency Spatial Glass primitives (`npx verseva add ai-ux`, pure helpers in
+`react/ai-ux-state.ts`, strings in `AI_UX_LABELS`). Built strictly on `--glass-z1-*`, `--glass-z2-*`,
+`--glass-pill-*`, `--glass-well`, `--glass-well-nested`, and single matte `--accent` (no rainbow
+glows).
+
+| Primitive | Class | Intended surface | Reduced-motion posture |
+|---|---|---|---|
+| `SuggestedPrompts` | `.ai-prompts` | Empty composer starter chips | Instant display; Arrow/Home/End roving intact |
+| `AgentSteps` | `.ai-steps` | Truthful event-driven step progress | Instant status updates; polite `role="status"` readout |
+| `ReasoningScroll` | `.ai-reason` | Bounded masked reasoning trace | Static latest lines; zero scroll animation |
+| `ApprovalCard` | `.ai-approve` | Human-in-the-loop gate before AI mutation | Strictly awaits `onApprove()` before success (Law 10) |
+| `CitationPopover` | `.ai-cite` | Trigger-anchored inline citations | Fades in at `--popover-origin`; Escape restores focus |
+| `DotMatrixLoader` | `.ai-matrix` | Compact 3x3 patterned busy indicator | Static deterministic dot pattern + visible label |
+
+## Craft controls: `OtpInput`, `PasswordStrengthField`, `TextMorph`, `IconSwap`, `SearchMorph`, `MagneticSlider`, `OptimisticLike`, `TravelingTooltipGroup`, `MiddleTruncate`
+
+Zero-dependency Spatial Glass micro-controls (`npx verseva add craft-controls`, pure helpers in
+`react/craft-controls-state.ts`, strings in `CRAFT_CONTROLS_LABELS`).
+
+| Primitive | Class | Intended surface | Reduced-motion posture |
+|---|---|---|---|
+| `OtpInput` | `.cc-otp` | Numeric `one-time-code` auth entry | Drops error shake; preserves color, alert, check |
+| `PasswordStrengthField` | `.cc-pw` | Monospace strength meter ("reward early, punish late") | Instant meter fill; errors wait for blur/submit |
+| `TextMorph` | `.cc-tmorph` | Occurrence-keyed shared-letter transitions | Instant label update; `.sr-only` text always current |
+| `IconSwap` | `.cc-iswap` | Dual-slot blur/scale icon toggles | Instant swap with zero blur animation |
+| `SearchMorph` | `.cc-smorph` | Clear Crystal button morphing to search input | Instant expand/collapse; Escape restores focus |
+| `MagneticSlider` | `.cc-mslider` | Snap-stop slider with `0.5x` pull & exact edit | Snaps cleanly with zero rubber-band pull |
+| `OptimisticLike` | `.cc-like` | Immediate count roll with rollback on failure | Drops pop/roll; keeps instant state & rollback alert |
+| `TravelingTooltipGroup` | `.cc-ttip` | One shared tooltip gliding across toolbar items | Jumps cleanly between anchors; Escape dismisses |
+| `MiddleTruncate` | `.trunc-mid` | Preserves file extensions and trailing IDs | Static flex layout; full text on `title` |
+
 ## UX writing and microcopy
 
 Words are interface material: cut until clear, state facts over politeness, and match risk to verbs.

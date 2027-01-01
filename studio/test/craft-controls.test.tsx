@@ -135,7 +135,7 @@ describe('SearchMorph', () => {
     const openBtn = screen.getByRole('button', { name: 'Search' });
     fireEvent.click(openBtn);
     const input = screen.getByRole('searchbox') as HTMLInputElement;
-    expect(input.enterKeyHint).toBe('search');
+    expect(input.getAttribute('enterkeyhint')).toBe('search');
     expect(document.activeElement).toBe(input);
     await expectNoA11yViolations(container);
 

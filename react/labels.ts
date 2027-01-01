@@ -269,3 +269,67 @@ export const HIGH_CRAFT_LABELS: HighCraftLabels = {
       : `${clusters} clusters of ${items}`
   ),
 };
+
+export interface AiUxLabels {
+  promptsLabel: string;
+  stepsLabel: string;
+  reasoningLabel: string;
+  approve: string;
+  dismiss: string;
+  approving: string;
+  approved: string;
+  dismissed: string;
+  approvalFailed: string;
+  citation: (index: number) => string;
+  closeCitation: string;
+  loading: string;
+}
+
+export const AI_UX_LABELS: AiUxLabels = {
+  promptsLabel: 'Suggested prompts',
+  stepsLabel: 'Agent progress',
+  reasoningLabel: 'Reasoning trace',
+  approve: 'Approve',
+  dismiss: 'Dismiss',
+  approving: 'Approving...',
+  approved: 'Approved',
+  dismissed: 'Dismissed',
+  approvalFailed: 'Approval failed. Try again.',
+  citation: (index) => `Citation ${index}`,
+  closeCitation: 'Close citation',
+  loading: 'Working',
+};
+
+export interface CraftControlsLabels {
+  otpLabel: string;
+  otpSlot: (index: number, total: number) => string;
+  otpVerified: string;
+  otpInvalid: string;
+  showPassword: string;
+  hidePassword: string;
+  strengthLevels: readonly [string, string, string, string, string];
+  searchOpen: string;
+  searchClose: string;
+  searchPlaceholder: string;
+  sliderEditHint: string;
+  like: string;
+  unlike: string;
+  likeFailed: string;
+}
+
+export const CRAFT_CONTROLS_LABELS: CraftControlsLabels = {
+  otpLabel: 'Verification code',
+  otpSlot: (index, total) => `Digit ${index + 1} of ${total}`,
+  otpVerified: 'Verified',
+  otpInvalid: 'Code rejected. Check the digits and retry.',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  strengthLevels: ['Empty', 'Weak', 'Fair', 'Good', 'Strong'],
+  searchOpen: 'Search',
+  searchClose: 'Close search',
+  searchPlaceholder: 'Search',
+  sliderEditHint: 'Double-click or hold to enter an exact value',
+  like: 'Like',
+  unlike: 'Unlike',
+  likeFailed: 'Could not update reaction. Try again.',
+};

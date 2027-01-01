@@ -83,7 +83,7 @@ describe('citationOrigin', () => {
     assert.match(above.origin, /100%$/);
     assert.equal(above.align, 'end');
 
-    const rtl = citationOrigin({ top: 100, bottom: 124, start: 900, end: 924 }, { width: 1024, height: 768 }, true);
+    const rtl = citationOrigin({ top: 100, bottom: 124, start: 80, end: 104 }, { width: 1024, height: 768 }, true);
     assert.equal(rtl.placement, 'bottom');
     assert.equal(rtl.align, 'end');
   });
