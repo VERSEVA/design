@@ -600,16 +600,16 @@
         "icon": "mo-high-craft",
         "children": [
           {
-            "id": "gooey-melt",
-            "label": "Gooey melt"
-          },
-          {
             "id": "voice-glow",
             "label": "Voice glow"
           },
           {
             "id": "image-accordion",
             "label": "Image accordion"
+          },
+          {
+            "id": "gooey-melt",
+            "label": "Gooey melt"
           },
           {
             "id": "border-beam",

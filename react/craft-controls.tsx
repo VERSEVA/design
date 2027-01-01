@@ -127,22 +127,26 @@ export function OtpInput({
     <div {...rest} className={cx('cc-otp', className)} data-status={status}>
       <div className="cc-otp-row" role="group" aria-label={ariaLabel ?? copy.otpLabel}>
         {digits.map((digit, idx) => (
-          <input
-            key={idx}
-            ref={(node) => { inputRefs.current[idx] = node; }}
-            type="text"
-            inputMode="numeric"
-            autoComplete={idx === 0 ? 'one-time-code' : 'off'}
-            maxLength={size}
-            className="cc-otp-slot"
-            aria-label={copy.otpSlot(idx, size)}
-            aria-invalid={status === 'error' ? 'true' : undefined}
-            value={digit}
-            disabled={status === 'verifying' || status === 'verified'}
-            onChange={(e) => onSlotChange(idx, e.target.value, e.target.selectionStart)}
-            onPaste={onSlotPaste}
-            onKeyDown={(e) => onSlotKeyDown(e, idx)}
-          />
+          <React.Fragment key={idx}>
+            {size >= 6 && size % 2 === 0 && idx === size / 2 && (
+              <span className="cc-otp-sep" aria-hidden="true" />
+            )}
+            <input
+              ref={(node) => { inputRefs.current[idx] = node; }}
+              type="text"
+              inputMode="numeric"
+              autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+              maxLength={size}
+              className="cc-otp-slot"
+              aria-label={copy.otpSlot(idx, size)}
+              aria-invalid={status === 'error' ? 'true' : undefined}
+              value={digit}
+              disabled={status === 'verifying' || status === 'verified'}
+              onChange={(e) => onSlotChange(idx, e.target.value, e.target.selectionStart)}
+              onPaste={onSlotPaste}
+              onKeyDown={(e) => onSlotKeyDown(e, idx)}
+            />
+          </React.Fragment>
         ))}
       </div>
       {status === 'verified' && (

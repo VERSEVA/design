@@ -1100,23 +1100,106 @@
 [data-chapter="motion"] .mo-hc-pane {
   inline-size: 100%;
   block-size: 100%;
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  place-items: center;
   padding-block: var(--s-3);
   padding-inline: var(--s-3);
   font-size: var(--fs-sm);
 }
 
 [data-chapter="motion"] .mo-hc-pane-a {
-  justify-content: flex-start;
   background: var(--surface-sunken);
   color: var(--text-2);
 }
 
 [data-chapter="motion"] .mo-hc-pane-b {
-  justify-content: flex-end;
   background: var(--surface-2);
   color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-hc-vhead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-hc-vmic {
+  inline-size: 36px;
+  block-size: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--glass-well);
+  color: var(--text-1);
+}
+
+[data-chapter="motion"] .mo-hc-vmeta {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-hc-vtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-hc-vdb {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-hc-mini {
+  inline-size: 148px;
+  display: grid;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-inner);
+}
+
+[data-chapter="motion"] .mo-hc-mini-flat {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+
+[data-chapter="motion"] .mo-hc-mini-glass {
+  background: var(--glass-z1-fill);
+  border: 1px solid var(--glass-z1-border);
+  box-shadow: var(--glass-z1-shadow);
+}
+
+[data-chapter="motion"] .mo-hc-mini-bar {
+  block-size: 6px;
+  inline-size: 100%;
+  border-radius: var(--r-pill);
+  background: var(--hairline-strong);
+}
+
+[data-chapter="motion"] .mo-hc-mini-short {
+  inline-size: 62%;
+}
+
+[data-chapter="motion"] .mo-hc-mini-pill {
+  justify-self: start;
+  padding-block: 2px;
+  padding-inline: var(--s-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-hc-mini-accent {
+  background: var(--accent-fill);
+  border-color: transparent;
+  color: var(--accent-ink);
 }
 
 [data-chapter="motion"] .mo-ai-cite-line {

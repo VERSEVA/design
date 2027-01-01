@@ -11,6 +11,7 @@ import {
   followThroughClipPath,
   followThroughPath,
   gooeyClusters,
+  levelToDb,
   stepSpring,
   syntheticSpeechBins,
   thinkingOrbTarget,
@@ -19,6 +20,7 @@ import {
 } from './high-craft-state';
 
 export { HIGH_CRAFT_LABELS, type HighCraftLabels } from './labels';
+export { levelToDb } from './high-craft-state';
 export type {
   GooeyClusterSummary,
   GooeyPoint,
@@ -57,6 +59,19 @@ function resolveCanvasColor(el: Element, token: string): string {
   return style.color || 'currentColor';
 }
 
+function syncCanvasDpr(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D, cssSize: number): number {
+  const win = globalThis as { devicePixelRatio?: number };
+  const raw = typeof win.devicePixelRatio === 'number' && Number.isFinite(win.devicePixelRatio) ? win.devicePixelRatio : 1;
+  const dpr = Math.min(3, Math.max(1, raw));
+  const backing = Math.round(cssSize * dpr);
+  if (canvas.width !== backing) canvas.width = backing;
+  if (canvas.height !== backing) canvas.height = backing;
+  if (typeof g.setTransform === 'function') {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  return dpr;
+}
+
 function useInViewVisible(ref: React.RefObject<Element | null>): boolean {
   const [visible, setVisible] = React.useState(true);
   React.useEffect(() => {
@@ -93,6 +108,7 @@ function useTabVisible(): boolean {
 export interface GooeyMeltItem {
   id: string;
   label: string;
+  icon?: React.ReactNode;
   x?: number;
   y?: number;
 }
@@ -310,7 +326,7 @@ export function GooeyMelt({
             onPointerCancel={endDrag}
             onKeyDown={(e) => onKeyDown(e, item.id)}
           >
-            <span>{item.label}</span>
+            {item.icon ?? <span>{item.label}</span>}
           </button>
         );
       })}
@@ -377,17 +393,23 @@ export function VoiceGlow({
     };
 
     const startSimulated = () => {
-      const t0 = performance.now();
+      let last = performance.now();
+      const t0 = last;
+      let levelSpr = createSpring1D(0.28);
       const tick = (now: number) => {
         if (cancelled) return;
         const scale = readMotionScale(el);
-        if (scale === 0) {
+        const reduced = isMotionHalted(el);
+        if (scale === 0 || reduced) {
           el.style.setProperty('--hc-level', '0.450');
           return;
         }
+        const dt = ((now - last) / 1000) / scale;
+        last = now;
         const t = ((now - t0) / 1000) / scale;
-        const wave = clamp01(0.28 + 0.34 * Math.sin(t * 4.2) + 0.22 * Math.sin(t * 9.7) + 0.12 * Math.cos(t * 13.1));
-        el.style.setProperty('--hc-level', wave.toFixed(3));
+        const target = clamp01(0.32 + 0.34 * Math.sin(t * 4.2) + 0.22 * Math.sin(t * 9.7) + 0.12 * Math.cos(t * 13.1));
+        levelSpr = stepSpring(levelSpr, target, 160, 18, dt, false);
+        el.style.setProperty('--hc-level', clamp01(levelSpr.value).toFixed(3));
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
@@ -408,10 +430,15 @@ export function VoiceGlow({
           analyser.fftSize = 256;
           source.connect(analyser);
           const samples = new Uint8Array(analyser.fftSize);
-          const tick = () => {
+          let last = performance.now();
+          let levelSpr = createSpring1D(0);
+          const tick = (now: number) => {
             if (cancelled) return;
+            const dt = (now - last) / 1000;
+            last = now;
             analyser.getByteTimeDomainData(samples);
-            el.style.setProperty('--hc-level', computeRmsLevel(samples).toFixed(3));
+            levelSpr = stepSpring(levelSpr, computeRmsLevel(samples), 180, 20, dt, isMotionHalted(el));
+            el.style.setProperty('--hc-level', clamp01(levelSpr.value).toFixed(3));
             raf = requestAnimationFrame(tick);
           };
           raf = requestAnimationFrame(tick);
@@ -449,6 +476,7 @@ export function VoiceGlow({
         ['--hc-level' as string]: listening && level !== undefined ? controlledLevel.toFixed(3) : '0',
       }}
     >
+      <span className="hc-vglow-sweep" aria-hidden="true" />
       <span className="hc-vglow-edge" aria-hidden="true" />
       <div className="hc-vglow-body">{children}</div>
       <span className="sr-only" role="status" aria-live="polite">
@@ -470,7 +498,16 @@ export interface ImageAccordionItem {
   src?: string;
   alt?: string;
   tone?: AccordionTone;
+  icon?: React.ReactNode;
 }
+
+const DEFAULT_SLICE_MOTIF = (
+  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8 2.5 13.5 5.5 8 8.5 2.5 5.5 8 2.5Z" />
+    <path d="M2.5 8.5 8 11.5 13.5 8.5" />
+    <path d="M2.5 11.5 8 14.5 13.5 11.5" />
+  </svg>
+);
 
 export interface ImageAccordionProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   items: ReadonlyArray<ImageAccordionItem>;
@@ -533,6 +570,11 @@ export function ImageAccordion({
             ) : (
               <span className="hc-accord-art" aria-hidden="true" />
             )}
+            {(item.icon !== undefined ? item.icon : !item.src ? DEFAULT_SLICE_MOTIF : null) && (
+              <span className="hc-accord-motif" aria-hidden="true">
+                {item.icon ?? DEFAULT_SLICE_MOTIF}
+              </span>
+            )}
             <span className="hc-accord-label">
               <b>{item.title}</b>
               {item.meta && <span>{item.meta}</span>}
@@ -577,6 +619,7 @@ export function BorderBeam({
     >
       {active && (
         <span className="hc-beam-ring" aria-hidden="true">
+          <span className="hc-beam-aura" />
           <span className="hc-beam-rotor" />
         </span>
       )}
@@ -752,6 +795,8 @@ export const LiquidMetalButton = React.forwardRef<HTMLButtonElement, LiquidMetal
     const springRef = React.useRef({
       x: createSpring1D(0),
       y: createSpring1D(0),
+      bx: createSpring1D(0),
+      by: createSpring1D(0),
       tx: 0,
       ty: 0,
       raf: 0,
@@ -777,15 +822,21 @@ export const LiquidMetalButton = React.forwardRef<HTMLButtonElement, LiquidMetal
         s.last = now;
         const scale = readMotionScale(btn);
         const scaledDt = scale > 0 ? dt / scale : dt;
-        s.x = stepSpring(s.x, reduced ? 0 : s.tx, 220, 22, scaledDt, reduced);
-        s.y = stepSpring(s.y, reduced ? 0 : s.ty, 220, 22, scaledDt, reduced);
+        const targetX = reduced ? 0 : s.tx;
+        const targetY = reduced ? 0 : s.ty;
+        s.x = stepSpring(s.x, targetX, 220, 22, scaledDt, reduced);
+        s.y = stepSpring(s.y, targetY, 220, 22, scaledDt, reduced);
+        s.bx = stepSpring(s.bx, targetX * 0.35, 260, 22, scaledDt, reduced);
+        s.by = stepSpring(s.by, targetY * 0.35, 260, 22, scaledDt, reduced);
         const skew = (s.x.value * 1.15).toFixed(2);
         ring.style.transform = `translate3d(${s.x.value.toFixed(2)}px, ${s.y.value.toFixed(2)}px, 0) skewX(${skew}deg)`;
-        const settled = Math.abs(s.x.value - (reduced ? 0 : s.tx)) < 0.04
-          && Math.abs(s.y.value - (reduced ? 0 : s.ty)) < 0.04
+        btn.style.transform = reduced ? '' : `translate3d(${s.bx.value.toFixed(2)}px, ${s.by.value.toFixed(2)}px, 0)`;
+        const settled = Math.abs(s.x.value - targetX) < 0.04
+          && Math.abs(s.y.value - targetY) < 0.04
           && Math.abs(s.x.velocity) < 0.05
           && Math.abs(s.y.velocity) < 0.05;
         if (settled) {
+          if (targetX === 0 && targetY === 0) btn.style.transform = '';
           s.raf = 0;
         } else {
           s.raf = requestAnimationFrame(tick);
@@ -872,12 +923,13 @@ export function VoiceRing({
     const g = canvas?.getContext('2d');
     if (!canvas || !g) return;
 
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = size;
+    const h = size;
     const cx = w / 2;
     const cy = h / 2;
     const baseR = Math.min(w, h) * 0.30;
     const amp = Math.min(w, h) * 0.13;
+    syncCanvasDpr(canvas, g, size);
 
     let analyser: AnalyserNode | null = null;
     if (audio && speaking) {
@@ -910,6 +962,8 @@ export function VoiceRing({
     const bins = new Uint8Array(64);
     let raf = 0;
     const start = performance.now();
+    let last = start;
+    let ampSpr = createSpring1D(speaking ? 1 : 0);
 
     const drawRing = (pts: ReadonlyArray<{ x: number; y: number }>, color: string, width: number, alpha: number) => {
       const first = pts[0];
@@ -932,13 +986,26 @@ export function VoiceRing({
     const renderFrame = (now: number) => {
       const reduced = isMotionHalted(canvas);
       const scale = readMotionScale(canvas);
+      const dt = scale > 0 ? ((now - last) / 1000) / scale : 0;
+      last = now;
       const t = reduced || scale === 0 ? 0 : ((now - start) / 1000) / scale;
+      syncCanvasDpr(canvas, g, size);
       g.clearRect(0, 0, w, h);
 
       const accent = resolveCanvasColor(canvas, '--accent');
       const ink = resolveCanvasColor(canvas, '--text-3');
+      ampSpr = stepSpring(ampSpr, speaking ? 1 : 0, 140, 16, dt, reduced);
+      const gain = clamp01(ampSpr.value);
 
-      if (!speaking) {
+      g.save();
+      g.globalAlpha = 0.28 + gain * 0.42;
+      g.fillStyle = speaking ? accent : ink;
+      g.beginPath();
+      g.arc(cx, cy, 2.2 + gain * 0.8, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+
+      if (!speaking && gain < 0.02) {
         const idlePts = Array.from({ length: 64 }, (_, i) => {
           const a = (i / 64) * Math.PI * 2;
           return { x: cx + Math.cos(a) * baseR, y: cy + Math.sin(a) * baseR };
@@ -956,17 +1023,17 @@ export function VoiceRing({
 
       const outer = Array.from({ length: 64 }, (_, i) => {
         const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
-        const r = baseR + ((bins[i] ?? 0) / 255) * amp;
+        const r = baseR + ((bins[i] ?? 0) / 255) * amp * gain;
         return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
       });
       const inner = Array.from({ length: 64 }, (_, i) => {
         const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
-        const r = baseR * 0.84 + ((bins[(i + 16) % 64] ?? 0) / 255) * (amp * 0.52);
+        const r = baseR * 0.84 + ((bins[(i + 16) % 64] ?? 0) / 255) * (amp * 0.52 * gain);
         return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
       });
 
       drawRing(inner, ink, 1.25, 0.45);
-      drawRing(outer, accent, 2.25, 0.95);
+      drawRing(outer, accent, 2.25, 0.5 + gain * 0.45);
 
       if (!reduced && tabVisible && inView) {
         raf = requestAnimationFrame(renderFrame);
@@ -997,6 +1064,7 @@ export function VoiceRing({
         className="hc-vring-canvas"
         width={size}
         height={size}
+        style={{ width: `${size}px`, height: `${size}px` }}
         role="img"
         aria-label={speaking ? copy.speaking : copy.idle}
       />
@@ -1233,8 +1301,8 @@ export function ThinkingOrbs({
     const g = canvas?.getContext('2d');
     if (!canvas || !g) return;
 
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = size;
+    const h = size;
     const cx = w / 2;
     const cy = h / 2;
     const radius = Math.min(w, h) * 0.34;
@@ -1246,6 +1314,7 @@ export function ThinkingOrbs({
       const scale = readMotionScale(canvas);
       const t = reduced || scale === 0 ? 0 : ((now - start) / 1000) / scale;
       const accent = resolveCanvasColor(canvas, '--accent');
+      syncCanvasDpr(canvas, g, size);
       g.clearRect(0, 0, w, h);
 
       const dots = dotsRef.current;
@@ -1289,6 +1358,7 @@ export function ThinkingOrbs({
           className="hc-orbs-canvas"
           width={size}
           height={size}
+          style={{ width: `${size}px`, height: `${size}px` }}
           role="img"
           aria-label={ariaLabel}
         />

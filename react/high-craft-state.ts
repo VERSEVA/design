@@ -260,3 +260,11 @@ export function distortionScaleAt(progress: number, maxScale = 28): number {
   if (!Number.isFinite(progress) || progress <= 0 || progress >= 1) return 0;
   return Math.sin(progress * Math.PI) * maxScale;
 }
+
+/** Format normalized [0, 1] RMS level into a bounded tabular decibel readout. */
+export function levelToDb(level: number): string {
+  const clamped = clamp01(level);
+  if (clamped <= 0.001) return '-60.0 dB';
+  const db = Math.max(-60, 20 * Math.log10(clamped));
+  return `${db.toFixed(1)} dB`;
+}

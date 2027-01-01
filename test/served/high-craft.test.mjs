@@ -12,9 +12,9 @@ after(async () => { await run?.stop(); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const EXPECTED_TILE_IDS = [
-  'gooey-melt',
   'voice-glow',
   'image-accordion',
+  'gooey-melt',
   'border-beam',
   'create-menu',
   'liquid-metal',
@@ -64,6 +64,38 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
       })`));
       await page.evaluate(`document.querySelector('#create-menu .hc-morph-pill')?.click()`);
 
+      const vglowRatio = await page.evaluate(`(() => {
+        const box = document.querySelector('#voice-glow .hc-vglow');
+        const edge = document.querySelector('#voice-glow .hc-vglow-edge');
+        if (!box || !edge) return 0;
+        const br = box.getBoundingClientRect();
+        const er = edge.getBoundingClientRect();
+        const cs = getComputedStyle(box);
+        const innerW = br.width - parseFloat(cs.borderLeftWidth || 0) - parseFloat(cs.borderRightWidth || 0);
+        return innerW > 0 ? er.width / innerW : 0;
+      })()`);
+
+      let hoverTakeoverOk = true;
+      if (width >= 1024) {
+        const hoverSetup = JSON.parse(await page.evaluate(`(() => {
+          const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
+          const s3 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)');
+          s3?.scrollIntoView({ behavior: 'instant', block: 'center' });
+          const r1 = s1.getBoundingClientRect();
+          const r3 = s3.getBoundingClientRect();
+          return JSON.stringify({ w1Before: r1.width, w3Before: r3.width, x: r3.left + r3.width / 2, y: r3.top + r3.height / 2 });
+        })()`));
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hoverSetup.x, y: hoverSetup.y });
+        await sleep(550);
+        const hoverAfter = JSON.parse(await page.evaluate(`(() => {
+          const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
+          const s3 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)');
+          return JSON.stringify({ w1After: s1.getBoundingClientRect().width, w3After: s3.getBoundingClientRect().width });
+        })()`));
+        hoverTakeoverOk = hoverAfter.w3After > hoverSetup.w3Before * 1.3 && hoverAfter.w3After > hoverAfter.w1After;
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 });
+      }
+
       await page.evaluate(`document.querySelector('#image-accordion .hc-accord-slice:nth-child(2)')?.click()`);
       await sleep(120);
       const accordActive = await page.evaluate(`document.querySelector('#image-accordion .hc-accord-slice:nth-child(2)')?.getAttribute('aria-pressed') ?? null`);
@@ -85,6 +117,8 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
       assert.equal(menuOpen.open, true, 'CreateMenu did not morph open');
       assert.equal(Number(menuOpen.pillOpacity), 0, 'CreateMenu opaque pill must hide behind open glass menu');
       assert.equal(accordActive, 'true', 'ImageAccordion slice did not activate');
+      assert.ok(vglowRatio >= 0.98, `VoiceGlow edge must span >=98% inner width, got ${vglowRatio}`);
+      assert.equal(hoverTakeoverOk, true, 'ImageAccordion :has() hover did not expand hovered slice over active slice');
       assert.equal(sliderVal, '55', 'FollowThroughSlider keyboard step failed');
       assert.equal(confirmPhase, 'done', 'ConfirmDistort did not resolve to done');
       assert.ok(base.scrollWidth <= base.clientWidth, `overflow: ${base.scrollWidth} > ${base.clientWidth}`);
