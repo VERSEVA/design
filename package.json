@@ -26,6 +26,7 @@
     "./react/cx": "./react/cx.ts",
     "./react/date-range-state": "./react/date-range-state.ts",
     "./react/haptics": "./react/haptics.ts",
+    "./react/high-craft-state": "./react/high-craft-state.ts",
     "./react/icon-data": "./react/icon-data.ts",
     "./react/icons": "./react/icons.tsx",
     "./react/inert": "./react/inert.ts",

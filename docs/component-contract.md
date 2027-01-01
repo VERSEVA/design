@@ -1745,6 +1745,39 @@ and `npx verseva add feedback-pill`.
   `.fpill` swaps cleanly to opaque `--glass-z2-solid`. Never tint `--tactile-caustic` with chromatic
   hues (achromatic neutrality ceiling `<= 6`).
 
+## High-craft interactions: `GooeyMelt`, `VoiceGlow`, `ImageAccordion`, `BorderBeam`, `CreateMenu`, `LiquidMetalButton`, `VoiceRing`, `FollowThroughSlider`, `ThinkingOrbs`, `ConfirmDistort`
+
+Ten zero-dependency, Spatial Glass native interaction primitives (`npx verseva add high-craft`, pure
+geometry and spring helpers in `react/high-craft-state.ts`, accessible strings in
+`HIGH_CRAFT_LABELS` inside `react/labels.ts`). Every glow, beam, particle, and refraction wave tints
+strictly to brand tokens (`--accent`, `--text-1..3`, `--surface*`, `--glass-*`) with zero rainbow
+fills, zero runtime physics libraries, and automatic pauses when offscreen or when the tab is
+hidden.
+
+| Primitive | Class | Intended surface | Reduced-motion posture |
+|---|---|---|---|
+| `GooeyMelt` | `.hc-goo` | Drag-to-cluster trays and node grouping | Drops SVG metaball filter; crisp drag and static merge count |
+| `VoiceGlow` | `.hc-vglow` | Voice-active prompt boxes (mic live) | Static hairline edge glow; status announced via `role="status"` |
+| `ImageAccordion` | `.hc-accord` | Short 3 to 6 slice galleries | Equal widths; border/label emphasis without `flex-grow` animation |
+| `BorderBeam` | `.hc-beam` | Active agent or compute prompt boxes | Static `--accent` perimeter ring while `active` is true |
+| `CreateMenu` | `.hc-morph` | Compact `+ Create` action pills | Instant swap to `.hc-morph-panel` with full menu keyboard roving |
+| `LiquidMetalButton` | `.hc-metal` | One primary or hero CTA per view | Static conic metallic border; click/focus ring preserved |
+| `VoiceRing` | `.hc-vring` | Voice playback while assistant speaks | Static dual-contour ring with `aria-label="Speaking"` |
+| `FollowThroughSlider` | `.hc-split` | Before/after visual comparison stages | Straight vertical divider locked to slider value with zero lag |
+| `ThinkingOrbs` | `.hc-orbs` | Agent status (`working`, `searching`, `listening`) | Static ring or Fibonacci globe matching the current state |
+| `ConfirmDistort` | `.hc-distort` | High-stakes confirms (payments, approvals, quotes) | Skips SVG displacement wave; resolves straight to committed state |
+
+- **One signature per screen:** `BorderBeam` and `ThinkingOrbs` may coexist in an active agent
+  working view because they occupy distinct regions (prompt perimeter vs status badge). Keep other
+  combinations to one high-craft primitive per viewport.
+- **Accessible pairing:** visual motion never carries state alone. Every working, listening,
+  speaking, merged, and confirmed transition exposes text via `role="status"`, `role="alert"`,
+  `aria-live="polite"`, or `role="img"` labels.
+- **Motion scale & reduced transparency:** components read `--motion-scale` and honor
+  `prefers-reduced-motion: reduce`, `[data-reduced-motion="true"]`, `[data-motion="paused"]`, and
+  `[data-motion-sim="reduced"]`. Floating `.hc-morph-panel` swaps to opaque `--glass-z2-solid`
+  under `prefers-reduced-transparency: reduce` and `[data-sim-transparency="reduce"]`.
+
 ## UX writing and microcopy
 
 Words are interface material: cut until clear, state facts over politeness, and match risk to verbs.

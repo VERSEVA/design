@@ -40,6 +40,7 @@ export const ROOT_FLOOR = {
     'switcher', 'collapse-row', 'platform', 'panel-ft', 'sgroup-head', 'cdock-tile', 'cdock-pin', 'cmdk-trigger', 'lact', 'tab',
     'wgrid-add', 'wstack-dot', 'wstack-pause', 'wstack-step', 'wtile-x', 'wtile-handle',
     'combo-clear', 'combo-opt', 'select-trigger', 'select-opt', 'select-sheet-close', 'table-sort', 'bulkscope-btn', 'copy-btn', 'fpill-dismiss',
+    'hc-goo-item', 'hc-accord-slice', 'hc-morph-pill', 'hc-morph-item', 'hc-metal', 'hc-split-handle',
   ],
   table: ['table'],
   field: ['cmdk-input'],

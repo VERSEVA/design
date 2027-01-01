@@ -1982,9 +1982,116 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
   :is(.modal .ft,.sheet .ft,.drawer-ft,.popover-ft,.form-ft):not(.ft-cluster) :is(.ft-start,.ft-end){display:flex;flex-direction:column-reverse;width:100%}
 }
 
+/* ---- High-craft interactions (10 Spatial Glass primitives) ---- */
+/* 1. GooeyMelt: isolated SVG metaball layer + unfiltered crisp control layer */
+.hc-goo{position:relative;direction:ltr;min-height:132px;width:100%;border-radius:var(--r-bento);background:var(--glass-well);border:1px solid var(--glass-well-border);overflow:hidden;touch-action:none}
+.hc-goo-defs,.hc-distort-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.hc-goo-layer{position:absolute;inset:0;pointer-events:none}
+.hc-goo-blob,.hc-goo-item{position:absolute;top:0;inset-inline-start:0;width:52px;height:52px;border-radius:var(--r-pill);transform:translate3d(0,0,0)}
+.hc-goo-blob{background:var(--accent);pointer-events:none}
+.hc-goo-item{display:grid;place-items:center;border:1px solid transparent;background:transparent;color:var(--accent-ink);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:700;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform var(--dur-1) var(--ease-standard)}
+.hc-goo-item:active,.hc-goo-item[data-active="true"]{cursor:grabbing}
+.hc-goo-item:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+/* 2. VoiceGlow: bottom-edge brand glow scaled by --hc-level (0..1) */
+.hc-vglow{--hc-level:0;position:relative;border-radius:var(--r-bento);background:var(--surface);border:1px solid var(--hairline-strong);overflow:hidden}
+.hc-vglow-body{position:relative;padding:var(--s-4)}
+.hc-vglow-edge{position:absolute;inset-inline:var(--s-3);bottom:0;height:38px;border-radius:0 0 var(--r-inner) var(--r-inner);background:linear-gradient(to top,color-mix(in srgb,var(--accent) 72%,transparent),color-mix(in srgb,var(--accent) 24%,transparent),transparent);transform-origin:center bottom;transform:scaleY(calc(0.22 + var(--hc-level,0) * 0.78));opacity:calc(var(--hc-level,0) * 0.92);pointer-events:none;transition:opacity var(--dur-1) var(--ease-standard),transform var(--dur-1) var(--ease-standard)}
+.hc-vglow[data-listening="false"] .hc-vglow-edge{opacity:0;transform:scaleY(0.15)}
+
+/* 3. ImageAccordion: expanding slices on hover, focus-visible, or selection */
+.hc-accord{display:flex;gap:var(--s-2);width:100%;height:152px;padding:var(--s-1);border-radius:var(--r-bento);background:var(--glass-well);border:1px solid var(--glass-well-border);overflow:hidden}
+.hc-accord-slice{position:relative;flex:1 1 0%;min-width:0;border:1px solid var(--hairline);border-radius:var(--r-inner);padding:var(--s-3);display:flex;align-items:flex-end;text-align:start;overflow:hidden;cursor:pointer;color:var(--text-1);background:var(--surface);transition:flex-grow var(--dur-4) var(--ease-spring-snappy),border-color var(--dur-2) var(--ease-standard)}
+.hc-accord-slice[data-tone="sunken"]{background:var(--surface-sunken)}
+.hc-accord-slice[data-tone="elevated"]{background:var(--surface-2)}
+.hc-accord-slice[data-tone="accent"]{background:var(--accent-fill);color:var(--accent-ink);border-color:transparent}
+.hc-accord-slice[data-active="true"],.hc-accord-slice:focus-visible{flex-grow:3.2;border-color:var(--hairline-strong)}
+.hc-accord-slice[data-tone="accent"][data-active="true"]{border-color:transparent}
+@media (hover:hover) and (pointer:fine){.hc-accord-slice:hover{flex-grow:3.2;border-color:var(--hairline-strong)}}
+.hc-accord-slice:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.hc-accord-img,.hc-accord-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.hc-accord-art{background:linear-gradient(155deg,color-mix(in srgb,var(--text-1) 12%,transparent),transparent 58%)}
+.hc-accord-slice[data-tone="accent"] .hc-accord-art{background:linear-gradient(155deg,color-mix(in srgb,var(--accent-ink) 22%,transparent),transparent 62%)}
+.hc-accord-label{position:relative;display:grid;gap:2px;min-width:0}
+.hc-accord-label b{font-family:var(--font-sans);font-size:var(--fs-xs);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-accord-label span{font-family:var(--font-mono);font-size:var(--fs-micro);opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-accord-slice:not([data-active="true"]) .hc-accord-label span{opacity:0}
+
+/* 4. BorderBeam: GPU-rotated conic perimeter light (transform only) */
+.hc-beam{--hc-beam-dur:2.4s;position:relative;border-radius:var(--r-bento);padding:1.5px;background:var(--hairline-strong)}
+.hc-beam[data-active="true"]{background:color-mix(in srgb,var(--accent) 22%,var(--hairline))}
+.hc-beam-ring{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.hc-beam-rotor{position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,var(--accent) 82%,transparent 94%);animation:dc-hc-beam var(--hc-beam-dur) linear infinite}
+@keyframes dc-hc-beam{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.hc-beam-body{position:relative;border-radius:calc(var(--r-bento) - 1.5px);background:var(--surface);padding:var(--s-4)}
+
+/* 5. CreateMenu: pill morphs into a Spatial Glass Z2 floating menu */
+.hc-morph{position:relative;display:inline-flex;align-items:flex-start;min-height:40px}
+.hc-morph-shell{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;border-radius:var(--r-pill);transition:transform var(--dur-2) var(--ease-spring-snappy)}
+.hc-morph-shell[data-open="true"]{border-radius:var(--r-bento)}
+.hc-morph-pill{display:inline-flex;align-items:center;gap:var(--s-2);min-height:38px;padding:0 var(--s-4);border-radius:var(--r-pill);border:1px solid var(--sec-border);background:var(--text-1);color:var(--bg);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:var(--btn-weight);cursor:pointer;transition:transform var(--dur-1) var(--ease-spring-snappy),opacity var(--dur-1) var(--ease-standard)}
+.hc-morph-pill:active{transform:scale(var(--tactile-press-scale))}
+.hc-morph-pill:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hc-morph-plus{font-size:var(--fs-body);line-height:1;transition:transform var(--dur-2) var(--ease-spring-snappy)}
+.hc-morph-pill[aria-expanded="true"] .hc-morph-plus{transform:rotate(45deg)}
+.hc-morph-panel{position:absolute;top:0;inset-inline-start:0;z-index:var(--z-popover);min-width:210px;padding:var(--s-1);border-radius:var(--r-bento);border:1px solid var(--glass-z2-border);background:var(--glass-z2-fill);-webkit-backdrop-filter:var(--glass-z2-blur);backdrop-filter:var(--glass-z2-blur);box-shadow:var(--glass-z2-shadow);display:grid;gap:2px;transform-origin:top left;animation:dc-hc-morph-in var(--dur-2) var(--ease-spring-snappy) backwards}
+@keyframes dc-hc-morph-in{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+.hc-morph-item{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);width:100%;min-height:36px;padding:0 var(--s-3);border:0;border-radius:var(--r-inner);background:transparent;color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:500;text-align:start;cursor:pointer;transition:background-color var(--dur-1) var(--ease-standard)}
+@media (hover:hover) and (pointer:fine){.hc-morph-item:hover:not(:disabled){background:var(--wash-hover)}}
+.hc-morph-item[data-kb-active="true"]{background:var(--wash-active)}
+.hc-morph-item[data-kb-active="true"]::before{content:"";position:absolute;inset-inline-start:0;top:6px;bottom:6px;width:2px;border-radius:var(--r-pill);background:var(--focus)}
+.hc-morph-item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.hc-morph-item:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
+.hc-morph-hint{font-family:var(--font-mono);font-size:var(--fs-micro);color:var(--text-3)}
+
+/* 6. LiquidMetalButton: magnetic metallic rim bends toward fine pointer */
+.hc-metal{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-5);border:0;border-radius:var(--r-pill);background:var(--surface);color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:var(--btn-weight);cursor:pointer;overflow:visible}
+.hc-metal:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.hc-metal:active{transform:scale(var(--tactile-press-scale))}
+.hc-metal-ring{position:absolute;inset:-1.5px;border-radius:var(--r-pill);padding:1.5px;background:conic-gradient(from 130deg,var(--text-1),var(--accent),var(--surface-3),var(--text-2),var(--text-1));-webkit-mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);-webkit-mask-composite:xor;mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude;pointer-events:none;will-change:transform}
+.hc-metal-label{position:relative;white-space:nowrap}
+
+/* 7. VoiceRing: audio-reactive dual contour canvas */
+.hc-vring{display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-pill);background:var(--glass-well);border:1px solid var(--glass-well-border);padding:var(--s-2)}
+.hc-vring-canvas{display:block}
+
+/* 8. FollowThroughSlider: elastic lagged quadratic divider */
+.hc-split{position:relative;direction:ltr;width:100%;aspect-ratio:16 / 9;min-height:148px;border-radius:var(--r-bento);border:1px solid var(--glass-well-border);background:var(--surface-sunken);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.hc-split-pane{position:absolute;inset:0;display:grid;place-items:center}
+.hc-split-before{background:var(--surface-sunken);color:var(--text-2)}
+.hc-split-after{background:var(--surface-2);color:var(--text-1)}
+.hc-split-tag{position:absolute;bottom:var(--s-2);padding:2px var(--s-2);border-radius:var(--r-pill);background:var(--glass-z2-solid);border:1px solid var(--hairline-strong);color:var(--text-1);font-family:var(--font-mono);font-size:var(--fs-micro);pointer-events:none}
+.hc-split-tag-start{inset-inline-start:var(--s-2)}
+.hc-split-tag-end{inset-inline-end:var(--s-2)}
+.hc-split-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hc-split-line{fill:none;stroke:var(--text-1);stroke-width:2}
+.hc-split-handle{--hc-split-x:50%;position:absolute;top:50%;inset-inline-start:var(--hc-split-x);width:44px;height:44px;transform:translate(-50%,-50%);border:0;border-radius:var(--r-pill);background:transparent;display:grid;place-items:center;cursor:ew-resize;padding:0}
+.hc-split-handle:focus-visible{outline:2px solid var(--focus);outline-offset:0}
+.hc-split-grip{width:28px;height:28px;border-radius:var(--r-pill);background:var(--text-1);border:2px solid var(--bg);box-shadow:var(--e-2);display:grid;place-items:center}
+.hc-split-grip::after{content:"";width:2px;height:10px;border-radius:var(--r-pill);background:var(--bg)}
+
+/* 9. ThinkingOrbs: 48-particle agent formation canvas */
+.hc-orbs{display:inline-flex;align-items:center;justify-content:center;min-width:120px;min-height:120px;border-radius:var(--r-bento);background:var(--glass-well);border:1px solid var(--glass-well-border)}
+.hc-orbs-canvas{display:block}
+
+/* 10. ConfirmDistort: bounded 700ms refraction wave on high-stakes confirm */
+.hc-distort{position:relative;display:grid;gap:var(--s-3);border-radius:var(--r-bento);background:var(--glass-well);border:1px solid var(--glass-well-border);padding:var(--s-4)}
+.hc-distort-stage{position:relative;min-height:48px;display:flex;align-items:center}
+.hc-distort-done{display:inline-flex;align-items:center;gap:var(--s-2);color:var(--text-1)}
+.hc-distort-mark{width:10px;height:10px;border-radius:var(--r-pill);background:var(--success);flex:none}
+.hc-distort-err{margin:0;color:var(--danger);font-size:var(--fs-xs)}
+.hc-distort-acts{display:flex;justify-content:flex-end}
+
+/* /motion simulation hook for reduced-motion mode */
+[data-motion-sim="reduced"] :is(.hc-beam-rotor,.hc-morph-panel){animation:none}
+[data-motion-sim="reduced"] :is(.hc-accord-slice,.hc-vglow-edge,.hc-goo-item,.hc-morph-pill,.hc-morph-plus){transition:none}
+[data-motion-sim="reduced"] .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+[data-motion-sim="reduced"] .hc-beam-rotor{display:none}
+[data-motion-sim="reduced"] .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
+
 /* ---- Coarse pointer 44px touch targets & >=8px separation ---- */
 @media (pointer:coarse){
-  .btn,.btn.sm,.field :is(input,select),.select-trigger,.select-opt,.sel,.fchip,.seg button,.tabbar button,.menu-item,.pager button,.toast button,.toast .toast-act,.panel-hd button,.sgroup-head,.topnav nav a,.crumbs a,.acc summary,.switcher,.bulkscope-btn,.combo-box,.combo-opt,.combo-clear,.copy-btn,.cmd-pill,.glass-pill,.viz-guide-row{min-height:44px}
+  .btn,.btn.sm,.field :is(input,select),.select-trigger,.select-opt,.sel,.fchip,.seg button,.tabbar button,.menu-item,.pager button,.toast button,.toast .toast-act,.panel-hd button,.sgroup-head,.topnav nav a,.crumbs a,.acc summary,.switcher,.bulkscope-btn,.combo-box,.combo-opt,.combo-clear,.copy-btn,.cmd-pill,.glass-pill,.viz-guide-row,.hc-morph-pill,.hc-morph-item{min-height:44px}
   .btn.icon,.btn.sm.icon,.pager button,.toast button,.combo-clear,.fpill-dismiss{min-width:44px}
   .fpill-dismiss{min-height:44px}
   .chiprow,.pager,.seg,.modal .ft,.sheet .ft,.card .ft,.drawer-ft,.form-ft,.lact-acts,.cmdk-acts,.banner-acts,.popover-ft,.state-view-acts{gap:var(--s-2)}
@@ -2009,6 +2116,11 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
   .sel:active input:not(:disabled):not(:checked)+.switch::after{width:16px}
   .sel:active input:not(:disabled):checked+.switch::after{width:16px;transform:translateX(calc(18px * var(--dir)))}
   .toast-drain{display:none;animation:none}
+  .hc-beam-rotor,.hc-morph-panel{animation:none}
+  .hc-accord-slice,.hc-vglow-edge,.hc-goo-item,.hc-morph-pill,.hc-morph-plus{transition:none}
+  .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+  .hc-beam-rotor{display:none}
+  .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
   .fpill,.fpill[hidden]{animation:none;transform:translateX(calc(-50% * var(--dir)));transition:opacity var(--dur-fade) linear,display var(--dur-fade) allow-discrete}
   .scrim,.scrim[hidden],.drawer,.drawer[hidden],.ovl,.ovl.open,.menu-list,.menu-list[hidden],.toast,.toast[hidden],.bulkbar,.bulkbar[hidden],.combo-list,.combo-list[hidden],.popover,.popover[hidden]{animation:none;transform:none;transition:opacity var(--dur-fade) linear,display var(--dur-fade) allow-discrete}
   dialog.modal,dialog.modal[open],dialog.sheet,dialog.sheet[open]{animation:none;transform:none;transition:opacity var(--dur-fade) linear,overlay var(--dur-fade) allow-discrete,display var(--dur-fade) allow-discrete}
@@ -2019,7 +2131,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 @media (prefers-reduced-transparency:reduce){
   .navshell,.bulkbar,.lact,.popover.glass{-webkit-backdrop-filter:none;backdrop-filter:none}
   .cdock-list,.cdock-end,.fpill,.toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
-  .select-list,.menu-list,.combo-list{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
+  .select-list,.menu-list,.combo-list,.hc-morph-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
   .glass-z1,.bento-tile,.wtile{background:var(--glass-z1-solid)}
   .glass-z2,.spatial-dock,.modal-sheet{background:var(--glass-z2-solid)}
   .glass-z1::before,.bento-tile::before,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.glass::before,.cside::before,.tbar::before,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass.modal,.drawer.glass,.sheet.glass,.cmdk{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -2029,7 +2141,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 
 @media (forced-colors:active){
   .btn:focus-visible,.sel input.sw:focus-visible+.switch,.modal.erase .ft .btn-destructive:focus-visible,.cshell .skip:focus{outline:2px solid transparent;outline-offset:2px}
-  .card,.table-frame,.btn-group,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide{border:1px solid CanvasText}
+  .card,.table-frame,.btn-group,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide,.hc-morph-panel,.hc-metal,.hc-goo,.hc-vglow,.hc-accord,.hc-split,.hc-orbs,.hc-distort,.hc-vring{border:1px solid CanvasText}
   .vi-plane,.vi-plane-hi,.vi-plane-lo{fill:none}
   .vi-mark{fill:CanvasText;fill-opacity:1}
   .glass-z1::before,.glass-z1::after,.bento-tile::before,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.wtile::after,.glass::before,.cside::before,.tbar::before{display:none}
@@ -2053,7 +2165,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 [data-sim-transparency="reduce"] :is(.glass-z1,.bento-tile,.wtile),:is(.glass-z1,.bento-tile,.wtile)[data-sim-transparency="reduce"]{background:var(--glass-z1-solid)}
 [data-sim-transparency="reduce"] :is(.glass-z2,.spatial-dock,.modal-sheet),:is(.glass-z2,.spatial-dock,.modal-sheet)[data-sim-transparency="reduce"]{background:var(--glass-z2-solid)}
 [data-sim-transparency="reduce"] :is(.cdock-list,.cdock-end,.fpill,.toast),:is(.cdock-list,.cdock-end,.fpill,.toast)[data-sim-transparency="reduce"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
-[data-sim-transparency="reduce"] :is(.select-list,.menu-list,.combo-list),:is(.select-list,.menu-list,.combo-list)[data-sim-transparency="reduce"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
+[data-sim-transparency="reduce"] :is(.select-list,.menu-list,.combo-list,.hc-morph-panel),:is(.select-list,.menu-list,.combo-list,.hc-morph-panel)[data-sim-transparency="reduce"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
 [data-sim-transparency="reduce"] :is(.navshell,.bulkbar,.lact,.popover.glass,.glass.modal,.drawer.glass,.sheet.glass,.cmdk,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-z1::before,.bento-tile::before,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.glass::before,.cside::before,.tbar::before),:is(.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.wtile,.glass,.cside,.tbar)[data-sim-transparency="reduce"]::before,:is(.navshell,.bulkbar,.lact,.popover.glass,.glass.modal,.drawer.glass,.sheet.glass,.cmdk,.cmd-pill,.glass-pill,[data-frost-tier="clear"])[data-sim-transparency="reduce"]{-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-sim-contrast="more"]{--text-1:#FFFFFF;--text-2:#E2E3E6;--text-3:#C4C5C8;--hairline-soft:#727477;--hairline:#727477;--hairline-strong:#9EA0A3;--sec-border:#9EA0A3;--glass-border:#727477;--glass-well-border:#727477;--glass-well-nested-border:#727477;--focus:#FF5952;--success:#B8F0CE;--warn:#F7D88A;--danger:#FFC9C0;--info:#B3D7FF}
 [data-theme="light"][data-sim-contrast="more"],[data-theme="light"] [data-sim-contrast="more"],[data-sim-contrast="more"] [data-theme="light"]{--text-1:#000000;--text-2:#27282A;--text-3:#3C3D40;--hairline-soft:#6B6C6F;--hairline:#6B6C6F;--hairline-strong:#4A4B4E;--sec-border:#4A4B4E;--glass-border:#6B6C6F;--glass-well:#FFFFFF;--glass-well-border:#6B6C6F;--glass-well-nested:#F0F1F3;--glass-well-nested-border:#6B6C6F;--accent:#991A13;--accent-hover:#7A140F;--focus:#991A13;--success:#144D2E;--warn:#5E4304;--danger:#730E2D;--danger-solid:#730E2D;--info:#0E3D7A}

@@ -1027,6 +1027,35 @@
       ],
       "contract": "tactile-feedback-actionbutton-holdbutton-feedbackpill-haptics-33",
       "description": "Top-center Dynamic Spatial Glass Acknowledgement Pill (.fpill) + useFeedbackPill hook: persistent polite/alert live region with pending spinner, animated checkmark, and warning states"
+    },
+    {
+      "name": "high-craft-state",
+      "file": "react/high-craft-state.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Pure spring stepping, gooey clustering, audio RMS, voice ring contours, follow-through curve paths, 48-particle orb projections, and distortion wave envelope helpers; server-importable"
+    },
+    {
+      "name": "high-craft",
+      "file": "react/high-craft.tsx",
+      "kind": "component",
+      "deps": [
+        "high-craft-state",
+        "haptics",
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        10,
+        11
+      ],
+      "contract": "high-craft-interactions-gooeymelt-voiceglow-imageaccordion-borderbeam-createmenu-liquidmetalbutton-voicering-followthroughslider-thinkingorbs-confirmdistort",
+      "description": "Ten zero-dependency Spatial Glass high-craft interaction primitives: GooeyMelt, VoiceGlow, ImageAccordion, BorderBeam, CreateMenu, LiquidMetalButton, VoiceRing, FollowThroughSlider, ThinkingOrbs, and ConfirmDistort"
     }
   ],
   "themes": [
