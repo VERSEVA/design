@@ -17,6 +17,7 @@ import {
   ThinkingOrbs,
   VoiceGlow,
   VoiceRing,
+  levelToDb,
   type ThinkingOrbsState,
 } from '../../../../react/high-craft';
 import {
@@ -67,9 +68,9 @@ export const SAMPLED = [
   'numbers',
   'pointer',
   'tactile-haptics',
-  'gooey-melt',
   'voice-glow',
   'image-accordion',
+  'gooey-melt',
   'border-beam',
   'create-menu',
   'liquid-metal',
@@ -1839,16 +1840,49 @@ function TactileHapticsLab() {
 
 /* ---- Section 6: 10 High-Craft Interactions (#mo-high-craft) ---- */
 const HC_GOO_ITEMS = [
-  { id: 'alpha', label: 'A', x: 18, y: 38 },
-  { id: 'beta', label: 'B', x: 96, y: 38 },
-  { id: 'gamma', label: 'C', x: 174, y: 38 },
+  {
+    id: 'alpha',
+    label: 'Layers node',
+    x: 18,
+    y: 38,
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M8 2.5 13.5 5.5 8 8.5 2.5 5.5 8 2.5Z" />
+        <path d="M2.5 8.5 8 11.5 13.5 8.5" />
+        <path d="M2.5 11.5 8 14.5 13.5 11.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'beta',
+    label: 'Settings node',
+    x: 96,
+    y: 38,
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="2.2" />
+        <circle cx="8" cy="8" r="5.5" strokeDasharray="2 2.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'gamma',
+    label: 'Focus node',
+    x: 174,
+    y: 38,
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M8 2.5v11M2.5 8h11" />
+      </svg>
+    ),
+  },
 ];
 
 const HC_ACCORD_ITEMS = [
   { id: 'snow', title: 'Snow', meta: 'Light Z0', tone: 'surface' as const },
   { id: 'carbon', title: 'Carbon', meta: 'Dark Z0', tone: 'sunken' as const },
   { id: 'frost', title: 'Frost', meta: 'Z1 20px', tone: 'elevated' as const },
-  { id: 'accent', title: 'Accent', meta: 'Law 3', tone: 'accent' as const },
+  { id: 'accent', title: 'Accent', meta: 'Matte', tone: 'accent' as const },
 ];
 
 const HC_CREATE_ITEMS = [
@@ -1880,20 +1914,46 @@ function GooeyMeltDemo() {
 
 function VoiceGlowDemo() {
   const [listening, setListening] = useState(true);
-  const [level, setLevel] = useState(0.68);
+  const [level, setLevel] = useState<number | undefined>(0.68);
+  const activeLevel = listening ? (level ?? 0.68) : 0;
+  const waveBars = [0.42, 0.78, 1, 0.64, 0.88];
   return (
     <div className="mo-hc-stage">
-      <VoiceGlow listening={listening} level={listening ? level : 0}>
+      <VoiceGlow listening={listening} level={level}>
         <div className="mo-hc-prompt">
-          <b>{listening ? 'Listening' : 'Idle'}</b>
-          <span className="badge neutral">{listening ? `${Math.round(level * 100)}%` : '0%'}</span>
+          <div className="mo-hc-vhead">
+            <span className="mo-hc-vmic" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="6" y="2" width="4" height="7" rx="2" />
+                <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2" />
+              </svg>
+            </span>
+            <div className="mo-hc-vmeta">
+              <div className="mo-hc-vtitle">
+                <b>{listening ? 'Listening' : 'Muted'}</b>
+                <span className="hc-vwave" aria-hidden="true">
+                  {waveBars.map((w, idx) => (
+                    <span
+                      key={idx}
+                      className="hc-vwave-bar"
+                      style={{ transform: `scaleY(${(listening ? Math.max(0.24, activeLevel * w) : 0.2).toFixed(2)})` }}
+                    />
+                  ))}
+                </span>
+              </div>
+              <span className="mo-hc-vdb" data-tabular>{listening ? levelToDb(activeLevel) : '-60.0 dB'}</span>
+            </div>
+          </div>
+          <button type="button" className="btn btn-secondary sm" aria-pressed={listening} onClick={() => setListening((v) => !v)}>
+            {listening ? 'Mute' : 'Listen'}
+          </button>
         </div>
       </VoiceGlow>
       <div className="mo-hc-bar">
-        <button type="button" className="btn btn-secondary sm" aria-pressed={listening} onClick={() => setListening((v) => !v)}>
-          {listening ? 'Mute' : 'Listen'}
-        </button>
         <div className="chiprow" role="group" aria-label="Mic level">
+          <button type="button" className="fchip" aria-pressed={level === undefined} onClick={() => { setListening(true); setLevel(undefined); }}>
+            Auto
+          </button>
           {[0.3, 0.68, 0.95].map((v) => (
             <button key={v} type="button" className="fchip" aria-pressed={level === v} onClick={() => { setListening(true); setLevel(v); }}>
               {Math.round(v * 100)}%
@@ -2002,14 +2062,34 @@ function FollowThroughDemo() {
       <FollowThroughSlider
         value={val}
         onValueChange={setVal}
-        before={<div className="mo-hc-pane mo-hc-pane-a"><b>Raw</b></div>}
-        after={<div className="mo-hc-pane mo-hc-pane-b"><b>Polished</b></div>}
+        before={(
+          <div className="mo-hc-pane mo-hc-pane-a">
+            <div className="mo-hc-mini mo-hc-mini-flat" aria-hidden="true">
+              <span className="mo-hc-mini-bar" />
+              <span className="mo-hc-mini-bar mo-hc-mini-short" />
+              <span className="mo-hc-mini-pill">Flat</span>
+            </div>
+          </div>
+        )}
+        after={(
+          <div className="mo-hc-pane mo-hc-pane-b">
+            <div className="mo-hc-mini mo-hc-mini-glass" aria-hidden="true">
+              <span className="mo-hc-mini-bar" />
+              <span className="mo-hc-mini-bar mo-hc-mini-short" />
+              <span className="mo-hc-mini-pill mo-hc-mini-accent">Glass</span>
+            </div>
+          </div>
+        )}
       />
       <div className="mo-hc-bar">
         <span className="badge neutral">{Math.round(val * 100)}%</span>
-        <button type="button" className="btn btn-ghost sm" onClick={() => setVal(0.5)}>
-          Center
-        </button>
+        <div className="chiprow" role="group" aria-label="Split presets">
+          {[0.22, 0.5, 0.78].map((preset) => (
+            <button key={preset} type="button" className="fchip" aria-pressed={Math.abs(val - preset) < 0.02} onClick={() => setVal(preset)}>
+              {Math.round(preset * 100)}%
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -2044,8 +2124,8 @@ function ConfirmDistortDemo() {
     <div className="mo-hc-stage">
       <ConfirmDistort
         key={resetKey}
-        confirmLabel="Submit quote"
-        doneTitle="Quote submitted."
+        confirmLabel="Archive quote"
+        doneTitle="Quote archived."
         onConfirm={() => { setCommitted(true); }}
       >
         <div className="mo-hc-prompt">
@@ -2054,7 +2134,7 @@ function ConfirmDistortDemo() {
         </div>
       </ConfirmDistort>
       <div className="mo-hc-bar">
-        <span className="badge neutral">{committed ? 'Committed' : 'Pending'}</span>
+        <span className="badge neutral">{committed ? 'Archived' : 'Pending'}</span>
         <button type="button" className="btn btn-ghost sm" onClick={() => { setCommitted(false); setResetKey((k) => k + 1); }}>
           Reset
         </button>
@@ -2483,16 +2563,16 @@ export function Page() {
             <span className="cwb-sec-rule" aria-hidden="true" />
           </header>
           <SpecimenGrid>
+            <SpecimenTile id="voice-glow" name="Voice glow" icon={ICON} size="xl" meta="4 levels" cli="npx verseva add high-craft" stage>
+              <VoiceGlowDemo />
+            </SpecimenTile>
+            <SpecimenTile id="image-accordion" name="Image accordion" icon={ICON} size="xl" meta="4 slices" cli="npx verseva add high-craft" stage>
+              <ImageAccordionDemo />
+            </SpecimenTile>
             <SpecimenTile id="gooey-melt" name="Gooey melt" icon={ICON} size="m" meta="3 nodes" cli="npx verseva add high-craft" stage>
               <GooeyMeltDemo />
             </SpecimenTile>
-            <SpecimenTile id="voice-glow" name="Voice glow" icon={ICON} size="m" meta="3 levels" cli="npx verseva add high-craft" stage>
-              <VoiceGlowDemo />
-            </SpecimenTile>
-            <SpecimenTile id="image-accordion" name="Image accordion" icon={ICON} size="m" meta="4 slices" cli="npx verseva add high-craft" stage>
-              <ImageAccordionDemo />
-            </SpecimenTile>
-            <SpecimenTile id="border-beam" name="Border beam" icon={ICON} size="m" meta="2 states" cli="npx verseva add high-craft" stage>
+            <SpecimenTile id="border-beam" name="Border beam" icon={ICON} size="m" meta="2 layers" cli="npx verseva add high-craft" stage>
               <BorderBeamDemo />
             </SpecimenTile>
             <SpecimenTile id="create-menu" name="Create menu" icon={ICON} size="m" meta="3 actions" cli="npx verseva add high-craft" stage>

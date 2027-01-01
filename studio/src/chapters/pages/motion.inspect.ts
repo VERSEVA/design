@@ -456,7 +456,7 @@ rule: isolate SVG metaball filter on background blob layer only; omit filter und
     states: ['idle', 'listening', 'reduced-motion'],
     aiSpec: `part: VoiceGlow
 install: npx verseva add high-craft
-classes: .hc-vglow .hc-vglow-body .hc-vglow-edge
+classes: .hc-vglow .hc-vglow-body .hc-vglow-edge .hc-vglow-sweep .hc-vwave .hc-vwave-bar
 tokens: --accent --surface --hairline-strong --r-bento --r-inner --dur-1
 rule: drive bottom-edge glow with opacity and scaleY only; static hairline glow under prefers-reduced-motion`,
   },
@@ -472,7 +472,7 @@ rule: drive bottom-edge glow with opacity and scaleY only; static hairline glow 
     states: ['rest', 'hover/focus', 'active', 'reduced-motion'],
     aiSpec: `part: ImageAccordion
 install: npx verseva add high-craft
-classes: .hc-accord .hc-accord-slice .hc-accord-img .hc-accord-label
+classes: .hc-accord .hc-accord-slice .hc-accord-img .hc-accord-motif .hc-accord-label
 tokens: --surface --surface-sunken --surface-2 --accent-fill --accent-ink --r-bento --r-inner --dur-4 --ease-spring-snappy
 rule: keep gallery rows short (3 to 6 slices); neutralize flex-grow transitions under prefers-reduced-motion`,
   },
@@ -490,7 +490,7 @@ rule: keep gallery rows short (3 to 6 slices); neutralize flex-grow transitions 
     states: ['idle', 'working', 'reduced-motion'],
     aiSpec: `part: BorderBeam
 install: npx verseva add high-craft
-classes: .hc-beam .hc-beam-ring .hc-beam-rotor .hc-beam-body
+classes: .hc-beam .hc-beam-ring .hc-beam-aura .hc-beam-rotor .hc-beam-body
 tokens: --accent --surface --hairline --hairline-strong --r-bento
 rule: animate transform rotate only; stop immediately when idle; static accent ring under prefers-reduced-motion`,
   },
@@ -700,7 +700,7 @@ rule: always pair with visible status text; render static snapshot under reduced
     states: ['idle', 'verifying', 'verified', 'error'],
     aiSpec: `part: OtpInput
 install: npx verseva add craft-controls
-classes: .cc-otp .cc-otp-row .cc-otp-slot .cc-otp-status .cc-otp-err
+classes: .cc-otp .cc-otp-row .cc-otp-sep .cc-otp-slot .cc-otp-status .cc-otp-err
 tokens: --glass-well --hairline-strong --focus --success-border --danger --r-sm
 rule: strip non-digits on paste and auto-submit when all slots fill`,
   },
