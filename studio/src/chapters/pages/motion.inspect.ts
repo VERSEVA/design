@@ -426,4 +426,170 @@ classes: .action-btn .hold-btn .hold-fill .hold-label .fpill .tactile-check .tac
 tokens: --tactile-press-scale --tactile-icon-scale --tactile-caustic --tactile-shake --dur-1 --dur-2 --ease-spring-snappy --glass-z2-fill --glass-z2-blur --z-toast
 rule: strictly achromatic optical caustics; width-locked async buttons; opt-in Web Audio off by default; zero motion/audio under prefers-reduced-motion`,
   },
+
+  'gooey-melt': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-goo { border-radius: var(--r-bento); background: var(--glass-well); border: 1px solid var(--glass-well-border); }`,
+    react: `import { GooeyMelt } from '@verseva/design/react/high-craft';
+
+<GooeyMelt items={items} mergeThreshold={74} aria-label="Draggable cluster nodes" />`,
+    keys: [['ArrowLeft / ArrowRight / ArrowUp / ArrowDown', 'Nudge the focused node by 20px']],
+    aria: ['role="status" live region announces cluster merge count', 'unfiltered button layer keeps labels and focus rings crisp'],
+    states: ['separate', 'merging', 'merged', 'reduced-motion'],
+    aiSpec: `part: GooeyMelt
+install: npx verseva add high-craft
+classes: .hc-goo .hc-goo-layer .hc-goo-blob .hc-goo-item
+tokens: --accent --accent-ink --focus --glass-well --glass-well-border --r-bento --r-pill --dur-1
+rule: isolate SVG metaball filter on background blob layer only; omit filter under prefers-reduced-motion`,
+  },
+
+  'voice-glow': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-vglow-edge { opacity: calc(var(--hc-level, 0) * 0.92); transform: scaleY(calc(0.22 + var(--hc-level, 0) * 0.78)); }`,
+    react: `import { VoiceGlow } from '@verseva/design/react/high-craft';
+
+<VoiceGlow listening={listening} level={level}>
+  <span>Ask anything</span>
+</VoiceGlow>`,
+    keys: [['Tab', 'Focus prompt box controls']],
+    aria: ['role="status" announces Listening while active', 'brand-tinted bottom glow only, never rainbow'],
+    states: ['idle', 'listening', 'reduced-motion'],
+    aiSpec: `part: VoiceGlow
+install: npx verseva add high-craft
+classes: .hc-vglow .hc-vglow-body .hc-vglow-edge
+tokens: --accent --surface --hairline-strong --r-bento --r-inner --dur-1
+rule: drive bottom-edge glow with opacity and scaleY only; static hairline glow under prefers-reduced-motion`,
+  },
+
+  'image-accordion': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-accord-slice { flex: 1 1 0%; transition: flex-grow var(--dur-4) var(--ease-spring-snappy); }`,
+    react: `import { ImageAccordion } from '@verseva/design/react/high-craft';
+
+<ImageAccordion items={items} defaultActiveId="snow" aria-label="Surface slices" />`,
+    keys: [['ArrowLeft / ArrowRight', 'Move and expand adjacent slice'], ['Home / End', 'Jump to first or last slice']],
+    aria: ['role="group" container', 'aria-pressed on the active slice button'],
+    states: ['rest', 'hover/focus', 'active', 'reduced-motion'],
+    aiSpec: `part: ImageAccordion
+install: npx verseva add high-craft
+classes: .hc-accord .hc-accord-slice .hc-accord-img .hc-accord-label
+tokens: --surface --surface-sunken --surface-2 --accent-fill --accent-ink --r-bento --r-inner --dur-4 --ease-spring-snappy
+rule: keep gallery rows short (3 to 6 slices); neutralize flex-grow transitions under prefers-reduced-motion`,
+  },
+
+  'border-beam': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-beam-rotor { animation: dc-hc-beam var(--hc-beam-dur) linear infinite; }`,
+    react: `import { BorderBeam } from '@verseva/design/react/high-craft';
+
+<BorderBeam active={working}>
+  <div>Agent prompt</div>
+</BorderBeam>`,
+    keys: [['Tab', 'Focus prompt box controls']],
+    aria: ['role="status" aria-live="polite" announces Working while active'],
+    states: ['idle', 'working', 'reduced-motion'],
+    aiSpec: `part: BorderBeam
+install: npx verseva add high-craft
+classes: .hc-beam .hc-beam-ring .hc-beam-rotor .hc-beam-body
+tokens: --accent --surface --hairline --hairline-strong --r-bento
+rule: animate transform rotate only; stop immediately when idle; static accent ring under prefers-reduced-motion`,
+  },
+
+  'create-menu': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-morph-panel { background: var(--glass-z2-fill); backdrop-filter: var(--glass-z2-blur); border-radius: var(--r-bento); }`,
+    react: `import { CreateMenu } from '@verseva/design/react/high-craft';
+
+<CreateMenu label="Create" items={items} onSelect={handleSelect} />`,
+    keys: [['Enter / Space', 'Open menu or select item'], ['ArrowDown / ArrowUp / Home / End', 'Rove menu items'], ['Escape', 'Close menu and restore trigger focus']],
+    aria: ['aria-haspopup="menu" and aria-expanded on pill trigger', 'role="menu" and role="menuitem" items', 'quiet 2px inline-start --focus rail on keyboard navigation'],
+    states: ['closed', 'open', 'kb-active', 'reduced-motion', 'reduced-transparency'],
+    aiSpec: `part: CreateMenu
+install: npx verseva add high-craft
+classes: .hc-morph .hc-morph-shell .hc-morph-pill .hc-morph-panel .hc-morph-item .hc-morph-hint
+tokens: --glass-z2-fill --glass-z2-blur --glass-z2-border --glass-z2-shadow --focus --wash-hover --wash-active --r-pill --r-bento --r-inner
+rule: neutral Law 3 menu selection; solid --glass-z2-solid fallback under reduced transparency`,
+  },
+
+  'liquid-metal': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-metal-ring { will-change: transform; border-radius: var(--r-pill); }`,
+    react: `import { LiquidMetalButton } from '@verseva/design/react/high-craft';
+
+<LiquidMetalButton onClick={launch}>Start workspace</LiquidMetalButton>`,
+    keys: [['Enter / Space', 'Activate primary CTA']],
+    aria: ['native <button type="button">', 'focus-visible outline ring preserved'],
+    states: ['rest', 'pointer-near', 'pressed', 'reduced-motion'],
+    aiSpec: `part: LiquidMetalButton
+install: npx verseva add high-craft
+classes: .hc-metal .hc-metal-ring .hc-metal-label
+tokens: --text-1 --text-2 --accent --surface --surface-3 --r-pill --tactile-press-scale
+rule: reserve for one primary or hero CTA per view; skip magnetic bend on touch and reduced motion`,
+  },
+
+  'voice-ring': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-vring { border-radius: var(--r-pill); background: var(--glass-well); border: 1px solid var(--glass-well-border); }`,
+    react: `import { VoiceRing } from '@verseva/design/react/high-craft';
+
+<VoiceRing speaking={speaking} audio={audioEl} size={124} />`,
+    keys: [['Tab', 'Focus playback controls']],
+    aria: ['role="img" with dynamic Idle / Speaking label', 'polite live region announces Speaking'],
+    states: ['idle', 'speaking', 'reduced-motion'],
+    aiSpec: `part: VoiceRing
+install: npx verseva add high-craft
+classes: .hc-vring .hc-vring-canvas
+tokens: --accent --text-3 --glass-well --glass-well-border --r-pill
+rule: cache MediaElementAudioSourceNode via WeakMap per audio element; pause rAF when offscreen or hidden`,
+  },
+
+  'follow-through': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-split-handle { inset-inline-start: var(--hc-split-x); min-width: 44px; min-height: 44px; }`,
+    react: `import { FollowThroughSlider } from '@verseva/design/react/high-craft';
+
+<FollowThroughSlider before={beforeNode} after={afterNode} />`,
+    keys: [['ArrowLeft / ArrowRight', 'Adjust split by 5%'], ['Home / End', 'Jump to 4% or 96%']],
+    aria: ['role="slider" with aria-valuemin, aria-valuemax, aria-valuenow', '44px touch handle target'],
+    states: ['idle', 'dragging', 'settling', 'reduced-motion'],
+    aiSpec: `part: FollowThroughSlider
+install: npx verseva add high-craft
+classes: .hc-split .hc-split-pane .hc-split-before .hc-split-after .hc-split-svg .hc-split-line .hc-split-handle .hc-split-grip
+tokens: --text-1 --bg --surface-sunken --surface-2 --glass-well-border --r-bento --r-pill --e-2
+rule: clip the after layer to the same lagged quadratic path as the divider stroke; straight line under reduced motion`,
+  },
+
+  'thinking-orbs': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-orbs { border-radius: var(--r-bento); background: var(--glass-well); border: 1px solid var(--glass-well-border); }`,
+    react: `import { ThinkingOrbs } from '@verseva/design/react/high-craft';
+
+<ThinkingOrbs state="working" size={120} />`,
+    keys: [['Tab', 'Focus state switchers']],
+    aria: ['role="img" label matches Working, Searching, or Listening', 'canvas omitted in idle state'],
+    states: ['working', 'searching', 'listening', 'idle', 'reduced-motion'],
+    aiSpec: `part: ThinkingOrbs
+install: npx verseva add high-craft
+classes: .hc-orbs .hc-orbs-canvas
+tokens: --accent --glass-well --glass-well-border --r-bento
+rule: cap particles at 48; ring for working, Fibonacci globe for searching/listening; pause offscreen or hidden`,
+  },
+
+  'confirm-distort': {
+    cli: 'npx verseva add high-craft',
+    css: `.hc-distort { border-radius: var(--r-bento); background: var(--glass-well); border: 1px solid var(--glass-well-border); }`,
+    react: `import { ConfirmDistort } from '@verseva/design/react/high-craft';
+
+<ConfirmDistort confirmLabel="Submit quote" doneTitle="Quote submitted." onConfirm={submit}>
+  <p>Quote total</p>
+</ConfirmDistort>`,
+    keys: [['Enter / Space', 'Trigger high-stakes confirmation']],
+    aria: ['role="status" announces completion', 'role="alert" exposes failure recovery message'],
+    states: ['idle', 'wave', 'done', 'error', 'reduced-motion'],
+    aiSpec: `part: ConfirmDistort
+install: npx verseva add high-craft
+classes: .hc-distort .hc-distort-stage .hc-distort-done .hc-distort-mark .hc-distort-err .hc-distort-acts
+tokens: --glass-well --glass-well-border --text-1 --success --danger --r-bento --r-pill
+rule: reserve for high-stakes confirms only (payments, approvals, quotes); skip SVG wave under prefers-reduced-motion`,
+  },
 };

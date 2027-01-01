@@ -233,6 +233,26 @@ describe('LiquidMetalButton', () => {
 
 describe('VoiceRing', () => {
   it('shows accessible speaking state and caches AudioContext media source per element', async () => {
+    const mockCtx2d = {
+      clearRect: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      stroke: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      globalAlpha: 1,
+      strokeStyle: '',
+      fillStyle: '',
+      lineWidth: 1,
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((contextId: string) => (
+      contextId === '2d' ? mockCtx2d : null
+    )) as unknown as typeof HTMLCanvasElement.prototype.getContext);
+
     const createMediaElementSource = vi.fn(() => ({
       connect: vi.fn(),
       disconnect: vi.fn(),
@@ -332,6 +352,40 @@ describe('ConfirmDistort', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Submit quote' }));
     await act(async () => { await Promise.resolve(); });
     expect(errContainer.querySelector('[role="alert"]')?.textContent).toContain('Action failed');
+    expect(screen.getByRole('button', { name: 'Submit quote' })).not.toBeNull();
+  });
+
+  it('skips the refraction wave and transitions directly to error when onConfirm rejects with motion enabled', async () => {
+    setReducedMotion(false);
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
+    let rejectConfirm!: (err: Error) => void;
+    const onConfirm = vi.fn(() => new Promise<void>((_, reject) => { rejectConfirm = reject; }));
+    const { container } = render(
+      <ConfirmDistort confirmLabel="Submit quote" doneTitle="Quote submitted." onConfirm={onConfirm}>
+        <p>Total: 4,200</p>
+      </ConfirmDistort>,
+    );
+    const root = container.querySelector<HTMLElement>('.hc-distort')!;
+    const phases: string[] = [];
+    const mo = new MutationObserver(() => {
+      phases.push(root.dataset.phase ?? '');
+    });
+    mo.observe(root, { attributes: true, attributeFilter: ['data-phase'] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit quote' }));
+    expect(root.dataset.phase).toBe('pending');
+    expect(rafSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      rejectConfirm(new Error('server rejected'));
+      await Promise.resolve();
+    });
+    mo.disconnect();
+
+    expect(phases).not.toContain('wave');
+    expect(rafSpy).not.toHaveBeenCalled();
+    expect(root.dataset.phase).toBe('error');
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('Action failed');
     expect(screen.getByRole('button', { name: 'Submit quote' })).not.toBeNull();
   });
 });

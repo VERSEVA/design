@@ -513,7 +513,7 @@
     "slug": "motion",
     "file": "motion.html",
     "label": "Motion",
-    "tiles": 11,
+    "tiles": 21,
     "sections": [
       {
         "id": "mo-physics",
@@ -591,6 +591,53 @@
           {
             "id": "tactile-haptics",
             "label": "Tactile haptics"
+          }
+        ]
+      },
+      {
+        "id": "mo-high-craft",
+        "label": "High-craft interactions",
+        "icon": "mo-high-craft",
+        "children": [
+          {
+            "id": "gooey-melt",
+            "label": "Gooey melt"
+          },
+          {
+            "id": "voice-glow",
+            "label": "Voice glow"
+          },
+          {
+            "id": "image-accordion",
+            "label": "Image accordion"
+          },
+          {
+            "id": "border-beam",
+            "label": "Border beam"
+          },
+          {
+            "id": "create-menu",
+            "label": "Create menu"
+          },
+          {
+            "id": "liquid-metal",
+            "label": "Liquid metal"
+          },
+          {
+            "id": "voice-ring",
+            "label": "Voice ring"
+          },
+          {
+            "id": "follow-through",
+            "label": "Follow-through"
+          },
+          {
+            "id": "thinking-orbs",
+            "label": "Thinking orbs"
+          },
+          {
+            "id": "confirm-distort",
+            "label": "Distortion wave"
           }
         ]
       }
