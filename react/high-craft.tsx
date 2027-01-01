@@ -146,11 +146,28 @@ export function GooeyMelt({
   React.useEffect(() => {
     const sync = () => setReduced(isMotionHalted(stageRef.current));
     sync();
-    const g = globalThis as { matchMedia?: typeof matchMedia };
-    if (typeof g.matchMedia !== 'function') return;
-    const mq = g.matchMedia('(prefers-reduced-motion: reduce)');
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
+    const g = globalThis as {
+      matchMedia?: typeof matchMedia;
+      MutationObserver?: typeof MutationObserver;
+      document?: Document;
+    };
+    const mq = typeof g.matchMedia === 'function'
+      ? g.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    mq?.addEventListener?.('change', sync);
+    const mo = typeof g.MutationObserver === 'function' ? new g.MutationObserver(sync) : null;
+    if (mo && g.document?.documentElement) {
+      const attrs = ['data-reduced-motion', 'data-motion', 'data-motion-sim'];
+      mo.observe(g.document.documentElement, { attributes: true, attributeFilter: attrs });
+      const simHost = stageRef.current?.closest('[data-motion-sim]');
+      if (simHost && simHost !== g.document.documentElement) {
+        mo.observe(simHost, { attributes: true, attributeFilter: ['data-motion-sim'] });
+      }
+    }
+    return () => {
+      mq?.removeEventListener?.('change', sync);
+      mo?.disconnect();
+    };
   }, []);
 
   const summary = React.useMemo(
@@ -158,6 +175,10 @@ export function GooeyMelt({
     [positions, mergeThreshold],
   );
   const prevMergedRef = React.useRef(summary.mergedPairs);
+  const onClusterChangeRef = React.useRef(onClusterChange);
+  onClusterChangeRef.current = onClusterChange;
+  const topologyKey = summary.groups.map((g) => g.join(',')).join('|');
+  const prevTopologyRef = React.useRef('');
 
   React.useEffect(() => {
     if (summary.mergedPairs > prevMergedRef.current) {
@@ -167,8 +188,11 @@ export function GooeyMelt({
   }, [summary.mergedPairs]);
 
   React.useEffect(() => {
-    onClusterChange?.(summary.clusters, summary.groups);
-  }, [summary.clusters, summary.groups, onClusterChange]);
+    if (topologyKey !== prevTopologyRef.current) {
+      prevTopologyRef.current = topologyKey;
+      onClusterChangeRef.current?.(summary.clusters, summary.groups);
+    }
+  }, [topologyKey, summary.clusters, summary.groups]);
 
   const clampPoint = (x: number, y: number): { x: number; y: number } => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -229,6 +253,7 @@ export function GooeyMelt({
     <div
       {...rest}
       ref={stageRef}
+      role={rest.role ?? 'group'}
       className={cx('hc-goo', className)}
       data-clusters={String(summary.clusters)}
       data-merged={summary.mergedPairs > 0 ? 'true' : 'false'}
@@ -392,6 +417,12 @@ export function VoiceGlow({
           raf = requestAnimationFrame(tick);
         })
         .catch(() => {
+          stream?.getTracks().forEach((tr) => tr.stop());
+          stream = null;
+          if (ctx) {
+            void ctx.close().catch(() => {});
+            ctx = null;
+          }
           if (!cancelled) startSimulated();
         });
     } else {
@@ -402,7 +433,7 @@ export function VoiceGlow({
       cancelled = true;
       cancelAnimationFrame(raf);
       stream?.getTracks().forEach((tr) => tr.stop());
-      if (ctx) void ctx.close();
+      if (ctx) void ctx.close().catch(() => {});
       el.style.setProperty('--hc-level', '0');
     };
   }, [listening, level, useMicrophone, tabVisible, inView]);
@@ -647,8 +678,15 @@ export function CreateMenu({
     }
   };
 
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    rest.onBlur?.(e);
+    if (open && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) {
+      closeMenu(false);
+    }
+  };
+
   return (
-    <div {...rest} ref={hostRef} className={cx('hc-morph', className)} data-open={open ? 'true' : 'false'}>
+    <div {...rest} ref={hostRef} className={cx('hc-morph', className)} data-open={open ? 'true' : 'false'} onBlur={handleBlur}>
       <div className="hc-morph-shell" data-open={open ? 'true' : 'false'}>
         <button
           ref={triggerRef}
@@ -762,7 +800,7 @@ export const LiquidMetalButton = React.forwardRef<HTMLButtonElement, LiquidMetal
 
     const handleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
       onPointerMove?.(e);
-      if (e.pointerType === 'touch' || !innerRef.current || isMotionHalted(innerRef.current)) return;
+      if (rest.disabled || e.pointerType === 'touch' || !innerRef.current || isMotionHalted(innerRef.current)) return;
       const rect = innerRef.current.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -936,8 +974,16 @@ export function VoiceRing({
     };
 
     renderFrame(performance.now());
-    return () => cancelAnimationFrame(raf);
-  }, [speaking, audio, tabVisible, inView]);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (audio) {
+        const cached = AUDIO_GRAPH_CACHE.get(audio);
+        if (cached && cached.ctx.state === 'running' && typeof cached.ctx.suspend === 'function') {
+          void cached.ctx.suspend().catch(() => {});
+        }
+      }
+    };
+  }, [speaking, audio, size, tabVisible, inView]);
 
   return (
     <div
@@ -1064,7 +1110,7 @@ export function FollowThroughSlider({
 
   const ratioFromClientX = (clientX: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect || rect.width <= 0) return current;
+    if (!rect || rect.width <= 0 || !Number.isFinite(clientX)) return current;
     return (clientX - rect.left) / rect.width;
   };
 
@@ -1144,7 +1190,6 @@ export function FollowThroughSlider({
         aria-valuenow={Math.round(current * 100)}
         style={{ ['--hc-split-x' as string]: `${(current * 100).toFixed(2)}%` }}
         onKeyDown={onHandleKeyDown}
-        onPointerDown={(e) => e.stopPropagation()}
       >
         <span className="hc-split-grip" aria-hidden="true" />
       </button>
@@ -1226,7 +1271,7 @@ export function ThinkingOrbs({
 
     draw(performance.now());
     return () => cancelAnimationFrame(raf);
-  }, [state, particleCount, tabVisible, inView]);
+  }, [state, particleCount, size, tabVisible, inView]);
 
   const ariaLabel = state === 'working'
     ? copy.working
@@ -1280,6 +1325,7 @@ export function ConfirmDistort({
 }: ConfirmDistortProps) {
   const filterId = React.useId().replace(/:/g, '');
   const hostRef = React.useRef<HTMLDivElement>(null);
+  const doneRef = React.useRef<HTMLDivElement>(null);
   const dispRef = React.useRef<SVGFEDisplacementMapElement>(null);
   const rafRef = React.useRef(0);
   const mountedRef = React.useRef(true);
@@ -1295,6 +1341,12 @@ export function ConfirmDistort({
       cancelAnimationFrame(rafRef.current);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (phase === 'done') {
+      doneRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
 
   const handleConfirm = async () => {
     if (phase === 'pending' || phase === 'wave' || phase === 'done') return;
@@ -1322,9 +1374,13 @@ export function ConfirmDistort({
       const start = performance.now();
       await new Promise<void>((resolve) => {
         const tick = (now: number) => {
+          if (!mountedRef.current || isMotionHalted(el)) {
+            resolve();
+            return;
+          }
           const p = Math.min(1, (now - start) / dur);
           dispRef.current?.setAttribute('scale', distortionScaleAt(p, maxScale).toFixed(2));
-          if (p < 1 && mountedRef.current) {
+          if (p < 1) {
             rafRef.current = requestAnimationFrame(tick);
           } else {
             resolve();
@@ -1358,7 +1414,7 @@ export function ConfirmDistort({
         style={phase === 'wave' ? { filter: `url(#hc-distort-${filterId})` } : undefined}
       >
         {phase === 'done' ? (
-          <div className="hc-distort-done" role="status" aria-live="polite">
+          <div ref={doneRef} tabIndex={-1} className="hc-distort-done" role="status" aria-live="polite">
             <span className="hc-distort-mark" aria-hidden="true" />
             <b>{doneTitle}</b>
           </div>

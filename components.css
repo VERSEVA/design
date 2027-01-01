@@ -1908,7 +1908,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 [data-reduced-transparency="true"] :is(.glass-z1,.bento-tile,.wtile),:is(.glass-z1,.bento-tile,.wtile)[data-reduced-transparency="true"]{background:var(--glass-z1-solid)}
 [data-reduced-transparency="true"] :is(.glass-z2,.spatial-dock,.modal-sheet),:is(.glass-z2,.spatial-dock,.modal-sheet)[data-reduced-transparency="true"]{background:var(--glass-z2-solid)}
 [data-reduced-transparency="true"] :is(.cdock-list,.cdock-end,.fpill,.toast),:is(.cdock-list,.cdock-end,.fpill,.toast)[data-reduced-transparency="true"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
-[data-reduced-transparency="true"] :is(.select-list,.menu-list,.combo-list),:is(.select-list,.menu-list,.combo-list)[data-reduced-transparency="true"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
+[data-reduced-transparency="true"] :is(.select-list,.menu-list,.combo-list,.hc-morph-panel),:is(.select-list,.menu-list,.combo-list,.hc-morph-panel)[data-reduced-transparency="true"]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glass-z2-solid);border-color:var(--hairline-strong);box-shadow:var(--e-2)}
 [data-reduced-transparency="true"] :is(.glass-z1::before,.bento-tile::before,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.glass::before,.cside::before,.tbar::before,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.navshell,.bulkbar,.lact,.glass.modal,.drawer.glass,.sheet.glass,.popover.glass,.cmdk),:is(.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.wtile,.glass,.cside,.tbar)[data-reduced-transparency="true"]::before,:is(.cmd-pill,.glass-pill,[data-frost-tier="clear"],.navshell,.bulkbar,.lact,.glass.modal,.drawer.glass,.sheet.glass,.popover.glass,.cmdk)[data-reduced-transparency="true"]{-webkit-backdrop-filter:none;backdrop-filter:none}
 [data-reduced-transparency="true"] .tbar::before,.tbar[data-reduced-transparency="true"]::before{background:var(--glass-z2-solid)}
 
@@ -1962,6 +1962,12 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 [data-reduced-motion="true"] .sel:active input:not(:disabled):checked+.switch::after{width:16px;transform:translateX(calc(18px * var(--dir)))}
 [data-reduced-motion="true"] .toast-drain{display:none;animation:none}
 [data-reduced-motion="true"] :is(.fpill,.fpill[hidden]){animation:none;transform:translateX(calc(-50% * var(--dir)));transition:opacity var(--dur-fade) linear,display var(--dur-fade) allow-discrete}
+[data-reduced-motion="true"] :is(.hc-beam-rotor,.hc-morph-panel){animation:none}
+[data-reduced-motion="true"] :is(.hc-accord-slice,.hc-vglow-edge,.hc-goo-item,.hc-morph-pill,.hc-morph-plus){transition:none}
+[data-reduced-motion="true"] .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+[data-reduced-motion="true"] .hc-beam-rotor{display:none}
+[data-reduced-motion="true"] .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
+[data-reduced-motion="true"] .hc-morph-pill[aria-expanded="true"]{transform:none}
 
 /* ---- Split-End Action Footer Grammar (Cancel on inline-start, Main on inline-end; stacks primary-top below 560px) ---- */
 .form-ft{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);padding-top:var(--s-4);margin-top:var(--s-2);border-top:1px solid var(--hairline)}
@@ -1989,7 +1995,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-goo-layer{position:absolute;inset:0;pointer-events:none}
 .hc-goo-blob,.hc-goo-item{position:absolute;top:0;inset-inline-start:0;width:52px;height:52px;border-radius:var(--r-pill);transform:translate3d(0,0,0)}
 .hc-goo-blob{background:var(--accent);pointer-events:none}
-.hc-goo-item{display:grid;place-items:center;border:1px solid transparent;background:transparent;color:var(--accent-ink);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:700;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform var(--dur-1) var(--ease-standard)}
+.hc-goo-item{display:grid;place-items:center;border:1px solid transparent;background:transparent;color:var(--accent-ink);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:700;cursor:grab;user-select:none;-webkit-user-select:none}
 .hc-goo-item:active,.hc-goo-item[data-active="true"]{cursor:grabbing}
 .hc-goo-item:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
@@ -2000,7 +2006,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-vglow[data-listening="false"] .hc-vglow-edge{opacity:0;transform:scaleY(0.15)}
 
 /* 3. ImageAccordion: expanding slices on hover, focus-visible, or selection */
-.hc-accord{display:flex;gap:var(--s-2);width:100%;height:152px;padding:var(--s-1);border-radius:var(--r-bento);background:var(--glass-well);border:1px solid var(--glass-well-border);overflow:hidden}
+.hc-accord{--r-outer:var(--r-bento);display:flex;gap:var(--s-2);width:100%;height:152px;padding:var(--s-1);border-radius:var(--r-bento);background:var(--glass-well);border:1px solid var(--glass-well-border);overflow:hidden}
 .hc-accord-slice{position:relative;flex:1 1 0%;min-width:0;border:1px solid var(--hairline);border-radius:var(--r-inner);padding:var(--s-3);display:flex;align-items:flex-end;text-align:start;overflow:hidden;cursor:pointer;color:var(--text-1);background:var(--surface);transition:flex-grow var(--dur-4) var(--ease-spring-snappy),border-color var(--dur-2) var(--ease-standard)}
 .hc-accord-slice[data-tone="sunken"]{background:var(--surface-sunken)}
 .hc-accord-slice[data-tone="elevated"]{background:var(--surface-2)}
@@ -2011,11 +2017,14 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-accord-slice:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .hc-accord-img,.hc-accord-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .hc-accord-art{background:linear-gradient(155deg,color-mix(in srgb,var(--text-1) 12%,transparent),transparent 58%)}
+.hc-accord-slice:has(.hc-accord-img)::after{content:"";position:absolute;inset-inline:0;bottom:0;height:60%;background:linear-gradient(to top,var(--scrim),transparent);pointer-events:none}
 .hc-accord-slice[data-tone="accent"] .hc-accord-art{background:linear-gradient(155deg,color-mix(in srgb,var(--accent-ink) 22%,transparent),transparent 62%)}
 .hc-accord-label{position:relative;display:grid;gap:2px;min-width:0}
 .hc-accord-label b{font-family:var(--font-sans);font-size:var(--fs-xs);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc-accord-label span{font-family:var(--font-mono);font-size:var(--fs-micro);opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hc-accord-slice:not([data-active="true"]) .hc-accord-label span{opacity:0}
+.hc-accord-slice:not([data-active="true"]):not(:focus-visible) .hc-accord-label span{opacity:0}
+@media (hover:hover) and (pointer:fine){.hc-accord-slice:hover .hc-accord-label span{opacity:.78}}
+@media (max-width:600px){.hc-accord-slice:not([data-active="true"]){padding-inline:var(--s-2)}.hc-accord-slice:not([data-active="true"]) .hc-accord-label b{opacity:0}}
 
 /* 4. BorderBeam: GPU-rotated conic perimeter light (transform only) */
 .hc-beam{--hc-beam-dur:2.4s;position:relative;border-radius:var(--r-bento);padding:1.5px;background:var(--hairline-strong)}
@@ -2036,6 +2045,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-morph-plus{font-size:var(--fs-body);line-height:1;transition:transform var(--dur-2) var(--ease-spring-snappy)}
 .hc-morph-pill[aria-expanded="true"] .hc-morph-plus{transform:rotate(45deg)}
 .hc-morph-panel{position:absolute;top:0;inset-inline-start:0;z-index:var(--z-popover);min-width:210px;padding:var(--s-1);border-radius:var(--r-bento);border:1px solid var(--glass-z2-border);background:var(--glass-z2-fill);-webkit-backdrop-filter:var(--glass-z2-blur);backdrop-filter:var(--glass-z2-blur);box-shadow:var(--glass-z2-shadow);display:grid;gap:2px;transform-origin:top left;animation:dc-hc-morph-in var(--dur-2) var(--ease-spring-snappy) backwards}
+:dir(rtl) .hc-morph-panel,[dir="rtl"] .hc-morph-panel{transform-origin:top right}
 @keyframes dc-hc-morph-in{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .hc-morph-item{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);width:100%;min-height:36px;padding:0 var(--s-3);border:0;border-radius:var(--r-inner);background:transparent;color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:500;text-align:start;cursor:pointer;transition:background-color var(--dur-1) var(--ease-standard)}
 @media (hover:hover) and (pointer:fine){.hc-morph-item:hover:not(:disabled){background:var(--wash-hover)}}
@@ -2049,6 +2059,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-metal{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-5);border:0;border-radius:var(--r-pill);background:var(--surface);color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:var(--btn-weight);cursor:pointer;overflow:visible}
 .hc-metal:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .hc-metal:active{transform:scale(var(--tactile-press-scale))}
+.hc-metal:disabled{opacity:var(--disabled-opacity);cursor:not-allowed;transform:none}
 .hc-metal-ring{position:absolute;inset:-1.5px;border-radius:var(--r-pill);padding:1.5px;background:conic-gradient(from 130deg,var(--text-1),var(--accent),var(--surface-3),var(--text-2),var(--text-1));-webkit-mask:linear-gradient(var(--bg) 0 0) content-box,linear-gradient(var(--bg) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--bg) 0 0) content-box,linear-gradient(var(--bg) 0 0);mask-composite:exclude;pointer-events:none;will-change:transform}
 .hc-metal-label{position:relative;white-space:nowrap}
 
@@ -2144,7 +2155,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 
 @media (forced-colors:active){
   .btn:focus-visible,.sel input.sw:focus-visible+.switch,.modal.erase .ft .btn-destructive:focus-visible,.cshell .skip:focus{outline:2px solid transparent;outline-offset:2px}
-  .card,.table-frame,.btn-group,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide,.hc-morph-panel,.hc-metal,.hc-goo,.hc-vglow,.hc-accord,.hc-split,.hc-orbs,.hc-distort,.hc-vring{border:1px solid CanvasText}
+  .card,.table-frame,.btn-group,.modal,.sheet,.drawer,.cmdk,.select-list,.menu-list,.toast,.fpill,.cdock-list,.cdock-end,.viztip,.glass,.cside,.navshell,.navmain,.bulkbar,.wtile,.btn,.modal.erase .ft .btn-destructive:not(:disabled),.modal.erase .ft .btn-destructive:not(:disabled):hover,.badge,.callout,.fchip,.tchip,.seg,.switch,.progress,.empty,.lrows,.acc,.searchbox,.topnav,.stat,.chartcard,.lact,.banner,.netbar,.bulkscope,.stepper-num,.combo-box,.combo-list,.popover,.field-summary,.state-view,.copy-btn,.glass-z1,.bento-tile,.glass-z2,.spatial-dock,.modal-sheet,.cmd-pill,.glass-pill,[data-frost-tier="clear"],.glass-well,.inset-well,.vbullet-track,.viz-callout,.viz-annotation,.viz-guide,.hc-morph-panel,.hc-metal,.hc-goo,.hc-vglow,.hc-accord,.hc-beam,.hc-split,.hc-orbs,.hc-distort,.hc-vring{border:1px solid CanvasText}
   .vi-plane,.vi-plane-hi,.vi-plane-lo{fill:none}
   .vi-mark{fill:CanvasText;fill-opacity:1}
   .glass-z1::before,.glass-z1::after,.bento-tile::before,.bento-tile::after,.glass-z2::before,.spatial-dock::before,.modal-sheet::before,.wtile::before,.wtile::after,.glass::before,.cside::before,.tbar::before{display:none}
