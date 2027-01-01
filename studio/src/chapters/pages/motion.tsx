@@ -1915,10 +1915,26 @@ function GooeyMeltDemo() {
 function VoiceGlowDemo() {
   const [listening, setListening] = useState(true);
   const [level, setLevel] = useState<number | undefined>(0.68);
-  const activeLevel = listening ? (level ?? 0.68) : 0;
+  const [sampledAuto, setSampledAuto] = useState(0.68);
+  const glowHostRef = useRef<HTMLDivElement>(null);
   const waveBars = [0.42, 0.78, 1, 0.64, 0.88];
+
+  useEffect(() => {
+    if (!listening || level !== undefined) return;
+    const sample = () => {
+      const box = glowHostRef.current?.querySelector<HTMLElement>('.hc-vglow');
+      if (!box) return;
+      const raw = Number.parseFloat(box.style.getPropertyValue('--hc-level') || '0.45');
+      if (Number.isFinite(raw)) setSampledAuto(raw);
+    };
+    sample();
+    const id = setInterval(sample, 120);
+    return () => clearInterval(id);
+  }, [listening, level]);
+
+  const activeLevel = listening ? (level ?? sampledAuto) : 0;
   return (
-    <div className="mo-hc-stage">
+    <div ref={glowHostRef} className="mo-hc-stage">
       <VoiceGlow listening={listening} level={level}>
         <div className="mo-hc-prompt">
           <div className="mo-hc-vhead">
@@ -1936,7 +1952,7 @@ function VoiceGlowDemo() {
                     <span
                       key={idx}
                       className="hc-vwave-bar"
-                      style={{ transform: `scaleY(${(listening ? Math.max(0.24, activeLevel * w) : 0.2).toFixed(2)})` }}
+                      style={{ ['--hc-vwave-w' as string]: String(w) }}
                     />
                   ))}
                 </span>

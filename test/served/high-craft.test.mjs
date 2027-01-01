@@ -76,6 +76,7 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
       })()`);
 
       let hoverTakeoverOk = true;
+      let hoverMetaOk = true;
       if (width >= 1024) {
         const hoverSetup = JSON.parse(await page.evaluate(`(() => {
           const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
@@ -90,9 +91,17 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
         const hoverAfter = JSON.parse(await page.evaluate(`(() => {
           const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
           const s3 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)');
-          return JSON.stringify({ w1After: s1.getBoundingClientRect().width, w3After: s3.getBoundingClientRect().width });
+          const s3Meta = s3.querySelector('.hc-accord-label span');
+          const s1Meta = s1.querySelector('.hc-accord-label span');
+          return JSON.stringify({
+            w1After: s1.getBoundingClientRect().width,
+            w3After: s3.getBoundingClientRect().width,
+            s3MetaOpacity: s3Meta ? Number.parseFloat(getComputedStyle(s3Meta).opacity) : 0,
+            s1MetaOpacity: s1Meta ? Number.parseFloat(getComputedStyle(s1Meta).opacity) : 1,
+          });
         })()`));
         hoverTakeoverOk = hoverAfter.w3After > hoverSetup.w3Before * 1.3 && hoverAfter.w3After > hoverAfter.w1After;
+        hoverMetaOk = hoverAfter.s3MetaOpacity >= 0.8 && hoverAfter.s1MetaOpacity <= 0.1;
         await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 });
       }
 
@@ -119,6 +128,7 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
       assert.equal(accordActive, 'true', 'ImageAccordion slice did not activate');
       assert.ok(vglowRatio >= 0.98, `VoiceGlow edge must span >=98% inner width, got ${vglowRatio}`);
       assert.equal(hoverTakeoverOk, true, 'ImageAccordion :has() hover did not expand hovered slice over active slice');
+      assert.equal(hoverMetaOk, true, 'ImageAccordion hovered slice metadata must become visible (>=0.8) while active-not-hovered hides');
       assert.equal(sliderVal, '55', 'FollowThroughSlider keyboard step failed');
       assert.equal(confirmPhase, 'done', 'ConfirmDistort did not resolve to done');
       assert.ok(base.scrollWidth <= base.clientWidth, `overflow: ${base.scrollWidth} > ${base.clientWidth}`);
@@ -136,13 +146,26 @@ test('/motion#mo-high-craft honors prefers-reduced-motion cascade', { timeout: 6
     await sleep(700);
     const r = JSON.parse(await page.evaluate(`(() => {
       const rotor = document.querySelector('#border-beam .hc-beam-rotor');
+      const aura = document.querySelector('#border-beam .hc-beam-aura');
+      const sweep = document.querySelector('#voice-glow .hc-vglow-sweep');
       const gooLayer = document.querySelector('#gooey-melt .hc-goo-layer');
+      const slice = document.querySelector('#image-accordion .hc-accord-slice');
+      document.documentElement.setAttribute('data-reduced-motion', 'true');
+      const beforeTrans = slice ? getComputedStyle(slice, '::before').transitionProperty : null;
       return JSON.stringify({
         rotorDisplay: rotor ? getComputedStyle(rotor).display : null,
+        auraDisplay: aura ? getComputedStyle(aura).display : null,
+        sweepDisplay: sweep ? getComputedStyle(sweep).display : null,
+        sweepAnim: sweep ? getComputedStyle(sweep).animationName : null,
         gooFilter: gooLayer ? gooLayer.style.filter : null,
+        beforeTrans,
       });
     })()`));
     assert.equal(r.rotorDisplay, 'none', 'BorderBeam rotor must hide under prefers-reduced-motion');
+    assert.equal(r.auraDisplay, 'none', 'BorderBeam aura must hide under prefers-reduced-motion');
+    assert.equal(r.sweepDisplay, 'none', 'VoiceGlow sweep must hide under prefers-reduced-motion');
+    assert.equal(r.sweepAnim, 'none', 'VoiceGlow sweep animationName must neutralize to none');
+    assert.equal(r.beforeTrans, 'none', 'ImageAccordion ::before transition must neutralize outside :is()');
     assert.equal(r.gooFilter, '', 'GooeyMelt filter must be omitted under prefers-reduced-motion');
   } finally {
     await page.close();
