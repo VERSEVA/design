@@ -407,10 +407,10 @@ describe('Data viz tiles: withheld data', () => {
 });
 
 describe('Motion tiles', () => {
-  it('packs the 21-tile Interactive Motion Lab across 6 hole-free sections with sticky playback bar', () => {
+  it('packs the 35-tile Interactive Motion Lab across 8 hole-free sections with sticky playback bar', () => {
     const root = page('motion');
     expect(root.querySelector('.motion-bar')).not.toBeNull();
-    expect([...root.querySelectorAll(':scope .chap > section.ch.mo-section')].map((s) => s.id)).toEqual(['mo-physics', 'mo-surfaces', 'mo-controls', 'mo-transitions', 'mo-tactile', 'mo-high-craft']);
+    expect([...root.querySelectorAll(':scope .chap > section.ch.mo-section')].map((s) => s.id)).toEqual(['mo-physics', 'mo-surfaces', 'mo-controls', 'mo-transitions', 'mo-tactile', 'mo-high-craft', 'mo-ai-ux', 'mo-craft-controls']);
     expect([...root.querySelectorAll('section.stile')].map((t) => [t.id, t.getAttribute('data-size')])).toEqual([
       ['curves', 'xl'],
       ['interruptible', 'xl'],
@@ -433,6 +433,20 @@ describe('Motion tiles', () => {
       ['follow-through', 'm'],
       ['thinking-orbs', 'm'],
       ['confirm-distort', 'm'],
+      ['suggested-prompts', 'm'],
+      ['agent-steps', 'm'],
+      ['reasoning-scroll', 'm'],
+      ['approval-card', 'm'],
+      ['citation-popover', 'm'],
+      ['dot-matrix', 'm'],
+      ['otp-input', 'm'],
+      ['password-strength', 'm'],
+      ['text-morph', 'm'],
+      ['icon-swap', 'm'],
+      ['search-morph', 'm'],
+      ['magnetic-slider', 'm'],
+      ['optimistic-like', 'm'],
+      ['traveling-tooltip', 'm'],
     ]);
   });
 

@@ -1119,6 +1119,29 @@
   color: var(--text-1);
 }
 
+[data-chapter="motion"] .mo-ai-cite-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+  padding-block: var(--s-4);
+}
+
+[data-chapter="motion"] .mo-cc-morph-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 140px;
+  padding-block: var(--s-2);
+  padding-inline: var(--s-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
 /* ---- Assistive media guards ---- */
 @media (prefers-reduced-transparency: reduce) {
   [data-chapter="motion"] .motion-bar,

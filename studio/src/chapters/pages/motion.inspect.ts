@@ -592,4 +592,230 @@ classes: .hc-distort .hc-distort-stage .hc-distort-done .hc-distort-mark .hc-dis
 tokens: --glass-well --glass-well-border --text-1 --success --danger --r-bento --r-pill
 rule: reserve for high-stakes confirms only (payments, approvals, quotes); skip SVG wave under prefers-reduced-motion`,
   },
+
+  'suggested-prompts': {
+    cli: 'npx verseva add ai-ux',
+    css: `.ai-prompts { display: flex; flex-wrap: wrap; gap: var(--s-2); }`,
+    react: `import { SuggestedPrompts } from '@verseva/design/react/ai-ux';
+
+<SuggestedPrompts prompts={['Audit contrast', 'Summarize Q4']} onSelect={setPrompt} />`,
+    keys: [['ArrowLeft / ArrowRight', 'Move across starter chips'], ['Home / End', 'Jump to first or last chip']],
+    aria: ['role="group" with accessible label', 'Clear Crystal .cmd-pill buttons'],
+    states: ['default', 'hover', 'focus-visible', 'active'],
+    aiSpec: `part: SuggestedPrompts
+install: npx verseva add ai-ux
+classes: .ai-prompts .ai-prompt-chip .cmd-pill
+tokens: --glass-pill-fill --glass-pill-border --r-pill --s-2
+rule: replace empty chat composers with tappable starter chips (recognition over recall)`,
+  },
+
+  'agent-steps': {
+    cli: 'npx verseva add ai-ux',
+    css: `.ai-steps { border-radius: var(--r-bento); background: var(--glass-well); border: 1px solid var(--glass-well-border); }`,
+    react: `import { AgentSteps } from '@verseva/design/react/ai-ux';
+
+<AgentSteps steps={[{ id: '1', label: 'Run gates', status: 'active' }]} />`,
+    keys: [['None', 'Read-only status list']],
+    aria: ['polite role="status" announces active step and done/total count'],
+    states: ['pending', 'active', 'done', 'error'],
+    aiSpec: `part: AgentSteps
+install: npx verseva add ai-ux
+classes: .ai-steps .ai-steps-list .ai-step .ai-step-mark
+tokens: --glass-well --glass-well-border --accent --success --danger --r-bento
+rule: drive strictly from real tool events; never fake progress steps`,
+  },
+
+  'reasoning-scroll': {
+    cli: 'npx verseva add ai-ux',
+    css: `.ai-reason { max-height: 112px; overflow: hidden; background: var(--glass-well); }`,
+    react: `import { ReasoningScroll } from '@verseva/design/react/ai-ux';
+
+<ReasoningScroll lines={lines} maxVisible={3} />`,
+    keys: [['None', 'Read-only bounded region']],
+    aria: ['role="region" labeled Reasoning trace'],
+    states: ['streaming', 'static-reduced'],
+    aiSpec: `part: ReasoningScroll
+install: npx verseva add ai-ux
+classes: .ai-reason .ai-reason-track .ai-reason-line
+tokens: --glass-well --glass-well-border --text-1 --text-3 --r-bento
+rule: show latest lines statically under reduced motion`,
+  },
+
+  'approval-card': {
+    cli: 'npx verseva add ai-ux',
+    css: `.ai-approve { border-radius: var(--r-bento); }`,
+    react: `import { ApprovalCard } from '@verseva/design/react/ai-ux';
+
+<ApprovalCard title="Publish digest?" actionLabel="Publish digest" changes={rows} onApprove={save} />`,
+    keys: [['Tab', 'Move between Dismiss and Approve'], ['Enter / Space', 'Activate action']],
+    aria: ['Split-End .form-ft footer', 'role="alert" on rejection', 'focus moves to status on settlement'],
+    states: ['idle', 'pending', 'approved', 'dismissed', 'error'],
+    aiSpec: `part: ApprovalCard
+install: npx verseva add ai-ux
+classes: .ai-approve .ai-approve-changes .ai-approve-ft .glass-z1 .glass-well
+tokens: --glass-z1-fill --glass-well-nested --accent --success --danger --r-bento
+rule: strictly await onApprove() before transitioning to approved (Law 10)`,
+  },
+
+  'citation-popover': {
+    cli: 'npx verseva add ai-ux',
+    css: `.ai-cite-pop { transform-origin: var(--popover-origin, 0% 0%); }`,
+    react: `import { CitationPopover } from '@verseva/design/react/ai-ux';
+
+<CitationPopover index={1} title="Latency report" excerpt="..." meta="p. 4" />`,
+    keys: [['Escape', 'Close popover and restore trigger focus']],
+    aria: ['aria-haspopup="dialog" and aria-expanded on trigger', 'role="dialog" on popover'],
+    states: ['closed', 'open', 'top-flip', 'end-align'],
+    aiSpec: `part: CitationPopover
+install: npx verseva add ai-ux
+classes: .ai-cite .ai-cite-btn .ai-cite-pop
+tokens: --glass-z2-fill --glass-z2-blur --glass-z2-border --z-popover --r-md
+rule: scale outward from trigger via --popover-origin; swap to solid fill under reduced transparency`,
+  },
+
+  'dot-matrix': {
+    cli: 'npx verseva add ai-ux',
+    css: `.ai-matrix-grid { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; }`,
+    react: `import { DotMatrixLoader } from '@verseva/design/react/ai-ux';
+
+<DotMatrixLoader pattern="wave" label="Checking sources" />`,
+    keys: [['None', 'Status indicator']],
+    aria: ['role="status" aria-live="polite" paired with readable text'],
+    states: ['pulse', 'wave', 'spiral', 'scan', 'reduced-motion'],
+    aiSpec: `part: DotMatrixLoader
+install: npx verseva add ai-ux
+classes: .ai-matrix .ai-matrix-grid .ai-matrix-dot .ai-matrix-label
+tokens: --glass-well --glass-well-border --accent --text-2 --r-pill
+rule: always pair with visible status text; render static snapshot under reduced motion`,
+  },
+
+  'otp-input': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-otp-slot { width: 42px; height: 48px; font-family: var(--font-mono); }`,
+    react: `import { OtpInput } from '@verseva/design/react/craft-controls';
+
+<OtpInput length={6} onComplete={verifyCode} />`,
+    keys: [['ArrowLeft / ArrowRight', 'Move across slots'], ['Backspace', 'Clear and step back']],
+    aria: ['autocomplete="one-time-code" on first slot', 'inputMode="numeric"', 'role="alert" on error'],
+    states: ['idle', 'verifying', 'verified', 'error'],
+    aiSpec: `part: OtpInput
+install: npx verseva add craft-controls
+classes: .cc-otp .cc-otp-row .cc-otp-slot .cc-otp-status .cc-otp-err
+tokens: --glass-well --hairline-strong --focus --success-border --danger --r-sm
+rule: strip non-digits on paste and auto-submit when all slots fill`,
+  },
+
+  'password-strength': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-pw-input { font-family: var(--font-mono); }`,
+    react: `import { PasswordStrengthField } from '@verseva/design/react/craft-controls';
+
+<PasswordStrengthField label="New password" />`,
+    keys: [['Tab', 'Move between input and show/hide toggle']],
+    aria: ['aria-live="polite" strength tier', 'aria-invalid only after blur or submit'],
+    states: ['empty', 'weak', 'fair', 'good', 'strong', 'error'],
+    aiSpec: `part: PasswordStrengthField
+install: npx verseva add craft-controls
+classes: .cc-pw .cc-pw-input .cc-pw-toggle .cc-pw-meter .cc-pw-bar
+tokens: --glass-well --hairline-strong --success --danger --font-mono --r-sm
+rule: reward early, punish late: fill meter immediately, defer errors until blur`,
+  },
+
+  'text-morph': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-tmorph-ch { display: inline-block; }`,
+    react: `import { TextMorph } from '@verseva/design/react/craft-controls';
+
+<TextMorph text={saving ? 'Saving...' : 'Saved'} />`,
+    keys: [['None', 'Display transition helper']],
+    aria: ['.sr-only carries full plain label while visual chars animate'],
+    states: ['idle', 'morphing', 'reduced-motion'],
+    aiSpec: `part: TextMorph
+install: npx verseva add craft-controls
+classes: .cc-tmorph .cc-tmorph-visual .cc-tmorph-ch
+tokens: --text-1 --dur-2 --ease-spring-snappy
+rule: key repeated characters by occurrence so shared glyphs stay stable`,
+  },
+
+  'icon-swap': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-iswap-slot { grid-area: 1 / 1; }`,
+    react: `import { IconSwap } from '@verseva/design/react/craft-controls';
+
+<IconSwap swapped={open} activeIcon={closeIcon} inactiveIcon={menuIcon} />`,
+    keys: [['None', 'Paired inside parent button']],
+    aria: ['aria-hidden="true"; parent button owns accessible name'],
+    states: ['inactive', 'active', 'reduced-motion'],
+    aiSpec: `part: IconSwap
+install: npx verseva add craft-controls
+classes: .cc-iswap .cc-iswap-slot
+tokens: --dur-2 --ease-spring-snappy
+rule: collapse blur and scale cleanly under reduced motion`,
+  },
+
+  'search-morph': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-smorph-panel { border-radius: var(--r-pill); background: var(--glass-z2-fill); }`,
+    react: `import { SearchMorph } from '@verseva/design/react/craft-controls';
+
+<SearchMorph value={query} onValueChange={setQuery} />`,
+    keys: [['Escape', 'Collapse and restore trigger focus'], ['Enter', 'Submit query']],
+    aria: ['enterKeyHint="search"', 'aria-expanded on trigger'],
+    states: ['collapsed', 'expanded', 'reduced-transparency'],
+    aiSpec: `part: SearchMorph
+install: npx verseva add craft-controls
+classes: .cc-smorph .cc-smorph-btn .cc-smorph-panel .cc-smorph-input
+tokens: --glass-pill-fill --glass-z2-fill --glass-z2-blur --r-pill --focus
+rule: focus input on expand; close on Escape or blur when empty`,
+  },
+
+  'magnetic-slider': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-mslider-thumb { transform: translate(calc(-50% + var(--cc-slider-pull)), -50%); }`,
+    react: `import { MagneticSlider } from '@verseva/design/react/craft-controls';
+
+<MagneticSlider label="Duration" min={0} max={100} stops={[0, 25, 50, 75, 100]} />`,
+    keys: [['ArrowLeft / ArrowRight', 'Step value'], ['Home / End', 'Jump to bounds'], ['Double-click / Hold 800ms', 'Exact numeric edit']],
+    aria: ['role="slider" with aria-valuemin, aria-valuemax, aria-valuenow'],
+    states: ['idle', 'dragging', 'snapped', 'editing'],
+    aiSpec: `part: MagneticSlider
+install: npx verseva add craft-controls
+classes: .cc-mslider .cc-mslider-track .cc-mslider-fill .cc-mslider-stop .cc-mslider-thumb .cc-mslider-edit
+tokens: --surface-sunken --text-1 --text-3 --focus --r-pill
+rule: snap near stops with 0.5x rubber-band pull past ends; drop pull under reduced motion`,
+  },
+
+  'optimistic-like': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-like[data-liked="true"] { color: var(--accent); }`,
+    react: `import { OptimisticLike } from '@verseva/design/react/craft-controls';
+
+<OptimisticLike count={128} onToggle={saveLike} />`,
+    keys: [['Enter / Space', 'Toggle optimistic like']],
+    aria: ['aria-pressed tracks state', 'role="alert" exposes rollback failure'],
+    states: ['idle', 'liked', 'rollback-error'],
+    aiSpec: `part: OptimisticLike
+install: npx verseva add craft-controls
+classes: .cc-like-wrap .cc-like .cc-like-heart .cc-like-count .cc-like-err
+tokens: --accent --text-2 --surface --danger --r-pill
+rule: spend --accent strictly when liked (Law 3); roll back cleanly on failure`,
+  },
+
+  'traveling-tooltip': {
+    cli: 'npx verseva add craft-controls',
+    css: `.cc-ttip-box { transform: translate3d(var(--cc-ttip-x), calc(var(--cc-ttip-y) - 100% - var(--s-2)), 0) translateX(-50%); }`,
+    react: `import { TravelingTooltipGroup, TravelingTooltipItem } from '@verseva/design/react/craft-controls';
+
+<TravelingTooltipGroup>
+  <TravelingTooltipItem label="Align start">L</TravelingTooltipItem>
+</TravelingTooltipGroup>`,
+    keys: [['Escape', 'Dismiss active tooltip']],
+    aria: ['single role="tooltip" node moves across anchors'],
+    states: ['hidden', 'delayed-first', 'traveling'],
+    aiSpec: `part: TravelingTooltipGroup
+install: npx verseva add craft-controls
+classes: .cc-ttip .cc-ttip-trigger .cc-ttip-box
+tokens: --text-1 --bg --z-tooltip --r-sm --dur-1
+rule: delay first open only; travel smoothly between sibling anchors with zero flicker`,
+  },
 };
