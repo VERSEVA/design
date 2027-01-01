@@ -126,6 +126,19 @@ describe('GooeyMelt', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('fires onClusterChange only when cluster topology changes', () => {
+    const onClusterChange = vi.fn();
+    render(<GooeyMelt items={GOO_ITEMS} mergeThreshold={76} onClusterChange={onClusterChange} aria-label="Node cluster" />);
+    expect(onClusterChange).toHaveBeenCalledTimes(1);
+    const buttons = screen.getAllByRole('button');
+    fireEvent.keyDown(buttons[0], { key: 'ArrowUp' });
+    expect(onClusterChange).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(buttons[0], { key: 'ArrowRight' });
+    fireEvent.keyDown(buttons[0], { key: 'ArrowRight' });
+    expect(onClusterChange).toHaveBeenCalledTimes(2);
+    expect(onClusterChange).toHaveBeenLastCalledWith(2, expect.any(Array));
+  });
+
   it('drops the SVG goo filter attribute under reduced motion', () => {
     setReducedMotion(true);
     const { container } = render(<GooeyMelt items={GOO_ITEMS} aria-label="Node cluster" />);
@@ -153,6 +166,30 @@ describe('VoiceGlow', () => {
     );
     expect(root.dataset.listening).toBe('false');
     expect(root.style.getPropertyValue('--hc-level')).toBe('0');
+  });
+
+  it('stops acquired microphone tracks when AudioContext initialization throws', async () => {
+    const stop = vi.fn();
+    const fakeStream = { getTracks: () => [{ stop }] };
+    const origNav = Object.getOwnPropertyDescriptor(globalThis.navigator, 'mediaDevices');
+    Object.defineProperty(globalThis.navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockResolvedValue(fakeStream) },
+    });
+    (globalThis as Record<string, unknown>).AudioContext = function BrokenAudioContext() {
+      throw new Error('audio unavailable');
+    };
+    try {
+      render(<VoiceGlow listening useMicrophone><span>Speak</span></VoiceGlow>);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(stop).toHaveBeenCalledTimes(1);
+    } finally {
+      if (origNav) Object.defineProperty(globalThis.navigator, 'mediaDevices', origNav);
+      else delete (globalThis.navigator as { mediaDevices?: unknown }).mediaDevices;
+    }
   });
 });
 
@@ -217,6 +254,22 @@ describe('CreateMenu', () => {
     expect(onSelect).toHaveBeenCalledWith('quote');
     expect(screen.queryByRole('menu')).toBeNull();
   });
+
+  it('closes the open menu when focus leaves the widget via Tab', () => {
+    render(
+      <div>
+        <CreateMenu label="Create" items={MENU_ITEMS} />
+        <button type="button">Outside</button>
+      </div>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Create' });
+    fireEvent.click(trigger);
+    const menu = screen.getByRole('menu');
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    fireEvent.blur(menu, { relatedTarget: outside });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Create' }).getAttribute('tabindex')).toBeNull();
+  });
 });
 
 describe('LiquidMetalButton', () => {
@@ -267,6 +320,7 @@ describe('VoiceRing', () => {
       state = 'running';
       destination = {};
       resume = vi.fn().mockResolvedValue(undefined);
+      suspend = vi.fn().mockResolvedValue(undefined);
       createMediaElementSource = createMediaElementSource;
       createAnalyser = createAnalyser;
     }
@@ -306,6 +360,36 @@ describe('FollowThroughSlider', () => {
     fireEvent.keyDown(slider, { key: 'End' });
     expect(slider.getAttribute('aria-valuenow')).toBe('96');
     await expectNoA11yViolations(container);
+  });
+
+  it('routes pointer drag started directly on the handle thumb to the stage', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <FollowThroughSlider
+        defaultValue={0.5}
+        onValueChange={onValueChange}
+        before={<div>Before</div>}
+        after={<div>After</div>}
+      />,
+    );
+    const stage = container.querySelector<HTMLElement>('.hc-split')!;
+    stage.getBoundingClientRect = () => ({
+      left: 0, top: 0, right: 200, bottom: 100, width: 200, height: 100, x: 0, y: 0, toJSON: () => {},
+    });
+    const handle = screen.getByRole('slider');
+    const down = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 100 });
+    Object.defineProperty(down, 'pointerId', { value: 1 });
+    const move = new MouseEvent('pointermove', { bubbles: true, cancelable: true, clientX: 150 });
+    Object.defineProperty(move, 'pointerId', { value: 1 });
+    const up = new MouseEvent('pointerup', { bubbles: true, cancelable: true, clientX: 150 });
+    Object.defineProperty(up, 'pointerId', { value: 1 });
+    act(() => {
+      handle.dispatchEvent(down);
+      stage.dispatchEvent(move);
+      stage.dispatchEvent(up);
+    });
+    expect(onValueChange).toHaveBeenCalledWith(0.75);
+    expect(handle.getAttribute('aria-valuenow')).toBe('75');
   });
 });
 

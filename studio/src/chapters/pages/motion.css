@@ -1100,17 +1100,21 @@
 [data-chapter="motion"] .mo-hc-pane {
   inline-size: 100%;
   block-size: 100%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-start;
+  padding-block: var(--s-3);
+  padding-inline: var(--s-3);
   font-size: var(--fs-sm);
 }
 
 [data-chapter="motion"] .mo-hc-pane-a {
+  justify-content: flex-start;
   background: var(--surface-sunken);
   color: var(--text-2);
 }
 
 [data-chapter="motion"] .mo-hc-pane-b {
+  justify-content: flex-end;
   background: var(--surface-2);
   color: var(--text-1);
 }
