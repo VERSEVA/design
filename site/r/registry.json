@@ -1056,6 +1056,65 @@
       ],
       "contract": "high-craft-interactions-gooeymelt-voiceglow-imageaccordion-borderbeam-createmenu-liquidmetalbutton-voicering-followthroughslider-thinkingorbs-confirmdistort",
       "description": "Ten zero-dependency Spatial Glass high-craft interaction primitives: GooeyMelt, VoiceGlow, ImageAccordion, BorderBeam, CreateMenu, LiquidMetalButton, VoiceRing, FollowThroughSlider, ThinkingOrbs, and ConfirmDistort"
+    },
+    {
+      "name": "ai-ux-state",
+      "file": "react/ai-ux-state.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Pure agent step summary, bounded reasoning slice, deterministic dot-matrix loader opacity, and trigger-aware citation origin helpers; server-importable"
+    },
+    {
+      "name": "ai-ux",
+      "file": "react/ai-ux.tsx",
+      "kind": "component",
+      "deps": [
+        "ai-ux-state",
+        "haptics",
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        10,
+        11
+      ],
+      "contract": "ai-and-agent-ergonomics-suggestedprompts-agentsteps-reasoningscroll-approvalcard-citationpopover-dotmatrixloader",
+      "description": "Six zero-dependency Spatial Glass AI & agent ergonomics primitives: SuggestedPrompts, AgentSteps, ReasoningScroll, ApprovalCard, CitationPopover, and DotMatrixLoader"
+    },
+    {
+      "name": "craft-controls-state",
+      "file": "react/craft-controls-state.ts",
+      "kind": "util",
+      "deps": [],
+      "description": "Pure OTP paste normalization, password strength scoring, occurrence-keyed text morph diffing, magnetic slider stop snapping with 0.5x rubber-band pull, and middle-truncation helpers; server-importable"
+    },
+    {
+      "name": "craft-controls",
+      "file": "react/craft-controls.tsx",
+      "kind": "component",
+      "deps": [
+        "craft-controls-state",
+        "haptics",
+        "labels",
+        "cx"
+      ],
+      "laws": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        10,
+        11
+      ],
+      "contract": "craft-controls-otpinput-passwordstrengthfield-textmorph-iconswap-searchmorph-magneticslider-optimisticlike-travelingtooltipgroup-middletruncate",
+      "description": "Zero-dependency Spatial Glass craft micro-controls: OtpInput, PasswordStrengthField, TextMorph, IconSwap, SearchMorph, MagneticSlider, OptimisticLike, TravelingTooltipGroup, and MiddleTruncate"
     }
   ],
   "themes": [

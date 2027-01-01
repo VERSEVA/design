@@ -41,11 +41,12 @@ export const ROOT_FLOOR = {
     'wgrid-add', 'wstack-dot', 'wstack-pause', 'wstack-step', 'wtile-x', 'wtile-handle',
     'combo-clear', 'combo-opt', 'select-trigger', 'select-opt', 'select-sheet-close', 'table-sort', 'bulkscope-btn', 'copy-btn', 'fpill-dismiss',
     'hc-goo-item', 'hc-accord-slice', 'hc-morph-pill', 'hc-morph-item', 'hc-metal', 'hc-split-handle',
+    'ai-prompt-chip', 'ai-cite-btn', 'cc-pw-toggle', 'cc-smorph-btn', 'cc-mslider-thumb', 'cc-like', 'cc-ttip-trigger',
   ],
   table: ['table'],
-  field: ['cmdk-input'],
+  field: ['cmdk-input', 'cc-otp-slot', 'cc-pw-input', 'cc-smorph-input', 'cc-mslider-edit'],
   choice: ['chk'],
-  dialog: ['modal', 'sheet', 'drawer', 'cmdk', 'select-list', 'menu-list', 'lact-panel', 'popover'],
+  dialog: ['modal', 'sheet', 'drawer', 'cmdk', 'select-list', 'menu-list', 'lact-panel', 'popover', 'ai-cite-pop'],
 };
 
 /* The kinds of owned element an "element.class" rule styles. */
