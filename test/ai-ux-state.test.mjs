@@ -86,5 +86,6 @@ describe('citationOrigin', () => {
     const rtl = citationOrigin({ top: 100, bottom: 124, start: 80, end: 104 }, { width: 1024, height: 768 }, true);
     assert.equal(rtl.placement, 'bottom');
     assert.equal(rtl.align, 'end');
+    assert.equal(rtl.origin, '0% 0%');
   });
 });

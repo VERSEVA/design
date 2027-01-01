@@ -282,6 +282,7 @@ export interface AiUxLabels {
   approvalFailed: string;
   citation: (index: number) => string;
   closeCitation: string;
+  openSource: string;
   loading: string;
 }
 
@@ -297,6 +298,7 @@ export const AI_UX_LABELS: AiUxLabels = {
   approvalFailed: 'Approval failed. Try again.',
   citation: (index) => `Citation ${index}`,
   closeCitation: 'Close citation',
+  openSource: 'Open source',
   loading: 'Working',
 };
 

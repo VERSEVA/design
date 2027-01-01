@@ -89,6 +89,9 @@ describe('OtpInput', () => {
     fireEvent.paste(slots[0], { clipboardData: { getData: () => '48-15 16' } });
     expect(slots.map((s) => s.value).join('')).toBe('481516');
     expect(onComplete).toHaveBeenCalledWith('481516');
+
+    fireEvent.change(slots[1], { target: { value: '89', selectionStart: 2 } });
+    expect(slots.map((s) => s.value).join('')).toBe('491516');
     await expectNoA11yViolations(container);
   });
 });
@@ -187,6 +190,30 @@ describe('OptimisticLike', () => {
     expect(container.textContent).toContain('42');
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
     await expectNoA11yViolations(container);
+  });
+
+  it('resets delta when controlled count updates and ignores stale rejections', async () => {
+    let rejectFirst!: (err: Error) => void;
+    let resolveSecond!: () => void;
+    const onToggle = vi.fn()
+      .mockImplementationOnce(() => new Promise<void>((_, rej) => { rejectFirst = rej; }))
+      .mockImplementationOnce(() => new Promise<void>((res) => { resolveSecond = res; }));
+    const { container, rerender } = render(<OptimisticLike count={10} defaultLiked={false} onToggle={onToggle} />);
+    const btn = screen.getByRole('button');
+    fireEvent.click(btn);
+    expect(container.textContent).toContain('11');
+    fireEvent.click(btn);
+    expect(container.textContent).toContain('10');
+
+    await act(async () => {
+      rejectFirst(new Error('stale'));
+      resolveSecond();
+      await Promise.resolve();
+    });
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    rerender(<OptimisticLike count={12} liked onToggle={onToggle} />);
+    expect(container.textContent).toContain('12');
   });
 });
 

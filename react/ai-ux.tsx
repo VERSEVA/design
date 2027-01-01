@@ -426,8 +426,22 @@ export function CitationPopover({
     }
   };
 
+  const safeHref = href && /^(https?:|mailto:|\/|#)/i.test(href.trim()) ? href.trim() : undefined;
+
   return (
-    <span {...rest} ref={hostRef} className={cx('ai-cite', className)} onBlur={onBlur}>
+    <span
+      {...rest}
+      ref={hostRef}
+      className={cx('ai-cite', className)}
+      onBlur={onBlur}
+      onKeyDown={(e) => {
+        rest.onKeyDown?.(e);
+        if (open && e.key === 'Escape') {
+          e.preventDefault();
+          close(true);
+        }
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -452,21 +466,15 @@ export function CitationPopover({
           data-placement={originState.placement}
           data-align={originState.align}
           style={{ ['--popover-origin' as string]: originState.origin }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault();
-              close(true);
-            }
-          }}
         >
           <div className="ai-cite-hd">
             <b>{title}</b>
             {meta && <span className="ai-cite-meta">{meta}</span>}
           </div>
           <p className="ai-cite-excerpt">{excerpt}</p>
-          {href && (
-            <a className="ai-cite-link" href={href} target="_blank" rel="noreferrer">
-              Open source
+          {safeHref && (
+            <a className="ai-cite-link" href={safeHref} target="_blank" rel="noopener noreferrer">
+              {copy.openSource}
             </a>
           )}
         </div>

@@ -50,6 +50,7 @@ export function OtpInput({
   onCodeChange,
   labels,
   className,
+  'aria-label': ariaLabel,
   ...rest
 }: OtpInputProps) {
   const copy = { ...CRAFT_CONTROLS_LABELS, ...labels };
@@ -71,19 +72,27 @@ export function OtpInput({
     }
   };
 
-  const onSlotChange = (idx: number, raw: string) => {
+  const onSlotChange = (idx: number, raw: string, selectionStart: number | null) => {
     const clean = raw.replace(/\D/g, '');
-    if (clean.length > 1) {
+    if (clean.length > 2 || (idx === 0 && clean.length >= size)) {
       const pasted = splitOtpPaste(clean, size);
       commit(pasted);
       const focusIdx = Math.min(size - 1, clean.length - 1);
       inputRefs.current[focusIdx]?.focus({ preventScroll: true });
       return;
     }
+    let digit = clean;
+    if (clean.length === 2) {
+      const prev = digits[idx] ?? '';
+      if (selectionStart === 1) digit = clean[0] ?? '';
+      else if (prev && clean[0] === prev) digit = clean[1] ?? '';
+      else if (prev && clean[1] === prev) digit = clean[0] ?? '';
+      else digit = clean.slice(-1);
+    }
     const next = [...digits];
-    next[idx] = clean;
+    next[idx] = digit;
     commit(next);
-    if (clean && idx < size - 1) {
+    if (digit && idx < size - 1) {
       inputRefs.current[idx + 1]?.focus({ preventScroll: true });
     }
   };
@@ -116,7 +125,7 @@ export function OtpInput({
 
   return (
     <div {...rest} className={cx('cc-otp', className)} data-status={status}>
-      <div className="cc-otp-row" role="group" aria-label={rest['aria-label'] ?? copy.otpLabel}>
+      <div className="cc-otp-row" role="group" aria-label={ariaLabel ?? copy.otpLabel}>
         {digits.map((digit, idx) => (
           <input
             key={idx}
@@ -130,7 +139,7 @@ export function OtpInput({
             aria-invalid={status === 'error' ? 'true' : undefined}
             value={digit}
             disabled={status === 'verifying' || status === 'verified'}
-            onChange={(e) => onSlotChange(idx, e.target.value)}
+            onChange={(e) => onSlotChange(idx, e.target.value, e.target.selectionStart)}
             onPaste={onSlotPaste}
             onKeyDown={(e) => onSlotKeyDown(e, idx)}
           />
@@ -239,6 +248,7 @@ export function PasswordStrengthField({
           {...rest}
           id={inputId}
           type={revealed ? 'text' : 'password'}
+          autoComplete={rest.autoComplete ?? 'new-password'}
           className="cc-pw-input"
           value={value}
           aria-invalid={shouldPunish ? 'true' : undefined}
@@ -302,11 +312,11 @@ export interface TextMorphProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 export function TextMorph({ text, className, ...rest }: TextMorphProps) {
-  const prevRef = React.useRef(text);
-  const tokens = React.useMemo(() => diffMorphChars(prevRef.current, text), [text]);
-  React.useEffect(() => {
-    prevRef.current = text;
-  }, [text]);
+  const [pair, setPair] = React.useState<{ prev: string; curr: string }>({ prev: text, curr: text });
+  if (pair.curr !== text) {
+    setPair({ prev: pair.curr, curr: text });
+  }
+  const tokens = React.useMemo(() => diffMorphChars(pair.prev, pair.curr), [pair.prev, pair.curr]);
 
   return (
     <span {...rest} className={cx('cc-tmorph', className)}>
@@ -387,6 +397,7 @@ export function SearchMorph({
         className="cmd-pill cc-smorph-btn"
         aria-label={copy.searchOpen}
         aria-expanded={open}
+        aria-hidden={open || undefined}
         tabIndex={open ? -1 : undefined}
         onClick={() => setOpen(true)}
       >
@@ -467,6 +478,7 @@ export function MagneticSlider({
 }: MagneticSliderProps) {
   const copy = { ...CRAFT_CONTROLS_LABELS, ...labels };
   const trackRef = React.useRef<HTMLDivElement>(null);
+  const thumbRef = React.useRef<HTMLButtonElement>(null);
   const editRef = React.useRef<HTMLInputElement>(null);
   const draggingRef = React.useRef(false);
   const holdTimerRef = React.useRef<number>(0);
@@ -476,7 +488,10 @@ export function MagneticSlider({
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState('');
 
+  const safeStep = step > 0 ? step : 1;
   const current = Math.max(min, Math.min(max, controlledValue ?? innerVal));
+  const lastCommittedRef = React.useRef(current);
+  lastCommittedRef.current = current;
   const pct = max > min ? ((current - min) / (max - min)) * 100 : 0;
 
   React.useEffect(() => {
@@ -491,11 +506,12 @@ export function MagneticSlider({
     const snap = allowSnap
       ? snapMagneticValue(nextRaw, min, max, stops, Math.max(2, (max - min) * 0.03), 12)
       : { value: Math.max(min, Math.min(max, nextRaw)), snapped: false, pullPx: 0 };
-    const rounded = Number((Math.round(snap.value / step) * step).toFixed(4));
+    const rounded = Number((Math.round(snap.value / safeStep) * safeStep).toFixed(4));
     const clamped = Math.max(min, Math.min(max, rounded));
     setPullPx(trackRef.current && isMotionHalted(trackRef.current) ? 0 : snap.pullPx);
     if (controlledValue === undefined) setInnerVal(clamped);
-    if (snap.snapped && clamped !== current && snap.pullPx === 0) triggerHaptic('detent');
+    if (snap.snapped && clamped !== lastCommittedRef.current && snap.pullPx === 0) triggerHaptic('detent');
+    lastCommittedRef.current = clamped;
     onValueChange?.(clamped);
   };
 
@@ -511,11 +527,14 @@ export function MagneticSlider({
     setEditing(true);
   };
 
-  const saveExactEdit = () => {
-    const parsed = Number.parseFloat(draft);
-    if (Number.isFinite(parsed)) commit(parsed, false);
+  const closeExactEdit = (save: boolean) => {
+    if (save) {
+      const parsed = Number.parseFloat(draft);
+      if (Number.isFinite(parsed)) commit(parsed, false);
+    }
     setEditing(false);
     setPullPx(0);
+    thumbRef.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -539,10 +558,10 @@ export function MagneticSlider({
             aria-label={`${label} exact value`}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={saveExactEdit}
+            onBlur={() => closeExactEdit(true)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') { e.preventDefault(); saveExactEdit(); }
-              else if (e.key === 'Escape') { e.preventDefault(); setEditing(false); }
+              if (e.key === 'Enter') { e.preventDefault(); closeExactEdit(true); }
+              else if (e.key === 'Escape') { e.preventDefault(); closeExactEdit(false); }
             }}
           />
         ) : (
@@ -555,6 +574,7 @@ export function MagneticSlider({
       <div
         ref={trackRef}
         className="cc-mslider-track"
+        onDoubleClick={openExactEdit}
         onPointerDown={(e) => {
           draggingRef.current = true;
           e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -597,6 +617,7 @@ export function MagneticSlider({
         </span>
 
         <button
+          ref={thumbRef}
           type="button"
           role="slider"
           className="cc-mslider-thumb"
@@ -604,12 +625,12 @@ export function MagneticSlider({
           aria-valuemin={min}
           aria-valuemax={max}
           aria-valuenow={current}
+          aria-valuetext={unit ? `${current}${unit}` : undefined}
           title={copy.sliderEditHint}
-          onDoubleClick={openExactEdit}
           onKeyDown={(e) => {
-            const big = Math.max(step * 5, (max - min) * 0.1);
-            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); commit(current + step, false); }
-            else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); commit(current - step, false); }
+            const big = Math.max(safeStep * 5, (max - min) * 0.1);
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); commit(current + safeStep, false); }
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); commit(current - safeStep, false); }
             else if (e.key === 'PageUp') { e.preventDefault(); commit(current + big, false); }
             else if (e.key === 'PageDown') { e.preventDefault(); commit(current - big, false); }
             else if (e.key === 'Home') { e.preventDefault(); commit(min, false); }
@@ -642,15 +663,31 @@ export function OptimisticLike({
   ...rest
 }: OptimisticLikeProps) {
   const copy = { ...CRAFT_CONTROLS_LABELS, ...labels };
+  const mountedRef = React.useRef(true);
+  const reqIdRef = React.useRef(0);
+  const popTimerRef = React.useRef<number>(0);
   const [innerLiked, setInnerLiked] = React.useState(defaultLiked);
   const [delta, setDelta] = React.useState(0);
   const [errorMsg, setErrorMsg] = React.useState('');
   const [popping, setPopping] = React.useState(false);
 
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      window.clearTimeout(popTimerRef.current);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    setDelta(0);
+  }, [count]);
+
   const isLiked = controlledLiked ?? innerLiked;
   const displayCount = Math.max(0, count + delta);
 
   const handleClick = async () => {
+    const reqId = ++reqIdRef.current;
     setErrorMsg('');
     const prevLiked = isLiked;
     const prevDelta = delta;
@@ -660,13 +697,17 @@ export function OptimisticLike({
     setDelta(prevDelta + (nextLiked ? 1 : -1));
     if (nextLiked) {
       triggerHaptic('detent');
+      window.clearTimeout(popTimerRef.current);
       setPopping(true);
-      window.setTimeout(() => setPopping(false), 320);
+      popTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setPopping(false);
+      }, 320);
     }
 
     try {
       await onToggle?.(nextLiked);
     } catch {
+      if (!mountedRef.current || reqIdRef.current !== reqId) return;
       if (controlledLiked === undefined) setInnerLiked(prevLiked);
       setDelta(prevDelta);
       setErrorMsg(copy.likeFailed);
@@ -730,14 +771,20 @@ export function TravelingTooltipGroup({
   const hostRef = React.useRef<HTMLDivElement>(null);
   const timerRef = React.useRef<number>(0);
   const [state, setState] = React.useState<{ label: string; x: number; y: number } | null>(null);
+  const stateRef = React.useRef(state);
+  stateRef.current = state;
 
   const positionFor = (anchor: HTMLElement) => {
     const host = hostRef.current;
     if (!host) return { x: 0, y: 0 };
     const hr = host.getBoundingClientRect();
     const ar = anchor.getBoundingClientRect();
+    const g = globalThis as { getComputedStyle?: typeof getComputedStyle };
+    const rtl = typeof g.getComputedStyle === 'function' && g.getComputedStyle(host).direction === 'rtl';
     return {
-      x: Math.round((ar.left - hr.left) + ar.width / 2),
+      x: rtl
+        ? Math.round((hr.right - ar.right) + ar.width / 2)
+        : Math.round((ar.left - hr.left) + ar.width / 2),
       y: Math.max(0, Math.round(ar.top - hr.top)),
     };
   };
@@ -748,12 +795,12 @@ export function TravelingTooltipGroup({
       const pos = positionFor(anchor);
       setState({ label, x: pos.x, y: pos.y });
     };
-    if (immediate || state !== null || delayMs <= 0) {
+    if (immediate || stateRef.current !== null || delayMs <= 0) {
       apply();
     } else {
       timerRef.current = window.setTimeout(apply, delayMs);
     }
-  }, [delayMs, state]);
+  }, [delayMs]);
 
   const hide = React.useCallback(() => {
     window.clearTimeout(timerRef.current);
@@ -825,7 +872,7 @@ export function TravelingTooltipItem({
       }}
       onPointerEnter={(e) => {
         onPointerEnter?.(e);
-        ctx?.show(label, e.currentTarget, false);
+        if (e.pointerType !== 'touch') ctx?.show(label, e.currentTarget, false);
       }}
       onPointerLeave={(e) => {
         onPointerLeave?.(e);

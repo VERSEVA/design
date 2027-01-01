@@ -1129,6 +1129,14 @@
   padding-block: var(--s-4);
 }
 
+[data-chapter="motion"] .mo-hc-start {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-block-size: 132px;
+  padding-inline: var(--s-4);
+}
+
 [data-chapter="motion"] .mo-cc-morph-box {
   display: inline-flex;
   align-items: center;
