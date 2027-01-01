@@ -830,13 +830,15 @@ export const LiquidMetalButton = React.forwardRef<HTMLButtonElement, LiquidMetal
         s.by = stepSpring(s.by, targetY * 0.35, 260, 22, scaledDt, reduced);
         const skew = (s.x.value * 1.15).toFixed(2);
         ring.style.transform = `translate3d(${s.x.value.toFixed(2)}px, ${s.y.value.toFixed(2)}px, 0) skewX(${skew}deg)`;
-        btn.style.transform = reduced ? '' : `translate3d(${s.bx.value.toFixed(2)}px, ${s.by.value.toFixed(2)}px, 0)`;
+        btn.style.translate = reduced ? '' : `${s.bx.value.toFixed(2)}px ${s.by.value.toFixed(2)}px`;
         const settled = Math.abs(s.x.value - targetX) < 0.04
           && Math.abs(s.y.value - targetY) < 0.04
+          && Math.abs(s.bx.value - targetX * 0.35) < 0.04
+          && Math.abs(s.by.value - targetY * 0.35) < 0.04
           && Math.abs(s.x.velocity) < 0.05
           && Math.abs(s.y.velocity) < 0.05;
         if (settled) {
-          if (targetX === 0 && targetY === 0) btn.style.transform = '';
+          if (targetX === 0 && targetY === 0) btn.style.translate = '';
           s.raf = 0;
         } else {
           s.raf = requestAnimationFrame(tick);
@@ -844,6 +846,21 @@ export const LiquidMetalButton = React.forwardRef<HTMLButtonElement, LiquidMetal
       };
       s.raf = requestAnimationFrame(tick);
     }, []);
+
+    React.useEffect(() => {
+      if (rest.disabled) {
+        cancelAnimationFrame(springRef.current.raf);
+        springRef.current.raf = 0;
+        springRef.current.tx = 0;
+        springRef.current.ty = 0;
+        springRef.current.x = createSpring1D(0);
+        springRef.current.y = createSpring1D(0);
+        springRef.current.bx = createSpring1D(0);
+        springRef.current.by = createSpring1D(0);
+        if (ringRef.current) ringRef.current.style.transform = '';
+        if (innerRef.current) innerRef.current.style.translate = '';
+      }
+    }, [rest.disabled]);
 
     React.useEffect(() => () => {
       cancelAnimationFrame(springRef.current.raf);
@@ -914,6 +931,7 @@ export function VoiceRing({
 }: VoiceRingProps) {
   const hostRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const ampSprRef = React.useRef(createSpring1D(speaking ? 1 : 0));
   const inView = useInViewVisible(hostRef);
   const tabVisible = useTabVisible();
   const copy = { ...HIGH_CRAFT_LABELS, ...labels };
@@ -963,7 +981,6 @@ export function VoiceRing({
     let raf = 0;
     const start = performance.now();
     let last = start;
-    let ampSpr = createSpring1D(speaking ? 1 : 0);
 
     const drawRing = (pts: ReadonlyArray<{ x: number; y: number }>, color: string, width: number, alpha: number) => {
       const first = pts[0];
@@ -994,8 +1011,8 @@ export function VoiceRing({
 
       const accent = resolveCanvasColor(canvas, '--accent');
       const ink = resolveCanvasColor(canvas, '--text-3');
-      ampSpr = stepSpring(ampSpr, speaking ? 1 : 0, 140, 16, dt, reduced);
-      const gain = clamp01(ampSpr.value);
+      ampSprRef.current = stepSpring(ampSprRef.current, speaking ? 1 : 0, 140, 16, dt, reduced);
+      const gain = clamp01(ampSprRef.current.value);
 
       g.save();
       g.globalAlpha = 0.28 + gain * 0.42;
@@ -1006,6 +1023,7 @@ export function VoiceRing({
       g.restore();
 
       if (!speaking && gain < 0.02) {
+        ampSprRef.current = createSpring1D(0);
         const idlePts = Array.from({ length: 64 }, (_, i) => {
           const a = (i / 64) * Math.PI * 2;
           return { x: cx + Math.cos(a) * baseR, y: cy + Math.sin(a) * baseR };

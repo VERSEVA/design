@@ -286,6 +286,13 @@ describe('LiquidMetalButton', () => {
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
     await expectNoA11yViolations(container);
+
+    // Magnetic body pull uses independent CSS translate so .hc-metal:active transform scale is never clobbered
+    btn.getBoundingClientRect = () => ({
+      left: 0, top: 0, right: 160, bottom: 44, width: 160, height: 44, x: 0, y: 0, toJSON: () => {},
+    });
+    fireEvent.pointerMove(btn, { clientX: 140, clientY: 30, pointerType: 'mouse' });
+    expect(btn.style.transform).toBe('');
   });
 });
 
@@ -339,7 +346,11 @@ describe('VoiceRing', () => {
     await expectNoA11yViolations(container);
 
     rerender(<VoiceRing speaking={false} audio={audio} />);
+    // Persist ampSprRef across speaking: true -> false so decay frames schedule smoothly when motion is enabled
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
     rerender(<VoiceRing speaking audio={audio} />);
+    rerender(<VoiceRing speaking={false} audio={audio} />);
+    expect(rafSpy).toHaveBeenCalled();
     expect(createMediaElementSource).toHaveBeenCalledTimes(1);
   });
 });

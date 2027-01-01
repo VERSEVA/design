@@ -1973,8 +1973,8 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 [data-reduced-motion="true"] .sel:active input:not(:disabled):checked+.switch::after{width:16px;transform:translateX(calc(18px * var(--dir)))}
 [data-reduced-motion="true"] .toast-drain{display:none;animation:none}
 [data-reduced-motion="true"] :is(.fpill,.fpill[hidden]){animation:none;transform:translateX(calc(-50% * var(--dir)));transition:opacity var(--dur-fade) linear,display var(--dur-fade) allow-discrete}
-[data-reduced-motion="true"] :is(.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep,.hc-morph-panel){animation:none}
-[data-reduced-motion="true"] :is(.hc-accord-slice,.hc-accord-slice::before,.hc-accord-motif,.hc-accord-label span,.hc-vglow-edge,.hc-vwave-bar,.hc-goo-item,.hc-morph-pill,.hc-morph-plus){transition:none}
+[data-reduced-motion="true"] .hc-vglow[data-listening="true"] .hc-vglow-sweep,[data-reduced-motion="true"] :is(.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep,.hc-morph-panel){animation:none}
+[data-reduced-motion="true"] .hc-accord-slice::before,[data-reduced-motion="true"] :is(.hc-accord-slice,.hc-accord-motif,.hc-accord-label span,.hc-vglow-edge,.hc-vwave-bar,.hc-goo-item,.hc-morph-pill,.hc-morph-plus){transition:none}
 [data-reduced-motion="true"] .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 [data-reduced-motion="true"] :is(.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep){display:none}
 [data-reduced-motion="true"] .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
@@ -2022,7 +2022,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 [data-theme="light"] .hc-vglow-edge::after{background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--accent) 28%,transparent) 16%,color-mix(in srgb,var(--accent) 82%,var(--surface)) 42%,var(--surface) 50%,color-mix(in srgb,var(--accent) 82%,var(--surface)) 58%,color-mix(in srgb,var(--accent) 28%,transparent) 84%,transparent 100%)}
 .hc-vglow[data-listening="false"] .hc-vglow-edge{opacity:0;transform:scaleY(0.16)}
 .hc-vwave{display:inline-flex;align-items:center;gap:2px;height:16px}
-.hc-vwave-bar{width:2px;height:14px;border-radius:var(--r-pill);background:var(--accent);transform-origin:center;transform:scaleY(0.26);transition:transform var(--dur-1) var(--ease-standard),opacity var(--dur-1) var(--ease-standard)}
+.hc-vwave-bar{--hc-vwave-w:1;width:2px;height:14px;border-radius:var(--r-pill);background:var(--accent);transform-origin:center;transform:scaleY(max(0.24,calc(var(--hc-level,0) * var(--hc-vwave-w,1))));transition:transform var(--dur-1) var(--ease-standard),opacity var(--dur-1) var(--ease-standard)}
 .hc-vglow[data-listening="false"] .hc-vwave-bar{background:var(--text-3);opacity:.45;transform:scaleY(0.2)}
 
 /* 3. ImageAccordion: expanding slices on hover (:has() takeover), focus-visible, or selection */
@@ -2036,7 +2036,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-accord-slice[data-tone="accent"]::before{background:linear-gradient(90deg,transparent 4%,color-mix(in srgb,var(--accent-ink) 38%,transparent) 50%,transparent 96%)}
 .hc-accord-slice[data-active="true"],.hc-accord-slice:focus-visible{flex-grow:3.4;border-color:var(--hairline-strong)}
 .hc-accord-slice[data-active="true"]::before,.hc-accord-slice:focus-visible::before{opacity:1}
-.hc-accord-slice[data-tone="accent"][data-active="true"]{border-color:transparent}
+.hc-accord-slice[data-tone="accent"][data-active="true"],.hc-accord-slice[data-tone="accent"]:focus-visible{border-color:transparent}
 .hc-accord-slice:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .hc-accord-img,.hc-accord-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .hc-accord-art{background:linear-gradient(155deg,color-mix(in srgb,var(--text-1) 12%,transparent),transparent 58%)}
@@ -2046,14 +2046,16 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-accord-slice[data-active="true"] .hc-accord-motif,.hc-accord-slice:focus-visible .hc-accord-motif{opacity:.64}
 .hc-accord-label{position:relative;display:grid;gap:2px;min-width:0}
 .hc-accord-label b{font-family:var(--font-sans);font-size:var(--fs-xs);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hc-accord-label span{font-family:var(--font-mono);font-size:var(--fs-micro);opacity:.84;transform:translateY(0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--dur-2) var(--ease-standard),transform var(--dur-2) var(--ease-spring-snappy)}
-.hc-accord-slice:not([data-active="true"]):not(:focus-visible) .hc-accord-label span{opacity:0;transform:translateY(4px)}
+.hc-accord-label span{font-family:var(--font-mono);font-size:var(--fs-micro);opacity:0;transform:translateY(4px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--dur-2) var(--ease-standard),transform var(--dur-2) var(--ease-spring-snappy)}
+.hc-accord-slice[data-active="true"] .hc-accord-label span,.hc-accord-slice:focus-visible .hc-accord-label span{opacity:.84;transform:translateY(0)}
 @media (hover:hover) and (pointer:fine){
-  .hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover){flex-grow:1;border-color:var(--hairline)}
+  .hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover){flex-grow:1}
+  .hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover):not([data-tone="accent"]){border-color:var(--hairline)}
   .hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover)::before{opacity:.22}
   .hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover) .hc-accord-label span{opacity:0;transform:translateY(4px)}
   .hc-accord:has(.hc-accord-slice:hover) .hc-accord-slice[data-active="true"]:not(:hover) .hc-accord-motif{opacity:.26}
-  .hc-accord-slice:hover{flex-grow:3.4;border-color:var(--hairline-strong)}
+  .hc-accord-slice:hover{flex-grow:3.4}
+  .hc-accord-slice:hover:not([data-tone="accent"]){border-color:var(--hairline-strong)}
   .hc-accord-slice:hover::before{opacity:1}
   .hc-accord-slice:hover .hc-accord-label span{opacity:.84;transform:translateY(0)}
   .hc-accord-slice:hover .hc-accord-motif{opacity:.64}
@@ -2130,8 +2132,8 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-distort-acts{display:flex;justify-content:flex-end}
 
 /* /motion simulation hook for reduced-motion mode */
-[data-motion-sim="reduced"] :is(.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep,.hc-morph-panel){animation:none}
-[data-motion-sim="reduced"] :is(.hc-accord-slice,.hc-accord-slice::before,.hc-accord-motif,.hc-accord-label span,.hc-vglow-edge,.hc-vwave-bar,.hc-goo-item,.hc-morph-pill,.hc-morph-plus){transition:none}
+[data-motion-sim="reduced"] .hc-vglow[data-listening="true"] .hc-vglow-sweep,[data-motion-sim="reduced"] :is(.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep,.hc-morph-panel){animation:none}
+[data-motion-sim="reduced"] .hc-accord-slice::before,[data-motion-sim="reduced"] :is(.hc-accord-slice,.hc-accord-motif,.hc-accord-label span,.hc-vglow-edge,.hc-vwave-bar,.hc-goo-item,.hc-morph-pill,.hc-morph-plus){transition:none}
 [data-motion-sim="reduced"] .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 [data-motion-sim="reduced"] :is(.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep){display:none}
 [data-motion-sim="reduced"] .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
@@ -2294,7 +2296,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
   .sel:active input:not(:disabled):not(:checked)+.switch::after{width:16px}
   .sel:active input:not(:disabled):checked+.switch::after{width:16px;transform:translateX(calc(18px * var(--dir)))}
   .toast-drain{display:none;animation:none}
-  .hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep,.hc-morph-panel{animation:none}
+  .hc-vglow[data-listening="true"] .hc-vglow-sweep,.hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep,.hc-morph-panel{animation:none}
   .hc-accord-slice,.hc-accord-slice::before,.hc-accord-motif,.hc-accord-label span,.hc-vglow-edge,.hc-vwave-bar,.hc-goo-item,.hc-morph-pill,.hc-morph-plus{transition:none}
   .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
   .hc-beam-rotor,.hc-beam-aura,.hc-vglow-sweep{display:none}
