@@ -19,6 +19,28 @@ import {
   VoiceRing,
   type ThinkingOrbsState,
 } from '../../../../react/high-craft';
+import {
+  AgentSteps,
+  ApprovalCard,
+  CitationPopover,
+  DotMatrixLoader,
+  ReasoningScroll,
+  SuggestedPrompts,
+  type AgentStepItem,
+  type DotMatrixPattern,
+} from '../../../../react/ai-ux';
+import {
+  IconSwap,
+  MagneticSlider,
+  OptimisticLike,
+  OtpInput,
+  PasswordStrengthField,
+  SearchMorph,
+  TextMorph,
+  TravelingTooltipGroup,
+  TravelingTooltipItem,
+  type OtpStatus,
+} from '../../../../react/craft-controls';
 import { Magnetic, NumberRoll, Reveal, Spotlight, Stagger, useViewTransition } from '../../../../react/motion';
 import { Modal } from '../../../../react/modal';
 import { Segmented } from '../../../../react/segmented';
@@ -55,6 +77,20 @@ export const SAMPLED = [
   'follow-through',
   'thinking-orbs',
   'confirm-distort',
+  'suggested-prompts',
+  'agent-steps',
+  'reasoning-scroll',
+  'approval-card',
+  'citation-popover',
+  'dot-matrix',
+  'otp-input',
+  'password-strength',
+  'text-morph',
+  'icon-swap',
+  'search-morph',
+  'magnetic-slider',
+  'optimistic-like',
+  'traveling-tooltip',
 ] as const;
 
 let inspectCache: Promise<Record<string, SpecimenInspect>> | undefined;
@@ -2027,6 +2063,268 @@ function ConfirmDistortDemo() {
   );
 }
 
+/* ---- AI & agent ergonomics demos (#mo-ai-ux) ---- */
+const AI_PROMPTS = ['Audit contrast', 'Summarize Q4', 'Draft release notes'];
+
+function SuggestedPromptsDemo() {
+  const [picked, setPicked] = useState('None');
+  return (
+    <div className="mo-hc-stage">
+      <SuggestedPrompts prompts={AI_PROMPTS} onSelect={setPicked} />
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{picked}</span>
+      </div>
+    </div>
+  );
+}
+
+function AgentStepsDemo() {
+  const [cursor, setCursor] = useState(1);
+  const labels = ['Read tokens', 'Run gates', 'Verify contrast', 'Build bundle'];
+  const steps: AgentStepItem[] = labels.map((label, i) => ({
+    id: String(i),
+    label,
+    status: i < cursor ? 'done' : i === cursor ? 'active' : 'pending',
+  }));
+  return (
+    <div className="mo-hc-stage">
+      <AgentSteps steps={steps} />
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" onClick={() => setCursor((c) => (c >= labels.length ? 0 : c + 1))}>
+          {cursor >= labels.length ? 'Restart' : 'Advance'}
+        </button>
+        <span className="badge neutral">{cursor}/{labels.length}</span>
+      </div>
+    </div>
+  );
+}
+
+const REASON_POOL = [
+  'Scanning token definitions',
+  'Measuring 330 contrast pairs',
+  'Checking reduced-motion rules',
+  'Verifying keyboard focus order',
+  'Preparing concise summary',
+];
+
+function ReasoningScrollDemo() {
+  const [count, setCount] = useState(3);
+  return (
+    <div className="mo-hc-stage">
+      <ReasoningScroll lines={REASON_POOL.slice(0, count)} maxVisible={3} />
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" onClick={() => setCount((c) => (c >= REASON_POOL.length ? 2 : c + 1))}>
+          Next line
+        </button>
+        <span className="badge neutral">{count} lines</span>
+      </div>
+    </div>
+  );
+}
+
+function ApprovalCardDemo() {
+  const [resetKey, setResetKey] = useState(0);
+  const [outcome, setOutcome] = useState('Awaiting');
+  return (
+    <div className="mo-hc-stage">
+      <ApprovalCard
+        key={resetKey}
+        title="Publish digest?"
+        description="Sends weekly metrics to 4 team members."
+        actionLabel="Publish digest"
+        changes={[
+          { label: 'Recipients', value: '4' },
+          { label: 'Channel', value: 'Email' },
+        ]}
+        onApprove={() => { setOutcome('Published'); }}
+        onDismiss={() => { setOutcome('Dismissed'); }}
+      />
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{outcome}</span>
+        <button type="button" className="btn btn-ghost sm" onClick={() => { setOutcome('Awaiting'); setResetKey((k) => k + 1); }}>
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CitationPopoverDemo() {
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-ai-cite-line">
+        <span>Median response time held at 112ms</span>
+        <CitationPopover
+          index={1}
+          title="Latency report"
+          excerpt="Measured across 50,000 requests at p50 over 14 days."
+          meta="p. 4"
+        />
+      </div>
+      <div className="mo-hc-bar">
+        <span className="badge neutral">Origin-aware</span>
+      </div>
+    </div>
+  );
+}
+
+const MATRIX_PATTERNS: ReadonlyArray<DotMatrixPattern> = ['pulse', 'wave', 'spiral', 'scan'];
+
+function DotMatrixDemo() {
+  const [pattern, setPattern] = useState<DotMatrixPattern>('wave');
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <DotMatrixLoader pattern={pattern} label="Checking sources" />
+      </div>
+      <div className="mo-hc-bar">
+        <div className="chiprow" role="group" aria-label="Matrix pattern">
+          {MATRIX_PATTERNS.map((p) => (
+            <button key={p} type="button" className="fchip" aria-pressed={pattern === p} onClick={() => setPattern(p)}>
+              {p[0].toUpperCase() + p.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Craft controls & morph demos (#mo-craft-controls) ---- */
+function OtpInputDemo() {
+  const [status, setStatus] = useState<OtpStatus>('idle');
+  const [resetKey, setResetKey] = useState(0);
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <OtpInput
+          key={resetKey}
+          length={6}
+          status={status}
+          onComplete={(code) => setStatus(code === '000000' ? 'error' : 'verified')}
+        />
+      </div>
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" onClick={() => setStatus('error')}>
+          Error state
+        </button>
+        <button type="button" className="btn btn-ghost sm" onClick={() => { setStatus('idle'); setResetKey((k) => k + 1); }}>
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PasswordStrengthDemo() {
+  return (
+    <div className="mo-hc-stage">
+      <PasswordStrengthField id="mo-pw-demo" label="New password" placeholder="Enter password" />
+    </div>
+  );
+}
+
+function TextMorphDemo() {
+  const states = ['Save changes', 'Saving...', 'Saved'];
+  const [idx, setIdx] = useState(0);
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <span className="mo-cc-morph-box">
+          <TextMorph text={states[idx]} />
+        </span>
+      </div>
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" onClick={() => setIdx((i) => (i + 1) % states.length)}>
+          Cycle label
+        </button>
+        <span className="badge neutral">{idx + 1}/3</span>
+      </div>
+    </div>
+  );
+}
+
+function IconSwapDemo() {
+  const [swapped, setSwapped] = useState(false);
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <button type="button" className="btn btn-secondary" aria-pressed={swapped} onClick={() => setSwapped((v) => !v)}>
+          <IconSwap
+            swapped={swapped}
+            inactiveIcon={(
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+            activeIcon={(
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            )}
+          />
+          <span>{swapped ? 'Close' : 'Menu'}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SearchMorphDemo() {
+  const [query, setQuery] = useState('');
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <SearchMorph value={query} onValueChange={setQuery} />
+      </div>
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{query ? query : 'Idle'}</span>
+      </div>
+    </div>
+  );
+}
+
+function MagneticSliderDemo() {
+  const [val, setVal] = useState(50);
+  return (
+    <div className="mo-hc-stage">
+      <MagneticSlider
+        label="Duration"
+        min={0}
+        max={100}
+        stops={[0, 25, 50, 75, 100]}
+        unit="ms"
+        value={val}
+        onValueChange={setVal}
+      />
+    </div>
+  );
+}
+
+function OptimisticLikeDemo() {
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <OptimisticLike count={128} />
+      </div>
+    </div>
+  );
+}
+
+function TravelingTooltipDemo() {
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <TravelingTooltipGroup delayMs={120}>
+          <TravelingTooltipItem label="Align start">L</TravelingTooltipItem>
+          <TravelingTooltipItem label="Align center">C</TravelingTooltipItem>
+          <TravelingTooltipItem label="Align end">R</TravelingTooltipItem>
+        </TravelingTooltipGroup>
+      </div>
+    </div>
+  );
+}
+
 /* ---- Chapter Page ---- */
 export function Page() {
   const shellPaused = usePauseMotion();
@@ -2214,6 +2512,66 @@ export function Page() {
             </SpecimenTile>
             <SpecimenTile id="confirm-distort" name="Distortion wave" icon={ICON} size="m" meta="700ms wave" cli="npx verseva add high-craft" stage>
               <ConfirmDistortDemo />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-ai-ux" data-icon="mo-ai-ux">
+          <header className="cwb-sec-hd">
+            <h2>AI &amp; agent ergonomics<span className="sr-only"> · </span><span className="badge neutral">6</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="suggested-prompts" name="Suggested prompts" icon={ICON} size="m" meta="3 chips" cli="npx verseva add ai-ux" stage>
+              <SuggestedPromptsDemo />
+            </SpecimenTile>
+            <SpecimenTile id="agent-steps" name="Agent steps" icon={ICON} size="m" meta="4 steps" cli="npx verseva add ai-ux" stage>
+              <AgentStepsDemo />
+            </SpecimenTile>
+            <SpecimenTile id="reasoning-scroll" name="Reasoning scroll" icon={ICON} size="m" meta="3 lines" cli="npx verseva add ai-ux" stage>
+              <ReasoningScrollDemo />
+            </SpecimenTile>
+            <SpecimenTile id="approval-card" name="Approval card" icon={ICON} size="m" meta="2 actions" cli="npx verseva add ai-ux" stage>
+              <ApprovalCardDemo />
+            </SpecimenTile>
+            <SpecimenTile id="citation-popover" name="Citation popover" icon={ICON} size="m" meta="1 anchor" cli="npx verseva add ai-ux" stage>
+              <CitationPopoverDemo />
+            </SpecimenTile>
+            <SpecimenTile id="dot-matrix" name="Dot-matrix loader" icon={ICON} size="m" meta="4 patterns" cli="npx verseva add ai-ux" stage>
+              <DotMatrixDemo />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-craft-controls" data-icon="mo-craft-controls">
+          <header className="cwb-sec-hd">
+            <h2>Craft controls &amp; morphs<span className="sr-only"> · </span><span className="badge neutral">8</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="otp-input" name="OTP input" icon={ICON} size="m" meta="6 digits" cli="npx verseva add craft-controls" stage>
+              <OtpInputDemo />
+            </SpecimenTile>
+            <SpecimenTile id="password-strength" name="Password strength" icon={ICON} size="m" meta="4 checks" cli="npx verseva add craft-controls" stage>
+              <PasswordStrengthDemo />
+            </SpecimenTile>
+            <SpecimenTile id="text-morph" name="Text morph" icon={ICON} size="m" meta="3 labels" cli="npx verseva add craft-controls" stage>
+              <TextMorphDemo />
+            </SpecimenTile>
+            <SpecimenTile id="icon-swap" name="Icon swap" icon={ICON} size="m" meta="2 slots" cli="npx verseva add craft-controls" stage>
+              <IconSwapDemo />
+            </SpecimenTile>
+            <SpecimenTile id="search-morph" name="Search morph" icon={ICON} size="m" meta="2 states" cli="npx verseva add craft-controls" stage>
+              <SearchMorphDemo />
+            </SpecimenTile>
+            <SpecimenTile id="magnetic-slider" name="Magnetic slider" icon={ICON} size="m" meta="5 stops" cli="npx verseva add craft-controls" stage>
+              <MagneticSliderDemo />
+            </SpecimenTile>
+            <SpecimenTile id="optimistic-like" name="Optimistic like" icon={ICON} size="m" meta="1 toggle" cli="npx verseva add craft-controls" stage>
+              <OptimisticLikeDemo />
+            </SpecimenTile>
+            <SpecimenTile id="traveling-tooltip" name="Traveling tooltip" icon={ICON} size="m" meta="3 anchors" cli="npx verseva add craft-controls" stage>
+              <TravelingTooltipDemo />
             </SpecimenTile>
           </SpecimenGrid>
         </section>

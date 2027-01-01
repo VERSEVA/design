@@ -59,6 +59,10 @@ function SectionIcon({ name }: { name?: string }): ReactNode {
       return <svg {...ICON_PROPS}><circle cx="12" cy="12" r="3" /><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4" /></svg>;
     case 'mo-high-craft':
       return <svg {...ICON_PROPS}><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg>;
+    case 'mo-ai-ux':
+      return <svg {...ICON_PROPS}><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M9 10h6M9 14h4" /></svg>;
+    case 'mo-craft-controls':
+      return <svg {...ICON_PROPS}><rect x="3" y="6" width="18" height="12" rx="6" /><circle cx="9" cy="12" r="2.2" /><path d="M14 12h4" /></svg>;
     case 'dist-install':
       return <svg {...ICON_PROPS}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m7 9 3 3-3 3M13 15h4" /></svg>;
     case 'dist-govern':

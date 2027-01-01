@@ -79,9 +79,11 @@ describe('motion lab v2', () => {
     const root = container.querySelector<HTMLElement>('[data-chapter="motion"]')!;
     const bar = root.querySelector('.motion-bar')!;
     expect(bar).not.toBeNull();
-    expect(root.querySelectorAll('section.stile')).toHaveLength(21);
-    expect(root.querySelectorAll('.stile-toggle')).toHaveLength(21);
+    expect(root.querySelectorAll('section.stile')).toHaveLength(35);
+    expect(root.querySelectorAll('.stile-toggle')).toHaveLength(35);
     expect(root.querySelector('#mo-high-craft')).not.toBeNull();
+    expect(root.querySelector('#mo-ai-ux')).not.toBeNull();
+    expect(root.querySelector('#mo-craft-controls')).not.toBeNull();
     expect(root.querySelectorAll('.codetoggle, .codewrap, .copybtn')).toHaveLength(0);
     const btns = [...bar.querySelectorAll('button')];
     const slow = btns.find((b) => /0\.25x|slow/i.test(b.textContent ?? ''))!;

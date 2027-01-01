@@ -301,7 +301,7 @@ export function ApprovalCard({
       </div>
 
       {changes.length > 0 && (
-        <dl className="glass-well-nested ai-approve-changes">
+        <dl className="glass-well ai-approve-changes">
           {changes.map((item, idx) => (
             <div key={`${item.label}-${idx}`} className="ai-approve-row">
               <dt>{item.label}</dt>

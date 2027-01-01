@@ -513,7 +513,7 @@
     "slug": "motion",
     "file": "motion.html",
     "label": "Motion",
-    "tiles": 21,
+    "tiles": 35,
     "sections": [
       {
         "id": "mo-physics",
@@ -638,6 +638,76 @@
           {
             "id": "confirm-distort",
             "label": "Distortion wave"
+          }
+        ]
+      },
+      {
+        "id": "mo-ai-ux",
+        "label": "AI & agent ergonomics",
+        "icon": "mo-ai-ux",
+        "children": [
+          {
+            "id": "suggested-prompts",
+            "label": "Suggested prompts"
+          },
+          {
+            "id": "agent-steps",
+            "label": "Agent steps"
+          },
+          {
+            "id": "reasoning-scroll",
+            "label": "Reasoning scroll"
+          },
+          {
+            "id": "approval-card",
+            "label": "Approval card"
+          },
+          {
+            "id": "citation-popover",
+            "label": "Citation popover"
+          },
+          {
+            "id": "dot-matrix",
+            "label": "Dot-matrix loader"
+          }
+        ]
+      },
+      {
+        "id": "mo-craft-controls",
+        "label": "Craft controls & morphs",
+        "icon": "mo-craft-controls",
+        "children": [
+          {
+            "id": "otp-input",
+            "label": "OTP input"
+          },
+          {
+            "id": "password-strength",
+            "label": "Password strength"
+          },
+          {
+            "id": "text-morph",
+            "label": "Text morph"
+          },
+          {
+            "id": "icon-swap",
+            "label": "Icon swap"
+          },
+          {
+            "id": "search-morph",
+            "label": "Search morph"
+          },
+          {
+            "id": "magnetic-slider",
+            "label": "Magnetic slider"
+          },
+          {
+            "id": "optimistic-like",
+            "label": "Optimistic like"
+          },
+          {
+            "id": "traveling-tooltip",
+            "label": "Traveling tooltip"
           }
         ]
       }
