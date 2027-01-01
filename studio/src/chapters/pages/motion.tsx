@@ -6,6 +6,19 @@ import { ActionButton, type ActionState } from '../../../../react/action-button'
 import { FeedbackPill, useFeedbackPill } from '../../../../react/feedback-pill';
 import { stampOpticalContact, triggerHaptic, type TactileWeight } from '../../../../react/haptics';
 import { HoldButton } from '../../../../react/hold-button';
+import {
+  BorderBeam,
+  ConfirmDistort,
+  CreateMenu,
+  FollowThroughSlider,
+  GooeyMelt,
+  ImageAccordion,
+  LiquidMetalButton,
+  ThinkingOrbs,
+  VoiceGlow,
+  VoiceRing,
+  type ThinkingOrbsState,
+} from '../../../../react/high-craft';
 import { Magnetic, NumberRoll, Reveal, Spotlight, Stagger, useViewTransition } from '../../../../react/motion';
 import { Modal } from '../../../../react/modal';
 import { Segmented } from '../../../../react/segmented';
@@ -32,6 +45,16 @@ export const SAMPLED = [
   'numbers',
   'pointer',
   'tactile-haptics',
+  'gooey-melt',
+  'voice-glow',
+  'image-accordion',
+  'border-beam',
+  'create-menu',
+  'liquid-metal',
+  'voice-ring',
+  'follow-through',
+  'thinking-orbs',
+  'confirm-distort',
 ] as const;
 
 let inspectCache: Promise<Record<string, SpecimenInspect>> | undefined;
@@ -1778,6 +1801,232 @@ function TactileHapticsLab() {
   );
 }
 
+/* ---- Section 6: 10 High-Craft Interactions (#mo-high-craft) ---- */
+const HC_GOO_ITEMS = [
+  { id: 'alpha', label: 'A', x: 18, y: 38 },
+  { id: 'beta', label: 'B', x: 96, y: 38 },
+  { id: 'gamma', label: 'C', x: 174, y: 38 },
+];
+
+const HC_ACCORD_ITEMS = [
+  { id: 'snow', title: 'Snow', meta: 'Light Z0', tone: 'surface' as const },
+  { id: 'carbon', title: 'Carbon', meta: 'Dark Z0', tone: 'sunken' as const },
+  { id: 'frost', title: 'Frost', meta: 'Z1 20px', tone: 'elevated' as const },
+  { id: 'accent', title: 'Accent', meta: 'Law 3', tone: 'accent' as const },
+];
+
+const HC_CREATE_ITEMS = [
+  { id: 'project', label: 'New project', hint: 'P' },
+  { id: 'quote', label: 'New quote', hint: 'Q' },
+  { id: 'note', label: 'New note', hint: 'N' },
+];
+
+function GooeyMeltDemo() {
+  const [clusters, setClusters] = useState(3);
+  const [resetKey, setResetKey] = useState(0);
+  return (
+    <div className="mo-hc-stage">
+      <GooeyMelt
+        key={resetKey}
+        items={HC_GOO_ITEMS}
+        onClusterChange={(count) => setClusters(count)}
+        aria-label="Draggable cluster nodes"
+      />
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{clusters} {clusters === 1 ? 'cluster' : 'clusters'}</span>
+        <button type="button" className="btn btn-ghost sm" onClick={() => setResetKey((k) => k + 1)}>
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function VoiceGlowDemo() {
+  const [listening, setListening] = useState(true);
+  const [level, setLevel] = useState(0.68);
+  return (
+    <div className="mo-hc-stage">
+      <VoiceGlow listening={listening} level={listening ? level : 0}>
+        <div className="mo-hc-prompt">
+          <b>{listening ? 'Listening' : 'Idle'}</b>
+          <span className="badge neutral">{listening ? `${Math.round(level * 100)}%` : '0%'}</span>
+        </div>
+      </VoiceGlow>
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" aria-pressed={listening} onClick={() => setListening((v) => !v)}>
+          {listening ? 'Mute' : 'Listen'}
+        </button>
+        <div className="chiprow" role="group" aria-label="Mic level">
+          {[0.3, 0.68, 0.95].map((v) => (
+            <button key={v} type="button" className="fchip" aria-pressed={level === v} onClick={() => { setListening(true); setLevel(v); }}>
+              {Math.round(v * 100)}%
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ImageAccordionDemo() {
+  const [active, setActive] = useState('snow');
+  return (
+    <div className="mo-hc-stage">
+      <ImageAccordion
+        items={HC_ACCORD_ITEMS}
+        activeId={active}
+        onSelect={setActive}
+        aria-label="Surface slice selector"
+      />
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{HC_ACCORD_ITEMS.find((i) => i.id === active)?.title ?? active}</span>
+      </div>
+    </div>
+  );
+}
+
+function BorderBeamDemo() {
+  const [active, setActive] = useState(true);
+  return (
+    <div className="mo-hc-stage">
+      <BorderBeam active={active}>
+        <div className="mo-hc-prompt">
+          <b>Agent prompt</b>
+          <span className="badge neutral">{active ? 'Working' : 'Idle'}</span>
+        </div>
+      </BorderBeam>
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" aria-pressed={active} onClick={() => setActive((v) => !v)}>
+          {active ? 'Stop' : 'Run'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CreateMenuDemo() {
+  const [last, setLast] = useState('Ready');
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center mo-hc-menu-box">
+        <CreateMenu
+          label="Create"
+          items={HC_CREATE_ITEMS}
+          onSelect={(id) => {
+            const match = HC_CREATE_ITEMS.find((item) => item.id === id);
+            setLast(match ? match.label : id);
+          }}
+        />
+      </div>
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{last}</span>
+      </div>
+    </div>
+  );
+}
+
+function LiquidMetalDemo() {
+  const [count, setCount] = useState(0);
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center mo-hc-pad">
+        <LiquidMetalButton onClick={() => setCount((c) => c + 1)}>
+          Start workspace
+        </LiquidMetalButton>
+      </div>
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{count} {count === 1 ? 'click' : 'clicks'}</span>
+      </div>
+    </div>
+  );
+}
+
+function VoiceRingDemo() {
+  const [speaking, setSpeaking] = useState(true);
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <VoiceRing speaking={speaking} size={124} />
+      </div>
+      <div className="mo-hc-bar">
+        <button type="button" className="btn btn-secondary sm" aria-pressed={speaking} onClick={() => setSpeaking((v) => !v)}>
+          {speaking ? 'Pause' : 'Speak'}
+        </button>
+        <span className="badge neutral">{speaking ? 'Speaking' : 'Idle'}</span>
+      </div>
+    </div>
+  );
+}
+
+function FollowThroughDemo() {
+  const [val, setVal] = useState(0.5);
+  return (
+    <div className="mo-hc-stage">
+      <FollowThroughSlider
+        value={val}
+        onValueChange={setVal}
+        before={<div className="mo-hc-pane mo-hc-pane-a"><b>Raw</b></div>}
+        after={<div className="mo-hc-pane mo-hc-pane-b"><b>Polished</b></div>}
+      />
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{Math.round(val * 100)}%</span>
+        <button type="button" className="btn btn-ghost sm" onClick={() => setVal(0.5)}>
+          Center
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const HC_ORB_STATES: ReadonlyArray<ThinkingOrbsState> = ['working', 'searching', 'listening', 'idle'];
+
+function ThinkingOrbsDemo() {
+  const [state, setState] = useState<ThinkingOrbsState>('working');
+  return (
+    <div className="mo-hc-stage">
+      <div className="mo-hc-center">
+        <ThinkingOrbs state={state} size={120} />
+      </div>
+      <div className="mo-hc-bar">
+        <div className="chiprow" role="group" aria-label="Agent state">
+          {HC_ORB_STATES.map((s) => (
+            <button key={s} type="button" className="fchip" aria-pressed={state === s} onClick={() => setState(s)}>
+              {s[0].toUpperCase() + s.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmDistortDemo() {
+  const [resetKey, setResetKey] = useState(0);
+  const [committed, setCommitted] = useState(false);
+  return (
+    <div className="mo-hc-stage">
+      <ConfirmDistort
+        key={resetKey}
+        confirmLabel="Submit quote"
+        doneTitle="Quote submitted."
+        onConfirm={() => { setCommitted(true); }}
+      >
+        <div className="mo-hc-prompt">
+          <b>Q-2048</b>
+          <span className="badge neutral">4,200.00</span>
+        </div>
+      </ConfirmDistort>
+      <div className="mo-hc-bar">
+        <span className="badge neutral">{committed ? 'Committed' : 'Pending'}</span>
+        <button type="button" className="btn btn-ghost sm" onClick={() => { setCommitted(false); setResetKey((k) => k + 1); }}>
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ---- Chapter Page ---- */
 export function Page() {
   const shellPaused = usePauseMotion();
@@ -1926,6 +2175,45 @@ export function Page() {
               stage
             >
               <TactileHapticsLab />
+            </SpecimenTile>
+          </SpecimenGrid>
+        </section>
+
+        <section className="ch mo-section" id="mo-high-craft" data-icon="mo-high-craft">
+          <header className="cwb-sec-hd">
+            <h2>High-craft interactions<span className="sr-only"> · </span><span className="badge neutral">10</span></h2>
+            <span className="cwb-sec-rule" aria-hidden="true" />
+          </header>
+          <SpecimenGrid>
+            <SpecimenTile id="gooey-melt" name="Gooey melt" icon={ICON} size="m" meta="3 nodes" cli="npx verseva add high-craft" stage>
+              <GooeyMeltDemo />
+            </SpecimenTile>
+            <SpecimenTile id="voice-glow" name="Voice glow" icon={ICON} size="m" meta="3 levels" cli="npx verseva add high-craft" stage>
+              <VoiceGlowDemo />
+            </SpecimenTile>
+            <SpecimenTile id="image-accordion" name="Image accordion" icon={ICON} size="m" meta="4 slices" cli="npx verseva add high-craft" stage>
+              <ImageAccordionDemo />
+            </SpecimenTile>
+            <SpecimenTile id="border-beam" name="Border beam" icon={ICON} size="m" meta="2 states" cli="npx verseva add high-craft" stage>
+              <BorderBeamDemo />
+            </SpecimenTile>
+            <SpecimenTile id="create-menu" name="Create menu" icon={ICON} size="m" meta="3 actions" cli="npx verseva add high-craft" stage>
+              <CreateMenuDemo />
+            </SpecimenTile>
+            <SpecimenTile id="liquid-metal" name="Liquid metal" icon={ICON} size="m" meta="1 button" cli="npx verseva add high-craft" stage>
+              <LiquidMetalDemo />
+            </SpecimenTile>
+            <SpecimenTile id="voice-ring" name="Voice ring" icon={ICON} size="m" meta="64 bins" cli="npx verseva add high-craft" stage>
+              <VoiceRingDemo />
+            </SpecimenTile>
+            <SpecimenTile id="follow-through" name="Follow-through" icon={ICON} size="m" meta="2 springs" cli="npx verseva add high-craft" stage>
+              <FollowThroughDemo />
+            </SpecimenTile>
+            <SpecimenTile id="thinking-orbs" name="Thinking orbs" icon={ICON} size="m" meta="48 particles" cli="npx verseva add high-craft" stage>
+              <ThinkingOrbsDemo />
+            </SpecimenTile>
+            <SpecimenTile id="confirm-distort" name="Distortion wave" icon={ICON} size="m" meta="700ms wave" cli="npx verseva add high-craft" stage>
+              <ConfirmDistortDemo />
             </SpecimenTile>
           </SpecimenGrid>
         </section>

@@ -85,20 +85,30 @@ export function gooeyClusters(
   const parent = Array.from({ length: n }, (_, i) => i);
   const find = (x: number): number => {
     let r = x;
-    while (parent[r] !== r) r = parent[r];
-    while (parent[x] !== r) {
-      const next = parent[x];
-      parent[x] = r;
-      x = next;
+    while (true) {
+      const pr = parent[r];
+      if (pr === undefined || pr === r) break;
+      r = pr;
+    }
+    let cur = x;
+    while (true) {
+      const next = parent[cur];
+      if (next === undefined || next === r) break;
+      parent[cur] = r;
+      cur = next;
     }
     return r;
   };
   let mergedPairs = 0;
   const thresholdSq = mergeThreshold * mergeThreshold;
   for (let i = 0; i < n; i++) {
+    const pi = points[i];
+    if (!pi) continue;
     for (let j = i + 1; j < n; j++) {
-      const dx = points[i].x - points[j].x;
-      const dy = points[i].y - points[j].y;
+      const pj = points[j];
+      if (!pj) continue;
+      const dx = pi.x - pj.x;
+      const dy = pi.y - pj.y;
       if (dx * dx + dy * dy <= thresholdSq) {
         const ra = find(i);
         const rb = find(j);
@@ -111,10 +121,12 @@ export function gooeyClusters(
   }
   const buckets = new Map<number, string[]>();
   for (let i = 0; i < n; i++) {
+    const pi = points[i];
+    if (!pi) continue;
     const root = find(i);
     const list = buckets.get(root);
-    if (list) list.push(points[i].id);
-    else buckets.set(root, [points[i].id]);
+    if (list) list.push(pi.id);
+    else buckets.set(root, [pi.id]);
   }
   const groups = [...buckets.values()];
   return { clusters: groups.length, mergedPairs, groups };
@@ -126,7 +138,8 @@ export function computeRmsLevel(samples: ArrayLike<number>, gain = 3): number {
   if (len === 0) return 0;
   let sum = 0;
   for (let i = 0; i < len; i++) {
-    const centered = (samples[i] - 128) / 128;
+    const sample = samples[i] ?? 128;
+    const centered = (sample - 128) / 128;
     sum += centered * centered;
   }
   return clamp01(Math.sqrt(sum / len) * gain);
@@ -161,7 +174,7 @@ export function voiceRingPoints(
   const points: RingPoint[] = [];
   for (let i = 0; i < seg; i++) {
     const angle = (i / seg) * Math.PI * 2 - Math.PI / 2;
-    const raw = binLen > 0 ? bins[i % binLen] : 0;
+    const raw = binLen > 0 ? (bins[i % binLen] ?? 0) : 0;
     const norm = clamp01(raw / 255);
     const r = baseRadius + norm * amplitude;
     points.push({
@@ -174,11 +187,14 @@ export function voiceRingPoints(
 
 /** Serialize closed ring points as an SVG path string. */
 export function voiceRingPath(points: ReadonlyArray<RingPoint>): string {
-  if (points.length === 0) return '';
+  const first = points[0];
+  if (!first) return '';
   const fmt = (n: number) => Number(n.toFixed(2));
-  const parts = [`M ${fmt(points[0].x)} ${fmt(points[0].y)}`];
+  const parts = [`M ${fmt(first.x)} ${fmt(first.y)}`];
   for (let i = 1; i < points.length; i++) {
-    parts.push(`L ${fmt(points[i].x)} ${fmt(points[i].y)}`);
+    const pt = points[i];
+    if (!pt) continue;
+    parts.push(`L ${fmt(pt.x)} ${fmt(pt.y)}`);
   }
   parts.push('Z');
   return parts.join(' ');

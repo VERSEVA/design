@@ -1056,6 +1056,65 @@
   max-inline-size: 100%;
 }
 
+/* ---- Section 6: High-craft interactions (#mo-high-craft) ---- */
+[data-chapter="motion"] .mo-hc-stage {
+  display: grid;
+  gap: var(--s-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+[data-chapter="motion"] .mo-hc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+[data-chapter="motion"] .mo-hc-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+[data-chapter="motion"] .mo-hc-center {
+  display: grid;
+  place-items: center;
+  min-block-size: 132px;
+}
+
+[data-chapter="motion"] .mo-hc-menu-box {
+  align-items: start;
+  padding-block-start: var(--s-2);
+  min-block-size: 164px;
+}
+
+[data-chapter="motion"] .mo-hc-pad {
+  padding-block: var(--s-4);
+}
+
+[data-chapter="motion"] .mo-hc-pane {
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-sm);
+}
+
+[data-chapter="motion"] .mo-hc-pane-a {
+  background: var(--surface-sunken);
+  color: var(--text-2);
+}
+
+[data-chapter="motion"] .mo-hc-pane-b {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
 /* ---- Assistive media guards ---- */
 @media (prefers-reduced-transparency: reduce) {
   [data-chapter="motion"] .motion-bar,

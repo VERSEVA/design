@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cx } from './cx';
-import { isReducedMotion } from './haptics';
+import { isReducedMotion, triggerHaptic } from './haptics';
 import { HIGH_CRAFT_LABELS, type HighCraftLabels } from './labels';
 import {
   clamp01,
@@ -157,6 +157,14 @@ export function GooeyMelt({
     () => gooeyClusters(positions, mergeThreshold),
     [positions, mergeThreshold],
   );
+  const prevMergedRef = React.useRef(summary.mergedPairs);
+
+  React.useEffect(() => {
+    if (summary.mergedPairs > prevMergedRef.current) {
+      triggerHaptic('detent');
+    }
+    prevMergedRef.current = summary.mergedPairs;
+  }, [summary.mergedPairs]);
 
   React.useEffect(() => {
     onClusterChange?.(summary.clusters, summary.groups);
@@ -466,8 +474,10 @@ export function ImageAccordion({
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = items.length - 1;
     if (next >= 0) {
+      const target = items[next];
+      if (!target) return;
       e.preventDefault();
-      activate(items[next].id, next);
+      activate(target.id, next);
     }
   };
 
@@ -586,7 +596,7 @@ export function CreateMenu({
     setOpen(false);
     setKbIdx(-1);
     if (restoreFocus) {
-      requestAnimationFrame(() => triggerRef.current?.focus());
+      triggerRef.current?.focus({ preventScroll: true });
     }
   }, []);
 
@@ -620,16 +630,16 @@ export function CreateMenu({
     let nextIdx = -1;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      nextIdx = enabledIndices[(curPos + 1) % enabledIndices.length];
+      nextIdx = enabledIndices[(curPos + 1) % enabledIndices.length] ?? -1;
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      nextIdx = enabledIndices[(curPos - 1 + enabledIndices.length) % enabledIndices.length];
+      nextIdx = enabledIndices[(curPos - 1 + enabledIndices.length) % enabledIndices.length] ?? -1;
     } else if (e.key === 'Home') {
       e.preventDefault();
-      nextIdx = enabledIndices[0];
+      nextIdx = enabledIndices[0] ?? -1;
     } else if (e.key === 'End') {
       e.preventDefault();
-      nextIdx = enabledIndices[enabledIndices.length - 1];
+      nextIdx = enabledIndices[enabledIndices.length - 1] ?? -1;
     }
     if (nextIdx >= 0) {
       setKbIdx(nextIdx);
@@ -644,6 +654,7 @@ export function CreateMenu({
           ref={triggerRef}
           type="button"
           className="hc-morph-pill"
+          tabIndex={open ? -1 : undefined}
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? menuId : undefined}
@@ -863,12 +874,16 @@ export function VoiceRing({
     const start = performance.now();
 
     const drawRing = (pts: ReadonlyArray<{ x: number; y: number }>, color: string, width: number, alpha: number) => {
-      if (pts.length === 0) return;
+      const first = pts[0];
+      if (!first) return;
       g.save();
       g.globalAlpha = alpha;
       g.beginPath();
-      g.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+      g.moveTo(first.x, first.y);
+      for (let i = 1; i < pts.length; i++) {
+        const pt = pts[i];
+        if (pt) g.lineTo(pt.x, pt.y);
+      }
       g.closePath();
       g.strokeStyle = color;
       g.lineWidth = width;
@@ -903,12 +918,12 @@ export function VoiceRing({
 
       const outer = Array.from({ length: 64 }, (_, i) => {
         const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
-        const r = baseR + (bins[i] / 255) * amp;
+        const r = baseR + ((bins[i] ?? 0) / 255) * amp;
         return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
       });
       const inner = Array.from({ length: 64 }, (_, i) => {
         const a = (i / 64) * Math.PI * 2 - Math.PI / 2;
-        const r = baseR * 0.84 + (bins[(i + 16) % 64] / 255) * (amp * 0.52);
+        const r = baseR * 0.84 + ((bins[(i + 16) % 64] ?? 0) / 255) * (amp * 0.52);
         return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
       });
 
@@ -1190,14 +1205,16 @@ export function ThinkingOrbs({
 
       const dots = dotsRef.current;
       for (let i = 0; i < particleCount; i++) {
+        const dot = dots[i];
+        if (!dot) continue;
         const target = thinkingOrbTarget(i, particleCount, state, t, radius);
         const lerp = reduced ? 1 : 0.14;
-        dots[i].x += (target.x - dots[i].x) * lerp;
-        dots[i].y += (target.y - dots[i].y) * lerp;
+        dot.x += (target.x - dot.x) * lerp;
+        dot.y += (target.y - dot.y) * lerp;
         g.globalAlpha = target.alpha;
         g.fillStyle = accent;
         g.beginPath();
-        g.arc(cx + dots[i].x, cy + dots[i].y, 2 * target.scale, 0, Math.PI * 2);
+        g.arc(cx + dot.x, cy + dot.y, 2 * target.scale, 0, Math.PI * 2);
         g.fill();
       }
       g.globalAlpha = 1;
@@ -1268,7 +1285,7 @@ export function ConfirmDistort({
   const mountedRef = React.useRef(true);
   const copy = { ...HIGH_CRAFT_LABELS, ...labels };
 
-  const [phase, setPhase] = React.useState<'idle' | 'wave' | 'done' | 'error'>('idle');
+  const [phase, setPhase] = React.useState<'idle' | 'pending' | 'wave' | 'done' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = React.useState('');
 
   React.useEffect(() => {
@@ -1280,11 +1297,24 @@ export function ConfirmDistort({
   }, []);
 
   const handleConfirm = async () => {
-    if (phase === 'wave' || phase === 'done') return;
+    if (phase === 'pending' || phase === 'wave' || phase === 'done') return;
     setErrorMsg('');
+    setPhase('pending');
+
+    try {
+      await onConfirm?.();
+    } catch {
+      if (mountedRef.current) {
+        setErrorMsg(copy.confirmFailed);
+        setPhase('error');
+      }
+      return;
+    }
+
+    if (!mountedRef.current) return;
+
     const el = hostRef.current;
     const reduced = isMotionHalted(el);
-
     if (!reduced) {
       setPhase('wave');
       const scale = Math.max(1, readMotionScale(el));
@@ -1305,16 +1335,12 @@ export function ConfirmDistort({
       dispRef.current?.setAttribute('scale', '0');
     }
 
-    try {
-      await onConfirm?.();
-      if (mountedRef.current) setPhase('done');
-    } catch {
-      if (mountedRef.current) {
-        setErrorMsg(copy.confirmFailed);
-        setPhase('error');
-      }
-    }
+    if (!mountedRef.current) return;
+    triggerHaptic('success');
+    setPhase('done');
   };
+
+  const busy = phase === 'pending' || phase === 'wave';
 
   return (
     <div {...rest} ref={hostRef} className={cx('hc-distort', className)} data-phase={phase}>
@@ -1352,11 +1378,11 @@ export function ConfirmDistort({
           <button
             type="button"
             className="btn btn-primary sm"
-            disabled={phase === 'wave'}
-            aria-busy={phase === 'wave' ? 'true' : undefined}
+            disabled={busy}
+            aria-busy={busy ? 'true' : undefined}
             onClick={() => void handleConfirm()}
           >
-            {phase === 'wave' ? copy.confirming : confirmLabel}
+            {busy ? copy.confirming : confirmLabel}
           </button>
         </div>
       )}

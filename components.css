@@ -2032,6 +2032,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-morph-pill{display:inline-flex;align-items:center;gap:var(--s-2);min-height:38px;padding:0 var(--s-4);border-radius:var(--r-pill);border:1px solid var(--sec-border);background:var(--text-1);color:var(--bg);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:var(--btn-weight);cursor:pointer;transition:transform var(--dur-1) var(--ease-spring-snappy),opacity var(--dur-1) var(--ease-standard)}
 .hc-morph-pill:active{transform:scale(var(--tactile-press-scale))}
 .hc-morph-pill:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hc-morph-pill[aria-expanded="true"]{opacity:0;pointer-events:none;transform:scale(.92)}
 .hc-morph-plus{font-size:var(--fs-body);line-height:1;transition:transform var(--dur-2) var(--ease-spring-snappy)}
 .hc-morph-pill[aria-expanded="true"] .hc-morph-plus{transform:rotate(45deg)}
 .hc-morph-panel{position:absolute;top:0;inset-inline-start:0;z-index:var(--z-popover);min-width:210px;padding:var(--s-1);border-radius:var(--r-bento);border:1px solid var(--glass-z2-border);background:var(--glass-z2-fill);-webkit-backdrop-filter:var(--glass-z2-blur);backdrop-filter:var(--glass-z2-blur);box-shadow:var(--glass-z2-shadow);display:grid;gap:2px;transform-origin:top left;animation:dc-hc-morph-in var(--dur-2) var(--ease-spring-snappy) backwards}
@@ -2048,7 +2049,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 .hc-metal{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-5);border:0;border-radius:var(--r-pill);background:var(--surface);color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-sm);font-weight:var(--btn-weight);cursor:pointer;overflow:visible}
 .hc-metal:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .hc-metal:active{transform:scale(var(--tactile-press-scale))}
-.hc-metal-ring{position:absolute;inset:-1.5px;border-radius:var(--r-pill);padding:1.5px;background:conic-gradient(from 130deg,var(--text-1),var(--accent),var(--surface-3),var(--text-2),var(--text-1));-webkit-mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);-webkit-mask-composite:xor;mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude;pointer-events:none;will-change:transform}
+.hc-metal-ring{position:absolute;inset:-1.5px;border-radius:var(--r-pill);padding:1.5px;background:conic-gradient(from 130deg,var(--text-1),var(--accent),var(--surface-3),var(--text-2),var(--text-1));-webkit-mask:linear-gradient(var(--bg) 0 0) content-box,linear-gradient(var(--bg) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--bg) 0 0) content-box,linear-gradient(var(--bg) 0 0);mask-composite:exclude;pointer-events:none;will-change:transform}
 .hc-metal-label{position:relative;white-space:nowrap}
 
 /* 7. VoiceRing: audio-reactive dual contour canvas */
@@ -2088,6 +2089,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
 [data-motion-sim="reduced"] .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 [data-motion-sim="reduced"] .hc-beam-rotor{display:none}
 [data-motion-sim="reduced"] .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
+[data-motion-sim="reduced"] .hc-morph-pill[aria-expanded="true"]{transform:none}
 
 /* ---- Coarse pointer 44px touch targets & >=8px separation ---- */
 @media (pointer:coarse){
@@ -2121,6 +2123,7 @@ button.cmd-pill,a.cmd-pill,button.glass-pill,a.glass-pill{cursor:pointer}
   .hc-beam[data-active="true"]{outline:1.5px solid var(--accent);outline-offset:-1.5px}
   .hc-beam-rotor{display:none}
   .hc-vglow[data-listening="true"] .hc-vglow-edge{opacity:0.6;transform:scaleY(0.3)}
+  .hc-morph-pill[aria-expanded="true"]{transform:none}
   .fpill,.fpill[hidden]{animation:none;transform:translateX(calc(-50% * var(--dir)));transition:opacity var(--dur-fade) linear,display var(--dur-fade) allow-discrete}
   .scrim,.scrim[hidden],.drawer,.drawer[hidden],.ovl,.ovl.open,.menu-list,.menu-list[hidden],.toast,.toast[hidden],.bulkbar,.bulkbar[hidden],.combo-list,.combo-list[hidden],.popover,.popover[hidden]{animation:none;transform:none;transition:opacity var(--dur-fade) linear,display var(--dur-fade) allow-discrete}
   dialog.modal,dialog.modal[open],dialog.sheet,dialog.sheet[open]{animation:none;transform:none;transition:opacity var(--dur-fade) linear,overlay var(--dur-fade) allow-discrete,display var(--dur-fade) allow-discrete}
