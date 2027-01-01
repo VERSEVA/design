@@ -2274,7 +2274,7 @@ function SearchMorphDemo() {
   const [query, setQuery] = useState('');
   return (
     <div className="mo-hc-stage">
-      <div className="mo-hc-center">
+      <div className="mo-hc-start">
         <SearchMorph value={query} onValueChange={setQuery} />
       </div>
       <div className="mo-hc-bar">

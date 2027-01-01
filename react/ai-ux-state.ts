@@ -127,7 +127,7 @@ export function dotMatrixCellOpacity(
 export interface AnchorBox {
   top: number;
   bottom: number;
-  /** Physical inline-start coordinate (x in LTR, viewport width - x in RTL). */
+  /** Physical viewport X coordinates from `getBoundingClientRect()` (left / right). */
   start: number;
   end: number;
 }
@@ -140,7 +140,7 @@ export interface ViewportSize {
 export interface CitationOriginResult {
   placement: 'top' | 'bottom';
   align: 'start' | 'end';
-  /** Percentage-based CSS transform-origin value (logical-safe, zero physical keywords). */
+  /** Percentage-based physical CSS transform-origin aligned with the logical popover anchor. */
   origin: string;
 }
 
@@ -152,9 +152,10 @@ export function citationOrigin(
   const spaceBelow = viewport.height - anchor.bottom;
   const placement: 'top' | 'bottom' = spaceBelow < 180 && anchor.top > spaceBelow ? 'top' : 'bottom';
   const midX = (anchor.start + anchor.end) / 2;
-  const isTrailing = rtl ? midX < viewport.width * 0.5 : midX > viewport.width * 0.65;
+  const isTrailing = rtl ? midX < viewport.width * 0.35 : midX > viewport.width * 0.65;
   const align: 'start' | 'end' = isTrailing ? 'end' : 'start';
-  const xPct = align === 'end' ? '100%' : '0%';
+  const physEnd = rtl ? align === 'start' : align === 'end';
+  const xPct = physEnd ? '100%' : '0%';
   const yPct = placement === 'top' ? '100%' : '0%';
   return {
     placement,
