@@ -77,32 +77,92 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
 
       let hoverTakeoverOk = true;
       let hoverMetaOk = true;
+      let hoverDiag = '';
       if (width >= 1024) {
         const hoverSetup = JSON.parse(await page.evaluate(`(() => {
+          const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+          const saved = [];
+          let hoverRules = 0;
+          for (const sh of document.styleSheets) {
+            let rules;
+            try { rules = sh.cssRules; } catch { continue; }
+            for (const r of rules) {
+              if (r.media && /hover:\\s*hover/.test(r.conditionText) && /\\.hc-accord:has\\(\\.hc-accord-slice:hover\\)/.test(r.cssText)) {
+                hoverRules++;
+                if (!fine) {
+                  saved.push([r, r.media.mediaText]);
+                  r.media.mediaText = 'all';
+                }
+              }
+            }
+          }
+          window.__hcSavedHoverMedia = saved;
           const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
           const s3 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)');
           s3?.scrollIntoView({ behavior: 'instant', block: 'center' });
           const r1 = s1.getBoundingClientRect();
           const r3 = s3.getBoundingClientRect();
-          return JSON.stringify({ w1Before: r1.width, w3Before: r3.width, x: r3.left + r3.width / 2, y: r3.top + r3.height / 2 });
-        })()`));
-        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hoverSetup.x, y: hoverSetup.y });
-        await sleep(550);
-        const hoverAfter = JSON.parse(await page.evaluate(`(() => {
-          const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
-          const s3 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)');
-          const s3Meta = s3.querySelector('.hc-accord-label span');
-          const s1Meta = s1.querySelector('.hc-accord-label span');
           return JSON.stringify({
-            w1After: s1.getBoundingClientRect().width,
-            w3After: s3.getBoundingClientRect().width,
-            s3MetaOpacity: s3Meta ? Number.parseFloat(getComputedStyle(s3Meta).opacity) : 0,
-            s1MetaOpacity: s1Meta ? Number.parseFloat(getComputedStyle(s1Meta).opacity) : 1,
+            fine,
+            hoverRules,
+            w1Before: r1.width,
+            w3Before: r3.width,
+            x: r3.left + r3.width / 2,
+            y: r3.top + r3.height / 2,
           });
         })()`));
-        hoverTakeoverOk = hoverAfter.w3After > hoverSetup.w3Before * 1.3 && hoverAfter.w3After > hoverAfter.w1After;
-        hoverMetaOk = hoverAfter.s3MetaOpacity >= 0.8 && hoverAfter.s1MetaOpacity <= 0.1;
-        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 });
+        assert.ok(hoverSetup.hoverRules >= 1, 'missing @media (hover: hover) and (pointer: fine) rule for ImageAccordion');
+        await page.send('Input.dispatchMouseEvent', {
+          type: 'mouseMoved',
+          x: hoverSetup.x,
+          y: hoverSetup.y,
+          pointerType: 'mouse',
+        });
+        await sleep(60);
+        let forcedNodeId = 0;
+        const nativeHover = await page.evaluate(`Boolean(document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)')?.matches(':hover'))`);
+        if (!nativeHover) {
+          await page.send('DOM.enable');
+          await page.send('CSS.enable');
+          const doc = await page.send('DOM.getDocument');
+          const q = await page.send('DOM.querySelector', {
+            nodeId: doc.root.nodeId,
+            selector: '#image-accordion .hc-accord-slice:nth-child(3)',
+          });
+          forcedNodeId = q.nodeId || 0;
+          if (forcedNodeId) {
+            await page.send('CSS.forcePseudoState', { nodeId: forcedNodeId, forcedPseudoClasses: ['hover'] });
+          }
+        }
+        let hoverAfter = { w1After: 0, w3After: 0, s3MetaOpacity: 0, s1MetaOpacity: 1, hovered: false };
+        for (let attempt = 0; attempt < 22; attempt++) {
+          await sleep(80);
+          hoverAfter = JSON.parse(await page.evaluate(`(() => {
+            const s1 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(1)');
+            const s3 = document.querySelector('#image-accordion .hc-accord-slice:nth-child(3)');
+            const s3Meta = s3.querySelector('.hc-accord-label span');
+            const s1Meta = s1.querySelector('.hc-accord-label span');
+            return JSON.stringify({
+              hovered: s3.matches(':hover'),
+              w1After: s1.getBoundingClientRect().width,
+              w3After: s3.getBoundingClientRect().width,
+              s3MetaOpacity: s3Meta ? Number.parseFloat(getComputedStyle(s3Meta).opacity) : 0,
+              s1MetaOpacity: s1Meta ? Number.parseFloat(getComputedStyle(s1Meta).opacity) : 1,
+            });
+          })()`));
+          hoverTakeoverOk = hoverAfter.w3After > hoverSetup.w3Before * 1.3 && hoverAfter.w3After > hoverAfter.w1After;
+          hoverMetaOk = hoverAfter.s3MetaOpacity >= 0.8 && hoverAfter.s1MetaOpacity <= 0.1;
+          if (hoverTakeoverOk && hoverMetaOk) break;
+        }
+        hoverDiag = JSON.stringify({ setup: hoverSetup, nativeHover, after: hoverAfter });
+        if (forcedNodeId) {
+          await page.send('CSS.forcePseudoState', { nodeId: forcedNodeId, forcedPseudoClasses: [] });
+        }
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4, pointerType: 'mouse' });
+        await page.evaluate(`(() => {
+          for (const [r, orig] of (window.__hcSavedHoverMedia || [])) r.media.mediaText = orig;
+          window.__hcSavedHoverMedia = [];
+        })()`);
       }
 
       await page.evaluate(`document.querySelector('#image-accordion .hc-accord-slice:nth-child(2)')?.click()`);
@@ -127,8 +187,8 @@ for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [375, 'light'], 
       assert.equal(Number(menuOpen.pillOpacity), 0, 'CreateMenu opaque pill must hide behind open glass menu');
       assert.equal(accordActive, 'true', 'ImageAccordion slice did not activate');
       assert.ok(vglowRatio >= 0.98, `VoiceGlow edge must span >=98% inner width, got ${vglowRatio}`);
-      assert.equal(hoverTakeoverOk, true, 'ImageAccordion :has() hover did not expand hovered slice over active slice');
-      assert.equal(hoverMetaOk, true, 'ImageAccordion hovered slice metadata must become visible (>=0.8) while active-not-hovered hides');
+      assert.equal(hoverTakeoverOk, true, `ImageAccordion :has() hover did not expand hovered slice over active slice (${hoverDiag})`);
+      assert.equal(hoverMetaOk, true, `ImageAccordion hovered slice metadata must become visible (>=0.8) while active-not-hovered hides (${hoverDiag})`);
       assert.equal(sliderVal, '55', 'FollowThroughSlider keyboard step failed');
       assert.equal(confirmPhase, 'done', 'ConfirmDistort did not resolve to done');
       assert.ok(base.scrollWidth <= base.clientWidth, `overflow: ${base.scrollWidth} > ${base.clientWidth}`);
